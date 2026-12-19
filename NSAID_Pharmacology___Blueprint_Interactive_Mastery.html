@@ -8,19 +8,39 @@
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <style>
-    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    :root {
+      --m3-bg: #FFF8F8;
+      --m3-surface-low: #FCF1F3;
+      --m3-surface-container: #F6E6E9;
+      --m3-primary: #8C1D40;
+      --m3-primary-dark: #6D1430;
+      --m3-primary-container: #FFD9E2;
+      --m3-on-primary-container: #3E001D;
+      --m3-outline: #E5CFD4;
+    }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--m3-bg) !important;
+      color: #201A1B;
+    }
+    h1, h2, h3, h4 { font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif; }
+    header { background-color: rgba(255, 248, 248, 0.92) !important; backdrop-filter: blur(12px); border-color: var(--m3-outline) !important; }
+    footer { background-color: var(--m3-surface-low) !important; border-color: var(--m3-outline) !important; }
+    .rounded-2xl { border-radius: 24px !important; }
+    .rounded-xl { border-radius: 18px !important; }
+    button { border-radius: 9999px; }
     .fade-in { animation: fadeIn 0.22s ease-out; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
     .node-blocked { border-color: #e11d48 !important; background-color: #fff1f2 !important; }
-    .node-active { border-color: #0d9488 !important; background-color: #f0fdfa !important; }
+    .node-active { border-color: #8C1D40 !important; background-color: #FCF1F3 !important; }
     .node-shunted { border-color: #d97706 !important; background-color: #fffbeb !important; }
     .scrollbar-thin::-webkit-scrollbar { height: 6px; width: 6px; }
     .scrollbar-thin::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
     .occlusion-on svg:not(.svg-revealed) text { opacity: 0.04; transition: opacity 0.2s ease; }
     .occlusion-on svg.svg-revealed text { opacity: 1; transition: opacity 0.2s ease; }
-    .occlusion-on svg { cursor: pointer; outline: 2px dashed #0d9488; outline-offset: 2px; border-radius: 0.75rem; }
+    .occlusion-on svg { cursor: pointer; outline: 2px dashed #8C1D40; outline-offset: 2px; border-radius: 0.75rem; }
     #print-cheat-sheet { display: none; }
     @media print {
       header, main, footer, #glossary-modal, #app-toast { display: none !important; }
@@ -28,15 +48,71 @@
       body { background: #fff !important; }
       .print-avoid-break { break-inside: avoid; }
     }
+
+    /* SF Pro native stack (true SF Pro on Apple devices, clean fallback elsewhere) */
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Inter', system-ui, sans-serif !important;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    h1, h2, h3, h4, .font-display {
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Inter', system-ui, sans-serif !important;
+      letter-spacing: -0.02em;
+    }
+    /* Material You (M3) Expressive Tonal Borders & Surfaces */
+    .m3-card, .rounded-2xl {
+      border-radius: 28px !important;
+      border-color: rgba(140, 29, 64, 0.11) !important;
+      box-shadow: 0 1px 2px rgba(62, 0, 29, 0.04);
+    }
+    .rounded-xl {
+      border-radius: 20px !important;
+      border-color: rgba(140, 29, 64, 0.10);
+    }
+    .m3-tonal {
+      border-radius: 28px !important;
+      border-color: rgba(140, 29, 64, 0.08) !important;
+    }
+    /* Material You Wavy Progress Bar */
+    .m3-wavy-track {
+      position: relative;
+      height: 12px;
+      border-radius: 9999px;
+      overflow: hidden;
+      background-color: rgba(140, 29, 64, 0.12);
+    }
+    .m3-wavy-track-dark {
+      background-color: rgba(0, 0, 0, 0.28);
+    }
+    .m3-wavy-fill {
+      height: 100%;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='12' viewBox='0 0 20 12'%3E%3Cpath d='M0 6 Q 5 1, 10 6 T 20 6' fill='none' stroke='%238C1D40' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: repeat-x;
+      background-position: 0 center;
+      background-size: 20px 12px;
+      animation: m3WaveFlow 1.6s linear infinite;
+      transition: width 0.45s cubic-bezier(0.2, 0, 0, 1);
+    }
+    .m3-wavy-fill-light {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='12' viewBox='0 0 20 12'%3E%3Cpath d='M0 6 Q 5 1, 10 6 T 20 6' fill='none' stroke='%23FFD9E2' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E");
+    }
+    @keyframes m3WaveFlow {
+      from { background-position-x: 0; }
+      to { background-position-x: 20px; }
+    }
+
   </style>
 </head>
-<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+<body class="bg-[#FCF6F7] text-slate-800 antialiased min-h-screen flex flex-col">
 
   <!-- Top Header -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+  <header class="bg-white border-b border-[#E5CFD4] sticky top-0 z-30">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-teal-600 text-white flex items-center justify-center shadow-sm shrink-0">
+        <a href="https://zubairdebug.github.io/Pharma/" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-[#F6E6E9] text-[#8C1D40] hover:bg-[#FFD9E2] transition-colors shrink-0" title="Back to Pharma Mastery Hub">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+        </a>
+        <div class="w-10 h-10 rounded-2xl bg-[#8C1D40] text-white flex items-center justify-center shadow-sm shrink-0">
           <i data-lucide="pill" class="w-5 h-5"></i>
         </div>
         <div>
@@ -47,25 +123,25 @@
 
       <div class="flex items-center gap-3 flex-wrap">
         <!-- Glossary Drawer Trigger -->
-        <button id="btn-open-glossary" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-teal-50 text-teal-800 border border-teal-200 hover:bg-teal-100 transition-colors">
+        <button id="btn-open-glossary" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-[#FCF1F3] text-[#6D1430] border border-[#E8C2CC] hover:bg-[#FFD9E2] transition-colors">
           <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
           <span>Glossary</span>
         </button>
 
         <!-- Image Occlusion (Visual Recall) Toggle -->
-        <button id="btn-occlusion-toggle" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg border transition-colors bg-white text-slate-700 border-slate-200 hover:bg-slate-100" title="Blank out SVG diagram labels to test visual recall">
+        <button id="btn-occlusion-toggle" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg border transition-colors bg-white text-slate-700 border-[#E5CFD4] hover:bg-[#F6E6E9]" title="Blank out SVG diagram labels to test visual recall">
           <i data-lucide="eye-off" class="w-3.5 h-3.5"></i>
           <span id="occlusion-label">Recall Mode</span>
         </button>
 
         <!-- Print Night-Before Cheat Sheet -->
-        <button id="btn-print-sheet" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 transition-colors" title="Print or Save as PDF 2-page Night-Before Cheat Sheet">
+        <button id="btn-print-sheet" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-[#E5CFD4] bg-white text-slate-700 hover:bg-[#F6E6E9] transition-colors" title="Print or Save as PDF 2-page Night-Before Cheat Sheet">
           <i data-lucide="printer" class="w-3.5 h-3.5"></i>
           <span>Cheat Sheet</span>
         </button>
 
         <!-- Depth Mode Toggle -->
-        <div class="inline-flex rounded-lg bg-slate-100 p-1 border border-slate-200" role="group" aria-label="Knowledge depth">
+        <div class="inline-flex rounded-lg bg-[#F6E6E9] p-1 border border-[#E5CFD4]" role="group" aria-label="Knowledge depth">
           <button id="btn-depth-core" type="button" class="px-2.5 py-1 text-xs font-semibold rounded-md transition-colors">
             Blueprint Core
           </button>
@@ -75,12 +151,12 @@
         </div>
 
         <!-- Mastery Progress -->
-        <div class="flex items-center gap-2 bg-slate-100 px-3 py-1.5 rounded-lg border border-slate-200">
+        <div class="flex items-center gap-2 bg-[#F6E6E9] px-3 py-1.5 rounded-lg border border-[#E5CFD4]">
           <span class="text-xs font-semibold text-slate-600">Mastery</span>
-          <div class="w-20 h-2 bg-slate-200 rounded-full overflow-hidden">
-            <div id="mastery-bar" class="h-full bg-teal-600 transition-all duration-300" style="width: 0%"></div>
+          <div class="w-24 m3-wavy-track">
+            <div id="mastery-bar" class="m3-wavy-fill" style="width: 0%"></div>
           </div>
-          <span id="mastery-pct" class="text-xs font-bold text-teal-700">0%</span>
+          <span id="mastery-pct" class="text-xs font-bold text-[#8C1D40]">0%</span>
         </div>
       </div>
     </div>
@@ -95,7 +171,7 @@
   <main id="app-main" class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex-1"></main>
 
   <!-- Footer -->
-  <footer class="bg-white border-t border-slate-200 py-4 mt-8">
+  <footer class="bg-white border-t border-[#E5CFD4] py-4 mt-8">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
       <span>Outline: Blueprint™ Pharmacology Vol-2 (Ch. 12, pp. 881–904; Autacoids pp. 857–858; SBA p. 1175)</span>
       <span>Synced with Pharma Notebook: First Aid 2026, Golan 4e (Ch. 43/47), Katzung 16e, Lippincott 8e &amp; Web Refs (TRC, IUPHAR, Dr. Garg)</span>
@@ -108,9 +184,9 @@
 
   <!-- Glossary Modal / Drawer (Reusable Template Component) -->
   <div id="glossary-modal" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="glossary-title">
-    <div id="glossary-backdrop" class="absolute inset-0 bg-slate-900/50 backdrop-blur-xs"></div>
-    <div class="relative z-10 max-w-2xl w-full mx-auto my-6 sm:my-10 bg-white rounded-2xl shadow-xl border border-slate-200 flex flex-col max-h-[85vh] overflow-hidden">
-      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-3 bg-slate-50">
+    <div id="glossary-backdrop" class="absolute inset-0 bg-[#3E001D]/50 backdrop-blur-xs"></div>
+    <div class="relative z-10 max-w-2xl w-full mx-auto my-6 sm:my-10 bg-white rounded-2xl shadow-xl border border-[#E5CFD4] flex flex-col max-h-[85vh] overflow-hidden">
+      <div class="px-5 py-4 border-b border-[#E5CFD4] flex items-center justify-between gap-3 bg-[#FCF6F7]">
         <div>
           <h2 id="glossary-title" class="text-base font-bold text-slate-900">Pharmacology &amp; Physiology Term Decoder</h2>
           <p class="text-xs text-slate-500">Plain-English meaning + Step 1 / Prof mechanism for every unfamiliar term.</p>
@@ -121,7 +197,7 @@
       </div>
       <div class="p-4 border-b border-slate-100 bg-white">
         <input id="glossary-search" type="text" placeholder="Search a term (e.g., Ion Trapping, Val523, NAPQI, EABV, Type 4 RTA)..."
-          class="w-full px-3.5 py-2 text-xs sm:text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500" />
+          class="w-full px-3.5 py-2 text-xs sm:text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#8C1D40]/30 focus:border-[#8C1D40]" />
       </div>
       <div id="glossary-list" class="p-4 overflow-y-auto space-y-2.5 scrollbar-thin flex-1"></div>
     </div>
@@ -129,7 +205,7 @@
 
 
   <!-- In-page Toast Notification -->
-  <div id="app-toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-lg border border-slate-700 fade-in"></div>
+  <div id="app-toast" class="fixed bottom-5 right-5 z-50 hidden bg-[#3E001D] text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-lg border border-slate-700 fade-in"></div>
 
   <script>
     // =========================================================================
@@ -262,7 +338,7 @@
       none: {
         name: 'Baseline Physiology (No Drug)',
         badge: 'Normal Homeostasis',
-        badgeClass: 'bg-slate-100 text-slate-700',
+        badgeClass: 'bg-[#F6E6E9] text-slate-700',
         blocked: [],
         shunted: false,
         summary: 'Arachidonic acid (AA) is liberated from membrane phospholipids by PLA₂ and metabolized via COX-1 (housekeeping), COX-2 (inducible inflammation), and 5-LOX (leukotrienes).',
@@ -344,7 +420,7 @@
       paracetamol: {
         name: 'Paracetamol / Acetaminophen',
         badge: 'CNS COX / POX-Site + AM404',
-        badgeClass: 'bg-teal-100 text-teal-800',
+        badgeClass: 'bg-[#FFD9E2] text-[#6D1430]',
         blocked: ['cox_cns'],
         shunted: false,
         summary: 'Acts as a reducing co-substrate at the Peroxidase (POX) site of COX in the CNS (where ambient peroxide levels are low) and forms AM404 (cannabinoid/TRPV1/serotonergic modulation). Inactivated in inflamed peripheral tissues where hydroperoxides are high.',
@@ -390,7 +466,7 @@
       paracetamol: {
         name: 'Paracetamol (Acetaminophen)',
         badge: 'POX-Site Reducing Co-Substrate',
-        badgeCls: 'bg-teal-100 text-teal-800',
+        badgeCls: 'bg-[#FFD9E2] text-[#6D1430]',
         target: 'Peroxidase (POX) Heme Site (CNS)',
         golan: 'COX is bifunctional (COX site + POX site). Paracetamol reduces the oxidized ferryl heme at the POX site, preventing regeneration of the Tyr385 radical. High ambient peroxides in inflamed joints overcome this block!',
         firstAid: 'First Aid Step 1: Reversibly inhibits COX mostly in CNS (inactivated peripherally). Analgesic + antipyretic, NOT anti-inflammatory; avoids Reye syndrome.',
@@ -1149,7 +1225,7 @@
       const el = document.getElementById('print-cheat-sheet');
       if (!el) return;
       el.innerHTML = `
-        <div class="border-b-2 border-slate-900 pb-2 mb-3 flex items-end justify-between">
+        <div class="border-b-2 border-[#3E001D] pb-2 mb-3 flex items-end justify-between">
           <div>
             <h1 class="text-xl font-extrabold">${TOPIC_META.title} — Night-Before Prof &amp; USMLE Step 1 Cheat Sheet</h1>
             <p class="text-xs text-slate-600">${TOPIC_META.outline} • ${TOPIC_META.sources}</p>
@@ -1174,7 +1250,7 @@
         <div class="mb-3 print-avoid-break">
           <h2 class="font-bold text-xs uppercase mb-1">First Aid 2026 Eicosanoid Analogs &amp; Mnemonics</h2>
           <table class="w-full border-collapse border border-slate-300 text-[10px]">
-            <thead><tr class="bg-slate-100"><th class="border border-slate-300 p-1 text-left">Mediator</th><th class="border border-slate-300 p-1 text-left">Action</th><th class="border border-slate-300 p-1 text-left">Clinical Drug</th><th class="border border-slate-300 p-1 text-left">Step 1 Mnemonic</th></tr></thead>
+            <thead><tr class="bg-[#F6E6E9]"><th class="border border-slate-300 p-1 text-left">Mediator</th><th class="border border-slate-300 p-1 text-left">Action</th><th class="border border-slate-300 p-1 text-left">Clinical Drug</th><th class="border border-slate-300 p-1 text-left">Step 1 Mnemonic</th></tr></thead>
             <tbody>
               ${EICOSANOID_ANALOGS.map(r => `<tr><td class="border border-slate-300 p-1 font-bold">${r.mediator}</td><td class="border border-slate-300 p-1">${r.action}</td><td class="border border-slate-300 p-1">${r.drug}</td><td class="border border-slate-300 p-1">${r.mnemonic}</td></tr>`).join('')}
             </tbody>
@@ -1210,21 +1286,21 @@
       const shown = state.whyStep[key] || 1;
       const max = item.steps.length;
       return `
-        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+        <div class="p-4 rounded-xl bg-[#FCF6F7] border border-[#E5CFD4] space-y-2.5">
           <div class="flex items-start justify-between gap-2">
             <div class="text-xs sm:text-sm font-bold text-slate-900">${item.title}</div>
-            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-teal-100 text-teal-800 shrink-0">Depth ${shown}/${max}</span>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#FFD9E2] text-[#6D1430] shrink-0">Depth ${shown}/${max}</span>
           </div>
           <div class="space-y-1.5">
             ${item.steps.slice(0, shown).map((s, idx) => `
-              <div class="p-2.5 rounded-lg text-xs leading-relaxed ${idx === shown - 1 ? 'bg-white border border-teal-300 text-slate-900 font-medium shadow-xs' : 'bg-white/70 border border-slate-200 text-slate-600'}">
+              <div class="p-2.5 rounded-lg text-xs leading-relaxed ${idx === shown - 1 ? 'bg-white border border-[#D99DAE] text-slate-900 font-medium shadow-xs' : 'bg-white/70 border border-[#E5CFD4] text-slate-600'}">
                 ${s}
               </div>
             `).join('')}
           </div>
           <div class="flex items-center gap-2 pt-1">
             ${shown < max ? `
-              <button type="button" data-why-next="${key}" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal-600 text-white hover:bg-teal-700 transition-colors">
+              <button type="button" data-why-next="${key}" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#8C1D40] text-white hover:bg-[#721533] transition-colors">
                 Ask Why? (${shown + 1}/${max}) →
               </button>
             ` : `
@@ -1247,13 +1323,13 @@
       const deepBtn = document.getElementById('btn-depth-deep');
       if (coreBtn && deepBtn) {
         coreBtn.className = `px-2.5 py-1 text-xs font-semibold rounded-md transition-colors ${state.depthMode === 'core' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'}`;
-        deepBtn.className = `px-2.5 py-1 text-xs font-semibold rounded-md transition-colors ${state.depthMode === 'deep' ? 'bg-teal-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'}`;
+        deepBtn.className = `px-2.5 py-1 text-xs font-semibold rounded-md transition-colors ${state.depthMode === 'deep' ? 'bg-[#8C1D40] text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'}`;
       }
 
       const occBtn = document.getElementById('btn-occlusion-toggle');
       const occLbl = document.getElementById('occlusion-label');
       if (occBtn && occLbl) {
-        occBtn.className = `inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg border transition-colors ${state.occlusionMode ? 'bg-amber-500 text-white border-amber-600 shadow-xs' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'}`;
+        occBtn.className = `inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg border transition-colors ${state.occlusionMode ? 'bg-amber-500 text-white border-amber-600 shadow-xs' : 'bg-white text-slate-700 border-[#E5CFD4] hover:bg-[#F6E6E9]'}`;
         occLbl.textContent = state.occlusionMode ? 'Recall ON (Click SVGs)' : 'Recall Mode';
       }
       document.body.classList.toggle('occlusion-on', state.occlusionMode);
@@ -1265,8 +1341,8 @@
           const done = state.completedModules.has(m.id);
           return `
             <button type="button" data-module="${m.id}"
-              class="flex items-center gap-2 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all ${active ? 'bg-teal-50 text-teal-800 border border-teal-200 shadow-xs' : 'text-slate-600 hover:bg-slate-100 border border-transparent'}">
-              <span class="w-5 h-5 rounded-full text-[11px] font-bold flex items-center justify-center ${active ? 'bg-teal-600 text-white' : done ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600'}">${m.num}</span>
+              class="flex items-center gap-2 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all ${active ? 'bg-[#FCF1F3] text-[#6D1430] border border-[#E8C2CC] shadow-xs' : 'text-slate-600 hover:bg-[#F6E6E9] border border-transparent'}">
+              <span class="w-5 h-5 rounded-full text-[11px] font-bold flex items-center justify-center ${active ? 'bg-[#8C1D40] text-white' : done ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600'}">${m.num}</span>
               <span>${m.title}</span>
             </button>
           `;
@@ -1287,7 +1363,7 @@
       const nodeBox = (id, title, sub, extraClass = '') => {
         const blk = isBlocked(id);
         return `
-          <div class="p-3 rounded-xl border-2 transition-all text-center ${blk ? 'node-blocked' : 'bg-white border-slate-200'} ${extraClass}">
+          <div class="p-3 rounded-xl border-2 transition-all text-center ${blk ? 'node-blocked' : 'bg-white border-[#E5CFD4]'} ${extraClass}">
             <div class="text-xs font-bold ${blk ? 'text-rose-800' : 'text-slate-800'}">${title}</div>
             <div class="text-[11px] ${blk ? 'text-rose-600 font-semibold' : 'text-slate-500'} mt-0.5">${blk ? '✕ BLOCKED' : sub}</div>
           </div>
@@ -1297,10 +1373,10 @@
       const effectCard = (label, data) => {
         const colors = {
           emerald: 'bg-emerald-50 border-emerald-200 text-emerald-800',
-          teal: 'bg-teal-50 border-teal-200 text-teal-800',
+          teal: 'bg-[#FCF1F3] border-[#E8C2CC] text-[#6D1430]',
           amber: 'bg-amber-50 border-amber-200 text-amber-800',
           rose: 'bg-rose-50 border-rose-200 text-rose-800',
-          slate: 'bg-slate-100 border-slate-200 text-slate-700'
+          slate: 'bg-[#F6E6E9] border-[#E5CFD4] text-slate-700'
         };
         return `
           <div class="p-3 rounded-xl border ${colors[data.color] || colors.slate}">
@@ -1316,16 +1392,16 @@
       return `
         <div class="space-y-6 fade-in">
           <!-- Intro Banner -->
-          <div class="bg-gradient-to-r from-teal-700 to-emerald-700 text-white rounded-2xl p-5 sm:p-6 shadow-sm">
+          <div class="bg-gradient-to-r from-[#7A1636] via-[#8C1D40] to-[#591029] text-white rounded-2xl p-5 sm:p-6 shadow-sm">
             <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div>
                 <span class="inline-block text-[11px] font-bold uppercase tracking-wider bg-white/20 px-2.5 py-0.5 rounded-full mb-2">Start From Scratch • Blueprint pp. 857–858, 882</span>
                 <h2 class="text-xl sm:text-2xl font-bold">What Are Eicosanoids &amp; Why Do NSAIDs Work?</h2>
-                <p class="text-sm text-teal-50 mt-1 max-w-3xl">
+                <p class="text-sm text-[#FCE8ED] mt-1 max-w-3xl">
                   When a cell membrane is injured or stimulated, 20-carbon fatty acids (primarily <strong>Arachidonic Acid</strong>) are released and converted into local signaling hormones called <strong>Eicosanoids</strong> (Prostanoids + Leukotrienes). NSAIDs work by blocking the <strong>Cyclooxygenase (COX)</strong> branch.
                 </p>
               </div>
-              <button type="button" id="btn-go-m2" class="shrink-0 bg-white text-teal-800 hover:bg-teal-50 font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-sm transition-colors inline-flex items-center gap-2">
+              <button type="button" id="btn-go-m2" class="shrink-0 bg-white text-[#6D1430] hover:bg-[#FCF1F3] font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-sm transition-colors inline-flex items-center gap-2">
                 <span>Next: COX-1 vs COX-2</span>
                 <i data-lucide="arrow-right" class="w-4 h-4"></i>
               </button>
@@ -1335,7 +1411,7 @@
           ${renderPrimer('m1')}
 
           <!-- Interactive Pathway Simulator -->
-          <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-xs">
+          <div class="bg-white rounded-2xl border border-[#E5CFD4] p-4 sm:p-6 shadow-xs">
             <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-5">
               <div>
                 <h3 class="text-base sm:text-lg font-bold text-slate-900">Interactive Arachidonic Acid Cascade Simulator</h3>
@@ -1355,7 +1431,7 @@
                 ['paracetamol', 'Paracetamol']
               ].map(([id, label]) => `
                 <button type="button" data-drug="${id}"
-                  class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all ${state.pathwayDrug === id ? 'bg-slate-900 text-white border-slate-900 shadow-xs' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'}">
+                  class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all ${state.pathwayDrug === id ? 'bg-[#3E001D] text-white border-[#3E001D] shadow-xs' : 'bg-[#FCF6F7] text-slate-700 border-[#E5CFD4] hover:bg-[#F6E6E9]'}">
                   ${label}
                 </button>
               `).join('')}
@@ -1363,7 +1439,7 @@
 
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
               <!-- Visual Cascade -->
-              <div class="lg:col-span-7 bg-slate-50 rounded-xl border border-slate-200 p-4 space-y-3">
+              <div class="lg:col-span-7 bg-[#FCF6F7] rounded-xl border border-[#E5CFD4] p-4 space-y-3">
                 <div class="p-3 rounded-xl bg-white border border-slate-300 text-center">
                   <div class="text-xs font-bold text-slate-900">Cell Membrane Phospholipids</div>
                   <div class="text-[11px] text-slate-500">Physical, chemical, or inflammatory stimulus</div>
@@ -1373,7 +1449,7 @@
                 ${nodeBox('pla2', 'Phospholipase A₂ (PLA₂)', 'Releases Arachidonic Acid')}
 
                 <div class="flex justify-center"><i data-lucide="arrow-down" class="w-4 h-4 text-slate-400"></i></div>
-                <div class="p-3 rounded-xl border-2 text-center ${isBlocked('pla2') ? 'bg-slate-100 border-slate-200 opacity-60' : 'bg-indigo-50 border-indigo-200'}">
+                <div class="p-3 rounded-xl border-2 text-center ${isBlocked('pla2') ? 'bg-[#F6E6E9] border-[#E5CFD4] opacity-60' : 'bg-indigo-50 border-indigo-200'}">
                   <div class="text-xs font-bold text-indigo-900">Arachidonic Acid (20:4)</div>
                   <div class="text-[11px] text-indigo-700">Central branching substrate</div>
                 </div>
@@ -1381,28 +1457,28 @@
                 <!-- Branches -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
                   <!-- 5-LOX Branch -->
-                  <div class="space-y-2 p-3 rounded-xl border ${sc.shunted ? 'node-shunted' : 'bg-white border-slate-200'}">
+                  <div class="space-y-2 p-3 rounded-xl border ${sc.shunted ? 'node-shunted' : 'bg-white border-[#E5CFD4]'}">
                     <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 text-center">Lipoxygenase Branch</div>
                     ${nodeBox('lox', '5-Lipoxygenase (5-LOX)', sc.shunted ? '⚡ SHUNTED (↑↑ Activity!)' : 'Converts AA → 5-HPETE')}
-                    <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-center">
+                    <div class="p-2.5 rounded-lg bg-[#FCF6F7] border border-[#E5CFD4] text-xs text-center">
                       <div class="font-bold text-slate-800">Leukotrienes</div>
                       <div class="text-[11px] text-slate-600 mt-0.5"><strong>LTB₄:</strong> Neutrophil chemotaxis<br><strong>LTC₄, D₄, E₄:</strong> Bronchospasm, ↑ permeability</div>
                     </div>
                   </div>
 
                   <!-- COX Branch -->
-                  <div class="space-y-2 p-3 rounded-xl border bg-white border-slate-200">
+                  <div class="space-y-2 p-3 rounded-xl border bg-white border-[#E5CFD4]">
                     <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 text-center">Cyclooxygenase Branch</div>
                     <div class="grid grid-cols-2 gap-2">
                       ${nodeBox('cox1', 'COX-1', isBlocked('cox1_platelet') ? 'Platelet Locked' : 'Constitutive')}
                       ${nodeBox('cox2', 'COX-2', isBlocked('cox_cns') ? 'CNS Inhibited' : 'Inducible')}
                     </div>
-                    <div class="p-2 rounded-lg bg-slate-50 border border-slate-200 text-[11px] text-center font-medium text-slate-700">
+                    <div class="p-2 rounded-lg bg-[#FCF6F7] border border-[#E5CFD4] text-[11px] text-center font-medium text-slate-700">
                       PGG₂ → PGH₂ (via Peroxidase)
                     </div>
                     <div class="grid grid-cols-2 gap-1.5 text-[11px]">
-                      <div class="p-2 rounded-lg bg-teal-50 border border-teal-200 text-center">
-                        <strong class="text-teal-900">PGI₂</strong><br><span class="text-teal-700">Vasodilation, ↓ Clot</span>
+                      <div class="p-2 rounded-lg bg-[#FCF1F3] border border-[#E8C2CC] text-center">
+                        <strong class="text-[#3E001D]">PGI₂</strong><br><span class="text-[#8C1D40]">Vasodilation, ↓ Clot</span>
                       </div>
                       <div class="p-2 rounded-lg bg-rose-50 border border-rose-200 text-center">
                         <strong class="text-rose-900">TXA₂</strong><br><span class="text-rose-700">Vasoconstrict, ↑ Clot</span>
@@ -1417,8 +1493,8 @@
 
               <!-- Live Physiological Readout -->
               <div class="lg:col-span-5 space-y-3">
-                <div class="p-4 rounded-xl bg-slate-900 text-white">
-                  <div class="text-xs text-teal-300 font-semibold uppercase tracking-wider">${sc.name}</div>
+                <div class="p-4 rounded-xl bg-[#3E001D] text-white">
+                  <div class="text-xs text-[#FFD9E2] font-semibold uppercase tracking-wider">${sc.name}</div>
                   <p class="text-xs sm:text-sm text-slate-200 mt-1.5 leading-relaxed">${sc.summary}</p>
                 </div>
                 ${sc.cvAlert ? `
@@ -1440,16 +1516,16 @@
 
 
           <!-- Interactive COX Active-Site & Molecular Channel (Golan + First Aid) -->
-          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+          <div class="bg-white rounded-2xl border border-[#E5CFD4] p-5 shadow-xs">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
               <div>
-                <span class="text-[11px] font-bold uppercase tracking-wider text-teal-700">Golan &amp; First Aid Molecular View</span>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-[#8C1D40]">Golan &amp; First Aid Molecular View</span>
                 <h3 class="text-base sm:text-lg font-bold text-slate-900">Inside the COX Enzyme Channel: Why Drugs Act Differently</h3>
               </div>
               <div class="flex flex-wrap gap-1.5" id="cox-site-controls">
                 ${Object.entries(COX_SITE_TARGETS).map(([id, item]) => `
                   <button type="button" data-coxsite="${id}"
-                    class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-all ${state.coxSiteDrug === id ? 'bg-slate-900 text-white border-slate-900' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'}">
+                    class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-all ${state.coxSiteDrug === id ? 'bg-[#3E001D] text-white border-[#3E001D]' : 'bg-[#FCF6F7] text-slate-700 border-[#E5CFD4] hover:bg-[#F6E6E9]'}">
                     ${id === 'aspirin' ? 'Aspirin' : id === 'ibuprofen' ? 'Ibuprofen' : id === 'celecoxib' ? 'Celecoxib' : 'Paracetamol'}
                   </button>
                 `).join('')}
@@ -1461,7 +1537,7 @@
               const hl = cItem.highlight;
               return `
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
-                  <div class="lg:col-span-6 bg-slate-50 rounded-xl border border-slate-200 p-3">
+                  <div class="lg:col-span-6 bg-[#FCF6F7] rounded-xl border border-[#E5CFD4] p-3">
                     <svg viewBox="0 0 460 220" class="w-full h-auto" role="img" aria-label="COX enzyme active site hydrophobic channel diagram">
                       <!-- Membrane -->
                       <rect x="10" y="175" width="440" height="32" rx="6" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.5"/>
@@ -1503,7 +1579,7 @@
                       <h4 class="text-sm sm:text-base font-bold text-slate-900">${cItem.name}</h4>
                       <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${cItem.badgeCls}">${cItem.badge}</span>
                     </div>
-                    <div class="text-xs font-semibold text-teal-800 bg-teal-50 border border-teal-200 px-3 py-1.5 rounded-lg">
+                    <div class="text-xs font-semibold text-[#6D1430] bg-[#FCF1F3] border border-[#E8C2CC] px-3 py-1.5 rounded-lg">
                       Binding Target: ${cItem.target}
                     </div>
                     <p class="text-xs text-slate-700 leading-relaxed"><strong>Golan Mechanism:</strong> ${cItem.golan}</p>
@@ -1516,7 +1592,7 @@
 
 
           <!-- First Aid 2026 USMLE Step 1 Rapid-Review: Eicosanoid Drugs & Mnemonics -->
-          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-3">
+          <div class="bg-white rounded-2xl border border-[#E5CFD4] p-5 shadow-xs space-y-3">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
                 <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-700">USMLE Step 1 Priority • First Aid 2026</span>
@@ -1527,7 +1603,7 @@
             <div class="overflow-x-auto">
               <table class="w-full text-xs text-left">
                 <thead>
-                  <tr class="border-b border-slate-200 bg-slate-50 text-slate-600">
+                  <tr class="border-b border-[#E5CFD4] bg-[#FCF6F7] text-slate-600">
                     <th class="p-2.5 font-semibold">Mediator</th>
                     <th class="p-2.5 font-semibold">Primary Action</th>
                     <th class="p-2.5 font-semibold">Clinical Drug / Blocker</th>
@@ -1536,8 +1612,8 @@
                 </thead>
                 <tbody class="divide-y divide-slate-100">
                   ${EICOSANOID_ANALOGS.map(row => `
-                    <tr class="hover:bg-slate-50/70">
-                      <td class="p-2.5 font-bold text-teal-800 whitespace-nowrap">${row.mediator}</td>
+                    <tr class="hover:bg-[#FCF6F7]/70">
+                      <td class="p-2.5 font-bold text-[#6D1430] whitespace-nowrap">${row.mediator}</td>
                       <td class="p-2.5 text-slate-700">${row.action}</td>
                       <td class="p-2.5 font-medium text-slate-900">${row.drug}</td>
                       <td class="p-2.5 text-indigo-800 font-semibold">${row.mnemonic}</td>
@@ -1550,12 +1626,12 @@
 
           <!-- Prostanoid Receptors & Deep Knowledge -->
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+            <div class="bg-white rounded-2xl border border-[#E5CFD4] p-5 shadow-xs">
               <h3 class="text-base font-bold text-slate-900 mb-3">Prostanoid Receptors at a Glance</h3>
               <div class="overflow-x-auto">
                 <table class="w-full text-xs text-left">
                   <thead>
-                    <tr class="border-b border-slate-200 text-slate-500">
+                    <tr class="border-b border-[#E5CFD4] text-slate-500">
                       <th class="py-2 pr-3 font-semibold">Receptor</th>
                       <th class="py-2 pr-3 font-semibold">Ligand</th>
                       <th class="py-2 font-semibold">Key Physiological Action</th>
@@ -1564,7 +1640,7 @@
                   <tbody class="divide-y divide-slate-100">
                     ${PROSTANOID_RECEPTORS.map(r => `
                       <tr>
-                        <td class="py-2 pr-3 font-bold text-teal-800 whitespace-nowrap">${r.rec}</td>
+                        <td class="py-2 pr-3 font-bold text-[#6D1430] whitespace-nowrap">${r.rec}</td>
                         <td class="py-2 pr-3 font-semibold text-slate-700 whitespace-nowrap">${r.ligand}</td>
                         <td class="py-2 text-slate-600">${r.effect}</td>
                       </tr>
@@ -1574,24 +1650,24 @@
               </div>
             </div>
 
-            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4">
+            <div class="bg-white rounded-2xl border border-[#E5CFD4] p-5 shadow-xs space-y-4">
               <h3 class="text-base font-bold text-slate-900">Steroids vs. NSAIDs (Blueprint p. 885)</h3>
               <div class="space-y-2.5 text-xs">
                 <div class="p-3 rounded-xl bg-purple-50 border border-purple-200">
                   <div class="font-bold text-purple-900">Glucocorticoids (Prednisolone, Dexamethasone)</div>
                   <p class="text-purple-800 mt-1">Induce <strong>Lipocortin-1</strong> → inhibit PLA₂ → block BOTH prostaglandins AND leukotrienes. Broad anti-inflammatory & immunosuppressive, but risk HPA suppression, Cushingoid effects, and infection.</p>
                 </div>
-                <div class="p-3 rounded-xl bg-teal-50 border border-teal-200">
-                  <div class="font-bold text-teal-900">NSAIDs (Aspirin, Ibuprofen, Diclofenac)</div>
-                  <p class="text-teal-800 mt-1">Inhibit <strong>COX</strong> only → block prostaglandins & thromboxanes, while <strong>sparing (or shunting to) leukotrienes</strong>. No immunosuppression or HPA suppression.</p>
+                <div class="p-3 rounded-xl bg-[#FCF1F3] border border-[#E8C2CC]">
+                  <div class="font-bold text-[#3E001D]">NSAIDs (Aspirin, Ibuprofen, Diclofenac)</div>
+                  <p class="text-[#6D1430] mt-1">Inhibit <strong>COX</strong> only → block prostaglandins & thromboxanes, while <strong>sparing (or shunting to) leukotrienes</strong>. No immunosuppression or HPA suppression.</p>
                 </div>
                 ${state.depthMode === 'deep' ? `
-                  <div class="p-3 rounded-xl bg-slate-900 text-slate-100">
+                  <div class="p-3 rounded-xl bg-[#3E001D] text-slate-100">
                     <div class="font-bold text-amber-300">Deep Mechanism: Bifunctional COX &amp; Omega-3</div>
                     <p class="mt-1 text-slate-300">Katzung Ch. 18: Both COX-1 and COX-2 are ER membrane homodimers with two active sites—a <strong>cyclooxygenase site</strong> (AA → PGG₂) and a <strong>peroxidase site</strong> (PGG₂ → PGH₂). Dietary omega-3 EPA yields 3-series prostanoids (inactive TXA₃, active PGI₃).</p>
                   </div>
                 ` : `
-                  <div class="p-3 rounded-xl bg-slate-100 border border-slate-200 text-slate-600">
+                  <div class="p-3 rounded-xl bg-[#F6E6E9] border border-[#E5CFD4] text-slate-600">
                     <strong>Tip:</strong> Toggle <em>"Deep Mechanism"</em> in the top bar anytime to unlock Katzung/StatPearls molecular insights.
                   </div>
                 `}
@@ -1600,9 +1676,9 @@
           </div>
 
           <!-- Ask Why? Root-Cause Drill-Down (Module 1) -->
-          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-3">
+          <div class="bg-white rounded-2xl border border-[#E5CFD4] p-5 shadow-xs space-y-3">
             <div>
-              <span class="text-[11px] font-bold uppercase tracking-wider text-teal-700">Ask "Why?" Until the Root Cause</span>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-[#8C1D40]">Ask "Why?" Until the Root Cause</span>
               <h3 class="text-base font-bold text-slate-900">Step-by-Step Mechanistic Drill-Downs</h3>
             </div>
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
@@ -1623,7 +1699,7 @@
       return `
         <div class="space-y-6 fade-in">
           <!-- COX-1 vs COX-2 Comparison -->
-          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+          <div class="bg-white rounded-2xl border border-[#E5CFD4] p-5 shadow-xs">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
               <div>
                 <h2 class="text-lg font-bold text-slate-900">COX-1 vs. COX-2 Isoenzymes (Blueprint p. 901)</h2>
@@ -1647,12 +1723,12 @@
                 </ul>
               </div>
 
-              <div class="p-4 rounded-xl bg-teal-50 border border-teal-200">
+              <div class="p-4 rounded-xl bg-[#FCF1F3] border border-[#E8C2CC]">
                 <div class="flex items-center justify-between mb-2">
-                  <h3 class="font-bold text-teal-900">COX-2 (Inflammatory Enzyme)</h3>
-                  <span class="text-[11px] font-bold bg-teal-200 text-teal-900 px-2 py-0.5 rounded">Inducible</span>
+                  <h3 class="font-bold text-[#3E001D]">COX-2 (Inflammatory Enzyme)</h3>
+                  <span class="text-[11px] font-bold bg-[#F9C6D3] text-[#3E001D] px-2 py-0.5 rounded">Inducible</span>
                 </div>
-                <ul class="text-xs text-teal-900 space-y-1.5 list-disc pl-4">
+                <ul class="text-xs text-[#3E001D] space-y-1.5 list-disc pl-4">
                   <li><strong>Induced</strong> at sites of injury by cytokines (IL-1, TNF-α) &amp; growth factors.</li>
                   <li><strong>Constitutive exceptions:</strong> Vascular endothelium (PGI₂), kidney macula densa/medulla, CNS, female reproductive tract.</li>
                   <li><strong>Selective inhibition:</strong> Reduces pain/inflammation with fewer GI ulcers, but ↑ CV thrombotic risk.</li>
@@ -1664,7 +1740,7 @@
           </div>
 
           <!-- Chemical & COX Selectivity Classification -->
-          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+          <div class="bg-white rounded-2xl border border-[#E5CFD4] p-5 shadow-xs">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
               <div>
                 <h3 class="text-base sm:text-lg font-bold text-slate-900">Blueprint Classification of NSAIDs (pp. 882–884)</h3>
@@ -1679,7 +1755,7 @@
                   ['special', 'Paracetamol']
                 ].map(([id, label]) => `
                   <button type="button" data-filter="${id}"
-                    class="px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors ${state.classFilter === id ? 'bg-teal-600 text-white border-teal-600' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'}">
+                    class="px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors ${state.classFilter === id ? 'bg-[#8C1D40] text-white border-[#8C1D40]' : 'bg-[#FCF6F7] text-slate-700 border-[#E5CFD4] hover:bg-[#F6E6E9]'}">
                     ${label}
                   </button>
                 `).join('')}
@@ -1688,15 +1764,15 @@
 
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               ${filtered.map(c => `
-                <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/70 flex flex-col justify-between hover:border-teal-300 transition-colors">
+                <div class="p-4 rounded-xl border border-[#E5CFD4] bg-[#FCF6F7]/70 flex flex-col justify-between hover:border-[#D99DAE] transition-colors">
                   <div>
                     <div class="flex items-start justify-between gap-2 mb-2">
                       <h4 class="font-bold text-sm text-slate-900">${c.group}</h4>
-                      <span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-600 shrink-0">${c.examTag}</span>
+                      <span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-white border border-[#E5CFD4] text-slate-600 shrink-0">${c.examTag}</span>
                     </div>
-                    <div class="text-[11px] font-semibold text-teal-700 mb-2">${c.selectivityLabel}</div>
+                    <div class="text-[11px] font-semibold text-[#8C1D40] mb-2">${c.selectivityLabel}</div>
                     <div class="flex flex-wrap gap-1 mb-2.5">
-                      ${c.drugs.map(d => `<span class="text-[11px] px-2 py-0.5 rounded-full bg-white border border-slate-200 text-slate-800 font-medium">${d}</span>`).join('')}
+                      ${c.drugs.map(d => `<span class="text-[11px] px-2 py-0.5 rounded-full bg-white border border-[#E5CFD4] text-slate-800 font-medium">${d}</span>`).join('')}
                     </div>
                     <p class="text-xs text-slate-600 leading-relaxed">${c.highlights}</p>
                   </div>
@@ -1707,7 +1783,7 @@
 
           <!-- Pharmacokinetics & Memorization Aid -->
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+            <div class="bg-white rounded-2xl border border-[#E5CFD4] p-5 shadow-xs">
               <h3 class="text-base font-bold text-slate-900 mb-3">Pharmacokinetics of NSAIDs (Blueprint p. 884, Katzung 16e)</h3>
               <ul class="text-xs text-slate-700 space-y-2 list-disc pl-4">
                 <li><strong>Chemical Nature:</strong> Weak organic acids (pKa 3–5), <em>except</em> <strong>Nabumetone</strong> (non-acidic ketone prodrug).</li>
@@ -1732,14 +1808,14 @@
           </div>
 
           <!-- Golan & First Aid Visual: Salicylate Saturation & Renal pH Ion Trapping -->
-          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+          <div class="bg-white rounded-2xl border border-[#E5CFD4] p-5 shadow-xs">
             <div class="mb-4">
-              <span class="text-[11px] font-bold uppercase tracking-wider text-teal-700">Golan &amp; First Aid USMLE High-Yield</span>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-[#8C1D40]">Golan &amp; First Aid USMLE High-Yield</span>
               <h3 class="text-base sm:text-lg font-bold text-slate-900">Why Overdose Spikes &amp; How NaHCO₃ Rescues: Kinetics &amp; Ion Trapping</h3>
             </div>
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
               <!-- Michaelis-Menten Zero-Order SVG -->
-              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+              <div class="p-4 rounded-xl bg-[#FCF6F7] border border-[#E5CFD4] space-y-2">
                 <div class="font-bold text-xs sm:text-sm text-slate-900">1. Salicylate: First-Order → Zero-Order Saturation</div>
                 <svg viewBox="0 0 380 140" class="w-full h-auto" role="img" aria-label="First-order to zero-order salicylate kinetics graph">
                   <line x1="40" y1="115" x2="355" y2="115" stroke="#64748b" stroke-width="1.5"/>
@@ -1789,14 +1865,14 @@
           ${renderPrimer('m3')}
 
           <!-- 4 Major Pharmacological Actions -->
-          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+          <div class="bg-white rounded-2xl border border-[#E5CFD4] p-5 shadow-xs">
             <h2 class="text-lg font-bold text-slate-900 mb-1">4 Core Pharmacological Actions of NSAIDs (Blueprint pp. 886–889)</h2>
             <p class="text-xs text-slate-500 mb-4">Every therapeutic effect traces back to lowering PGE₂ and TXA₂.</p>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div class="p-4 rounded-xl border border-slate-200 bg-slate-50">
+              <div class="p-4 rounded-xl border border-[#E5CFD4] bg-[#FCF6F7]">
                 <div class="flex items-center gap-2 mb-2">
-                  <span class="w-6 h-6 rounded-lg bg-teal-600 text-white text-xs font-bold flex items-center justify-center">1</span>
+                  <span class="w-6 h-6 rounded-lg bg-[#8C1D40] text-white text-xs font-bold flex items-center justify-center">1</span>
                   <h3 class="font-bold text-sm text-slate-900">Analgesic Effect (Peripheral &amp; Central)</h3>
                 </div>
                 <p class="text-xs text-slate-700 leading-relaxed">
@@ -1804,9 +1880,9 @@
                 </p>
               </div>
 
-              <div class="p-4 rounded-xl border border-slate-200 bg-slate-50">
+              <div class="p-4 rounded-xl border border-[#E5CFD4] bg-[#FCF6F7]">
                 <div class="flex items-center gap-2 mb-2">
-                  <span class="w-6 h-6 rounded-lg bg-teal-600 text-white text-xs font-bold flex items-center justify-center">2</span>
+                  <span class="w-6 h-6 rounded-lg bg-[#8C1D40] text-white text-xs font-bold flex items-center justify-center">2</span>
                   <h3 class="font-bold text-sm text-slate-900">Anti-Inflammatory Effect</h3>
                 </div>
                 <p class="text-xs text-slate-700 leading-relaxed">
@@ -1814,9 +1890,9 @@
                 </p>
               </div>
 
-              <div class="p-4 rounded-xl border border-slate-200 bg-slate-50">
+              <div class="p-4 rounded-xl border border-[#E5CFD4] bg-[#FCF6F7]">
                 <div class="flex items-center gap-2 mb-2">
-                  <span class="w-6 h-6 rounded-lg bg-teal-600 text-white text-xs font-bold flex items-center justify-center">3</span>
+                  <span class="w-6 h-6 rounded-lg bg-[#8C1D40] text-white text-xs font-bold flex items-center justify-center">3</span>
                   <h3 class="font-bold text-sm text-slate-900">Antipyretic Effect (Fever Reduction)</h3>
                 </div>
                 <p class="text-xs text-slate-700 leading-relaxed">
@@ -1825,9 +1901,9 @@
                 </p>
               </div>
 
-              <div class="p-4 rounded-xl border border-slate-200 bg-slate-50">
+              <div class="p-4 rounded-xl border border-[#E5CFD4] bg-[#FCF6F7]">
                 <div class="flex items-center gap-2 mb-2">
-                  <span class="w-6 h-6 rounded-lg bg-teal-600 text-white text-xs font-bold flex items-center justify-center">4</span>
+                  <span class="w-6 h-6 rounded-lg bg-[#8C1D40] text-white text-xs font-bold flex items-center justify-center">4</span>
                   <h3 class="font-bold text-sm text-slate-900">Antiplatelet Effect (Aspirin Prototype)</h3>
                 </div>
                 <p class="text-xs text-slate-700 leading-relaxed">
@@ -1838,7 +1914,7 @@
           </div>
 
           <!-- Aspirin Dose-Response & Irreversible Acetylation -->
-          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+          <div class="bg-white rounded-2xl border border-[#E5CFD4] p-5 shadow-xs">
             <h3 class="text-base sm:text-lg font-bold text-slate-900 mb-3">Aspirin Mastery: Irreversible Ser530 Acetylation &amp; Dose Ladder</h3>
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-4">
               <div class="p-4 rounded-xl bg-blue-50 border border-blue-200">
@@ -1846,8 +1922,8 @@
                 <div class="text-sm font-bold text-slate-900 mt-1">Antiplatelet / Cardioprotective</div>
                 <p class="text-xs text-slate-700 mt-1">Selectively acetylates platelet COX-1 in portal blood before first-pass deacetylation. Prevents MI, Unstable Angina, Ischemic Stroke, TIA, DVT.</p>
               </div>
-              <div class="p-4 rounded-xl bg-teal-50 border border-teal-200">
-                <div class="text-xs font-bold text-teal-900 uppercase">Intermediate (300–900 mg q4–6h)</div>
+              <div class="p-4 rounded-xl bg-[#FCF1F3] border border-[#E8C2CC]">
+                <div class="text-xs font-bold text-[#3E001D] uppercase">Intermediate (300–900 mg q4–6h)</div>
                 <div class="text-sm font-bold text-slate-900 mt-1">Analgesic &amp; Antipyretic</div>
                 <p class="text-xs text-slate-700 mt-1">Blocks systemic &amp; hypothalamic COX-1/COX-2. Relieves mild-to-moderate somatic pain and fever.</p>
               </div>
@@ -1859,8 +1935,8 @@
             </div>
 
             ${state.depthMode === 'deep' ? `
-              <div class="p-4 rounded-xl bg-slate-900 text-slate-100 text-xs space-y-2">
-                <div class="font-bold text-teal-300">Deep Mechanism: Why Aspirin Is Unique (Lippincott Fig. 13.7 &amp; PMC4309031)</div>
+              <div class="p-4 rounded-xl bg-[#3E001D] text-slate-100 text-xs space-y-2">
+                <div class="font-bold text-[#FFD9E2]">Deep Mechanism: Why Aspirin Is Unique (Lippincott Fig. 13.7 &amp; PMC4309031)</div>
                 <p class="text-slate-300">Aspirin donates its acetyl group to covalently modify <strong>Serine-530 (Ser530)</strong> inside the COX active site, sterically blocking arachidonic acid entry. Because mature platelets lack a nucleus and mRNA-translation machinery for new COX-1, inhibition lasts <strong>7–10 days</strong> (the platelet lifespan)—which is why Aspirin must be stopped <strong>1 week before elective surgery (SU-14Ju)</strong>. Interestingly, acetylated COX-2 is not completely dead—it switches to producing 15(R)-HETE (precursor to anti-inflammatory aspirin-triggered lipoxins).</p>
               </div>
             ` : ''}
@@ -1869,12 +1945,12 @@
 
           <!-- First Aid High-Yield: Salicylate Acid-Base Timeline & Paracetamol POX/NAPQI + SVGs -->
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-3">
+            <div class="bg-white rounded-2xl border border-[#E5CFD4] p-5 shadow-xs space-y-3">
               <div class="flex items-center justify-between gap-2">
                 <h3 class="text-base font-bold text-slate-900">Salicylate Toxicity: Mixed Acid-Base Diagram (First Aid)</h3>
                 <span class="text-[11px] font-bold bg-rose-100 text-rose-800 px-2.5 py-0.5 rounded-full">Step 1 Classic</span>
               </div>
-              <svg viewBox="0 0 420 135" class="w-full h-auto bg-slate-50 rounded-xl border border-slate-200 p-2" role="img" aria-label="Salicylate mixed respiratory alkalosis and metabolic acidosis diagram">
+              <svg viewBox="0 0 420 135" class="w-full h-auto bg-[#FCF6F7] rounded-xl border border-[#E5CFD4] p-2" role="img" aria-label="Salicylate mixed respiratory alkalosis and metabolic acidosis diagram">
                 <rect x="10" y="10" width="185" height="52" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
                 <text x="102" y="29" text-anchor="middle" font-size="10" font-weight="800" fill="#0369a1">1. Brainstem Medulla</text>
                 <text x="102" y="44" text-anchor="middle" font-size="9" fill="#0c4a6e">Hyperventilation → ↓ PaCO₂</text>
@@ -1895,12 +1971,12 @@
               ${renderWhyCard('tinnitus')}
             </div>
 
-            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-3">
+            <div class="bg-white rounded-2xl border border-[#E5CFD4] p-5 shadow-xs space-y-3">
               <div class="flex items-center justify-between gap-2">
                 <h3 class="text-base font-bold text-slate-900">Paracetamol: CNS POX Site &amp; Liver NAPQI/NAC</h3>
-                <span class="text-[11px] font-bold bg-teal-100 text-teal-800 px-2.5 py-0.5 rounded-full">First Aid + Golan</span>
+                <span class="text-[11px] font-bold bg-[#FFD9E2] text-[#6D1430] px-2.5 py-0.5 rounded-full">First Aid + Golan</span>
               </div>
-              <svg viewBox="0 0 420 135" class="w-full h-auto bg-slate-50 rounded-xl border border-slate-200 p-2" role="img" aria-label="Paracetamol hepatic metabolism NAPQI and NAC rescue">
+              <svg viewBox="0 0 420 135" class="w-full h-auto bg-[#FCF6F7] rounded-xl border border-[#E5CFD4] p-2" role="img" aria-label="Paracetamol hepatic metabolism NAPQI and NAC rescue">
                 <rect x="10" y="42" width="95" height="46" rx="8" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.5"/>
                 <text x="57" y="62" text-anchor="middle" font-size="10" font-weight="800" fill="#0f766e">Paracetamol</text>
                 <text x="57" y="76" text-anchor="middle" font-size="8.5" fill="#115e59">(Hepatocyte)</text>
@@ -1927,7 +2003,7 @@
           </div>
 
           <!-- Step 1 & Golan Ask Why? Steppers (Labs + Spinal Analgesia) -->
-          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-3">
+          <div class="bg-white rounded-2xl border border-[#E5CFD4] p-5 shadow-xs space-y-3">
             <div class="text-xs font-bold uppercase tracking-wider text-indigo-700">Step 1 Lab &amp; Golan CNS Mechanism Drill-Downs</div>
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
               ${renderWhyCard('bleeding_time')}
@@ -1936,12 +2012,12 @@
           </div>
 
           <!-- Opioids vs NSAIDs (Blueprint p. 743) -->
-          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+          <div class="bg-white rounded-2xl border border-[#E5CFD4] p-5 shadow-xs">
             <h3 class="text-base font-bold text-slate-900 mb-3">Opioids vs. NSAIDs (Blueprint p. 743)</h3>
             <div class="overflow-x-auto">
               <table class="w-full text-xs text-left">
                 <thead>
-                  <tr class="border-b border-slate-200 bg-slate-50 text-slate-600">
+                  <tr class="border-b border-[#E5CFD4] bg-[#FCF6F7] text-slate-600">
                     <th class="p-2.5 font-semibold">Trait</th>
                     <th class="p-2.5 font-semibold">Opioids (Morphine, Pethidine)</th>
                     <th class="p-2.5 font-semibold">NSAIDs (Diclofenac, Aspirin, Ibuprofen)</th>
@@ -1970,23 +2046,23 @@
         <div class="space-y-6 fade-in">
           ${renderPrimer('m4')}
 
-          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+          <div class="bg-white rounded-2xl border border-[#E5CFD4] p-5 shadow-xs">
             <h2 class="text-lg font-bold text-slate-900 mb-1">Organ-System Toxicities &amp; Contraindications (Blueprint pp. 892–895)</h2>
             <p class="text-xs text-slate-500 mb-4">Select an organ system to master the exact mechanism, high-risk drugs, and clinical rules.</p>
 
             <div class="flex flex-wrap gap-2 mb-5" id="organ-tabs">
               ${Object.entries(TOXICITY_TABS).map(([id, t]) => `
                 <button type="button" data-organ="${id}"
-                  class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border transition-all ${state.selectedOrgan === id ? 'bg-slate-900 text-white border-slate-900 shadow-xs' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'}">
+                  class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border transition-all ${state.selectedOrgan === id ? 'bg-[#3E001D] text-white border-[#3E001D] shadow-xs' : 'bg-[#FCF6F7] text-slate-700 border-[#E5CFD4] hover:bg-[#F6E6E9]'}">
                   <i data-lucide="${t.icon}" class="w-3.5 h-3.5"></i>
                   <span>${t.title.split('—')[0].split(':')[0]}</span>
                 </button>
               `).join('')}
             </div>
 
-            <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
+            <div class="p-5 rounded-2xl bg-[#FCF6F7] border border-[#E5CFD4] space-y-4">
               <div class="flex items-center gap-2.5">
-                <div class="w-9 h-9 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-800">
+                <div class="w-9 h-9 rounded-xl bg-white border border-[#E5CFD4] flex items-center justify-center text-slate-800">
                   <i data-lucide="${tab.icon}" class="w-5 h-5"></i>
                 </div>
                 <h3 class="text-base sm:text-lg font-bold text-slate-900">${tab.title}</h3>
@@ -2001,7 +2077,7 @@
                       rose: 'bg-rose-50 border-rose-200 text-rose-950',
                       amber: 'bg-amber-50 border-amber-200 text-amber-950',
                       orange: 'bg-orange-50 border-orange-200 text-orange-950',
-                      teal: 'bg-teal-50 border-teal-200 text-teal-950'
+                      teal: 'bg-[#FCF1F3] border-[#E8C2CC] text-teal-950'
                     };
                     return `
                       <div class="p-3 rounded-xl border ${clsMap[ch.color]}">
@@ -2031,19 +2107,19 @@
                     </div>
 
                     <div class="flex flex-wrap gap-2" id="tw-toggles">
-                      <button type="button" data-tw="diuretic" class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all ${tw.diuretic ? 'bg-amber-600 text-white border-amber-600' : 'bg-slate-50 text-slate-700 border-slate-200'}">
+                      <button type="button" data-tw="diuretic" class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all ${tw.diuretic ? 'bg-amber-600 text-white border-amber-600' : 'bg-[#FCF6F7] text-slate-700 border-[#E5CFD4]'}">
                         1. Diuretic (↓ Volume / ↑ NE) ${tw.diuretic ? '✓' : ''}
                       </button>
-                      <button type="button" data-tw="acei" class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all ${tw.acei ? 'bg-blue-600 text-white border-blue-600' : 'bg-slate-50 text-slate-700 border-slate-200'}">
+                      <button type="button" data-tw="acei" class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all ${tw.acei ? 'bg-blue-600 text-white border-blue-600' : 'bg-[#FCF6F7] text-slate-700 border-[#E5CFD4]'}">
                         2. ACEi / ARB (Dilates Efferent) ${tw.acei ? '✓' : ''}
                       </button>
-                      <button type="button" data-tw="nsaid" class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all ${tw.nsaid ? 'bg-rose-600 text-white border-rose-600' : 'bg-slate-50 text-slate-700 border-slate-200'}">
+                      <button type="button" data-tw="nsaid" class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all ${tw.nsaid ? 'bg-rose-600 text-white border-rose-600' : 'bg-[#FCF6F7] text-slate-700 border-[#E5CFD4]'}">
                         3. NSAID (Blocks Afferent PGE₂) ${tw.nsaid ? '✓' : ''}
                       </button>
                     </div>
 
                     <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
-                      <div class="md:col-span-6 bg-slate-50 rounded-xl border border-slate-200 p-3">
+                      <div class="md:col-span-6 bg-[#FCF6F7] rounded-xl border border-[#E5CFD4] p-3">
                         <svg viewBox="0 0 380 130" class="w-full h-auto" role="img" aria-label="Glomerular afferent and efferent arteriole Triple Whammy diagram">
                           <!-- Afferent -->
                           <line x1="20" y1="65" x2="145" y2="65" stroke="${tw.nsaid ? '#e11d48' : '#0d9488'}" stroke-width="${affWidth}" stroke-linecap="round"/>
@@ -2060,9 +2136,9 @@
                         </svg>
                       </div>
                       <div class="md:col-span-6 text-xs space-y-2">
-                        <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200"><strong>1. ↓ Inflow:</strong> ${tw.diuretic ? 'Diuretic lowers EABV; sympathetic NE constricts afferent arteriole.' : 'Toggle Diuretic to see hypovolemic stress.'}</div>
-                        <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200"><strong>2. ↑ Outflow Leak:</strong> ${tw.acei ? 'ACEi/ARB blocks Ang II → efferent arteriole dilates, dropping glomerular filtration pressure.' : 'Toggle ACEi/ARB to dilate efferent outflow.'}</div>
-                        <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200"><strong>3. Compensatory Brake Lost:</strong> ${tw.nsaid ? 'NSAID blocks PGE₂/PGI₂ → afferent arteriole clamps shut → GFR collapses!' : 'Toggle NSAID to remove afferent PG rescue.'}</div>
+                        <div class="p-2.5 rounded-lg bg-[#FCF6F7] border border-[#E5CFD4]"><strong>1. ↓ Inflow:</strong> ${tw.diuretic ? 'Diuretic lowers EABV; sympathetic NE constricts afferent arteriole.' : 'Toggle Diuretic to see hypovolemic stress.'}</div>
+                        <div class="p-2.5 rounded-lg bg-[#FCF6F7] border border-[#E5CFD4]"><strong>2. ↑ Outflow Leak:</strong> ${tw.acei ? 'ACEi/ARB blocks Ang II → efferent arteriole dilates, dropping glomerular filtration pressure.' : 'Toggle ACEi/ARB to dilate efferent outflow.'}</div>
+                        <div class="p-2.5 rounded-lg bg-[#FCF6F7] border border-[#E5CFD4]"><strong>3. Compensatory Brake Lost:</strong> ${tw.nsaid ? 'NSAID blocks PGE₂/PGI₂ → afferent arteriole clamps shut → GFR collapses!' : 'Toggle NSAID to remove afferent PG rescue.'}</div>
                       </div>
                     </div>
                   </div>
@@ -2172,15 +2248,15 @@
 
               <ul class="space-y-2.5 text-xs sm:text-sm text-slate-700">
                 ${tab.corePoints.map(pt => `
-                  <li class="flex items-start gap-2.5 bg-white p-3 rounded-xl border border-slate-200">
-                    <span class="w-1.5 h-1.5 rounded-full bg-teal-600 mt-1.5 shrink-0"></span>
+                  <li class="flex items-start gap-2.5 bg-white p-3 rounded-xl border border-[#E5CFD4]">
+                    <span class="w-1.5 h-1.5 rounded-full bg-[#8C1D40] mt-1.5 shrink-0"></span>
                     <span class="leading-relaxed">${pt}</span>
                   </li>
                 `).join('')}
               </ul>
 
               ${state.depthMode === 'deep' ? `
-                <div class="p-4 rounded-xl bg-slate-900 text-slate-100 text-xs">
+                <div class="p-4 rounded-xl bg-[#3E001D] text-slate-100 text-xs">
                   <span class="font-bold text-amber-300 uppercase tracking-wider">Deep Mechanism Insight:</span>
                   <p class="mt-1 text-slate-200 leading-relaxed">${tab.deepPoint}</p>
                 </div>
@@ -2189,7 +2265,7 @@
           </div>
 
           <!-- 11 Contraindications Interactive Checklist (Blueprint p. 895) -->
-          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-3">
+          <div class="bg-white rounded-2xl border border-[#E5CFD4] p-5 shadow-xs space-y-3">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <h3 class="text-base font-bold text-slate-900">11 Exam Contraindications of Aspirin / NSAIDs (DU-07J, RU-21M, CU-01M)</h3>
               <span class="text-xs text-slate-500">Click any item to see <strong>Why</strong> it is contraindicated</span>
@@ -2202,7 +2278,7 @@
                 </button>
               `).join('')}
             </div>
-            <div class="p-3.5 rounded-xl bg-slate-900 text-slate-100 text-xs leading-relaxed">
+            <div class="p-3.5 rounded-xl bg-[#3E001D] text-slate-100 text-xs leading-relaxed">
               <span class="font-bold text-amber-300">Why? (${CONTRAINDICATIONS_DETAIL[state.selectedCI].title}):</span>
               <span class="ml-1 text-slate-200">${CONTRAINDICATIONS_DETAIL[state.selectedCI].why}</span>
             </div>
@@ -2221,7 +2297,7 @@
 
       return `
         <div class="space-y-6 fade-in">
-          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+          <div class="bg-white rounded-2xl border border-[#E5CFD4] p-5 shadow-xs">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
               <div>
                 <h2 class="text-lg font-bold text-slate-900">Clinical Decision Lab</h2>
@@ -2233,7 +2309,7 @@
                   const isCorrect = ans && item.options.find(o => o.id === ans)?.correct;
                   return `
                     <button type="button" data-case="${idx}"
-                      class="w-8 h-8 rounded-lg text-xs font-bold border transition-all ${state.caseIndex === idx ? 'bg-slate-900 text-white border-slate-900' : isCorrect ? 'bg-emerald-100 text-emerald-800 border-emerald-300' : ans ? 'bg-rose-100 text-rose-800 border-rose-300' : 'bg-slate-50 text-slate-700 border-slate-200'}">
+                      class="w-8 h-8 rounded-lg text-xs font-bold border transition-all ${state.caseIndex === idx ? 'bg-[#3E001D] text-white border-[#3E001D]' : isCorrect ? 'bg-emerald-100 text-emerald-800 border-emerald-300' : ans ? 'bg-rose-100 text-rose-800 border-rose-300' : 'bg-[#FCF6F7] text-slate-700 border-[#E5CFD4]'}">
                       ${idx + 1}
                     </button>
                   `;
@@ -2241,9 +2317,9 @@
               </div>
             </div>
 
-            <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
+            <div class="p-4 sm:p-5 rounded-2xl bg-[#FCF6F7] border border-[#E5CFD4] space-y-4">
               <div>
-                <span class="text-[11px] font-bold uppercase tracking-wider text-teal-700">${c.title}</span>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-[#8C1D40]">${c.title}</span>
                 <p class="text-sm text-slate-800 mt-1 leading-relaxed">${c.vignette}</p>
                 <p class="text-sm font-bold text-slate-900 mt-3">${c.question}</p>
               </div>
@@ -2251,11 +2327,11 @@
               <div class="space-y-2" id="case-options">
                 ${c.options.map(opt => {
                   const isSelected = chosen === opt.id;
-                  let cls = 'bg-white border-slate-200 hover:border-teal-400 text-slate-800';
+                  let cls = 'bg-white border-[#E5CFD4] hover:border-[#8C1D40] text-slate-800';
                   if (chosen) {
                     if (opt.correct) cls = 'bg-emerald-50 border-emerald-400 text-emerald-950 font-semibold';
                     else if (isSelected) cls = 'bg-rose-50 border-rose-400 text-rose-950';
-                    else cls = 'bg-white border-slate-200 opacity-60';
+                    else cls = 'bg-white border-[#E5CFD4] opacity-60';
                   }
                   return `
                     <button type="button" data-opt="${opt.id}"
@@ -2274,20 +2350,20 @@
               ` : ''}
 
               <div class="flex justify-between pt-2">
-                <button type="button" id="case-prev" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 bg-white hover:bg-slate-100 disabled:opacity-40" ${state.caseIndex === 0 ? 'disabled' : ''}>Previous Case</button>
-                <button type="button" id="case-next" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal-600 text-white hover:bg-teal-700 disabled:opacity-40" ${state.caseIndex === CLINICAL_CASES.length - 1 ? 'disabled' : ''}>Next Case</button>
+                <button type="button" id="case-prev" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 bg-white hover:bg-[#F6E6E9] disabled:opacity-40" ${state.caseIndex === 0 ? 'disabled' : ''}>Previous Case</button>
+                <button type="button" id="case-next" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#8C1D40] text-white hover:bg-[#721533] disabled:opacity-40" ${state.caseIndex === CLINICAL_CASES.length - 1 ? 'disabled' : ''}>Next Case</button>
               </div>
             </div>
           </div>
 
           <!-- Interactive Safe Drug Picker (Contraindication Matrix) -->
-          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4">
+          <div class="bg-white rounded-2xl border border-[#E5CFD4] p-5 shadow-xs space-y-4">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
-                <span class="text-[11px] font-bold uppercase tracking-wider text-teal-700">Interactive Clinical Simulator</span>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-[#8C1D40]">Interactive Clinical Simulator</span>
                 <h3 class="text-base font-bold text-slate-900">Safe Analgesic / NSAID Picker (Toggle Comorbidities)</h3>
               </div>
-              <button type="button" id="btn-clear-flags" class="text-xs font-semibold text-slate-600 hover:text-slate-900 px-2.5 py-1 rounded-lg border border-slate-200 self-start">Clear Flags</button>
+              <button type="button" id="btn-clear-flags" class="text-xs font-semibold text-slate-600 hover:text-slate-900 px-2.5 py-1 rounded-lg border border-[#E5CFD4] self-start">Clear Flags</button>
             </div>
 
             <div class="flex flex-wrap gap-2" id="patient-flag-toggles">
@@ -2295,7 +2371,7 @@
                 const active = state.patientFlags.has(f.id);
                 return `
                   <button type="button" data-pflag="${f.id}"
-                    class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all ${active ? 'bg-rose-600 text-white border-rose-600 shadow-xs' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'}">
+                    class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all ${active ? 'bg-rose-600 text-white border-rose-600 shadow-xs' : 'bg-[#FCF6F7] text-slate-700 border-[#E5CFD4] hover:bg-[#F6E6E9]'}">
                     ${active ? '✓ ' : '+ '}${f.label}
                   </button>
                 `;
@@ -2329,10 +2405,10 @@
           </div>
 
           <!-- High-Yield Indications Quick Table -->
-          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+          <div class="bg-white rounded-2xl border border-[#E5CFD4] p-5 shadow-xs">
             <h3 class="text-base font-bold text-slate-900 mb-3">Special Clinical Indications (Blueprint p. 890)</h3>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-              <div class="p-3 rounded-xl bg-teal-50 border border-teal-200"><strong>Primary Dysmenorrhea:</strong> Mefenamic acid (↓ uterine PGs)</div>
+              <div class="p-3 rounded-xl bg-[#FCF1F3] border border-[#E8C2CC]"><strong>Primary Dysmenorrhea:</strong> Mefenamic acid (↓ uterine PGs)</div>
               <div class="p-3 rounded-xl bg-blue-50 border border-blue-200"><strong>Patent Ductus Arteriosus:</strong> IV Indomethacin / Ibuprofen</div>
               <div class="p-3 rounded-xl bg-amber-50 border border-amber-200"><strong>Acute Gout:</strong> Indomethacin / Naproxen (avoid Aspirin!)</div>
               <div class="p-3 rounded-xl bg-purple-50 border border-purple-200"><strong>MI / Stroke Prevention:</strong> Low-dose Aspirin (75–150 mg/d)</div>
@@ -2374,9 +2450,9 @@
       return `
         <div class="space-y-5 fade-in">
           <!-- Anki Export & Weak-Spot Toolbar -->
-          <div class="bg-slate-900 text-white rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="bg-[#3E001D] text-white rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
             <div>
-              <div class="text-xs font-bold text-teal-300 uppercase tracking-wider">Active Recall &amp; Spaced Repetition</div>
+              <div class="text-xs font-bold text-[#FFD9E2] uppercase tracking-wider">Active Recall &amp; Spaced Repetition</div>
               <p class="text-xs text-slate-300 mt-0.5">Flag shaky items to build your Weak-Spot queue, or export directly to Anki CSV.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
@@ -2396,7 +2472,7 @@
               <button type="button" id="btn-export-weak" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 text-slate-950 hover:bg-amber-400 transition-colors">
                 Export Weak Spots CSV (${weakSBACount + state.shakyCards.size})
               </button>
-              <button type="button" id="btn-export-all" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal-600 text-white hover:bg-teal-500 transition-colors">
+              <button type="button" id="btn-export-all" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#8C1D40] text-white hover:bg-[#721533] transition-colors">
                 Export All to Anki CSV
               </button>
             </div>
@@ -2404,13 +2480,13 @@
 
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
             <!-- SBA Quiz -->
-            <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4">
+            <div class="lg:col-span-7 bg-white rounded-2xl border border-[#E5CFD4] p-5 shadow-xs space-y-4">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h2 class="text-lg font-bold text-slate-900">USMLE Step 1 &amp; Prof SBA (${sbaList.length ? state.quizIndex + 1 : 0}/${sbaList.length})</h2>
                   <p class="text-xs text-slate-500">Overall Score: <strong>${score}/${totalAnswered}</strong> answered</p>
                 </div>
-                <button type="button" id="quiz-reset" class="text-xs font-semibold text-slate-600 hover:text-slate-900 px-2.5 py-1 rounded-lg border border-slate-200">Reset Quiz</button>
+                <button type="button" id="quiz-reset" class="text-xs font-semibold text-slate-600 hover:text-slate-900 px-2.5 py-1 rounded-lg border border-[#E5CFD4]">Reset Quiz</button>
               </div>
 
               <!-- Track Filter Chips -->
@@ -2422,18 +2498,18 @@
                   ['weak', `Weak Spots (${weakSBACount})`]
                 ].map(([id, lbl]) => `
                   <button type="button" data-qtrack="${id}"
-                    class="px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors ${state.quizTrack === id ? 'bg-slate-900 text-white border-slate-900' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'}">
+                    class="px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors ${state.quizTrack === id ? 'bg-[#3E001D] text-white border-[#3E001D]' : 'bg-[#FCF6F7] text-slate-700 border-[#E5CFD4] hover:bg-[#F6E6E9]'}">
                     ${lbl}
                   </button>
                 `).join('')}
               </div>
 
               ${q ? `
-                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+                <div class="p-4 rounded-xl bg-[#FCF6F7] border border-[#E5CFD4] space-y-3">
                   <div class="flex items-start justify-between gap-2">
                     <p class="text-sm font-bold text-slate-900 leading-snug">${q.q}</p>
                     <button type="button" id="btn-flag-sba" data-realq="${realQIdx}"
-                      class="shrink-0 px-2 py-1 rounded-lg text-[11px] font-semibold border transition-colors ${state.shakySBAs.has(realQIdx) ? 'bg-amber-100 text-amber-900 border-amber-400' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'}">
+                      class="shrink-0 px-2 py-1 rounded-lg text-[11px] font-semibold border transition-colors ${state.shakySBAs.has(realQIdx) ? 'bg-amber-100 text-amber-900 border-amber-400' : 'bg-white text-slate-600 border-[#E5CFD4] hover:bg-[#F6E6E9]'}">
                       ${state.shakySBAs.has(realQIdx) ? '★ Shaky' : '☆ Flag'}
                     </button>
                   </div>
@@ -2441,14 +2517,14 @@
                     ${q.options.map((opt, i) => {
                       const isSel = chosen === i;
                       const isCorr = q.ans === i;
-                      let cls = 'bg-white border-slate-200 hover:border-teal-400';
+                      let cls = 'bg-white border-[#E5CFD4] hover:border-[#8C1D40]';
                       const showFeedback = !state.examBlockMode || state.examSubmitted;
                       if (chosen !== undefined) {
                         if (!showFeedback) {
-                          cls = isSel ? 'bg-indigo-50 border-indigo-500 text-indigo-950 font-semibold' : 'bg-white border-slate-200 hover:border-indigo-300';
+                          cls = isSel ? 'bg-indigo-50 border-indigo-500 text-indigo-950 font-semibold' : 'bg-white border-[#E5CFD4] hover:border-indigo-300';
                         } else if (isCorr) cls = 'bg-emerald-50 border-emerald-400 text-emerald-950 font-semibold';
                         else if (isSel) cls = 'bg-rose-50 border-rose-400 text-rose-950';
-                        else cls = 'bg-white border-slate-200 opacity-60';
+                        else cls = 'bg-white border-[#E5CFD4] opacity-60';
                       }
                       return `
                         <button type="button" data-qopt="${i}" data-realq="${realQIdx}" class="w-full text-left p-3 rounded-xl border text-xs sm:text-sm transition-all ${cls}">
@@ -2458,7 +2534,7 @@
                     }).join('')}
                   </div>
                   ${chosen !== undefined && (!state.examBlockMode || state.examSubmitted) ? `
-                    <div class="p-3 rounded-xl bg-white border border-slate-200 text-xs text-slate-700">
+                    <div class="p-3 rounded-xl bg-white border border-[#E5CFD4] text-xs text-slate-700">
                       <strong class="${chosen === q.ans ? 'text-emerald-700' : 'text-rose-700'}">${chosen === q.ans ? 'Correct!' : 'Incorrect.'}</strong> ${q.exp}
                     </div>
                   ` : ''}
@@ -2471,19 +2547,19 @@
                 </div>
 
                 <div class="flex items-center justify-between">
-                  <button type="button" id="quiz-prev" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 bg-white hover:bg-slate-100 disabled:opacity-40" ${state.quizIndex === 0 ? 'disabled' : ''}>Prev</button>
+                  <button type="button" id="quiz-prev" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 bg-white hover:bg-[#F6E6E9] disabled:opacity-40" ${state.quizIndex === 0 ? 'disabled' : ''}>Prev</button>
                   <span class="text-xs font-semibold text-slate-500">${state.quizIndex + 1} / ${sbaList.length}</span>
-                  <button type="button" id="quiz-next" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal-600 text-white hover:bg-teal-700 disabled:opacity-40" ${state.quizIndex >= sbaList.length - 1 ? 'disabled' : ''}>Next</button>
+                  <button type="button" id="quiz-next" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#8C1D40] text-white hover:bg-[#721533] disabled:opacity-40" ${state.quizIndex >= sbaList.length - 1 ? 'disabled' : ''}>Next</button>
                 </div>
               ` : `
-                <div class="p-6 rounded-xl bg-slate-50 border border-slate-200 text-center text-xs text-slate-600">
+                <div class="p-6 rounded-xl bg-[#FCF6F7] border border-[#E5CFD4] text-center text-xs text-slate-600">
                   No questions in this filter yet! Miss or flag a question to populate your Weak Spots deck.
                 </div>
               `}
             </div>
 
             <!-- Viva / SAQ Active Recall Flashcards -->
-            <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 shadow-xs flex flex-col justify-between space-y-4">
+            <div class="lg:col-span-5 bg-white rounded-2xl border border-[#E5CFD4] p-5 shadow-xs flex flex-col justify-between space-y-4">
               <div>
                 <div class="flex items-center justify-between mb-2">
                   <h2 class="text-lg font-bold text-slate-900">DU / Step 1 Flashcards</h2>
@@ -2491,14 +2567,14 @@
                 </div>
 
                 <div class="flex gap-1.5 mb-3" id="fc-filters">
-                  <button type="button" data-fcfilter="all" class="px-2.5 py-1 rounded-lg text-xs font-semibold border ${state.fcFilter === 'all' ? 'bg-slate-900 text-white border-slate-900' : 'bg-slate-50 text-slate-700 border-slate-200'}">All (${VIVA_FLASHCARDS.length})</button>
-                  <button type="button" data-fcfilter="shaky" class="px-2.5 py-1 rounded-lg text-xs font-semibold border ${state.fcFilter === 'shaky' ? 'bg-amber-500 text-slate-950 border-amber-500' : 'bg-slate-50 text-slate-700 border-slate-200'}">Shaky Only (${state.shakyCards.size})</button>
+                  <button type="button" data-fcfilter="all" class="px-2.5 py-1 rounded-lg text-xs font-semibold border ${state.fcFilter === 'all' ? 'bg-[#3E001D] text-white border-[#3E001D]' : 'bg-[#FCF6F7] text-slate-700 border-[#E5CFD4]'}">All (${VIVA_FLASHCARDS.length})</button>
+                  <button type="button" data-fcfilter="shaky" class="px-2.5 py-1 rounded-lg text-xs font-semibold border ${state.fcFilter === 'shaky' ? 'bg-amber-500 text-slate-950 border-amber-500' : 'bg-[#FCF6F7] text-slate-700 border-[#E5CFD4]'}">Shaky Only (${state.shakyCards.size})</button>
                 </div>
 
                 ${fc ? `
-                  <div id="flashcard-box" class="min-h-[230px] p-5 rounded-2xl border-2 cursor-pointer transition-all flex flex-col justify-between ${state.flashcardFlipped ? 'bg-teal-50 border-teal-400' : 'bg-slate-900 text-white border-slate-900'}">
+                  <div id="flashcard-box" class="min-h-[230px] p-5 rounded-2xl border-2 cursor-pointer transition-all flex flex-col justify-between ${state.flashcardFlipped ? 'bg-[#FCF1F3] border-[#8C1D40]' : 'bg-[#3E001D] text-white border-[#3E001D]'}">
                     <div class="flex items-center justify-between gap-2">
-                      <span class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded ${state.flashcardFlipped ? 'bg-teal-200 text-teal-900' : 'bg-white/15 text-teal-300'}">${fc.tag}</span>
+                      <span class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded ${state.flashcardFlipped ? 'bg-[#F9C6D3] text-[#3E001D]' : 'bg-white/15 text-[#FFD9E2]'}">${fc.tag}</span>
                       <span class="text-[11px] opacity-75">${state.flashcardFlipped ? 'Answer' : 'Click to reveal'}</span>
                     </div>
                     <div class="my-4">
@@ -2517,10 +2593,10 @@
               </div>
 
               <div class="flex items-center justify-between gap-2">
-                <button type="button" id="fc-prev" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 bg-white hover:bg-slate-100 disabled:opacity-40" ${state.flashcardIndex === 0 || !fc ? 'disabled' : ''}>Prev</button>
-                <button type="button" id="fc-flip" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800 disabled:opacity-40" ${!fc ? 'disabled' : ''}>Flip</button>
-                <button type="button" id="btn-flag-fc" data-realfc="${realFCIdx}" class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${state.shakyCards.has(realFCIdx) ? 'bg-amber-100 text-amber-900 border-amber-400' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'}" ${!fc ? 'disabled' : ''}>${state.shakyCards.has(realFCIdx) ? '★ Shaky' : '☆ Shaky'}</button>
-                <button type="button" id="fc-next" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal-600 text-white hover:bg-teal-700 disabled:opacity-40" ${state.flashcardIndex >= fcList.length - 1 || !fc ? 'disabled' : ''}>Next</button>
+                <button type="button" id="fc-prev" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 bg-white hover:bg-[#F6E6E9] disabled:opacity-40" ${state.flashcardIndex === 0 || !fc ? 'disabled' : ''}>Prev</button>
+                <button type="button" id="fc-flip" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#3E001D] text-white hover:bg-[#591029] disabled:opacity-40" ${!fc ? 'disabled' : ''}>Flip</button>
+                <button type="button" id="btn-flag-fc" data-realfc="${realFCIdx}" class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${state.shakyCards.has(realFCIdx) ? 'bg-amber-100 text-amber-900 border-amber-400' : 'bg-white text-slate-700 border-slate-300 hover:bg-[#F6E6E9]'}" ${!fc ? 'disabled' : ''}>${state.shakyCards.has(realFCIdx) ? '★ Shaky' : '☆ Shaky'}</button>
+                <button type="button" id="fc-next" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#8C1D40] text-white hover:bg-[#721533] disabled:opacity-40" ${state.flashcardIndex >= fcList.length - 1 || !fc ? 'disabled' : ''}>Next</button>
               </div>
             </div>
           </div>
@@ -2542,10 +2618,10 @@
         return;
       }
       list.innerHTML = items.map(g => `
-        <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 space-y-1.5">
+        <div class="p-3.5 rounded-xl border border-[#E5CFD4] bg-[#FCF6F7]/70 space-y-1.5">
           <div class="flex items-center justify-between gap-2">
             <span class="font-bold text-sm text-slate-900">${g.term}</span>
-            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-teal-100 text-teal-800">${g.cat}</span>
+            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#FFD9E2] text-[#6D1430]">${g.cat}</span>
           </div>
           <p class="text-xs text-slate-800"><strong>In Plain English:</strong> ${g.plain}</p>
           <p class="text-xs text-slate-600"><strong>Step 1 / Prof Depth:</strong> ${g.deep}</p>
