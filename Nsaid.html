@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NSAID Pharmacology — Blueprint Interactive Mastery</title>
+  <title>NSAIDs, Rheumatoid Arthritis (DMARDs) &amp; Gout — Blueprint Ch. 12 Mastery</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -116,8 +116,8 @@
           <i data-lucide="pill" class="w-5 h-5"></i>
         </div>
         <div>
-          <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">NSAID Pharmacology</h1>
-          <p class="text-xs text-slate-500">USMLE Step 1 (First Aid 2026) + Golan 4e + Blueprint™ Ch. 12 + Katzung 16e + Lippincott 8e</p>
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">Ch. 12: NSAIDs, RA (DMARDs) &amp; Gout</h1>
+          <p class="text-xs text-slate-500">Blueprint™ Ch. 12 (pp. 882–907) + Golan 4e + Katzung 16e + Lippincott 8e + First Aid 2026 + DGHS Dengue</p>
         </div>
       </div>
 
@@ -143,10 +143,10 @@
         <!-- Depth Mode Toggle -->
         <div class="inline-flex rounded-lg bg-[#F6E6E9] p-1 border border-[#E5CFD4]" role="group" aria-label="Knowledge depth">
           <button id="btn-depth-core" type="button" class="px-2.5 py-1 text-xs font-semibold rounded-md transition-colors">
-            Blueprint Core
+            Core Review
           </button>
           <button id="btn-depth-deep" type="button" class="px-2.5 py-1 text-xs font-semibold rounded-md transition-colors">
-            Deep Mechanism
+            Full Textbook Depth
           </button>
         </div>
 
@@ -173,8 +173,8 @@
   <!-- Footer -->
   <footer class="bg-white border-t border-[#E5CFD4] py-4 mt-8">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-      <span>Outline: Blueprint™ Pharmacology Vol-2 (Ch. 12, pp. 881–904; Autacoids pp. 857–858; SBA p. 1175)</span>
-      <span>Synced with Pharma Notebook: First Aid 2026, Golan 4e (Ch. 43/47), Katzung 16e, Lippincott 8e &amp; Web Refs (TRC, IUPHAR, Dr. Garg)</span>
+      <span>Outline: Blueprint™ Pharmacology Vol-2 (Ch. 12, pp. 882–907: NSAIDs, Coxibs, Paracetamol, RA/DMARDs &amp; Gout)</span>
+      <span>Primary Refs: Golan 4e (Ch. 43/46/49), Katzung 16e (Ch. 18/36), Lippincott 8e (Ch. 40), First Aid 2026 &amp; DGHS Bangladesh Dengue / NTP TB</span>
     </div>
   </footer>
 
@@ -196,7 +196,7 @@
         </button>
       </div>
       <div class="p-4 border-b border-slate-100 bg-white">
-        <input id="glossary-search" type="text" placeholder="Search a term (e.g., Ion Trapping, Val523, NAPQI, EABV, Type 4 RTA)..."
+        <input id="glossary-search" type="text" placeholder="Search 46 terms (e.g., Val523, NAPQI, DGHS Dengue, DHODH, Abatacept, JAK-STAT, NLRP3, HLA-B*5801)..."
           class="w-full px-3.5 py-2 text-xs sm:text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#8C1D40]/30 focus:border-[#8C1D40]" />
       </div>
       <div id="glossary-list" class="p-4 overflow-y-auto space-y-2.5 scrollbar-thin flex-1"></div>
@@ -221,9 +221,9 @@
     //      Quiz/Flashcard Engine, and bindModuleEvents() intact.
     // =========================================================================
     const TOPIC_META = {
-      title: 'NSAID Pharmacology',
-      outline: 'Blueprint™ Pharmacology Vol-2 (Ch. 12)',
-      sources: 'First Aid USMLE Step 1, Golan, Katzung 16e, Lippincott 8e, StatPearls'
+      title: 'NSAIDs, Rheumatoid Arthritis (DMARDs) & Gout',
+      outline: 'Blueprint™ Pharmacology Vol-2 (Ch. 12, pp. 882–907)',
+      sources: 'Golan 4e (Ch. 43/46/49), Katzung 16e (Ch. 18/36), Lippincott 8e (Ch. 40), First Aid 2026 & DGHS Dengue'
     };
 
     const GLOSSARY = [
@@ -257,7 +257,22 @@
       { term: 'Gastric Endothelial ICAMs', cat: 'Golan Ch. 47', plain: 'Sticky "Velcro" proteins on stomach blood vessels that NSAIDs turn up, trapping neutrophils.', deep: 'Beyond topical ion trapping and COX-1 PG loss, NSAIDs increase Intercellular Adhesion Molecules (ICAMs) on gastric endothelium → neutrophil adherence → free radical & protease mucosal injury.' },
       { term: 'Bleeding Time vs PT/PTT', cat: 'First Aid Step 1', plain: 'Bleeding Time tests platelets (primary hemostasis); PT & PTT test clotting factors (secondary hemostasis).', deep: 'Aspirin irreversibly blocks platelet TXA₂ → ↑ Bleeding Time ONLY, with NO effect on PT or PTT. Classic Step 1 lab trap!' },
       { term: 'Zileuton vs Montelukast', cat: 'First Aid Step 1', plain: 'Two asthma drugs that block the 5-LOX leukotriene branch—especially great for Aspirin-induced asthma (NERD).', deep: 'Zileuton inhibits 5-Lipoxygenase directly (hepatotoxic!). Montelukast & Zafirlukast block CysLT₁ receptors—first-line add-on for NERD/Samter’s triad.' },
-      { term: 'Alprostadil vs Indomethacin (PDA)', cat: 'First Aid Step 1', plain: 'Opposites for a baby’s Patent Ductus Arteriosus: Alprostadil (PGE₁) keeps it OPEN; Indomethacin CLOSES it.', deep: 'First Aid Step 1 classic: Use Alprostadil (PGE₁) in ductus-dependent congenital heart lesions (e.g., transposition) to keep PDA open; use IV Indomethacin/Ibuprofen to close a symptomatic PDA.' }
+      { term: 'Alprostadil vs Indomethacin (PDA)', cat: 'First Aid Step 1', plain: 'Opposites for a baby’s Patent Ductus Arteriosus: Alprostadil (PGE₁) keeps it OPEN; Indomethacin CLOSES it.', deep: 'First Aid Step 1 classic: Use Alprostadil (PGE₁) in ductus-dependent congenital heart lesions (e.g., transposition) to keep PDA open; use IV Indomethacin/Ibuprofen to close a symptomatic PDA.' },
+      { term: 'DGHS Dengue Protocol (Bangladesh)', cat: 'Bangladesh DGHS', plain: 'In suspected dengue fever, NEVER give aspirin or NSAIDs; use Paracetamol ONLY + tepid sponging.', deep: 'DGHS National Guidelines for Clinical Management of Dengue Syndrome strictly ban aspirin, ibuprofen, diclofenac, mefenamic acid, and routine steroids due to thrombocytopenia & GI/hemorrhagic shock risk. Paracetamol max: ≤3 g/day adults (q6h), 10–15 mg/kg/dose (3–4×/day) children.' },
+      { term: 'Rumack-Matthew Nomogram', cat: 'Toxicology', plain: 'A graph plotting blood paracetamol level vs. hours since a single acute overdose to decide if NAC antidote is needed.', deep: 'Valid starting at 4 hours post-ingestion (≥150 mcg/mL at 4h = treatment threshold). Does not apply to staggered/chronic overdoses—treat empirically with NAC if risk is present.' },
+      { term: 'PRECISION Trial (Celecoxib)', cat: 'Katzung 16e', plain: 'Landmark randomized trial showing moderate-dose Celecoxib (200 mg/d) had non-inferior CV safety vs. Naproxen and Ibuprofen.', deep: 'Nissen et al. (NEJM 2016, cited in Katzung 16e Ch. 36): At moderate doses in arthritis patients, celecoxib had fewer GI and renal events than ibuprofen/naproxen without excess MACE—though high-dose Coxibs (and withdrawn rofecoxib) still carry thrombotic risk.' },
+      { term: 'csDMARD / bDMARD / tsDMARD', cat: 'Rheumatoid Arthritis', plain: 'The 3 modern DMARD families that actually halt joint destruction in RA (unlike NSAIDs, which only mask symptoms).', deep: 'csDMARD = conventional synthetic (Methotrexate, Sulfasalazine, Hydroxychloroquine, Leflunomide); bDMARD = biologic (TNF-αi, IL-6Ri, Rituximab, Abatacept); tsDMARD = targeted synthetic small-molecule oral JAK inhibitors (Tofacitinib, Baricitinib, Upadacitinib).' },
+      { term: 'AICAR Transformylase & Adenosine (MTX)', cat: 'Rheumatoid Arthritis', plain: 'How low-dose weekly Methotrexate calms RA inflammation beyond just blocking folate.', deep: 'Low-dose weekly MTX inhibits AICAR transformylase → ↑ intracellular AICAR → ↑ extracellular adenosine release → binds A₂A receptors on macrophages/neutrophils to suppress TNF-α, IL-6, and chemotaxis. Daily folic acid cuts GI/marrow/liver toxicity while preserving RA efficacy.' },
+      { term: 'DHODH (Dihydroorotate Dehydrogenase)', cat: 'Rheumatoid Arthritis', plain: 'The mitochondrial enzyme blocked by Leflunomide to starve autoimmune lymphocytes of pyrimidines.', deep: 'Leflunomide (active metabolite teriflunomide) reversibly inhibits DHODH → ↓ de novo UMP/pyrimidine synthesis → T-cell G1 arrest. Undergoes extensive enterohepatic recirculation (t½ ~2 weeks); requires Cholestyramine washout before pregnancy or toxicity!' },
+      { term: 'Bull’s-Eye Maculopathy (HCQ)', cat: 'Rheumatoid Arthritis', plain: 'Irreversible central retinal damage caused by long-term Hydroxychloroquine or Chloroquine.', deep: 'HCQ binds melanin in retinal pigment epithelium → photoreceptor toxicity. Requires baseline & periodic ophthalmologic screening (OCT/visual fields). Notably, HCQ is SAFE in pregnancy and lacks hepatotoxicity/myelosuppression.' },
+      { term: 'CTLA-4–Ig (Abatacept) & Signal 2', cat: 'Rheumatoid Arthritis', plain: 'A fusion protein that blocks the "second handshake" (CD80/86 → CD28) needed to fully switch on T cells.', deep: 'T-cell activation needs Signal 1 (MHC-II–TCR) + Signal 2 (APC B7 [CD80/86] → T-cell CD28). Abatacept (CTLA-4 fused to IgG1 Fc) binds CD80/86 with high affinity, inducing T-cell anergy. Never combine with TNF-α blockers or live vaccines.' },
+      { term: 'Pre-Biologic TB & HBV Screening', cat: 'Bangladesh NTP / RA', plain: 'Mandatory blood & chest tests BEFORE starting TNF-α blockers, Rituximab, or JAK inhibitors to prevent silent killer infections from waking up.', deep: 'TNF-α walls off Mycobacterium tuberculosis inside granulomas; blocking TNF-α causes disseminated/extrapulmonary TB reactivation (screen with TST/IGRA + CXR—critical in TB-endemic Bangladesh!). Rituximab (anti-CD20) and TNF-αi reactivate occult HBV (check HBsAg, anti-HBc, anti-HBs).' },
+      { term: 'JAK-STAT Inhibitors (-tinib)', cat: 'Rheumatoid Arthritis', plain: 'Oral pills (Tofacitinib, Baricitinib, Upadacitinib) that block intracellular cytokine switches inside immune cells.', deep: 'Inhibit intracellular Janus Kinases (JAK1/2/3) downstream of IL-6, IFN, and GM-CSF receptors. ORAL Surveillance boxed warnings: ↑ MACE (MI/stroke), VTE/PE, malignancy, herpes zoster, GI perforation, anemia (check Hb >9 g/dL, ANC/ALC, lipids).' },
+      { term: 'NLRP3 (NALP-3) Inflammasome', cat: 'Gout', plain: 'An intracellular alarm sensor inside synovial macrophages triggered by sharp monosodium urate crystals.', deep: 'Phagocytosed MSU crystals activate the NLRP3 inflammasome → activates Caspase-1 → cleaves pro-IL-1β into active IL-1β → massive neutrophil recruitment & gout flare. Targeted by Colchicine (blocks assembly/chemotaxis) and Anakinra/Canakinumab (IL-1 blockers).' },
+      { term: 'Colchicine CYP3A4 / P-gp Trap', cat: 'Gout', plain: 'Combining Colchicine with Clarithromycin, Verapamil, or Cyclosporine can cause fatal toxicity WITHOUT warning diarrhea.', deep: 'Golan Ch. 49: Colchicine relies on hepatic CYP3A4 and biliary P-gp (MDR1) excretion. Blocking P-gp reduces GI luminal delivery (masking early diarrhea warning!) while spiking systemic levels → fatal myelosuppression, rhabdomyolysis, and multiorgan failure.' },
+      { term: 'Oxypurinol & HLA-B*5801', cat: 'Gout', plain: 'Allopurinol’s long-acting active metabolite (renal clearance) and the Asian genetic marker that predicts lethal Allopurinol skin reactions.', deep: 'Xanthine oxidase oxidizes allopurinol into oxypurinol (t½ 15–18h, noncompetitive XO inhibitor, renally cleared → start low & titrate slow in CKD). HLA-B*5801 allele (high frequency in Han Chinese, Korean, Thai & South/Southeast Asian groups) strongly predicts SJS/TEN/DRESS.' },
+      { term: '6-MP / Azathioprine–Allopurinol Lethal DDI', cat: 'Gout', plain: 'Allopurinol or Febuxostat blocks the enzyme that breaks down Azathioprine/6-MP, causing fatal bone marrow wipeout.', deep: 'Azathioprine converts to 6-mercaptopurine (6-MP), which is inactivated by Xanthine Oxidase. Co-administering Allopurinol or Febuxostat causes 4× toxic 6-MP buildup → severe pancytopenia! Avoid combination or slash 6-MP/AZA dose by 75%.' },
+      { term: 'Pegloticase & G6PD Deficiency', cat: 'Gout', plain: 'An IV uricase enzyme that turns uric acid into super-soluble allantoin—but triggers hemolytic crisis in G6PD deficiency.', deep: 'Pegloticase (and Rasburicase) converts uric acid → allantoin + H₂O₂ (hydrogen peroxide). In G6PD-deficient RBCs lacking NADPH/GSH, H₂O₂ causes severe oxidative hemolysis and methemoglobinemia! Co-giving MTX reduces anti-drug antibodies.' }
     ];
 
     const WHY_CHAINS = {
@@ -308,6 +323,22 @@
           '2. Normally, inhibitory interneurons release Glycine in the dorsal horn to "gate" and dampen incoming pain signals.',
           '3. PGE₂ suppresses this glycinergic inhibition (removing the spinal brake). NSAIDs crossing the BBB block spinal PGE₂, restoring glycinergic pain gating!'
         ]
+      },
+      mtx_tb_hbv: {
+        title: 'Why is Methotrexate dosed ONCE WEEKLY with daily Folic Acid—and why screen for TB & HBV before Biologics?',
+        steps: [
+          '1. Weekly low-dose MTX (7.5–25 mg once weekly) inhibits AICAR transformylase → boosts extracellular Adenosine (suppressing synovial macrophages/T cells) while letting bone marrow & GI crypts recover between doses; daily folic acid cuts stomatitis & hepatotoxicity without losing RA efficacy.',
+          '2. Accidental DAILY Methotrexate dosing causes lethal pancytopenia, mucositis, and hepatotoxicity (rescue with Leucovorin / folinic acid!).',
+          '3. TNF-α is the structural "cement" maintaining TB granuloma walls. Anti-TNF biologics (Infliximab, Adalimumab, Etanercept) dissolve granulomas → disseminated TB reactivation (critical in Bangladesh!). Rituximab depletes B cells → HBV cccDNA reactivation. Always screen TST/IGRA + CXR + HBsAg/anti-HBc BEFORE starting!'
+        ]
+      },
+      gout_flare_colchicine: {
+        title: 'Why does starting Allopurinol mid-flare make gout WORSE—and why can Clarithromycin + Colchicine kill silently?',
+        steps: [
+          '1. Rapidly dropping serum uric acid with Allopurinol/Febuxostat destabilizes and partially dissolves intra-articular urate microtophi, shedding fresh "naked" MSU crystals into the joint space.',
+          '2. Synovial macrophages phagocytose those freshly exposed crystals → NLRP3 inflammasome → IL-1β surge → prolonged, severe rebound flare! Wait until the flare settles (or continue if already taking) and cover ULT initiation with 3–6 months of low-dose colchicine or NSAID.',
+          '3. Colchicine is cleared via hepatic CYP3A4 and biliary P-gp (MDR1). Clarithromycin, Verapamil, or Cyclosporine block P-gp/CYP3A4 → less drug reaches gut lumen (no early diarrhea warning!) while plasma levels skyrocket → fatal pancytopenia & rhabdomyolysis!'
+        ]
       }
     };
 
@@ -326,12 +357,14 @@
     ];
 
     const MODULES = [
-      { id: 'foundations', num: '1', title: 'Foundations & Cascade', icon: 'git-branch', subtitle: 'From membrane lipids to prostanoids' },
-      { id: 'classification', num: '2', title: 'COX & Classification', icon: 'layers', subtitle: 'COX-1 vs COX-2, classes & PK' },
-      { id: 'mechanisms', num: '3', title: 'Actions & Aspirin', icon: 'zap', subtitle: '4 core effects & Ser530 lock' },
-      { id: 'toxicities', num: '4', title: 'Organ Toxicities', icon: 'shield-alert', subtitle: 'GI, Renal 3Ks, CV, NERD & Liver' },
-      { id: 'clinical', num: '5', title: 'Clinical Decision Lab', icon: 'stethoscope', subtitle: 'Cases & high-yield indications' },
-      { id: 'exam', num: '6', title: 'Prof Exam & Viva', icon: 'graduation-cap', subtitle: 'SBAs & DU/RMU/CMU flashcards' }
+      { id: 'foundations', num: '1', title: 'Foundations & Cascade', icon: 'git-branch', subtitle: 'Lipids, COX-1/2 & prostanoids' },
+      { id: 'classification', num: '2', title: 'COX, Classes & PK', icon: 'layers', subtitle: '4-way Blueprint classes & selectivity' },
+      { id: 'mechanisms', num: '3', title: 'Actions, Aspirin & Coxibs', icon: 'zap', subtitle: 'Ser530, kinetics & PGI₂/TXA₂' },
+      { id: 'toxicities', num: '4', title: 'Toxicities, APAP & Dengue', icon: 'shield-alert', subtitle: 'GI, Renal 3Ks, NAPQI & DGHS' },
+      { id: 'ra_dmards', num: '5', title: 'RA & DMARDs', icon: 'shield-plus', subtitle: 'csDMARDs, Biologics, JAKi & TB/HBV' },
+      { id: 'gout', num: '6', title: 'Gout Pharmacology', icon: 'flame', subtitle: 'Acute flare vs chronic ULT axis' },
+      { id: 'clinical', num: '7', title: 'Ward Decision Lab', icon: 'stethoscope', subtitle: '14 cases & Safe Drug Picker' },
+      { id: 'exam', num: '8', title: 'Prof Exam & Viva', icon: 'graduation-cap', subtitle: '20 SBAs, 20 cards & Anki CSV' }
     ];
 
     const PATHWAY_SCENARIOS = {
@@ -500,6 +533,22 @@
           '<strong>Two Hormones Protect GFR:</strong> <strong>Prostaglandins (PGE₂/PGI₂)</strong> dilate the <em>Afferent</em> inflow pipe; <strong>Angiotensin II</strong> constricts the <em>Efferent</em> outflow pipe—both keep pressure inside the glomerulus high.',
           '<strong>Why Triple Whammy Collapses GFR:</strong> Diuretic lowers volume + ACEi/ARB widens the outflow pipe + NSAID clamps the inflow pipe shut → filtration pressure drops to zero!'
         ]
+      },
+      m5: {
+        title: 'New to Rheumatoid Arthritis? 30-Second Immunopathogenesis Primer',
+        points: [
+          '<strong>NSAIDs Mask Fire, DMARDs Stop Joint Destruction:</strong> In RA (HLA-DR4, RF+, anti-CCP+), autoimmune CD4⁺ T cells, B cells, and macrophages invade the synovium, forming an erosive <strong>pannus</strong> that destroys cartilage & bone. NSAIDs only ease pain; <strong>DMARDs</strong> must start immediately upon diagnosis!',
+          '<strong>The 3 Cytokine Amplifiers:</strong> Synovial macrophages pump out <strong>TNF-α</strong>, <strong>IL-6</strong>, and <strong>IL-1</strong>, which stimulate fibroblast-like synoviocytes (MMPs) and osteoclasts (RANKL) to erode bone.',
+          '<strong>The 3 Modern DMARD Tiers:</strong> <strong>csDMARDs</strong> (oral chemical drugs — Methotrexate is anchor #1), <strong>bDMARDs</strong> (injected monoclonal antibodies/fusion proteins targeting TNF-α, IL-6R, CD20, or CD80/86), and <strong>tsDMARDs</strong> (oral JAK-STAT inhibitors).'
+        ]
+      },
+      m6: {
+        title: 'New to Gout? 30-Second "Fire vs. Fuel" Primer',
+        points: [
+          '<strong>Why Crystals Form:</strong> Humans lack the enzyme <em>uricase</em> (most mammals convert uric acid to soluble allantoin). When serum urate exceeds saturation (<strong>&gt;6.8 mg/dL</strong> — 90% renal underexcretion, 10% overproduction), needle-shaped, negatively birefringent <strong>monosodium urate (MSU)</strong> crystals precipitate in cool peripheral joints (classic 1st MTP = <em>podagra</em>).',
+          '<strong>The NLRP3 Fire Alarm:</strong> Macrophages engulf MSU crystals → activate the <strong>NLRP3 inflammasome → Caspase-1 → IL-1β</strong> → massive neutrophil influx → lactic acid lowers joint pH → precipitates even more crystals!',
+          '<strong>Golden Rule ("Put out the fire, then lower the fuel"):</strong> Treat an <em>acute flare</em> with anti-inflammatories (NSAIDs, Colchicine, Steroids). Start <em>urate-lowering therapy</em> (Allopurinol, Febuxostat, Probenecid; target <strong>&lt;6 mg/dL</strong>) ONLY after the flare settles, covered by 3–6 months of flare prophylaxis!'
+        ]
       }
     };
 
@@ -616,16 +665,22 @@
         deepPoint: 'Note from StatPearls: PPIs prevent upper GI (gastric/duodenal) ulcers, but do NOT protect against lower GI (small bowel) NSAID enteropathy, which occurs via bile enterohepatic recirculation and mitochondrial uncoupling.'
       },
       renal: {
+        cellularChain: [
+          { step: '1. Cellular Trigger', color: 'rose', text: 'Blocks COX-1/COX-2 in afferent arteriole, macula densa, & collecting duct → ↓ vasodilatory PGE₂/PGI₂, ↓ JG-cell renin release, and loss of PG antagonism of ADH.' },
+          { step: '2. Tissue Response', color: 'amber', text: 'Afferent arteriole constricts (↓ GFR), aldosterone drops (↓ principal cell ENaC/ROMK K⁺ excretion), and collecting duct aquaporin-2 insertion rises.' },
+          { step: '3. Organ Pathology', color: 'orange', text: 'Prerenal AKI (especially in "Triple Whammy" with Diuretic + ACEi/ARB), Hyperkalemia (Type 4 RTA), Na⁺/H₂O retention, & chronic analgesic nephropathy (interstitial nephritis + papillary necrosis).' },
+          { step: '4. Clinical & Rescue', color: 'teal', text: 'Rising creatinine, oliguria, edema, worsening HTN/HF. Stop NSAID immediately; avoid ALL NSAIDs (even Coxibs!) if eGFR <30.' }
+        ],
         title: 'Renal Toxicity — The "3 Ks" & Triple Whammy',
         icon: 'droplets',
         color: 'amber',
         corePoints: [
-          'Blueprint Viva Mnemonic — The 3 Ks: (1) Kidney perfusion (Acute Kidney Injury via afferent arteriole constriction), (2) K⁺ balance (Hyperkalemia via ↓ renin/aldosterone), (3) Keep Na⁺ (Sodium & water retention → edema & hypertension).',
-          'Mechanism: In volume-depleted states, CKD, or Heart Failure, renal vasodilatory PGs (PGE₂, PGI₂) are essential to keep the afferent arteriole dilated and maintain GFR. NSAIDs block this → prerenal AKI.',
-          'Most Nephrotoxic NSAIDs (VVI for Viva): Indomethacin and Ketorolac. "Kidney-friendly" myth: NO NSAID is truly kidney-safe; avoid all NSAIDs in eGFR <30.',
-          'Analgesic Nephropathy: Chronic heavy intake of NSAID mixtures causes chronic interstitial nephritis and renal papillary necrosis.'
+          'Blueprint Viva Mnemonic — The 3 Ks (p. 895): (1) Kidney perfusion (Acute Kidney Injury via afferent arteriole constriction), (2) K⁺ balance (Hyperkalemia / Type 4 RTA via ↓ renin/aldosterone), (3) Keep Na⁺ (Sodium & water retention → edema & hypertension).',
+          'Most Nephrotoxic NSAIDs (VVI for Viva, p. 893): Indomethacin and Ketorolac. "Kidney-friendly" NSAIDs (SMU-24M, p. 885): NO NSAID is truly kidney-safe; relatively lower risk in select contexts = low-dose aspirin (<300 mg/d), sulindac (weak evidence), nabumetone (prodrug). Avoid ALL NSAIDs if eGFR <30!',
+          'Analgesic Nephropathy (p. 892): Chronic heavy intake of combination NSAIDs over years causes chronic interstitial nephritis and renal papillary necrosis (medullary ischemia).',
+          'Coxib Nuance (Katzung 16e vs. Blueprint p. 904): Because the kidney constitutively expresses BOTH COX-1 and COX-2, selective COX-2 inhibitors (celecoxib, etoricoxib) carry comparable renal AKI/Na⁺-retention risk to non-selective NSAIDs!'
         ],
-        deepPoint: 'The "Triple Whammy": Combining (1) Diuretic (volume depletion) + (2) ACEi/ARB (dilates efferent arteriole, ↓ intraglomerular pressure) + (3) NSAID (constricts afferent arteriole) collapses glomerular filtration pressure → severe AKI!'
+        deepPoint: 'The "Triple Whammy": Combining (1) Diuretic (volume depletion) + (2) ACEi/ARB (dilates efferent arteriole, ↓ intraglomerular pressure) + (3) NSAID (constricts afferent arteriole) collapses glomerular filtration pressure → severe prerenal AKI!'
       },
       cvs: {
         cellularChain: [
@@ -665,58 +720,276 @@
       },
       hepatic: {
         cellularChain: [
-          { step: '1. Cellular Trigger', color: 'rose', text: 'In Paracetamol overdose (>7.5–10 g), glucuronidation/sulfation saturate → excess drug oxidized by CYP2E1 into reactive electrophile NAPQI.' },
-          { step: '2. Tissue Response', color: 'amber', text: 'Hepatic glutathione (GSH) stores deplete (<30%) → NAPQI covalently binds hepatocyte sulfhydryl proteins & mitochondrial enzymes.' },
-          { step: '3. Organ Pathology', color: 'orange', text: 'Zone 3 (centrilobular) hepatic necrosis (CYP2E1 is highest in Zone 3!). Diclofenac/Sulindac cause idiosyncratic/cholestatic injury.' },
-          { step: '4. Clinical & Rescue', color: 'teal', text: 'RUQ pain, AST/ALT >1000, coagulopathy, encephalopathy. Give N-acetylcysteine (NAC) within 8–10h to regenerate Glutathione!' }
+          { step: '1. Cellular Trigger', color: 'rose', text: 'In Paracetamol overdose (≥150 mg/kg or >7.5–10 g single dose), glucuronidation/sulfation saturate → excess drug oxidized by CYP2E1 into reactive electrophile NAPQI.' },
+          { step: '2. Tissue Response', color: 'amber', text: 'Hepatic glutathione (GSH) stores deplete (<30%) → NAPQI covalently binds hepatocyte mitochondrial & sulfhydryl proteins → oxidative stress.' },
+          { step: '3. Organ Pathology', color: 'orange', text: 'Zone 3 (centrilobular) hepatic necrosis (CYP2E1 is highest in Zone 3!). Acute renal tubular necrosis can co-occur. Diclofenac & Sulindac = top hepatotoxic NSAIDs.' },
+          { step: '4. Clinical & Rescue', color: 'teal', text: 'Plot 4h plasma level on Rumack-Matthew nomogram (≥150 mcg/mL at 4h = treat). Give IV/PO N-acetylcysteine (NAC) ideally <8h (still give if late!); activated charcoal if <1–2h.' }
         ],
-        title: 'Hepatotoxicity & Paracetamol Overdose',
+        title: 'Hepatotoxicity, Paracetamol OD & Rumack-Matthew',
         icon: 'activity',
         color: 'emerald',
         corePoints: [
-          'Most Hepatotoxic NSAIDs (VVI for Viva): (1) Diclofenac and (2) Sulindac (can cause elevated transaminases, cholestatic/hepatocellular injury).',
-          'Paracetamol Overdose Mechanism: Normally >90% is safely conjugated via glucuronidation and sulfation. ~5–10% is oxidized by CYP2E1 into toxic NAPQI (N-acetyl-p-benzoquinone imine), which is detoxified by Glutathione.',
-          'In Overdose (>7.5–10 g in adults): Glucuronidation/sulfation saturate → excess NAPQI depletes hepatic glutathione → binds covalently to hepatocyte proteins → centrilobular hepatic necrosis.',
-          'Antidote: N-acetylcysteine (NAC) given within 8–10 hours replenishes glutathione stores and provides sulfhydryl groups to detoxify NAPQI.'
+          'Most Hepatotoxic NSAIDs (VVI for Viva, Blueprint p. 893): (1) Diclofenac and (2) Sulindac. Blueprint Hepatotoxic Patterns (p. 903): Cholestatic hepatitis (NSAIDs, Co-amoxiclav, Statins), Acute hepatitis (Rifampicin, INH), Hepatic Fibrosis (Methotrexate!), Venous outflow obstruction (Azathioprine, Busulfan).',
+          '4 Stages of Paracetamol Overdose (Blueprint p. 899): Stage I (0–24h): nausea, vomiting, malaise, LFTs often NORMAL; Stage II (24–72h): latent period, RUQ pain, rising AST/ALT; Stage III (72–96h): peak hepatotoxicity (AST/ALT >10,000 IU/L, jaundice, ↑ INR, ALF); Stage IV (4d–2w): recovery or death.',
+          'Rumack-Matthew Nomogram & Decontamination (p. 900): Activated charcoal if <1–2h post-ingestion. Draw serum paracetamol at ≥4 hours post-single acute ingestion; plot against treatment line (150 mcg/mL at 4h → 37.5 at 12h).',
+          'Antidote — N-Acetylcysteine (NAC) vs. Methionine: NAC is superior (fewer enzymatic steps to regenerate GSH, directly conjugates NAPQI, given IV in vomiting patients; optimal <8h but give regardless of delay if toxic). Oral Methionine is fallback only if IV NAC unavailable.'
         ],
-        deepPoint: 'Alcoholics and patients on CYP2E1 inducers (isoniazid) have higher CYP2E1 activity and lower baseline glutathione, making them susceptible to paracetamol hepatotoxicity at lower doses.'
+        deepPoint: 'High-risk low-dose toxicity (Lippincott Ch. 40 & Blueprint p. 899): Chronic alcoholism, fasting/malnutrition (profoundly depletes hepatic GSH), viral hepatitis, and CYP2E1 inducers (isoniazid, phenytoin) trigger NAPQI necrosis at much lower paracetamol doses.'
+      },
+      dengue: {
+        cellularChain: [
+          { step: '1. Viral Pathology', color: 'rose', text: 'Dengue virus causes immune-mediated thrombocytopenia, vascular plasma leakage (capillary leak), hepatic transaminitis (dengue hepatopathy), and mucosal coagulopathy.' },
+          { step: '2. Why NSAIDs Are Lethal', color: 'amber', text: 'Aspirin/Ibuprofen/Diclofenac/Mefenamic acid inhibit platelet COX-1 TXA₂ + erode gastric mucosa → turns mild thrombocytopenia into catastrophic GI hemorrhage & Dengue Shock Syndrome!' },
+          { step: '3. DGHS Safe Protocol', color: 'emerald', text: 'Paracetamol ONLY + tepid sponging! Spares platelet function and gastric COX-1 while resetting the hypothalamic PGE₂ fever set-point safely.' },
+          { step: '4. Strict Dose Ceiling', color: 'teal', text: 'DGHS Bangladesh Max Dose: Adults ≤3 g/day (e.g., 500 mg q6h, max 6 tabs/24h); Children 10–15 mg/kg/dose q6h (3–4×/24h). Avoid overdose because dengue already stresses the liver!' }
+        ],
+        title: 'Bangladesh DGHS National Dengue Guidelines (Mandatory)',
+        icon: 'alert-octagon',
+        color: 'rose',
+        corePoints: [
+          'STRICT CONTRAINDICATION (DGHS 4th/5th Ed.): NEVER prescribe Aspirin, Ibuprofen, Diclofenac, Ketorolac, Naproxen, Mefenamic acid, or ANY other NSAID—nor routine systemic corticosteroids—in suspected or confirmed Dengue fever!',
+          'Why Every NSAID Is Banned in Dengue: (1) Impairs platelet aggregation on top of dengue thrombocytopenia, (2) causes acute erosive gastritis/GI bleeding (hematemesis/melena), (3) worsens acidosis & Reye syndrome risk in children (aspirin), and (4) accelerates AKI during plasma-leakage hypovolemia.',
+          'DGHS Paracetamol-Only Antipyretic Protocol: Paracetamol is the ONLY approved antipyretic/analgesic for dengue fever & myalgia. Adult cap: ≤3 grams/24h (q6h dosing); Pediatric: 10–15 mg/kg/dose at ≥6-hour intervals (max 3–4 doses/24h) + tepid sponging for high fever.',
+          'Hepatopathy Warning: Dengue commonly elevates AST/ALT independently. Exceeding 3 g/day (or combining OTC paracetamol cold remedies) risks additive NAPQI-induced acute liver failure!'
+        ],
+        deepPoint: 'Bangladesh Ward & Prof Viva Pearl: In dengue season (monsoon/post-monsoon), ANY undifferentiated acute febrile illness with body ache/headache must be treated as suspected dengue until NS1/CBC rules it out—never give IM Diclofenac or oral Ibuprofen in the ER for "viral fever"!'
       },
       special: {
         cellularChain: [
           { step: '1. Cellular Trigger', color: 'rose', text: 'Reye’s: Viral illness + Aspirin metabolites injure hepatocyte mitochondria (uncouple oxidative phosphorylation). Pregnancy: ↓ PGE₂/PGI₂.' },
-          { step: '2. Tissue Response', color: 'amber', text: 'Reye’s: Mitochondrial β-oxidation & urea cycle fail → ↑ NH₃ & fatty acid accumulation. Fetus: Ductus arteriosus smooth muscle constricts.' },
-          { step: '3. Organ Pathology', color: 'orange', text: 'Reye’s: Microvesicular hepatic steatosis + astrocyte swelling (cerebral edema). Fetus: Premature PDA closure & oligohydramnios.' },
-          { step: '4. Clinical & Rescue', color: 'teal', text: 'Vomiting, lethargy, coma in child post-varicella/flu. Prevent by NEVER giving Aspirin to children with viral fever (use Paracetamol).' }
+          { step: '2. Tissue Response', color: 'amber', text: 'Reye’s: Mitochondrial β-oxidation & urea cycle fail → ↑ NH₃ & fatty acid accumulation. Fetus: Ductus arteriosus constricts & fetal renal GFR falls.' },
+          { step: '3. Organ Pathology', color: 'orange', text: 'Reye’s: Microvesicular hepatic steatosis + astrocyte swelling (cerebral edema). Fetus: Oligohydramnios (≥20 weeks) & premature PDA closure (3rd trimester).' },
+          { step: '4. Clinical & Rescue', color: 'teal', text: 'Vomiting, lethargy, coma in child post-varicella/flu. Prevent by NEVER giving Aspirin to children/teens (<19y) with viral fever (use Paracetamol).' }
         ],
         title: 'Special Syndromes: Reye’s, Salicylism & Pregnancy',
         icon: 'baby',
         color: 'purple',
         corePoints: [
-          'Reye’s Syndrome (DU-20J, RU-17M, 15Ju): Rare, fatal encephalopathy + fatty liver (microvesicular steatosis) in children/teenagers given Aspirin during viral infections (Influenza, Varicella/Chickenpox). Mechanism: mitochondrial injury + uncoupling of oxidative phosphorylation. Use Paracetamol instead!',
-          'Salicylism (Chronic Aspirin Toxicity): Tinnitus (ear ringing — earliest sign!), vertigo, hyperventilation (direct stimulation of medullary respiratory center → respiratory alkalosis followed by metabolic acidosis).',
-          'Pregnancy (3rd Trimester): NSAIDs inhibit PGE₂/PGI₂ → premature closure of Ductus Arteriosus (causing fetal pulmonary hypertension), oligohydramnios (↓ fetal renal perfusion), and prolonged labor/postpartum hemorrhage. Paracetamol is safest in pregnancy.',
-          'Elective Surgery: Stop Aspirin 7–10 days (1 week) before surgery (SU-14Ju) so new platelets with functional COX-1 can enter circulation.'
+          'Reye’s Syndrome (DU-20J, RU-17M, 15Ju; Lippincott Ch. 40): Rare, fatal fulminant microvesicular fatty liver + cerebral edema in children/adolescents (<19y) given Aspirin during viral infections (Influenza, Varicella). Use Paracetamol instead!',
+          'Salicylism & Dose-Dependent Kinetics (Lippincott Fig 40.12): Early tinnitus (CN VIII), vertigo, hyperventilation (medullary stimulation → respiratory alkalosis) progressing to mixed HAGMA + respiratory alkalosis. First-order (t½ ~3.5h) → zero-order (t½ ≥12–30h at >4 g/d). Treat OD with IV NaHCO₃ urinary alkalinization.',
+          'Pregnancy Warning (FDA / Lippincott): Avoid NSAIDs at ≥20 weeks gestation (fetal renal dysfunction → oligohydramnios) and strictly in 3rd trimester (premature closure of Ductus Arteriosus → neonatal pulmonary HTN + prolonged labor). Paracetamol is safest in pregnancy.',
+          'Elective Surgery: Stop Aspirin 7–10 days (1 week) before surgery (SU-14Ju) so bone marrow megakaryocytes release fresh, unacetylated platelets.'
         ],
-        deepPoint: 'Neonatal PDA Closure: While NSAIDs are dangerous in 3rd-trimester pregnancy for closing the ductus arteriosus prematurely, in a premature newborn with a symptomatic Patent Ductus Arteriosus (PDA), IV Indomethacin or Ibuprofen is used therapeutically to close it!'
+        deepPoint: 'Neonatal PDA Closure: While NSAIDs are dangerous in 3rd-trimester pregnancy for closing the ductus arteriosus prematurely, in a premature newborn with a symptomatic Patent Ductus Arteriosus (PDA), IV Indomethacin or Ibuprofen is used therapeutically to close it (opposite of Alprostadil PGE₁)!'
+      }
+    };
+
+    // =========================================================================
+    // MODULE 5 DATA: RHEUMATOID ARTHRITIS (DMARDs, BIOLOGICS & JAK INHIBITORS)
+    // =========================================================================
+    const RA_TARGETS = {
+      mtx: {
+        name: 'Methotrexate (MTX) — Anchor csDMARD #1',
+        cat: 'csDMARD',
+        badge: 'ONCE WEEKLY + Daily Folic Acid',
+        badgeCls: 'bg-[#8C1D40] text-white',
+        target: 'DHFR & AICAR Transformylase (Lymphocyte Folate Cycle)',
+        mechanism: 'At low weekly RA doses (7.5–25 mg/week), MTX inhibits AICAR transformylase → ↑ intracellular AICAR → ↑ extracellular Adenosine release (suppresses macrophage TNF-α/IL-6 & neutrophil chemotaxis) + inhibits DHFR & thymidylate synthase → activated T-cell apoptosis.',
+        clinical: 'First-line gold standard for RA (onset 3–6 weeks). Co-prescribe daily Folic Acid (1–5 mg/d) to prevent stomatitis, nausea & hepatotoxicity without losing efficacy. Rescue severe overdose with Leucovorin (folinic acid).',
+        toxicities: 'Mucosal ulcers/stomatitis (earliest!), nausea, hepatotoxicity/hepatic fibrosis (Blueprint p. 903!), bone marrow suppression (megaloblastic anemia/pancytopenia), acute interstitial pneumonitis, potent TERATOGEN (stop ≥3 mo before conception). Avoid TMP-SMX & high-dose NSAIDs (↓ renal MTX clearance); NEVER dose daily!'
+      },
+      leflunomide: {
+        name: 'Leflunomide — Pyrimidine Synthesis Blocker',
+        cat: 'csDMARD',
+        badge: 'DHODH Inhibitor + Cholestyramine Washout',
+        badgeCls: 'bg-indigo-700 text-white',
+        target: 'Mitochondrial Dihydroorotate Dehydrogenase (DHODH)',
+        mechanism: 'Prodrug converted to active teriflunomide → reversibly inhibits mitochondrial DHODH → blocks de novo pyrimidine (rUMP) synthesis → halts autoimmune T- and B-cell proliferation (G1 arrest).',
+        clinical: 'Alternative monotherapy if MTX intolerant, or combined with MTX (monitor LFTs closely!). Undergoes extensive enterohepatic recirculation (t½ ~2 weeks, persists up to 2 years!).',
+        toxicities: 'Diarrhea (25%), hepatotoxicity, hypertension, alopecia, hypokalemia, rash/SJS, potent TERATOGEN. Rapid elimination requires oral Cholestyramine (8 g TID × 11 days) to interrupt enterohepatic recirculation!'
+      },
+      ssz_hcq: {
+        name: 'Sulfasalazine (SSZ) & Hydroxychloroquine (HCQ)',
+        cat: 'csDMARD',
+        badge: 'Pregnancy-Compatible csDMARDs',
+        badgeCls: 'bg-emerald-700 text-white',
+        target: 'Cytokine/NF-κB Inhibition (SSZ) & Endosomal/TLR7-9 Alkalinization (HCQ)',
+        mechanism: 'Sulfasalazine splits in colon into 5-ASA + Sulfapyridine (the active RA moiety — inhibits IL-1/6/12 & TNF-α, increases adenosine). Hydroxychloroquine alkalinizes macrophage lysosomes, disrupting MHC-II antigen processing & TLR7/9 signaling.',
+        clinical: 'Used in mild RA or "Triple Therapy" (MTX + SSZ + HCQ). Both HCQ and SSZ (with folate) are SAFE during pregnancy! HCQ onset is slow (6 wk–6 mo) and causes minimal liver/marrow toxicity.',
+        toxicities: 'HCQ: Irreversible Bull’s-Eye Retinopathy (baseline & periodic eye exams!), corneal deposits, myopathy, skin hyperpigmentation, rare QT prolongation. SSZ: GI upset, neutropenia, sulfa allergy/SJS, reversible oligospermia, hemolysis in G6PD deficiency.'
+      },
+      tnf: {
+        name: 'TNF-α Inhibitors (5 Agents)',
+        cat: 'bDMARD',
+        badge: 'Mandatory Latent TB + HBV Screen',
+        badgeCls: 'bg-rose-700 text-white',
+        target: 'Synovial TNF-α (Soluble & Transmembrane)',
+        mechanism: 'Etanercept = soluble TNFR2–IgG1 Fc decoy dimer (binds BOTH TNF-α & TNF-β; "Etanercept intercepts TNF"). Infliximab = chimeric mouse/human mAb (IV q8wk; MUST co-give MTX to block anti-drug Ab). Adalimumab & Golimumab = fully human mAbs (SC). Certolizumab pegol = PEGylated Fab’ fragment (lacks Fc → minimal placental transfer, safe in pregnancy!).',
+        clinical: 'Rapid onset (2 weeks); dramatically slows radiographic bone erosion in RA, psoriatic arthritis, ankylosing spondylitis, and IBD (note: Etanercept does NOT work in Crohn’s!).',
+        toxicities: 'Reactivation of LATENT TB (TNF-α maintains granuloma walls — lower risk with etanercept than mAbs, but screen ALL!), invasive fungal infections, HBV reactivation, new/worsening NYHA III–IV Heart Failure, CNS demyelination (optic neuritis/MS), drug-induced lupus, lymphoma/skin cancer. NO live vaccines!'
+      },
+      il6: {
+        name: 'Tocilizumab & Sarilumab (IL-6R Blockers)',
+        cat: 'bDMARD',
+        badge: 'Preferred Non-TNF Biologic in HF',
+        badgeCls: 'bg-pink-700 text-white',
+        target: 'Soluble & Membrane-Bound IL-6 Receptor (gp130 Signaling)',
+        mechanism: 'Humanized/human mAbs binding sIL-6R and mIL-6R, blocking gp130 dimerization and downstream JAK-STAT & MAPK activation. Directly suppresses hepatic CRP/ESR & synovial pannus.',
+        clinical: 'Effective as monotherapy (superior to adalimumab monotherapy in ADACTA trial!) or + MTX. Drug of choice biologic in RA patients with Heart Failure where TNF-α inhibitors are contraindicated (Lippincott Q40.7!). Also used in severe COVID-19 & giant cell arteritis.',
+        toxicities: 'Hyperlipidemia (monitor lipids!), neutropenia/thrombocytopenia, ↑ LFTs (stop if >5× ULN), GI perforation (avoid in diverticulitis!), opportunistic infections/TB (masks fever & CRP!).'
+      },
+      rituximab: {
+        name: 'Rituximab (Anti-CD20 B-Cell Depleter)',
+        cat: 'bDMARD',
+        badge: 'High HBV Reactivation Risk',
+        badgeCls: 'bg-teal-700 text-white',
+        target: 'CD20 Surface Antigen on Mature B Cells (Spares Plasma Cells)',
+        mechanism: 'Chimeric mAb binding B-cell CD20 → triggers (1) ADCC (macrophage phagocytosis), (2) CDC (complement MAC pore), and (3) NK-cell lysis → halts autoantibody (RF/anti-CCP) & antigen presentation to T cells.',
+        clinical: 'IV infusions (1000 mg × 2 doses, 2 weeks apart; repeat q16–24 wk) for TNF-refractory RA (especially seropositive RF+/anti-CCP+). Premedicate with IV methylprednisolone + paracetamol + antihistamine.',
+        toxicities: 'Infusion reactions (1st dose: hypotension, urticaria), SEVERE Hepatitis B reactivation (mandatory HBsAg + anti-HBc screening & prophylaxis!), rare PML (JC virus). Minimal TB reactivation risk compared to TNF-α blockers (Katzung 16e).'
+      },
+      abatacept: {
+        name: 'Abatacept (T-Cell Costimulation Blocker)',
+        cat: 'bDMARD',
+        badge: 'Blocks Signal 2 (CD80/86 → CD28)',
+        badgeCls: 'bg-purple-700 text-white',
+        target: 'APC B7 Ligands (CD80 / CD86) at the Immune Synapse',
+        mechanism: 'Recombinant CTLA-4–IgG1 Fc fusion protein. Binds APC CD80/CD86 with higher affinity than T-cell CD28, blocking Costimulatory Signal 2 while Signal 1 (MHC-II–TCR) occurs → induces T-cell anergy.',
+        clinical: 'IV q4wk or SC weekly for MTX- or TNF-refractory RA & JIA. Lower latent TB reactivation risk than anti-TNF mAbs, though screening is still mandatory.',
+        toxicities: 'Serious respiratory infections, COPD exacerbations (caution in COPD!), headache, infusion reactions. NEVER combine with TNF-α inhibitors (severe infection risk); avoid live vaccines up to 3 months after stopping.'
+      },
+      jaki: {
+        name: 'Oral JAK Inhibitors (Tofacitinib, Baricitinib, Upadacitinib)',
+        cat: 'tsDMARD',
+        badge: 'Oral Intracellular JAK-STAT Block • FDA Boxed Warning',
+        badgeCls: 'bg-amber-700 text-white',
+        target: 'Intracellular Janus Kinases (JAK1 / JAK2 / JAK3)',
+        mechanism: 'Targeted synthetic small molecules (-tinib) that cross the cell membrane and inhibit ATP-binding sites of intracellular JAK enzymes (Tofacitinib: JAK1/3>2; Baricitinib: JAK1/2; Upadacitinib: JAK1 selective), blocking STAT phosphorylation & cytokine gene transcription.',
+        clinical: 'Oral convenience for moderate–severe RA after inadequate response or intolerance to ≥1 TNF-α inhibitor (reserved post-TNF due to safety warnings). Tofacitinib metabolized by CYP3A4 (adjust with inhibitors); Baricitinib renally cleared.',
+        toxicities: 'FDA Boxed Warnings (ORAL Surveillance trial): ↑ Major Adverse CV Events (MACE: MI/stroke), Venous Thromboembolism (DVT/PE), malignancy, serious infections (especially Herpes Zoster reactivation & TB), GI perforation, cytopenias/anemia (baseline Hb MUST be >9 g/dL for tofacitinib; check ANC/ALC & lipids). NEVER combine with biologics, AZA, or CsA!'
+      }
+    };
+
+    const DMARD_LIST = [
+      { drug: 'Methotrexate (MTX)', tier: 'csDMARD', route: 'PO/SC ONCE WEEKLY', target: 'DHFR + AICAR transformylase (↑ Adenosine)', keyPearl: 'Anchor #1 RA drug. ALWAYS add daily Folic Acid. Rescue = Leucovorin.', majorTox: 'Stomatitis, hepatofibrosis, pneumonitis, pancytopenia, teratogen' },
+      { drug: 'Leflunomide', tier: 'csDMARD', route: 'PO daily', target: 'Mitochondrial DHODH (↓ pyrimidines)', keyPearl: 'Enterohepatic recirculation → Cholestyramine washout before pregnancy!', majorTox: 'Diarrhea (25%), hepatotoxicity, HTN, alopecia, potent teratogen' },
+      { drug: 'Sulfasalazine (SSZ)', tier: 'csDMARD', route: 'PO daily', target: 'Sulfapyridine moiety → ↓ IL-1/6/TNF-α', keyPearl: 'Pregnancy-safe (+ folate); part of csDMARD Triple Therapy.', majorTox: 'GI upset, leukopenia, sulfa rash/SJS, G6PD hemolysis, reversible oligospermia' },
+      { drug: 'Hydroxychloroquine (HCQ)', tier: 'csDMARD', route: 'PO daily', target: 'Lysosomal alkalinization / ↓ TLR7 & 9', keyPearl: 'Pregnancy-safe; mild RA / Triple Therapy; no liver/marrow toxicity.', majorTox: 'Irreversible bull’s-eye retinopathy (eye exam!), corneal deposits, myopathy' },
+      { drug: 'Etanercept', tier: 'bDMARD', route: 'SC weekly', target: 'Soluble TNFR2-Fc decoy (TNF-α & β)', keyPearl: 'Fusion protein ("intercepts TNF"); NOT effective in Crohn’s; lower TB risk than mAbs.', majorTox: 'TB reactivation, infections, HF worsening, demyelination, drug-induced lupus' },
+      { drug: 'Infliximab / Adalimumab / Golimumab / Certolizumab', tier: 'bDMARD', route: 'IV (Inflix) / SC (others)', target: 'Anti-TNF-α mAbs (Certolizumab = PEG-Fab’)', keyPearl: 'Infliximab (chimeric) needs MTX to stop anti-drug Ab; Certolizumab safest in pregnancy (no Fc).', majorTox: 'Latent TB & HBV reactivation, fungal sepsis, NYHA III–IV HF, lymphoma' },
+      { drug: 'Tocilizumab / Sarilumab', tier: 'bDMARD', route: 'IV q4wk / SC q2wk', target: 'Anti-IL-6 Receptor (sIL-6R & mIL-6R)', keyPearl: 'Preferred biologic in RA + Heart Failure; strong monotherapy.', majorTox: '↑ Lipids, ↑ LFTs, neutropenia, diverticulitis GI perforation, masks CRP/fever' },
+      { drug: 'Rituximab', tier: 'bDMARD', route: 'IV q16–24wk', target: 'Anti-CD20 chimeric mAb (B-cell depletion)', keyPearl: 'Premedicate (steroid + APAP + H1-blocker); best in seropositive RF+/anti-CCP+ RA.', majorTox: 'HBV reactivation (boxed warning!), infusion reactions, rare PML' },
+      { drug: 'Abatacept', tier: 'bDMARD', route: 'IV q4wk / SC wk', target: 'CTLA-4–IgG1 Fc (blocks CD80/86 → CD28)', keyPearl: 'Blocks T-cell Signal 2; avoid live vaccines 3 mo post-discontinuation.', majorTox: 'Serious infections, COPD flares; never combine with anti-TNF' },
+      { drug: 'Tofacitinib / Baricitinib / Upadacitinib', tier: 'tsDMARD', route: 'PO daily/BID', target: 'Intracellular JAK1/2/3–STAT kinase block', keyPearl: 'Oral targeted pills reserved post-TNF failure; check Hb >9 g/dL & ANC/ALC.', majorTox: 'MACE, DVT/PE, malignancy, herpes zoster, TB, GI perforation, anemia' },
+      { drug: 'Azathioprine / Cyclosporine / Cyclophosphamide / Gold / Anakinra', tier: 'legacy', route: 'PO / IV / SC', target: 'Blueprint p. 904–905 fallback agents', keyPearl: 'Rarely used in modern RA except refractory/vasculitis (CYC) or special niches (Anakinra = IL-1Ra).', majorTox: 'AZA: 6-MP/Allopurinol DDI; CsA: nephrotoxic/gum hyperplasia; CYC: hemorrhagic cystitis (Mesna!)' }
+    ];
+
+    const PRE_BIOLOGIC_CHECKS = [
+      { id: 'tb', title: '1. Latent & Active TB Screening (Critical in Bangladesh NTP Context)', detail: 'Perform IGRA (QuantiFERON) or Tuberculin Skin Test (TST) + Chest X-ray BEFORE starting ANY TNF-α inhibitor, IL-6R blocker, Abatacept, or JAK inhibitor. If LTBI positive, initiate NTP TB preventive therapy (e.g., INH/Rifampicin) BEFORE biologic start!' },
+      { id: 'hbv', title: '2. Hepatitis B (HBsAg, Anti-HBc, Anti-HBs) & Hepatitis C Screening', detail: 'Mandatory before Rituximab (highest HBV reactivation fatality!), TNF-α inhibitors, and JAKi. HBsAg+ or occult anti-HBc+ patients require prophylactic entecavir/tenofovir.' },
+      { id: 'labs', title: '3. Baseline CBC, LFTs, Renal Function & Lipid Panel', detail: 'Check baseline Hb (>9 g/dL required for Tofacitinib), ANC/ALC, ALT/AST (MTX, Leflunomide, Tocilizumab), eGFR, and fasting lipids (Tocilizumab, JAKi).' },
+      { id: 'vaccines', title: '4. Vaccination Audit — Strictly NO Live Attenuated Vaccines', detail: 'Update inactivated vaccines (Pneumococcal, Influenza, recombinant Zoster, HBV) BEFORE starting. Live vaccines (BCG, MMR, Varicella, Oral Polio, Yellow Fever) are strictly contraindicated on biologics/JAKi!' },
+      { id: 'comorb', title: '5. Comorbidity Gatekeeper (HF, Diverticulitis, VTE/CAD, Pregnancy)', detail: 'NYHA III–IV Heart Failure → avoid TNF-αi (use Tocilizumab/Abatacept). Diverticulitis → avoid Tocilizumab/JAKi (GI perforation). High CV/VTE risk → avoid JAKi. Pregnancy planning → washout Leflunomide (cholestyramine) & stop MTX ≥3 mo prior; HCQ/SSZ/Certolizumab are safe.' }
+    ];
+
+    // =========================================================================
+    // MODULE 6 DATA: GOUT PHARMACOLOGY ("PUT OUT THE FIRE, THEN LOWER THE FUEL")
+    // =========================================================================
+    const GOUT_STAGES = [
+      { stage: 'Stage 1', name: 'Asymptomatic Hyperuricemia', features: 'Serum urate >6.8 mg/dL, NO flares, tophi, or stones', tx: 'Lifestyle/diet/stop offending drugs. Routine ULT NOT indicated.' },
+      { stage: 'Stage 2', name: 'Acute Gouty Arthritis', features: 'Sudden severe monoarthritis (1st MTP podagra), MSU needles (− birefringent), NLRP3 → IL-1β', tx: 'PUT OUT THE FIRE: NSAIDs, Colchicine (<36h), or Steroids. Do NOT start ULT mid-flare!' },
+      { stage: 'Stage 3', name: 'Intercritical Gout', features: 'Pain-free interval between attacks; silent crystal deposition continues', tx: 'Window to initiate Chronic ULT if ≥2 flares/yr, tophi, CKD, or urate stones.' },
+      { stage: 'Stage 4', name: 'Chronic Tophaceous Gout', features: 'Subcutaneous tophi (ear helix, olecranon, Achilles), joint erosions, urate nephrolithiasis', tx: 'LOWER THE FUEL (Target <6 mg/dL; <5 if tophi): Allopurinol #1, Febuxostat, Probenecid, Pegloticase + 3–6 mo flare prophylaxis!' }
+    ];
+
+    const GOUT_TRIGGERS = [
+      { drug: 'Pyrazinamide (NTP TB drug!)', mech: 'Metabolite pyrazinoic acid trans-stimulates URAT1 urate reabsorption.' },
+      { drug: 'Thiazide & Loop Diuretics', mech: 'Volume contraction ↑ proximal urate reabsorption + competes at OAT1/OAT3.' },
+      { drug: 'Low-Dose Aspirin (<2 g/d)', mech: 'Inhibits proximal tubular urate secretion (unlike high-dose uricosuric salicylates).' },
+      { drug: 'Cyclosporine / Tacrolimus', mech: '↓ GFR and impairs tubular urate secretion (transplant gout!).' },
+      { drug: 'Niacin & Alcohol / Ethambutol', mech: 'Alcohol → ↑ lactic acid (blocks urate excretion) + purine breakdown (beer).' }
+    ];
+
+    const GOUT_TARGETS = {
+      nsaid_gout: {
+        job: 'acute',
+        name: 'High-Dose NSAIDs (Indomethacin / Naproxen)',
+        badge: 'Acute Flare — 1st Line (If No CKD/PUD)',
+        badgeCls: 'bg-rose-700 text-white',
+        site: 'Synovial COX-1 / COX-2 (Blocks PGE₂ & Neutrophil Inflammation)',
+        mechanism: 'Full anti-inflammatory doses rapidly suppress prostaglandin-mediated pain, vasodilation, and leukocyte influx during acute gout flares. Indomethacin is classic (Katzung/Lippincott), though Naproxen or Celecoxib work equally well.',
+        pearl: 'NEVER use Aspirin for acute gout (low/moderate doses block urate excretion and worsen hyperuricemia!). Avoid NSAIDs if CKD (eGFR <30), PUD, or Heart Failure — switch to steroids or low-dose colchicine.'
+      },
+      colchicine: {
+        job: 'acute',
+        name: 'Colchicine — Microtubule Depolymerizer',
+        badge: 'Acute (<36h) & ULT Prophylaxis',
+        badgeCls: 'bg-indigo-700 text-white',
+        site: 'Neutrophil β-Tubulin Heterodimers & NLRP3 Inflammasome Assembly',
+        mechanism: 'Binds free tubulin → prevents microtubule polymerization → paralyzes neutrophil chemotaxis, adhesion, phagocytosis, LTB₄ release, and NLRP3 inflammasome assembly. Give within 36 hours of flare onset (1.2 mg then 0.6 mg 1h later — low-dose regimen!). Also first-line 0.6 mg daily/BID prophylaxis for 3–6 mo when starting Allopurinol.',
+        pearl: 'TOXICITY & LETHAL DDI (Golan Fig 49-3): Diarrhea/N/V is earliest toxicity. Metabolized by CYP3A4 & excreted via biliary P-gp (MDR1). Combining with Clarithromycin, Verapamil, Amiodarone, or Cyclosporine blocks biliary excretion → SILENT fatal myelosuppression, rhabdomyolysis & neuromyopathy WITHOUT warning diarrhea!'
+      },
+      steroids_il1: {
+        job: 'acute',
+        name: 'Corticosteroids & IL-1 Blockers (Anakinra/Canakinumab)',
+        badge: 'Acute Flare in CKD / PUD / Refractory',
+        badgeCls: 'bg-amber-700 text-white',
+        site: 'NF-κB / PLA₂ (Steroids) & IL-1β Receptor (Anakinra)',
+        mechanism: 'Intra-articular triamcinolone/methylprednisolone (for 1–2 joints after ruling out septic arthritis!) or short oral prednisolone course (polyarticular or CKD/PUD patients where NSAIDs/colchicine are unsafe). Anakinra (IL-1Ra, 100 mg SC × 3d) or Canakinumab (anti-IL-1β mAb) rescue refractory flares (Katzung 16e).',
+        pearl: 'Always aspirate & Gram-stain a hot monoarticular joint first if septic arthritis is suspected—injecting intra-articular steroids into an infected joint is catastrophic!'
+      },
+      allopurinol: {
+        job: 'chronic',
+        name: 'Allopurinol (→ Oxypurinol) — 1st-Line Chronic ULT',
+        badge: 'Purine Xanthine Oxidase Inhibitor',
+        badgeCls: 'bg-[#8C1D40] text-white',
+        site: 'Hepatic Xanthine Oxidase (Hypoxanthine → Xanthine → Uric Acid)',
+        mechanism: 'Structural hypoxanthine analog that acts as both substrate & competitive inhibitor of Xanthine Oxidase; oxidized to Oxypurinol (t½ 15–18h, noncompetitive/suicide XO inhibitor), shifting purines to water-soluble hypoxanthine & xanthine. First-line for BOTH overproducers & underexcretors AND tumor lysis syndrome.',
+        pearl: '3 MUST-KNOW TRAPS: (1) HLA-B*5801 allele (Asian cohorts) predicts fatal SJS/TEN/DRESS — stop immediately at ANY rash! (2) LETHAL DDI with Azathioprine / 6-MP (XO degrades 6-MP → severe pancytopenia!). (3) Oxypurinol is renally cleared — start low (50–100 mg) & titrate slow in CKD. Ampicillin/amoxicillin increases rash risk.'
+      },
+      febuxostat: {
+        job: 'chronic',
+        name: 'Febuxostat — Non-Purine XO Inhibitor',
+        badge: '2nd-Line ULT • Safe in Moderate CKD',
+        badgeCls: 'bg-orange-700 text-white',
+        site: 'Hepatic Xanthine Oxidase (Non-Purine Selective Block)',
+        mechanism: 'Potent, structurally unrelated non-purine selective inhibitor of both oxidized and reduced forms of Xanthine Oxidase ("febu-XO-stat makes Xanthine Oxidase static"). Extensively metabolized by liver (<5% unchanged in urine).',
+        pearl: 'Advantage: Requires less dose adjustment in moderate CKD and avoids purine cross-allergy in allopurinol-intolerant patients. Warning: FDA boxed warning for ↑ cardiovascular mortality (MACE) vs. allopurinol → reserve as 2nd-line! Still has the SAME lethal DDI with Azathioprine / 6-MP!'
+      },
+      probenecid_losartan: {
+        job: 'chronic',
+        name: 'Probenecid & Losartan — Renal URAT1 Uricosurics',
+        badge: 'Blocks Proximal Tubular Urate Reabsorption',
+        badgeCls: 'bg-teal-700 text-white',
+        site: 'Renal Proximal Tubule URAT1 Anion Exchanger',
+        mechanism: 'Probenecid (weak organic acid) inhibits URAT1 at the proximal convoluted tubule, blocking uric acid reabsorption → ↑ urinary urate excretion (also inhibits OAT secretion of penicillin & methotrexate!). Losartan (ARB) uniquely inhibits URAT1 → ideal antihypertensive in HTN + Gout!',
+        pearl: 'Probenecid Rules: ONLY for underexcretors with intact kidneys (ineffective/avoid if CrCl <50 mL/min!), contraindicated in uric acid kidney stones (hydrate & alkalinize urine!), antagonized by low-dose aspirin, and carries sulfa-allergy risk!'
+      },
+      pegloticase: {
+        job: 'chronic',
+        name: 'Pegloticase (PEG-Uricase) — Refractory Tophaceous Gout',
+        badge: 'IV q2wk • STRICT G6PD Contraindication',
+        badgeCls: 'bg-purple-700 text-white',
+        site: 'Plasma Uric Acid → Water-Soluble Allantoin (+ H₂O₂)',
+        mechanism: 'PEGylated recombinant mammalian urate oxidase (uricase) given IV 8 mg q2wk. Directly oxidizes insoluble uric acid into 5–10× more water-soluble Allantoin, melting refractory tophi rapidly. Often co-given with Methotrexate (Katzung 16e) to suppress anti-drug antibodies (ADAs).',
+        pearl: 'G6PD SCREENING MANDATORY! The uricase reaction generates hydrogen peroxide (H₂O₂) → causes severe oxidative hemolysis & methemoglobinemia in G6PD-deficient patients! Premedicate with steroid + antihistamine for anaphylaxis/infusion reactions.'
       }
     };
 
 
     const PATIENT_FLAGS = [
+      { id: 'dengue', label: 'Suspected Dengue (DGHS BD)' },
       { id: 'asthma', label: 'Asthma / Nasal Polyps (NERD)' },
       { id: 'ckd', label: 'CKD / ACEi + Diuretic (Triple Whammy)' },
       { id: 'pud', label: 'Peptic Ulcer / GI Bleed' },
-      { id: 'cad', label: 'Post-MI / High CV Risk' },
+      { id: 'cad', label: 'Post-MI / Heart Failure (NYHA III–IV)' },
       { id: 'sulfa', label: 'Sulfa Allergy' },
-      { id: 'preg3', label: '3rd-Trimester Pregnancy' },
+      { id: 'preg3', label: 'Pregnancy (esp. 3rd Trimester)' },
       { id: 'viral_child', label: 'Child w/ Viral Fever' },
-      { id: 'cld', label: 'Chronic Liver Disease / Heavy Alcohol' }
+      { id: 'cld', label: 'Chronic Liver Disease / Heavy Alcohol' },
+      { id: 'gout_flare', label: 'Active Acute Gout Flare' },
+      { id: 'tb_hbv', label: 'Latent TB / HBV+ (Pre-Biologic)' },
+      { id: 'aza_6mp', label: 'Taking Azathioprine / 6-MP' },
+      { id: 'cyp3a4_pgp', label: 'Taking Clarithromycin / Verapamil / CsA' },
+      { id: 'g6pd', label: 'G6PD Deficiency' }
     ];
 
     const DRUG_MATRIX = [
       {
         name: 'Paracetamol (Acetaminophen)',
+        cat: 'nsaid',
         rules: {
+          dengue: { level: 'safe', reason: 'DGHS Dengue Drug of Choice! Max ≤3 g/day adults (q6h) or 10–15 mg/kg/dose children + tepid sponging.' },
           cld: { level: 'danger', reason: 'High risk of CYP2E1 → NAPQI Zone 3 hepatic necrosis (depleted glutathione).' },
           asthma: { level: 'safe', reason: 'Spares COX-1 (no 5-LOX leukotriene shunt).' },
           ckd: { level: 'safe', reason: 'Minimal acute effect on renal afferent PGE₂/PGI₂.' },
@@ -728,42 +1001,53 @@
       },
       {
         name: 'Aspirin (ASA)',
+        cat: 'nsaid',
         rules: {
+          dengue: { level: 'danger', reason: 'STRICTLY BANNED (DGHS Dengue)! Irreversible platelet block + gastritis → lethal GI hemorrhage & Reye risk.' },
           asthma: { level: 'danger', reason: 'Blocks COX-1 → 5-LOX shunt → severe NERD bronchospasm.' },
           pud: { level: 'danger', reason: 'COX-1 PGE₂ loss + gastric ion trapping + irreversible antiplatelet bleeding.' },
           viral_child: { level: 'danger', reason: 'Contraindicated! Risk of fatal Reye’s syndrome (mitochondrial injury).' },
           preg3: { level: 'danger', reason: 'Premature Ductus Arteriosus closure & maternal/fetal bleeding.' },
           ckd: { level: 'caution', reason: 'High doses impair renal PGs; low dose (75–81 mg) has minimal renal effect.' },
           cld: { level: 'danger', reason: 'Worsens coagulopathy and portal-hypertension GI bleed risk.' },
-          cad: { level: 'safe', reason: 'Low-dose (75–150 mg/d) is cardioprotective (irreversible platelet TXA₂ block).' }
+          cad: { level: 'safe', reason: 'Low-dose (75–150 mg/d) is cardioprotective (irreversible platelet TXA₂ block).' },
+          gout_flare: { level: 'danger', reason: 'Low-dose aspirin inhibits proximal tubular urate secretion → worsens hyperuricemia!' },
+          g6pd: { level: 'caution', reason: 'High doses can trigger oxidative hemolysis in severe G6PD deficiency (First Aid p. 249).' }
         }
       },
       {
         name: 'Ibuprofen / Naproxen',
+        cat: 'nsaid',
         rules: {
+          dengue: { level: 'danger', reason: 'STRICTLY BANNED (DGHS Dengue)! Impairs platelets, causes GI hemorrhage & worsens shock AKI.' },
           asthma: { level: 'danger', reason: 'Cross-reacts in NERD via COX-1 inhibition → ↑ Cysteinyl LTs.' },
           ckd: { level: 'danger', reason: 'Triggers Triple Whammy AKI (afferent arteriole constriction).' },
           pud: { level: 'danger', reason: 'COX-1 loss + topical weak-acid ion trapping → gastric ulcer.' },
-          preg3: { level: 'danger', reason: 'Premature Ductus Arteriosus closure & oligohydramnios.' },
+          preg3: { level: 'danger', reason: 'Avoid ≥20 wk (oligohydramnios) & 3rd trimester (premature Ductus Arteriosus closure).' },
           cld: { level: 'danger', reason: 'GI bleed risk + hepatorenal decompensation.' },
-          cad: { level: 'caution', reason: 'Avoid if possible; Naproxen is relatively safer CV-wise; Ibuprofen blocks Aspirin Ser530 if taken <2h before.' }
+          cad: { level: 'caution', reason: 'Avoid in HF/CAD if possible; Naproxen is relatively safer CV-wise; Ibuprofen blocks Aspirin Ser530 if <2h before.' },
+          gout_flare: { level: 'safe', reason: 'First-line acute gout anti-inflammatory (if no CKD/PUD/HF/Dengue).' }
         }
       },
       {
-        name: 'Celecoxib (COX-2 Selective)',
+        name: 'Celecoxib / Etoricoxib (Coxibs)',
+        cat: 'nsaid',
         rules: {
-          sulfa: { level: 'danger', reason: 'First Aid Warning: Contains a sulfonamide moiety (sulfa allergy risk).' },
-          cad: { level: 'danger', reason: 'Suppresses endothelial PGI₂ while sparing platelet TXA₂ → ↑ MI/stroke thrombosis!' },
+          dengue: { level: 'danger', reason: 'STRICTLY BANNED (DGHS Dengue)! All NSAIDs avoided due to GI/renal/bleeding risks in dengue.' },
+          sulfa: { level: 'danger', reason: 'Celecoxib contains a sulfonamide moiety (First Aid sulfa-allergy warning!).' },
+          cad: { level: 'danger', reason: 'Suppresses endothelial PGI₂ while sparing platelet TXA₂ → ↑ MI/stroke & HF decompensation!' },
           ckd: { level: 'danger', reason: 'Still nephrotoxic! Inhibits constitutive renal COX-2 → AKI/HTN.' },
           preg3: { level: 'danger', reason: 'Premature Ductus Arteriosus closure & oligohydramnios.' },
           cld: { level: 'caution', reason: 'Hepatic CYP2C9 metabolism; reduce dose / avoid in severe CLD.' },
-          pud: { level: 'caution', reason: 'Lower upper-GI risk than non-selectives (spares gastric COX-1); add PPI if prior bleed.' },
+          pud: { level: 'caution', reason: 'Lower upper-GI risk than non-selectives (spares gastric COX-1); benefit LOST if combined with aspirin!' },
           asthma: { level: 'safe', reason: 'Usually tolerated in NERD because it spares COX-1.' }
         }
       },
       {
         name: 'Diclofenac',
+        cat: 'nsaid',
         rules: {
+          dengue: { level: 'danger', reason: 'STRICTLY BANNED (DGHS Dengue)! Never give IM/PO Diclofenac in suspected dengue fever.' },
           cld: { level: 'danger', reason: 'One of the TWO most hepatotoxic NSAIDs (with Sulindac)!' },
           cad: { level: 'danger', reason: 'Carries high cardiovascular thrombotic risk among non-selectives.' },
           ckd: { level: 'danger', reason: 'Blocks afferent PGE₂/PGI₂ → Triple Whammy AKI.' },
@@ -774,13 +1058,76 @@
       },
       {
         name: 'Indomethacin / Ketorolac',
+        cat: 'nsaid',
         rules: {
+          dengue: { level: 'danger', reason: 'STRICTLY BANNED (DGHS Dengue)! Extreme GI hemorrhage & AKI risk.' },
           ckd: { level: 'danger', reason: 'The TWO most nephrotoxic NSAIDs (VVI for Viva) — severe AKI!' },
           pud: { level: 'danger', reason: 'Very high GI ulceration & perforation risk (Ketorolac max 5 days).' },
           asthma: { level: 'danger', reason: 'Potent COX-1 block → severe NERD bronchospasm.' },
           preg3: { level: 'danger', reason: 'Potent Ductus Arteriosus constrictor (used therapeutically in neonatal PDA).' },
           cad: { level: 'danger', reason: 'Raises BP, fluid retention, and CV event risk.' },
-          cld: { level: 'danger', reason: 'Severe GI bleed & renal decompensation risk.' }
+          cld: { level: 'danger', reason: 'Severe GI bleed & renal decompensation risk.' },
+          gout_flare: { level: 'safe', reason: 'Indomethacin is a classic acute gout flare NSAID (if kidney & stomach are healthy!).' }
+        }
+      },
+      {
+        name: 'Methotrexate / Leflunomide (csDMARDs)',
+        cat: 'ra',
+        rules: {
+          preg3: { level: 'danger', reason: 'POTENT TERATOGENS! Stop MTX ≥3 mo pre-conception; Leflunomide requires Cholestyramine washout! (Use HCQ/SSZ/Certolizumab instead).' },
+          cld: { level: 'danger', reason: 'Severe hepatotoxicity & hepatic fibrosis (MTX) / transaminitis (Leflunomide) — avoid in CLD/alcoholism!' },
+          ckd: { level: 'danger', reason: 'MTX is renally cleared — accumulates in CKD causing lethal pancytopenia & mucositis!' },
+          tb_hbv: { level: 'caution', reason: 'Check baseline viral hepatitis before starting hepatotoxic csDMARDs.' }
+        }
+      },
+      {
+        name: 'TNF-α Inhibitors (Infliximab / Adalimumab / Etanercept)',
+        cat: 'ra',
+        rules: {
+          tb_hbv: { level: 'danger', reason: 'LETHAL REACTIVATION RISK! TNF-α walls off TB granulomas → disseminated TB & HBV flare. Screen TST/IGRA + CXR + HBsAg/anti-HBc & treat LTBI FIRST!' },
+          cad: { level: 'danger', reason: 'CONTRAINDICATED in NYHA III–IV Heart Failure (worsens HF mortality)! Switch to Tocilizumab or Abatacept.' },
+          preg3: { level: 'caution', reason: 'Infliximab/Adalimumab cross placenta in 3rd trimester; Certolizumab pegol (no Fc) has minimal transfer and is safest.' }
+        }
+      },
+      {
+        name: 'Rituximab / Tocilizumab / JAK Inhibitors',
+        cat: 'ra',
+        rules: {
+          tb_hbv: { level: 'danger', reason: 'Rituximab carries HIGHEST HBV reactivation fatality (prophylactic tenofovir/entecavir required!); Tocilizumab & JAKi require TB + HBV screening!' },
+          cad: { level: 'caution', reason: 'JAK inhibitors (Tofacitinib/Baricitinib/Upadacitinib) carry FDA Boxed Warnings for MACE (MI/stroke) & VTE! Tocilizumab is preferred in HF.' },
+          cyp3a4_pgp: { level: 'caution', reason: 'Tofacitinib is metabolized by CYP3A4 → halve dose with potent CYP3A4 inhibitors (clarithromycin/ketoconazole).' },
+          cld: { level: 'caution', reason: 'Avoid Tofacitinib in severe CLD; stop Tocilizumab if ALT/AST >5× ULN.' }
+        }
+      },
+      {
+        name: 'Colchicine (Acute Gout & Prophylaxis)',
+        cat: 'gout',
+        rules: {
+          cyp3a4_pgp: { level: 'danger', reason: 'FATAL DDI ALERT! Clarithromycin, Verapamil, or Cyclosporine block CYP3A4 + biliary P-gp → lethal pancytopenia & rhabdomyolysis WITHOUT warning diarrhea!' },
+          ckd: { level: 'danger', reason: 'Avoid / drastically reduce dose in severe CKD (eGFR <30), especially with any CYP3A4/P-gp inhibitor!' },
+          cld: { level: 'danger', reason: 'Impaired hepatic CYP3A4 clearance → systemic myelosuppression & neuromyopathy.' },
+          preg3: { level: 'danger', reason: 'Avoid in pregnancy (mitotic spindle inhibitor / antimitotic toxicity).' },
+          gout_flare: { level: 'safe', reason: 'Effective acute gout flare agent if given <36h of onset (1.2 mg then 0.6 mg 1h later) when renal/hepatic/DDI screen is clear!' }
+        }
+      },
+      {
+        name: 'Allopurinol / Febuxostat (XO Inhibitors)',
+        cat: 'gout',
+        rules: {
+          aza_6mp: { level: 'danger', reason: 'LETHAL DDI ALERT! Xanthine Oxidase degrades 6-MP/Azathioprine → Allopurinol or Febuxostat causes 4× toxic buildup & fatal bone marrow wipeout!' },
+          gout_flare: { level: 'danger', reason: 'DO NOT START MID-FLARE! Rapid urate drop sheds crystals from microtophi → severe rebound flare! Wait until flare settles + add 3–6 mo colchicine/NSAID cover.' },
+          cad: { level: 'caution', reason: 'Febuxostat carries an FDA CV mortality warning (MACE) — prefer Allopurinol in CAD/stroke!' },
+          ckd: { level: 'caution', reason: 'Allopurinol’s active metabolite Oxypurinol accumulates in CKD (start 50–100 mg, titrate slow + check HLA-B*5801); Febuxostat is hepatically cleared (usable in mod CKD).' }
+        }
+      },
+      {
+        name: 'Probenecid / Pegloticase (Uricosuric / Uricase)',
+        cat: 'gout',
+        rules: {
+          g6pd: { level: 'danger', reason: 'PEGLOTICASE STRICTLY CONTRAINDICATED! Uricase generates H₂O₂ → acute oxidative hemolysis & methemoglobinemia in G6PD deficiency!' },
+          ckd: { level: 'danger', reason: 'Probenecid is INEFFECTIVE & contraindicated when CrCl <50 mL/min (needs intact proximal tubular filtration/secretion).' },
+          sulfa: { level: 'caution', reason: 'Probenecid carries a sulfonamide-allergy warning (First Aid p. 497).' },
+          gout_flare: { level: 'danger', reason: 'Never initiate Probenecid or Pegloticase during an acute flare without prophylaxis; rapid urate shifts trigger rebound flares!' }
         }
       }
     ];
@@ -909,132 +1256,225 @@
           { id: 'c', text: 'Normal Bleeding Time, normal PT, ↑ PTT', correct: false, feedback: 'Incorrect! Isolated ↑ PTT reflects Heparin or Hemophilia A/B, not Aspirin.' },
           { id: 'd', text: '↑ Bleeding Time, ↑ PT, ↑ PTT', correct: false, feedback: 'Incorrect! Combined elevation suggests DIC or severe liver failure, not low-dose Aspirin.' }
         ]
+      },
+      {
+        id: 11,
+        examTrack: 'prof',
+        title: 'Case 11: Dhaka Monsoon Fever & Severe Myalgia (DGHS Dengue)',
+        vignette: 'A 26-year-old medical student in Dhaka presents in August with 3 days of 39.8°C fever, retro-orbital pain, severe "breakbone" myalgia, and platelet count 95,000/μL (NS1 antigen positive). He asks for an injection of Diclofenac or oral Ibuprofen because body ache is severe.',
+        question: 'According to Bangladesh DGHS National Dengue Guidelines, what is the ONLY correct antipyretic/analgesic plan?',
+        options: [
+          { id: 'a', text: 'Give IM Diclofenac 75 mg once for rapid pain relief + oral prednisolone', correct: false, feedback: 'Lethal error! DGHS strictly bans all NSAIDs (esp. IM injections causing hematoma!) and routine steroids in dengue due to thrombocytopenia and GI/hemorrhagic shock risk.' },
+          { id: 'b', text: 'Oral Paracetamol 500 mg q6h (strictly ≤3 g/24h) + tepid sponging + oral hydration; ban all NSAIDs/Aspirin', correct: true, feedback: 'Correct (DGHS Bangladesh Dengue Guidelines)! Paracetamol is the ONLY safe antipyretic (max ≤3 g/day adults, 10–15 mg/kg/dose children) + tepid sponging. NSAIDs/aspirin impair platelets & erode mucosa, causing severe bleeding.' },
+          { id: 'c', text: 'Oral Mefenamic acid 500 mg TID since it is milder than aspirin', correct: false, feedback: 'Incorrect! DGHS guidelines explicitly name aspirin, ibuprofen, AND mefenamic acid as strictly contraindicated in dengue.' },
+          { id: 'd', text: 'Paracetamol 1 g every 4 hours (6 g/day) until fever breaks', correct: false, feedback: 'Dangerous overdose! Dengue causes viral hepatopathy—exceeding 3 g/day in adults risks additive CYP2E1 → NAPQI acute liver failure!' }
+        ]
+      },
+      {
+        id: 12,
+        examTrack: 'usmle',
+        title: 'Case 12: Refractory RA with Heart Failure & Positive IGRA (Lippincott / Katzung)',
+        vignette: 'A 58-year-old woman with seropositive RA (anti-CCP+) and NYHA Class III Heart Failure fails Methotrexate 20 mg weekly + daily folic acid. Pre-biologic screening shows a positive QuantiFERON-TB Gold (normal CXR, asymptomatic latent TB).',
+        question: 'Which next step is MOST appropriate?',
+        options: [
+          { id: 'a', text: 'Start IV Infliximab immediately without TB treatment because her CXR is clear', correct: false, feedback: 'Double lethal trap! (1) Anti-TNF breaks TB granulomas → disseminated TB if LTBI isn’t treated first! (2) TNF-α inhibitors worsen NYHA III–IV Heart Failure!' },
+          { id: 'b', text: 'Treat latent TB per NTP protocol first, then add Tocilizumab (IL-6R blocker) — avoiding TNF-α blockers in HF', correct: true, feedback: 'Correct (Lippincott Q40.7 + Katzung Ch. 36 + NTP Bangladesh)! Always treat latent TB before biologics, and choose a non-TNF biologic (Tocilizumab/Abatacept) when NYHA III–IV Heart Failure is present.' },
+          { id: 'c', text: 'Switch Methotrexate to 20 mg DAILY instead of weekly', correct: false, feedback: 'Fatal dosing error! Daily Methotrexate causes catastrophic pancytopenia, mucositis, and hepatotoxicity.' },
+          { id: 'd', text: 'Start Tofacitinib + Adalimumab combination immediately', correct: false, feedback: 'Incorrect! Never combine a JAK inhibitor with a biologic DMARD (extreme opportunistic infection risk), and both still require LTBI treatment + Adalimumab is avoided in HF.' }
+        ]
+      },
+      {
+        id: 13,
+        examTrack: 'usmle',
+        title: 'Case 13: Acute Podagra & The Silent Colchicine Trap (Golan Ch. 49)',
+        vignette: 'A 63-year-old man with hypertension (taking Verapamil) and community-acquired pneumonia (started on Clarithromycin yesterday) wakes up with excruciating 1st MTP swelling. Joint aspiration confirms negatively birefringent needle-shaped MSU crystals. Serum urate is 7.8 mg/dL.',
+        question: 'Which management decision avoids a potentially FATAL drug interaction and rebound flare?',
+        options: [
+          { id: 'a', text: 'Start high-dose oral Colchicine immediately alongside his Clarithromycin and Verapamil', correct: false, feedback: 'Lethal DDI (Golan Fig 49-3)! Both Clarithromycin and Verapamil potently inhibit CYP3A4 + biliary P-gp → systemic colchicine toxicity (pancytopenia, rhabdomyolysis) WITHOUT warning diarrhea!' },
+          { id: 'b', text: 'Start Allopurinol 300 mg daily right now to lower his uric acid immediately', correct: false, feedback: 'Wrong timing! Never initiate Allopurinol mid-flare—rapid urate drop sheds crystals from microtophi and worsens the acute flare.' },
+          { id: 'c', text: 'Treat acute flare with intra-articular/oral Corticosteroid (or short-course Naproxen if kidney/GI OK); defer Allopurinol until flare resolves', correct: true, feedback: 'Correct! Avoid Colchicine when on strong CYP3A4/P-gp inhibitors (clarithromycin + verapamil). Put out the fire first with Steroids or NSAIDs, then lower the fuel later with ULT + prophylaxis.' },
+          { id: 'd', text: 'Give low-dose Aspirin 81 mg daily to reduce joint inflammation', correct: false, feedback: 'Incorrect! Low-dose aspirin inhibits tubular urate secretion and worsens hyperuricemia/gout.' }
+        ]
+      },
+      {
+        id: 14,
+        examTrack: 'usmle',
+        title: 'Case 14: Chronic Tophaceous Gout, Azathioprine & Hypertension (First Aid / Golan)',
+        vignette: 'A 55-year-old man with chronic tophaceous gout (3 flares/year) also has hypertension (on Hydrochlorothiazide) and Crohn disease (on Azathioprine). His serum urate is 10.2 mg/dL and eGFR is 72 mL/min.',
+        question: 'Which medication adjustments are MOST accurate for his chronic gout?',
+        options: [
+          { id: 'a', text: 'Add full-dose Allopurinol 300 mg/day while keeping Azathioprine at full dose', correct: false, feedback: 'FATAL bone marrow toxicity! Azathioprine → 6-MP is cleared by Xanthine Oxidase. Full-dose Allopurinol (or Febuxostat!) causes 4× toxic 6-MP buildup → lethal pancytopenia!' },
+          { id: 'b', text: 'Replace Hydrochlorothiazide with Losartan (uricosuric ARB); NEVER mix full-dose Allopurinol/Febuxostat with Azathioprine without hematology/GI switch or 75% dose cut', correct: true, feedback: 'Correct (First Aid p. 343 & Golan Ch. 49)! Thiazides raise uric acid; switching to Losartan lowers BOTH BP and uric acid (URAT1 block). And any XO inhibitor (Allopurinol/Febuxostat) has a lethal DDI with Azathioprine/6-MP!' },
+          { id: 'c', text: 'Start Pegloticase IV without checking G6PD status', correct: false, feedback: 'Dangerous! Pegloticase generates H₂O₂ and causes severe hemolysis/methemoglobinemia in G6PD deficiency—always screen G6PD first!' },
+          { id: 'd', text: 'Add Pyrazinamide to enhance renal uric acid excretion', correct: false, feedback: 'Opposite effect! Pyrazinamide is a classic Blueprint p. 906 cause of HYPERURICEMIA (stimulates URAT1 reabsorption).' }
+        ]
       }
     ];
 
     const SBA_QUESTIONS = [
       {
+        track: 'prof',
         q: 'Which of the following NSAIDs acts by IRREVERSIBLY inhibiting cyclooxygenase (COX) via covalent acetylation of Ser530? (Blueprint Ch. 12)',
         options: ['Ibuprofen', 'Diclofenac', 'Aspirin', 'Celecoxib'],
         ans: 2,
-        exp: 'Aspirin is the only irreversible COX inhibitor; all other NSAIDs are competitive and reversible inhibitors.'
+        exp: 'Aspirin is the only irreversible COX inhibitor; all other NSAIDs are competitive and reversible inhibitors. Stop 1 week before elective surgery (platelet lifespan 7–10 days).'
       },
       {
-        q: 'A 60-year-old man on low-dose Aspirin is scheduled for elective surgery. How many days before surgery should Aspirin be stopped? (SU-14Ju)',
-        options: ['24 hours', '2–3 days', '7 days (1 week)', '21 days'],
-        ans: 2,
-        exp: 'Platelets lack nuclei and cannot synthesize new COX-1. Since platelet lifespan is 7–10 days, stopping aspirin 1 week prior allows new functional platelets to enter circulation.'
-      },
-      {
+        track: 'prof',
         q: 'Which of the following NSAIDs is a non-acidic prodrug, making it an exception to the rule that NSAIDs are weak organic acids? (Blueprint p. 884)',
         options: ['Naproxen', 'Nabumetone', 'Mefenamic acid', 'Ketorolac'],
         ans: 1,
         exp: 'All NSAIDs except Nabumetone are weak organic acids. Nabumetone is a non-acidic ketone prodrug metabolized in the liver to its active form.'
       },
       {
-        q: 'Which two NSAIDs are considered the MOST hepatotoxic? (Blueprint p. 893, VVI)',
-        options: ['Ibuprofen & Naproxen', 'Diclofenac & Sulindac', 'Ketorolac & Indomethacin', 'Aspirin & Celecoxib'],
+        track: 'prof',
+        q: 'Which two NSAIDs are considered the MOST hepatotoxic vs. MOST nephrotoxic in Blueprint Viva lists? (Blueprint p. 893, VVI)',
+        options: ['Hepatotoxic: Ibuprofen/Naproxen; Nephrotoxic: Aspirin/Celecoxib', 'Hepatotoxic: Diclofenac/Sulindac; Nephrotoxic: Indomethacin/Ketorolac', 'Hepatotoxic: Ketorolac/Indomethacin; Nephrotoxic: Diclofenac/Sulindac', 'Hepatotoxic: Paracetamol/Aspirin; Nephrotoxic: Meloxicam/Piroxicam'],
         ans: 1,
-        exp: 'Diclofenac and Sulindac are the two most hepatotoxic NSAIDs, while Indomethacin and Ketorolac are the two most nephrotoxic.'
+        exp: 'Blueprint p. 893 VVI: Diclofenac & Sulindac are the two most hepatotoxic NSAIDs, while Indomethacin & Ketorolac are the two most nephrotoxic.'
       },
       {
-        q: 'Why is Rofecoxib (and Valdecoxib) withdrawn from the market? (Blueprint p. 901)',
-        options: ['Severe agranulocytosis', 'Increased risk of myocardial infarction & stroke', 'Fulminant hepatic necrosis', 'Severe peptic ulcer perforation'],
-        ans: 1,
-        exp: 'Selective COX-2 inhibition suppresses endothelial antiplatelet PGI₂ while leaving platelet pro-thrombotic TXA₂ unopposed, increasing CV thrombotic events.'
-      },
-      {
-        q: 'Which structural difference in COX-2 allows selective binding of Celecoxib and Etoricoxib?',
-        options: ['Presence of Val523 creating a hydrophobic side pocket', 'Presence of Ile523 blocking the main channel', 'Lack of a heme peroxidase site', 'Presence of a nuclear receptor domain'],
+        track: 'usmle',
+        q: 'Which structural difference in COX-2 allows selective binding of Celecoxib and Etoricoxib, and why were Rofecoxib/Valdecoxib withdrawn? (Golan / Katzung)',
+        options: ['Smaller Val523 opens a side pocket in COX-2; withdrawn due to endothelial PGI₂ suppression causing unopposed platelet TXA₂ thrombosis', 'Bulky Ile523 opens a pocket in COX-2; withdrawn due to gastric bleeding', 'Absence of Arg120 in COX-2; withdrawn due to Reye syndrome', 'Lack of POX heme site in COX-2; withdrawn due to agranulocytosis'],
         ans: 0,
-        exp: 'COX-2 has smaller Valine at position 523 (vs bulky Isoleucine-523 in COX-1), opening a side pocket that accommodates the bulky sulfonamide/sulfone group of Coxibs.'
+        exp: 'COX-2 has smaller Val523 (vs bulky Ile523 in COX-1), opening a side pocket for bulky sulfonamide/sulfone Coxibs. Suppressing endothelial PGI₂ while sparing platelet COX-1 TXA₂ increases MI/stroke risk.'
       },
       {
-        q: 'Which enzyme is induced by Glucocorticoids to inhibit Phospholipase A₂ (PLA₂)? (Blueprint p. 885)',
-        options: ['Cyclooxygenase-2', 'Lipocortin (Annexin A1)', '5-Lipoxygenase', 'Thromboxane synthase'],
-        ans: 1,
-        exp: 'Glucocorticoids induce Lipocortin, which inhibits PLA₂ and blocks the release of arachidonic acid from membrane phospholipids.'
-      },
-      {
-        q: 'In Paracetamol overdose, hepatic necrosis occurs when glutathione is depleted and which toxic metabolite accumulates?',
-        options: ['AM404', 'Salicylic acid', 'NAPQI', 'PGG₂'],
+        track: 'prof',
+        q: 'In suspected Dengue fever in Bangladesh (DGHS National Dengue Guidelines), which antipyretic regimen is strictly mandated?',
+        options: ['Ibuprofen 400 mg TID or IM Diclofenac for severe breakbone myalgia', 'Low-dose Aspirin 150 mg + Oral Prednisolone', 'Paracetamol ONLY (Adults ≤3 g/day q6h; Children 10–15 mg/kg/dose) + tepid sponging; strictly avoid ALL NSAIDs & Aspirin', 'Mefenamic acid 500 mg TID + Paracetamol 6 g/day'],
         ans: 2,
-        exp: 'CYP2E1 converts ~5–10% of paracetamol to NAPQI. In overdose, glutathione is depleted and NAPQI binds hepatocyte proteins. N-acetylcysteine (NAC) is the antidote.'
-      }
-,
+        exp: 'DGHS Bangladesh Dengue Guidelines strictly contraindicate aspirin, ibuprofen, diclofenac, mefenamic acid, and routine steroids due to thrombocytopenia & GI hemorrhage. Paracetamol ONLY (max ≤3 g/day in adults due to dengue hepatopathy) + tepid sponging!'
+      },
       {
-        q: 'A patient with Aspirin overdose develops hyperventilation followed by a high anion gap metabolic acidosis. Which treatment increases renal salicylate clearance via ion trapping? (First Aid Step 1)',
+        track: 'prof',
+        q: 'In Paracetamol overdose (>150 mg/kg), CYP2E1 generates NAPQI causing Zone 3 centrilobular necrosis. When is the Rumack-Matthew nomogram valid and what is the optimal NAC window? (Blueprint pp. 899–900)',
+        options: ['Valid at 1h post-ingestion; NAC optimal within 48h', 'Valid starting at 4 hours post-single acute ingestion; IV/PO NAC optimal within 8 hours', 'Valid at 24 hours; IV Sodium Bicarbonate is antidote', 'Valid only after AST/ALT >1000; Methionine is superior to IV NAC'],
+        ans: 1,
+        exp: 'Draw serum paracetamol at ≥4 hours post-single acute ingestion and plot on the Rumack-Matthew nomogram (≥150 mcg/mL at 4h = treat). Start NAC ideally within 8 hours (still give if late!) to regenerate GSH and detoxify NAPQI.'
+      },
+      {
+        track: 'usmle',
+        q: 'A patient with Aspirin overdose develops hyperventilation followed by a high anion gap metabolic acidosis as elimination shifts to zero-order kinetics (t½ 15–30h). Which treatment enhances renal clearance via ion trapping? (First Aid Step 1)',
         options: ['IV Ammonium chloride', 'IV Sodium bicarbonate (NaHCO₃)', 'N-acetylcysteine', 'Misoprostol'],
         ans: 1,
-        exp: 'NaHCO₃ alkalinizes the urine, converting salicylic acid (HA) into its charged ionized form (A⁻) which cannot diffuse back across tubular membranes and is excreted.'
+        exp: 'NaHCO₃ alkalinizes the urine, converting weak-acid salicylic acid (HA) into charged ionized salicylate (A⁻) which cannot diffuse back across tubular membranes and is excreted, while keeping salicylate out of the brain.'
       },
-      {
-        q: 'At toxic doses, Aspirin elimination shifts from first-order to zero-order (Michaelis-Menten saturation) kinetics. What happens to its plasma half-life? (Golan / StatPearls)',
-        options: ['Decreases from 3h to 30 min', 'Remains constant at 3h', 'Prolongs dramatically from ~2–3h to 15–30h', 'Becomes 100% cleared by lungs'],
-        ans: 2,
-        exp: 'Hepatic glycine and glucuronide conjugation saturate at high doses (zero-order kinetics), causing plasma half-life to jump from 2–3 hours to 15–30 hours and levels to spike.'
-      },
-      {
-        q: 'In the renal "Triple Whammy" (Diuretic + ACEi/ARB + NSAID), how does the NSAID directly trigger Acute Kidney Injury? (Golan / Calgary Guide)',
-        options: ['Dilates the efferent arteriole via Ang II blockade', 'Constricts the afferent arteriole by blocking vasodilatory PGE₂/PGI₂', 'Directly necroses the loop of Henle', 'Increases aldosterone secretion'],
-        ans: 1,
-        exp: 'With hypovolemia (diuretic) and efferent dilation (ACEi/ARB), GFR depends on PGE₂/PGI₂-mediated afferent arteriole dilation. Blocking COX constricts the afferent arteriole and collapses GFR.'
-      },
-      {
-        q: 'Why does Paracetamol lack significant peripheral anti-inflammatory activity in an inflamed joint? (Golan / StatPearls)',
-        options: ['It cannot cross capillary endothelium', 'High ambient hydroperoxides in inflamed tissue oxidize the COX POX site, overcoming Paracetamol’s reduction', 'It stimulates 5-LOX leukotrienes', 'It only binds to TP receptors'],
-        ans: 1,
-        exp: 'Paracetamol reduces the oxidized heme at the COX peroxidase (POX) site in low-peroxide CNS tissue, but high peroxide levels in inflamed peripheral tissues overpower this mechanism.'
-      }
-,
       {
         track: 'usmle',
-        q: 'Which drug is specifically indicated in First Aid 2026 for Aspirin-induced asthma (NERD) by blocking CysLT₁ receptors without hepatotoxicity? (First Aid 2026)',
+        q: 'In the renal "Triple Whammy" (Diuretic + ACEi/ARB + NSAID), how does the NSAID directly collapse GFR? (Golan / Blueprint)',
+        options: ['Dilates the efferent arteriole via Ang II blockade', 'Constricts the afferent arteriole by blocking vasodilatory PGE₂/PGI₂', 'Directly necroses the distal convoluted tubule', 'Increases aldosterone secretion causing hypokalemia'],
+        ans: 1,
+        exp: 'With hypovolemia (diuretic) and efferent dilation (ACEi/ARB), GFR relies on PGE₂/PGI₂-mediated afferent arteriole dilation. Blocking COX constricts the afferent arteriole and collapses GFR (+ causes Type 4 RTA hyperkalemia).'
+      },
+      {
+        track: 'usmle',
+        q: 'Why does Paracetamol lack significant peripheral anti-inflammatory activity in an inflamed rheumatoid joint? (Golan / Blueprint CMU-25M)',
+        options: ['It cannot diffuse out of plasma albumin', 'High ambient hydroperoxides in inflamed peripheral tissue re-oxidize the COX POX heme site, overcoming Paracetamol’s inhibition', 'It stimulates 5-LOX leukotriene synthesis', 'It only binds to endothelial IP receptors'],
+        ans: 1,
+        exp: 'Paracetamol reduces the oxidized ferryl heme at the COX peroxidase (POX) site in low-peroxide CNS tissue, but high peroxide levels in inflamed peripheral joints overpower this block.'
+      },
+      {
+        track: 'usmle',
+        q: 'Which drug is specifically indicated in First Aid 2026 for Aspirin-induced asthma (NERD / Samter’s Triad) by blocking CysLT₁ receptors without hepatotoxicity? (First Aid 2026)',
         options: ['Zileuton', 'Montelukast', 'Alprostadil', 'Carboprost'],
         ans: 1,
-        exp: 'Montelukast (and Zafirlukast) block CysLT₁ receptors and are especially effective for aspirin-induced and exercise-induced asthma. Zileuton blocks 5-LOX directly but carries hepatotoxicity.'
+        exp: 'Montelukast (and Zafirlukast) block CysLT₁ receptors and are first-line for aspirin-exacerbated respiratory disease (5-LOX shunt). Zileuton blocks 5-LOX directly but is hepatotoxic.'
       },
       {
         track: 'usmle',
-        q: 'Unlike COX-1, Aspirin-acetylated COX-2 retains catalytic activity to generate 15-(R)-HETE, which 5-LOX converts into which anti-inflammatory mediators? (Golan Ch. 43)',
+        q: 'Unlike COX-1, Aspirin-acetylated COX-2 retains catalytic activity to generate 15-(R)-HETE, which 5-LOX converts into which pro-resolving mediators? (Golan Ch. 43)',
         options: ['Leukotriene B₄', 'Aspirin-triggered lipoxins (15-epi-lipoxins / ATLs)', 'Thromboxane B₂', 'Prostaglandin F₂α'],
         ans: 1,
         exp: 'Golan Ch. 43: Aspirin-modified COX-2 shifts to forming 15-(R)-HETE, which 5-LOX converts into pro-resolving 15-epi-lipoxins (ATLs).'
       },
       {
         track: 'usmle',
-        q: 'Which eicosanoid analog is used to prevent NSAID-induced peptic ulcers AND is strictly contraindicated in women of childbearing potential due to abortifacient effects? (First Aid 2026)',
+        q: 'Which eicosanoid analog prevents NSAID-induced peptic ulcers AND is strictly contraindicated in pregnancy due to abortifacient effects? (First Aid / Lippincott)',
         options: ['Latanoprost', 'Epoprostenol', 'Misoprostol', 'Alprostadil'],
         ans: 2,
-        exp: 'Misoprostol is a synthetic PGE₁ analog that increases gastric mucus/HCO₃⁻ barrier and decreases acid, but ripens the cervix and induces uterine contractions (abortifacient).'
+        exp: 'Misoprostol (PGE₁ analog) increases gastric mucus/HCO₃⁻ and decreases acid, but induces cervical ripening & uterine contractions (abortifacient).'
+      },
+      {
+        track: 'prof',
+        q: 'Which dosing schedule and rescue supplement are MANDATORY when starting Methotrexate as the anchor csDMARD in Rheumatoid Arthritis? (Blueprint p. 905 / Lippincott)',
+        options: ['Once DAILY with Vitamin B12', 'Once WEEKLY with daily Folic Acid (and Leucovorin for overdose rescue)', 'Twice daily with Cholestyramine washout', 'Monthly IV infusion with Mesna'],
+        ans: 1,
+        exp: 'Methotrexate in RA is dosed ONCE WEEKLY (7.5–25 mg/week; accidental daily dosing causes lethal pancytopenia!). Daily folic acid reduces stomatitis/hepatotoxicity while preserving AICAR-adenosine anti-inflammatory efficacy. Leucovorin rescues toxicity.'
       },
       {
         track: 'usmle',
-        q: 'A premature neonate has transposition of the great arteries requiring a patent ductus arteriosus before surgery. Which agent keeps the PDA OPEN, in contrast to Indomethacin? (First Aid 2026)',
-        options: ['Alprostadil (PGE₁)', 'Celecoxib', 'Ketorolac', 'Carboprost (PGF₂α)'],
-        ans: 0,
-        exp: 'Alprostadil (PGE₁) keeps the ductus arteriosus patent ("Keep it open with PGE₁"), whereas IV Indomethacin or Ibuprofen blocks PG synthesis to close a symptomatic PDA.'
+        q: 'A woman with RA taking Leflunomide wishes to become pregnant. Which enzyme does Leflunomide inhibit, and what agent is required to accelerate its clearance? (Golan Ch. 46 / Lippincott)',
+        options: ['Inhibits DHFR; give Leucovorin', 'Inhibits mitochondrial Dihydroorotate Dehydrogenase (DHODH); give oral Cholestyramine washout', 'Inhibits IMP dehydrogenase; give N-acetylcysteine', 'Inhibits Calcineurin; give IV NaHCO₃'],
+        ans: 1,
+        exp: 'Leflunomide inhibits mitochondrial DHODH (blocking de novo pyrimidine synthesis). Its active metabolite undergoes extensive enterohepatic recirculation (persisting up to 2 years!), so oral Cholestyramine washout is mandatory before pregnancy.'
+      },
+      {
+        track: 'usmle',
+        q: 'A 60-year-old woman with RA and NYHA Class III Heart Failure fails Methotrexate. Which biologic DMARD is MOST appropriate—and what two infections MUST be screened before biologics? (Lippincott Q40.7 / Katzung)',
+        options: ['Infliximab; screen for Malaria & Dengue', 'Tocilizumab (anti-IL-6R); mandatory screening for Latent TB (IGRA/TST + CXR) & Hepatitis B (HBsAg/anti-HBc)', 'Etanercept + Abatacept combined; no screening needed', 'Adalimumab + live MMR booster'],
+        ans: 1,
+        exp: 'TNF-α inhibitors (Infliximab, Adalimumab, Etanercept) worsen NYHA III–IV Heart Failure! Tocilizumab (IL-6R blocker) is preferred in HF. Always screen for latent TB & HBV before biologics/JAKi, never combine two biologics, and avoid live vaccines!'
+      },
+      {
+        track: 'usmle',
+        q: 'Which statement accurately matches the mechanism and FDA Boxed Warning of oral JAK inhibitors (Tofacitinib, Baricitinib, Upadacitinib) in RA? (Katzung 16e / Lippincott)',
+        options: ['Extracellular CD20 mAb; causes bull’s-eye retinopathy', 'Intracellular Janus Kinase (JAK-STAT) inhibitors; boxed warnings for MACE (MI/stroke), VTE, malignancy, serious infections (zoster/TB) & anemia', 'CTLA-4 fusion protein blocking CD80/86; causes hemorrhagic cystitis', 'Soluble TNF decoy receptor; causes gingival hyperplasia'],
+        ans: 1,
+        exp: 'Tofacitinib (JAK1/3>2), Baricitinib (JAK1/2), and Upadacitinib (JAK1) are oral tsDMARDs blocking intracellular JAK-STAT signaling. ORAL Surveillance boxed warnings include MACE, DVT/PE, malignancy, herpes zoster/TB, GI perforation, and anemia (Hb >9 g/dL required).'
+      },
+      {
+        track: 'prof',
+        q: 'Which of the following drugs is a classic cause of drug-induced HYPERURICEMIA & gout (Blueprint p. 906 / First Aid), and which antihypertensive is uniquely URICOSURIC for HTN + gout?',
+        options: ['Causes hyperuricemia: Losartan; Uricosuric: Hydrochlorothiazide', 'Causes hyperuricemia: Pyrazinamide & Thiazides; Uricosuric antihypertensive: Losartan', 'Causes hyperuricemia: Probenecid; Uricosuric: Furosemide', 'Causes hyperuricemia: Allopurinol; Uricosuric: Low-dose Aspirin'],
+        ans: 1,
+        exp: 'Hyperuricemia triggers ("Painful tophi and feet need care"): Pyrazinamide, Thiazides, Furosemide, Niacin, Cyclosporine (+ low-dose aspirin & alcohol). Losartan (ARB) blocks URAT1 and lowers both BP and serum uric acid!'
+      },
+      {
+        track: 'usmle',
+        q: 'A patient with an acute gout flare (negatively birefringent MSU crystals) is taking Clarithromycin and Verapamil. Why is Colchicine DANGEROUS here, and what is its mechanism of action? (Golan Ch. 49)',
+        options: ['Inhibits xanthine oxidase; Clarithromycin blocks renal uric acid excretion', 'Binds β-tubulin (blocks microtubule polymerization & neutrophil chemotaxis); CYP3A4 + biliary P-gp inhibition causes fatal systemic toxicity WITHOUT warning diarrhea', 'Inhibits URAT1; causes uric acid nephrolithiasis', 'Activates NLRP3 inflammasome; causes bronchospasm'],
+        ans: 1,
+        exp: 'Colchicine depolymerizes neutrophil microtubules (halting chemotaxis/NLRP3). Clarithromycin & Verapamil inhibit CYP3A4 and biliary P-gp → less gut delivery (masks early diarrhea!) while systemic levels surge → lethal pancytopenia & rhabdomyolysis!'
+      },
+      {
+        track: 'usmle',
+        q: 'Why is Allopurinol (or Febuxostat) NOT initiated during an acute gout flare, AND which concomitant medication causes a LETHAL bone marrow interaction with both drugs? (First Aid / Golan Ch. 49)',
+        options: ['Causes instant renal failure mid-flare; lethal DDI with Methotrexate', 'Rapid urate drop destabilizes microtophi & sheds MSU crystals causing severe rebound flare; lethal DDI with Azathioprine / 6-MP (XO inhibition → 4× toxic 6-MP buildup)', 'Increases uric acid synthesis initially; lethal DDI with Paracetamol', 'Blocks prostaglandin synthesis; lethal DDI with Losartan'],
+        ans: 1,
+        exp: 'Initiating ULT mid-flare shifts serum urate rapidly, dissolving microtophi and shedding naked crystals → rebound NLRP3 flare (always cover ULT initiation with 3–6 mo low-dose colchicine/NSAID!). Both Allopurinol & Febuxostat block Xanthine Oxidase, causing fatal Azathioprine/6-MP pancytopenia!'
+      },
+      {
+        track: 'usmle',
+        q: 'Before infusing IV Pegloticase (recombinant PEG-uricase) for refractory tophaceous gout, which genetic enzyme deficiency MUST be ruled out? (Golan Ch. 49 / Katzung 16e)',
+        options: ['HLA-B27', 'Glucose-6-Phosphate Dehydrogenase (G6PD) deficiency', 'UDP-glucuronosyltransferase deficiency', 'Thiopurine methyltransferase (TPMT) deficiency'],
+        ans: 1,
+        exp: 'Pegloticase (and Rasburicase) oxidizes uric acid to soluble allantoin + Hydrogen Peroxide (H₂O₂). In G6PD deficiency, RBCs lack NADPH/GSH to neutralize H₂O₂ → acute hemolytic crisis & methemoglobinemia! (Note: HLA-B*5801 predicts Allopurinol SJS/TEN.)'
       }
     ];
 
     const VIVA_FLASHCARDS = [
       { tag: 'DU-21O, 18Ju, 14J, 09Ju', q: 'Why is COX-1 called a "housekeeping" enzyme, and what are its 3 main roles?', a: 'COX-1 is constitutively expressed in most tissues under normal conditions. Its 3 key housekeeping roles are: (1) Gastric cytoprotection (PGE₂/PGI₂ ↑ mucus & HCO₃⁻), (2) Renal blood flow regulation (afferent arteriole dilation), and (3) Platelet aggregation via TXA₂.' },
-      { tag: 'DU-10J, 07J; CU-17J; RU-19M', q: 'Justify how low-dose Aspirin (75–150 mg/day) prevents MI & stroke without blocking prostacyclin.', a: 'Low-dose aspirin irreversibly acetylates COX-1 in platelets within the portal circulation. Anucleate platelets cannot synthesize new COX-1 for 7–10 days (↓ TXA₂). Nucleated vascular endothelial cells rapidly resynthesize COX-2/PGI₂, preserving anti-aggregatory prostacyclin.' },
-      { tag: 'CMU-24M (High Yield)', q: 'Why is NSAID-induced Peptic Ulcer Disease (PUD) common, but unlikely with Paracetamol?', a: 'NSAIDs (1) inhibit peripheral COX-1, depleting gastroprotective PGE₂/PGI₂, and (2) are weak organic acids causing direct mucosal irritation. Paracetamol inhibits COX/POX selectively in the CNS (minimal peripheral gastric COX-1 effect) and is non-acidic.' },
-      { tag: 'VVI for Viva (Blueprint p. 895)', q: 'Recite the "3 Ks" of NSAID Renal Toxicity & the High-Risk Triad.', a: 'The 3 Ks: (1) Kidney perfusion ↓ (AKI), (2) K⁺ balance ↑ (Hyperkalemia via ↓ renin), (3) Keep Na⁺ (Na⁺/H₂O retention → edema & HTN). High-Risk Triad ("Triple Whammy"): Heart Failure/ACEi-ARB + CKD + Diuretic + NSAID.' },
+      { tag: 'DU-10J, 07J; CU-17J; RU-19M', q: 'Justify how low-dose Aspirin (75–150 mg/day) prevents MI & stroke without blocking prostacyclin.', a: 'Low-dose aspirin irreversibly acetylates COX-1 (Ser530) in platelets within the portal circulation. Anucleate platelets cannot synthesize new COX-1 for 7–10 days (↓ TXA₂). Nucleated vascular endothelial cells rapidly resynthesize COX-2/PGI₂, preserving anti-aggregatory prostacyclin.' },
+      { tag: 'CMU-24M (High Yield)', q: 'Why is NSAID-induced Peptic Ulcer Disease (PUD) common, but unlikely with Paracetamol?', a: 'NSAIDs (1) inhibit peripheral COX-1, depleting gastroprotective PGE₂/PGI₂, and (2) are weak organic acids causing direct mucosal ion trapping. Paracetamol inhibits COX/POX selectively in the CNS (inactivated in peroxide-rich peripheral tissues) and is non-acidic.' },
+      { tag: 'VVI for Viva (Blueprint p. 895)', q: 'Recite the "3 Ks" of NSAID Renal Toxicity, the High-Risk Triad, and the 2 most nephrotoxic/hepatotoxic NSAIDs.', a: '3 Ks: (1) Kidney perfusion ↓ (AKI), (2) K⁺ ↑ (Hyperkalemia / Type 4 RTA), (3) Keep Na⁺ (edema/HTN). Triple Whammy: Diuretic + ACEi/ARB + NSAID. Most nephrotoxic: Indomethacin & Ketorolac. Most hepatotoxic: Diclofenac & Sulindac.' },
+      { tag: 'Bangladesh DGHS Dengue (Mandatory)', q: 'State the exact DGHS Bangladesh antipyretic protocol for suspected Dengue fever and why NSAIDs/Aspirin are strictly banned.', a: 'Paracetamol ONLY + tepid sponging! Adult max: ≤3 g/day (q6h); Pediatric: 10–15 mg/kg/dose (3–4×/24h). Aspirin, Ibuprofen, Diclofenac, Mefenamic acid & routine steroids are strictly banned because dengue causes thrombocytopenia & gastritis → catastrophic GI bleeding, shock AKI, and Reye risk.' },
       { tag: 'DU-19M, 12Ju; RMU-22N; KMU-25M', q: 'Explain the antipyretic mechanism of Paracetamol / Aspirin.', a: 'Exogenous/endogenous pyrogens (IL-1, TNF) stimulate hypothalamic COX to produce PGE₂, which increases cAMP and raises the thermoregulatory set-point. NSAIDs/Paracetamol inhibit hypothalamic COX → ↓ PGE₂ → set-point resets to normal → heat loss via vasodilation & sweating.' },
-      { tag: 'DU-20J; RU-17M, 15Ju', q: 'What is Reye’s syndrome, and which drug is contraindicated?', a: 'A rare, serious condition causing acute hepatic encephalopathy (liver swelling + brain edema) in children/teens recovering from viral infections (flu, chickenpox) who are given Aspirin. Contraindication: never give aspirin to children with viral fever.' },
-      { tag: 'Blueprint p. 890 & 895', q: 'Why is Indomethacin used in neonates with Patent Ductus Arteriosus (PDA), yet contraindicated in 3rd-trimester pregnancy?', a: 'PGE₂/PGI₂ keep the fetal ductus arteriosus patent. In a premature neonate with symptomatic PDA, IV Indomethacin/Ibuprofen blocks PGs to close it. In 3rd-trimester pregnancy, NSAIDs cause premature in-utero closure → fetal pulmonary hypertension.' },
-      { tag: 'Blueprint p. 884 (PK)', q: 'State 4 key Pharmacokinetic rules of NSAIDs (including the synovial fluid rule).', a: '1) All except Nabumetone are weak organic acids. 2) Well absorbed orally; ~98% bound to plasma albumin. 3) Metabolized by CYP3A/CYP2C; undergo renal excretion + enterohepatic circulation. 4) Drugs with shorter half-lives actually stay in synovial fluid longer relative to plasma levels.' }
-,
-      { tag: 'First Aid + Golan (Renal)', q: 'Break down the "Triple Whammy" step-by-step from cellular level to GFR collapse.', a: '(1) Diuretic lowers EABV → sympathetic NE constricts afferent arteriole. (2) ACEi/ARB blocks Ang II → dilates efferent arteriole, lowering intraglomerular pressure. (3) NSAID blocks COX → depletes PGE₂/PGI₂ → removes compensatory afferent arteriole dilation → GFR collapses (Prerenal AKI).' },
-      { tag: 'Golan / Blueprint (GIT)', q: 'Explain "Ion Trapping" in NSAID-induced gastric mucosal injury.', a: 'Most NSAIDs are weak organic acids (pKa 3–5). In acidic gastric juice (pH 2), they are non-ionized (HA) and cross lipid membranes into mucosal cells. Inside the cell (pH 7), they ionize to A⁻ and become trapped, causing H⁺ back-diffusion and mitochondrial injury.' },
-      { tag: 'First Aid Step 1 (Tox)', q: 'Explain the mixed acid-base disorder in Salicylate toxicity & why NaHCO₃ works.', a: 'Early: direct medullary stimulation → hyperventilation → Respiratory Alkalosis. Later: uncoupling of oxidative phosphorylation + organic acid buildup → High Anion Gap Metabolic Acidosis. IV NaHCO₃ alkalinizes urine (ion-trapping salicylate A⁻ for excretion) and keeps salicylate out of the brain.' },
-      { tag: 'Golan / StatPearls (PK)', q: 'Why does Aspirin shift from First-Order to Zero-Order kinetics in overdose?', a: 'At low doses, hepatic glycine and glucuronide conjugation follow first-order kinetics (t½ ~2–3h). In overdose, these enzymes saturate (Michaelis-Menten zero-order), so clearance becomes constant and t½ prolongs to 15–30h.' }
-,
-      { tag: 'First Aid 2026 (Mnemonics)', q: 'Recite the 3 First Aid Eicosanoid mnemonics: LTB₄, PGI₂, and Celecoxib.', a: '1) LTB₄ = Neutrophils arrive "B4" others (chemotaxis). 2) PGI₂ = "Platelet-Gathering Inhibitor" (vasodilator + antiplatelet). 3) "Selecoxib" = Selective COX-2 inhibitor (spares gastric COX-1, ↑ thrombosis, sulfa allergy).' },
-      { tag: 'Golan Ch. 43 (COX-1 vs COX-2)', q: 'How do COX-1 and COX-2 differ in subcellular localization and induction magnitude? (Table 43-1)', a: 'COX-1 is constitutive in the Endoplasmic Reticulum (ER) only. COX-2 is located in BOTH the ER and Nuclear Membrane, and its mRNA is induced 20- to 80-fold within 1–3 hours by IL-1, TNF-α, and LPS via NF-κB.' },
-      { tag: 'First Aid 2026 (Labs & Gout)', q: 'How does Aspirin affect Bleeding Time, PT, PTT, and serum Uric Acid?', a: 'Aspirin ↑ Bleeding Time ONLY (no effect on PT or PTT). Low-dose salicylates (<2 g/day) decrease renal uric acid excretion (precipitate gout), whereas high-dose salicylates are uricosuric.' }
+      { tag: 'DU-20J; RU-17M, 15Ju', q: 'What is Reye’s syndrome, and what are the 4 stages + antidote of Paracetamol overdose?', a: 'Reye’s: fatal hepatic encephalopathy (microvesicular fatty liver + cerebral edema) in children (<19y) given Aspirin during flu/varicella. Paracetamol OD: Stage I (0–24h, normal LFTs), II (24–72h latent/rising AST), III (72–96h peak ALF, Zone 3 necrosis), IV (4d–2w). Plot ≥4h level on Rumack-Matthew nomogram; give N-acetylcysteine (NAC) ideally <8h.' },
+      { tag: 'Blueprint p. 890 & 895', q: 'Why is Indomethacin used in neonates with PDA, yet NSAIDs are avoided at ≥20 weeks & 3rd-trimester pregnancy?', a: 'PGE₂/PGI₂ keep the fetal ductus arteriosus patent and support fetal GFR. In a premature neonate with symptomatic PDA, IV Indomethacin/Ibuprofen closes it (opposite of Alprostadil PGE₁!). In pregnancy, NSAIDs ≥20 wk cause oligohydramnios and in 3rd trimester cause premature PDA closure → fetal pulmonary HTN.' },
+      { tag: 'Blueprint p. 884 (PK)', q: 'State 4 key Pharmacokinetic rules of NSAIDs (including Nabumetone & the synovial fluid rule).', a: '1) All except Nabumetone (non-acidic prodrug) are weak organic acids. 2) ~98% albumin bound. 3) Metabolized by CYP3A/CYP2C; renal excretion + enterohepatic circulation. 4) Short-t½ NSAIDs (ibuprofen, diclofenac) stay in inflamed acidic synovial fluid longer than plasma.' },
+      { tag: 'First Aid Step 1 (Salicylate Tox)', q: 'Explain Aspirin’s dose-dependent kinetics, mixed acid-base disorder, and why IV NaHCO₃ works.', a: 'At therapeutic doses: first-order (t½ ~3.5h). In OD (>4 g/d): saturable zero-order (t½ 12–30h). Early medullary stimulation → Respiratory Alkalosis; later uncoupling of oxidative phosphorylation → mixed Resp Alkalosis + HAGMA. IV NaHCO₃ alkalinizes urine (ion-trapping ionized salicylate A⁻ for excretion) & keeps salicylate out of the CNS.' },
+      { tag: 'First Aid 2026 (Mnemonics)', q: 'Recite the 3 First Aid Eicosanoid mnemonics (LTB₄, PGI₂, Celecoxib) + COX-2 selectivity rank.', a: '1) LTB₄ = Neutrophils arrive "B4" others. 2) PGI₂ = "Platelet-Gathering Inhibitor". 3) "Selecoxib" = COX-2 selective (Val523 pocket, spares gastric COX-1, ↑ thrombosis, sulfa allergy; GI benefit lost if aspirin added!). Katzung COX-2 selectivity: celecoxib = diclofenac = meloxicam < rofecoxib < etoricoxib.' },
+      { tag: 'Golan Ch. 43 (COX-1 vs COX-2)', q: 'How do COX-1 and COX-2 differ in subcellular localization, induction, and Aspirin-Triggered Lipoxins?', a: 'COX-1 is constitutive in ER only (bulky Ile523). COX-2 is in ER + nuclear membrane, induced 20–80× via NF-κB (small Val523). Aspirin-acetylated COX-2 shifts to generating 15-(R)-HETE → 5-LOX converts it into pro-resolving 15-epi-lipoxins (ATLs).' },
+      { tag: 'First Aid 2026 (Labs & Gout)', q: 'How does Aspirin affect Bleeding Time, PT, PTT, and serum Uric Acid?', a: 'Aspirin ↑ Bleeding Time ONLY (primary hemostasis TXA₂ block) with NO effect on PT or PTT. Low-dose salicylates (<2 g/d) inhibit tubular urate secretion (precipitate gout!), whereas high-dose salicylates are uricosuric.' },
+      { tag: 'Blueprint p. 905 / Lippincott (csDMARDs)', q: 'Compare the 4 first-line csDMARDs in RA: Methotrexate, Leflunomide, Sulfasalazine, and Hydroxychloroquine.', a: 'MTX (anchor #1): ONCE WEEKLY, DHFR + AICAR→adenosine, ALWAYS give daily folic acid (tox: stomatitis, hepatofibrosis, pneumonitis, teratogen). Leflunomide: mitochondrial DHODH inhibitor (diarrhea, HTN, teratogen → Cholestyramine washout!). SSZ (sulfapyridine active moiety) & HCQ (bull’s-eye retinopathy — eye exams!) are pregnancy-safe.' },
+      { tag: 'Golan Ch. 46 / Katzung (Biologics)', q: 'Contrast the 5 TNF-α inhibitors, Tocilizumab, Rituximab, and Abatacept in Rheumatoid Arthritis.', a: 'TNF-αi: Etanercept (TNFR2-Fc decoy, no Crohn’s), Infliximab (chimeric IV + MTX), Adalimumab/Golimumab (human SC), Certolizumab (PEG-Fab’, no Fc → safest in pregnancy); avoid ALL in NYHA III–IV HF! Tocilizumab/Sarilumab: anti-IL-6R (preferred in HF; ↑ lipids, diverticulitis perf). Rituximab: anti-CD20 (HBV reactivation!). Abatacept: CTLA-4–Ig blocks CD80/86→CD28 Signal 2.' },
+      { tag: 'Katzung 16e / NTP Bangladesh (Screening)', q: 'What mandatory pre-biologic / pre-JAKi screening & vaccine rules apply before starting RA biologics or JAK inhibitors?', a: '1) Latent/active TB screen (TST/IGRA + CXR — critical in TB-endemic Bangladesh; treat LTBI BEFORE anti-TNF!). 2) HBV panel (HBsAg, anti-HBc, anti-HBs — prophylaxis before Rituximab/anti-TNF!). 3) Baseline CBC/LFT/lipids (Hb >9 g/dL for tofacitinib). 4) Strictly NO live attenuated vaccines (BCG, MMR, varicella). 5) NEVER combine two biologics or biologic + JAKi.' },
+      { tag: 'Katzung 16e / Lippincott (JAKi)', q: 'Name the 3 oral JAK inhibitors for RA, their mechanism, and their FDA Boxed Warnings.', a: 'Tofacitinib (JAK1/3>2, CYP3A4), Baricitinib (JAK1/2, renal), Upadacitinib (JAK1 selective). Oral tsDMARDs blocking intracellular JAK-STAT cytokine phosphorylation. Boxed warnings (ORAL Surveillance): ↑ MACE (MI/stroke), VTE (DVT/PE), malignancy, serious infections (herpes zoster/TB), GI perforation, anemia.' },
+      { tag: 'Blueprint p. 906 / Golan Ch. 49 (Acute Gout)', q: 'How do you "put out the fire" in Acute Gout, how does Colchicine work, and what is its lethal DDI?', a: '1st-line acute: High-dose NSAIDs (indomethacin/naproxen — NEVER aspirin!), Colchicine (give <36h: binds β-tubulin → depolymerizes microtubules → stops neutrophil chemotaxis & NLRP3), or Intra-articular/oral Steroids (best in CKD/PUD; refractory = Anakinra). Lethal DDI: CYP3A4 + P-gp inhibitors (Clarithromycin, Verapamil, Cyclosporine) cause fatal pancytopenia/rhabdomyolysis WITHOUT warning diarrhea!' },
+      { tag: 'Golan Ch. 49 / First Aid (Chronic Gout)', q: 'Compare Allopurinol, Febuxostat, Probenecid, Pegloticase, and Losartan in Chronic Gout (target urate <6 mg/dL).', a: 'Allopurinol (1st-line purine XO inhibitor → oxypurinol; HLA-B*5801 SJS/TEN; renal titration; LETHAL 6-MP/AZA DDI!). Febuxostat (non-purine XO inhibitor; hepatic clearance OK in mod CKD; CV MACE warning; SAME 6-MP/AZA DDI!). Probenecid (URAT1 uricosuric; avoid CrCl <50, stones, low-dose aspirin). Pegloticase (IV uricase → allantoin; STRICT G6PD contraindication!). Losartan (uricosuric ARB for HTN + gout).' },
+      { tag: 'Golan Ch. 49 / Lippincott (Gout Timing)', q: 'Why must you NEVER initiate urate-lowering therapy (Allopurinol/Febuxostat) mid-flare—and how long do you give prophylaxis?', a: 'Rapidly dropping serum urate destabilizes and partially dissolves intra-articular urate microtophi, shedding naked MSU crystals into the synovium → triggers a severe rebound NLRP3/IL-1β flare! Wait until flare resolves (if already on ULT, DO NOT stop it) and co-prescribe 3–6 months of low-dose Colchicine or NSAID prophylaxis when initiating ULT.' }
     ];
 
     // =========================================================================
@@ -1042,13 +1482,19 @@
     // =========================================================================
     const state = {
       activeModule: 'foundations',
-      depthMode: 'core', // 'core' | 'deep'
+      depthMode: 'deep', // 'core' | 'deep' — Full Textbook Depth ON by default (GEMINI.md)
       pathwayDrug: 'none',
       coxSiteDrug: 'aspirin',
       tripleWhammy: { diuretic: true, acei: true, nsaid: true },
       classFilter: 'all',
       selectedOrgan: 'git',
-      whyStep: { synovial: 1, lowdose_asa: 1, tinnitus: 1, paracetamol_joint: 1 },
+      raTarget: 'mtx',
+      dmardFilter: 'all',
+      checkedScreening: new Set(),
+      goutMode: 'acute',
+      goutTarget: 'colchicine',
+      pickerCat: 'all',
+      whyStep: { synovial: 1, lowdose_asa: 1, tinnitus: 1, paracetamol_joint: 1, mtx_tb_hbv: 1, gout_flare_colchicine: 1 },
       selectedCI: 0,
       glossaryOpen: false,
       glossaryQuery: '',
@@ -1059,7 +1505,7 @@
       quizTrack: 'all',
       fcFilter: 'all',
       occlusionMode: false,
-      patientFlags: new Set(['ckd']),
+      patientFlags: new Set(['dengue']),
       shakySBAs: new Set(),
       shakyCards: new Set(),
       examBlockMode: false,
@@ -1272,8 +1718,27 @@
           </div>
         </div>
 
+        <div class="border border-slate-300 rounded-lg p-2.5 mb-3 print-avoid-break">
+          <h2 class="font-bold text-xs uppercase mb-1">Bangladesh DGHS Dengue Protocol &amp; Paracetamol OD</h2>
+          <p><strong>DGHS Dengue:</strong> STRICTLY AVOID all NSAIDs (Aspirin, Ibuprofen, Diclofenac, Mefenamic acid) &amp; routine steroids (thrombocytopenia + GI hemorrhage!). <strong>Paracetamol ONLY:</strong> Adults ≤3 g/day (q6h), Children 10–15 mg/kg/dose (3–4×/24h) + tepid sponging.</p>
+          <p class="mt-1"><strong>Paracetamol OD:</strong> CYP2E1 → NAPQI → Zone 3 necrosis. Plot ≥4h level on <strong>Rumack-Matthew nomogram</strong> (≥150 mcg/mL at 4h) → <strong>N-Acetylcysteine (NAC)</strong> ideally &lt;8h.</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 mb-3 print-avoid-break">
+          <div class="border border-slate-300 rounded-lg p-2.5">
+            <h2 class="font-bold text-xs uppercase mb-1">Rheumatoid Arthritis (csDMARDs, Biologics &amp; JAKi)</h2>
+            <p><strong>csDMARDs:</strong> <strong>MTX</strong> (ONCE WEEKLY + daily folic acid; DHFR/AICAR→adenosine; stomatitis, hepatofibrosis, pneumonitis, teratogen). <strong>Leflunomide</strong> (DHODH; cholestyramine washout!). <strong>HCQ</strong> (bull’s-eye retinopathy; pregnancy-safe). <strong>SSZ</strong> (sulfapyridine; pregnancy-safe).</p>
+            <p class="mt-1"><strong>bDMARDs &amp; JAKi:</strong> <strong>TNF-αi</strong> (Etanercept, Infliximab+MTX, Adalimumab, Certolizumab [pregnancy], Golimumab — avoid in HF!). <strong>Tocilizumab</strong> (IL-6R — preferred in HF; ↑ lipids, diverticulitis perf). <strong>Rituximab</strong> (CD20 — HBV reactivation!). <strong>Abatacept</strong> (CD80/86). <strong>Tofacitinib/Baricitinib/Upadacitinib</strong> (JAKi — MACE/VTE/zoster). <strong>Pre-screen ALL for Latent TB (IGRA/TST+CXR) &amp; HBV; NO live vaccines!</strong></p>
+          </div>
+          <div class="border border-slate-300 rounded-lg p-2.5">
+            <h2 class="font-bold text-xs uppercase mb-1">Gout: Put Out the Fire, Then Lower the Fuel</h2>
+            <p><strong>Triggers:</strong> Pyrazinamide, Thiazides, Furosemide, Niacin, Cyclosporine, Low-dose Aspirin, Alcohol. <strong>Acute Flare:</strong> NSAIDs (no aspirin!), <strong>Colchicine</strong> (&lt;36h, β-tubulin; FATAL DDI w/ Clarithromycin/Verapamil/CsA!), Steroids (CKD/PUD), Anakinra.</p>
+            <p class="mt-1"><strong>Chronic ULT (&lt;6 mg/dL — NEVER start mid-flare + 3–6 mo prophylaxis!):</strong> <strong>Allopurinol</strong> (#1 XO inhibitor → oxypurinol; HLA-B*5801 SJS; LETHAL 6-MP/AZA DDI!). <strong>Febuxostat</strong> (mod CKD OK; CV warning; SAME 6-MP DDI!). <strong>Probenecid</strong> (URAT1; avoid CrCl &lt;50/stones). <strong>Pegloticase</strong> (uricase → allantoin; STRICT G6PD contraindication!). <strong>Losartan</strong> (HTN + gout).</p>
+          </div>
+        </div>
+
         <div class="border border-slate-300 rounded-lg p-2.5 print-avoid-break">
-          <h2 class="font-bold text-xs uppercase mb-1">11 Exam Contraindications (Blueprint p. 895)</h2>
+          <h2 class="font-bold text-xs uppercase mb-1">11 Exam Contraindications of Aspirin/NSAIDs (Blueprint p. 895)</h2>
           <div class="grid grid-cols-2 gap-x-4 gap-y-0.5 text-[10px]">
             ${CONTRAINDICATIONS_DETAIL.map(c => `<div><strong>${c.title}:</strong> ${c.why}</div>`).join('')}
           </div>
@@ -1733,7 +2198,7 @@
                   <li><strong>Constitutive exceptions:</strong> Vascular endothelium (PGI₂), kidney macula densa/medulla, CNS, female reproductive tract.</li>
                   <li><strong>Selective inhibition:</strong> Reduces pain/inflammation with fewer GI ulcers, but ↑ CV thrombotic risk.</li>
                   <li><strong>Golan Table 43-1:</strong> Localized in <strong>ER &amp; Nuclear Membrane</strong>; mRNA rises <strong>20–80×</strong> in 1–3h via <strong>NF-κB</strong> (inhibited by glucocorticoids, IL-4, IL-10).</li>
-                  ${state.depthMode === 'deep' ? `<li><strong>Molecular Pocket:</strong> Smaller <strong>Valine (Val523)</strong> opens a hydrophobic side pocket where the sulfonamide/sulfone group of Celecoxib/Etoricoxib binds!</li>` : ''}
+                  ${state.depthMode === 'deep' ? `<li><strong>Molecular Pocket &amp; Katzung 16e Selectivity Rank:</strong> Smaller <strong>Valine (Val523)</strong> opens a side pocket for Coxibs. Rank order: <code>celecoxib = diclofenac = meloxicam = etodolac &lt; valdecoxib &lt;&lt; rofecoxib &lt; lumiracoxib = etoricoxib</code>. <em>PRECISION trial (NEJM 2016):</em> moderate-dose celecoxib had non-inferior CV safety vs. naproxen/ibuprofen, but GI sparing is LOST if co-prescribed with aspirin!</li>` : ''}
                 </ul>
               </div>
             </div>
@@ -2077,6 +2542,7 @@
                       rose: 'bg-rose-50 border-rose-200 text-rose-950',
                       amber: 'bg-amber-50 border-amber-200 text-amber-950',
                       orange: 'bg-orange-50 border-orange-200 text-orange-950',
+                      emerald: 'bg-emerald-50 border-emerald-200 text-emerald-950',
                       teal: 'bg-[#FCF1F3] border-[#E8C2CC] text-teal-950'
                     };
                     return `
@@ -2246,6 +2712,75 @@
                 </div>
               ` : ''}
 
+              ${state.selectedOrgan === 'hepatic' ? `
+                <div class="bg-white rounded-2xl border border-emerald-200 p-4 space-y-3">
+                  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                      <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Toxicology Visual (Blueprint pp. 899–900)</span>
+                      <h4 class="text-sm font-bold text-slate-900">Rumack-Matthew Nomogram (Single Acute Paracetamol Overdose)</h4>
+                    </div>
+                    <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900">Valid ≥4h Post-Ingestion • NAC Optimal &lt;8h</span>
+                  </div>
+                  <svg viewBox="0 0 540 165" class="w-full h-auto bg-[#FCF6F7] rounded-xl border border-[#E5CFD4]" role="img" aria-label="Rumack-Matthew nomogram showing treatment line at 150 mcg/mL at 4 hours">
+                    <line x1="65" y1="20" x2="65" y2="132" stroke="#475569" stroke-width="1.5"/>
+                    <line x1="65" y1="132" x2="510" y2="132" stroke="#475569" stroke-width="1.5"/>
+                    <line x1="125" y1="20" x2="125" y2="132" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 3"/>
+                    <text x="95" y="75" text-anchor="middle" font-size="9" font-weight="700" fill="#64748b">&lt;4h</text>
+                    <text x="95" y="88" text-anchor="middle" font-size="8.5" fill="#64748b">Too early</text>
+                    <polygon points="125,42 250,74 375,104 495,120 495,20 125,20" fill="#ffe4e6" opacity="0.65"/>
+                    <polygon points="125,42 250,74 375,104 495,120 495,132 125,132" fill="#d1fae5" opacity="0.5"/>
+                    <polyline points="125,42 250,74 375,104 495,120" fill="none" stroke="#be123c" stroke-width="2.5"/>
+                    <circle cx="125" cy="42" r="4.5" fill="#be123c"/>
+                    <circle cx="250" cy="74" r="4" fill="#be123c"/>
+                    <circle cx="375" cy="104" r="4" fill="#be123c"/>
+                    <text x="20" y="80" text-anchor="middle" font-size="9.5" font-weight="700" fill="#334155" transform="rotate(-90 20 80)">Serum APAP (mcg/mL)</text>
+                    <text x="58" y="45" text-anchor="end" font-size="9" font-weight="700" fill="#be123c">150</text>
+                    <text x="58" y="77" text-anchor="end" font-size="9" fill="#475569">75</text>
+                    <text x="58" y="107" text-anchor="end" font-size="9" fill="#475569">37.5</text>
+                    <text x="125" y="148" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f172a">4h</text>
+                    <text x="250" y="148" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f172a">8h (Optimal NAC)</text>
+                    <text x="375" y="148" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f172a">12h</text>
+                    <text x="495" y="148" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f172a">24h</text>
+                    <text x="330" y="42" text-anchor="middle" font-size="11" font-weight="800" fill="#9f1239">TREAT WITH IV/PO N-ACETYLCYSTEINE (NAC)!</text>
+                    <text x="330" y="57" text-anchor="middle" font-size="9" fill="#be123c">CYP2E1 → NAPQI → GSH Depletion → Zone 3 Centrilobular Necrosis</text>
+                    <text x="295" y="122" text-anchor="middle" font-size="9.5" font-weight="700" fill="#065f46">Low Hepatotoxicity Risk (Single Acute Ingestion)</text>
+                  </svg>
+                  <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
+                    <div class="p-2.5 rounded-xl bg-slate-50 border border-[#E5CFD4]"><strong>Stage I (0–24h):</strong> N/V, malaise; LFTs often NORMAL!</div>
+                    <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200"><strong>Stage II (24–72h):</strong> "Latent" phase; RUQ pain, rising AST/ALT.</div>
+                    <div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200"><strong>Stage III (72–96h):</strong> Peak necrosis (AST &gt;10,000), ↑ INR, jaundice, ALF.</div>
+                    <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200"><strong>Stage IV (4d–2w):</strong> Resolution/regeneration OR multiorgan failure.</div>
+                  </div>
+                  <div class="p-3 rounded-xl bg-[#FCF6F7] border border-[#E5CFD4] text-[11px]">
+                    <strong class="text-[#8C1D40]">Blueprint p. 903 Prof VIVA — Drug Hepatotoxicity Patterns (CU-14J):</strong>
+                    Cholestasis (Chlorpromazine, Estrogens) • <strong>Cholestatic Hepatitis (NSAIDs, Co-amoxiclav, Statins)</strong> • Acute Hepatitis (Rifampicin, Isoniazid) • NASH (Amiodarone) • Venous Outflow Obstruction (<strong>Azathioprine</strong>, Busulfan) • <strong>Hepatic Fibrosis (Methotrexate!)</strong>.
+                  </div>
+                </div>
+              ` : ''}
+
+              ${state.selectedOrgan === 'dengue' ? `
+                <div class="bg-gradient-to-br from-[#7A1636] via-[#8C1D40] to-[#591029] text-white rounded-2xl p-5 space-y-3 shadow-sm">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="px-3 py-1 rounded-full bg-white/15 text-[#FFD9E2] text-[11px] font-bold uppercase tracking-wider">Bangladesh Clinical Protocol • DGHS National Dengue Guidelines</span>
+                    <span class="px-3 py-1 rounded-full bg-rose-500/30 border border-rose-300/40 text-xs font-extrabold">ZERO NSAIDs • ZERO ASPIRIN • ZERO STEROIDS</span>
+                  </div>
+                  <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                    <div class="p-3.5 rounded-xl bg-white/12 border border-white/20 space-y-1">
+                      <div class="font-extrabold text-[#FFD9E2]">✓ ONLY Safe Antipyretic</div>
+                      <p><strong>Paracetamol (Acetaminophen)</strong> + tepid sponging (forehead, axillae, limbs) + oral/IV fluid guidance.</p>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-white/12 border border-white/20 space-y-1">
+                      <div class="font-extrabold text-[#FFD9E2]">✓ Strict DGHS Dose Ceiling</div>
+                      <p><strong>Adults:</strong> Max <strong>≤3 g/24h</strong> (e.g., 500 mg q6h).<br><strong>Children:</strong> <strong>10–15 mg/kg/dose</strong> q6h (3–4×/24h). Beware dengue hepatopathy!</p>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-rose-950/50 border border-rose-300/30 space-y-1">
+                      <div class="font-extrabold text-rose-200">✕ Strictly Contraindicated</div>
+                      <p><strong>Aspirin, Ibuprofen, Diclofenac, Mefenamic acid, Ketorolac, Naproxen, Coxibs</strong> &amp; IM injections → GI bleeding, platelet dysfunction &amp; shock AKI!</p>
+                    </div>
+                  </div>
+                </div>
+              ` : ''}
+
               <ul class="space-y-2.5 text-xs sm:text-sm text-slate-700">
                 ${tab.corePoints.map(pt => `
                   <li class="flex items-start gap-2.5 bg-white p-3 rounded-xl border border-[#E5CFD4]">
@@ -2288,7 +2823,403 @@
     }
 
     // =========================================================================
-    // MODULE 5: CLINICAL DECISION LAB
+    // MODULE 5: RHEUMATOID ARTHRITIS & DMARDs (csDMARDs, Biologics & JAKi)
+    // =========================================================================
+    function renderRADmards() {
+      const sel = RA_TARGETS[state.raTarget] || RA_TARGETS.mtx;
+      const filteredDmards = DMARD_LIST.filter(d => state.dmardFilter === 'all' || d.tier === state.dmardFilter);
+      const checkedCount = state.checkedScreening.size;
+
+      return `
+        <div class="space-y-6 fade-in">
+          ${renderPrimer('m5')}
+
+          <!-- Interactive TRC-Inspired RA Synovial Joint & DMARD Target Map -->
+          <div class="bg-white rounded-2xl border border-[#E5CFD4] p-5 shadow-xs space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-[#8C1D40]">Interactive Molecular Target Map (TRC Grammar • Golan Ch. 46 • Katzung Ch. 36)</span>
+                <h2 class="text-lg font-bold text-slate-900">Rheumatoid Arthritis: Synovial Pannus, Immune Synapse &amp; JAK-STAT</h2>
+                <p class="text-xs text-slate-500">Tap any drug button or target node to inspect exact site of action, clinical niche &amp; boxed warnings.</p>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-1.5" id="ra-target-controls">
+              ${Object.entries(RA_TARGETS).map(([k, item]) => `
+                <button type="button" data-ratarget="${k}"
+                  class="px-3 py-1.5 rounded-full text-xs font-semibold border transition-all ${state.raTarget === k ? 'bg-[#8C1D40] text-white border-[#8C1D40] shadow-xs' : 'bg-[#FCF6F7] text-slate-700 border-[#E5CFD4] hover:bg-[#F6E6E9]'}">
+                  ${item.cat}: ${k === 'mtx' ? 'Methotrexate' : k === 'leflunomide' ? 'Leflunomide' : k === 'ssz_hcq' ? 'SSZ & HCQ' : k === 'tnf' ? 'TNF-α Blockers' : k === 'il6' ? 'Tocilizumab (IL-6R)' : k === 'rituximab' ? 'Rituximab (CD20)' : k === 'abatacept' ? 'Abatacept (CD80/86)' : 'JAK Inhibitors (-tinib)'}
+                </button>
+              `).join('')}
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+              <!-- Inline SVG Diagram -->
+              <div class="lg:col-span-7 bg-[#FCF6F7] rounded-2xl border border-[#E5CFD4] p-3">
+                <svg viewBox="0 0 640 330" class="w-full h-auto" role="img" aria-label="Rheumatoid arthritis immune synapse and synovial DMARD target map">
+                  <!-- Background Zones -->
+                  <rect x="10" y="10" width="300" height="148" rx="14" fill="#ffffff" stroke="#E5CFD4" stroke-width="1.5"/>
+                  <text x="24" y="29" font-size="10" font-weight="800" fill="#8C1D40">1. APC–T-CELL SYNAPSE &amp; LYMPHOCYTE PROLIFERATION</text>
+
+                  <rect x="322" y="10" width="308" height="148" rx="14" fill="#ffffff" stroke="#E5CFD4" stroke-width="1.5"/>
+                  <text x="336" y="29" font-size="10" font-weight="800" fill="#0f766e">2. B-CELL AUTOANTIBODIES (RF / ANTI-CCP)</text>
+
+                  <rect x="10" y="170" width="620" height="150" rx="14" fill="#fff5f7" stroke="#E8C2CC" stroke-width="1.5"/>
+                  <text x="24" y="189" font-size="10" font-weight="800" fill="#8C1D40">3. SYNOVIAL CYTOKINE CASCADE (TNF-α, IL-6) → INTRACELLULAR JAK-STAT → JOINT EROSION</text>
+
+                  <!-- APC & T Cell Synapse -->
+                  <rect x="24" y="42" width="76" height="44" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+                  <text x="62" y="61" text-anchor="middle" font-size="10" font-weight="800" fill="#92400e">APC</text>
+                  <text x="62" y="75" text-anchor="middle" font-size="8.5" fill="#b45309">MHC-II / B7</text>
+
+                  <rect x="198" y="42" width="98" height="44" rx="10" fill="#e0e7ff" stroke="#4f46e5" stroke-width="1.5"/>
+                  <text x="247" y="61" text-anchor="middle" font-size="10" font-weight="800" fill="#3730a3">CD4⁺ T Cell</text>
+                  <text x="247" y="75" text-anchor="middle" font-size="8.5" fill="#4338ca">TCR / CD28</text>
+
+                  <!-- Signal 1 & Signal 2 -->
+                  <line x1="100" y1="54" x2="198" y2="54" stroke="#64748b" stroke-width="1.5"/>
+                  <text x="149" y="50" text-anchor="middle" font-size="8" font-weight="700" fill="#475569">Signal 1 (MHC-TCR)</text>
+                  <line x1="100" y1="74" x2="198" y2="74" stroke="${state.raTarget === 'abatacept' ? '#e11d48' : '#059669'}" stroke-width="2" stroke-dasharray="${state.raTarget === 'abatacept' ? '4 3' : '0'}"/>
+                  <rect x="114" y="64" width="70" height="20" rx="6" fill="${state.raTarget === 'abatacept' ? '#7e22ce' : '#f3e8ff'}" stroke="#7e22ce" stroke-width="1.5"/>
+                  <text x="149" y="77" text-anchor="middle" font-size="8.5" font-weight="800" fill="${state.raTarget === 'abatacept' ? '#ffffff' : '#6b21a8'}">Abatacept ⊥</text>
+
+                  <!-- Folate & Pyrimidine Blocks (MTX, Leflunomide, SSZ/HCQ) -->
+                  <rect x="24" y="98" width="88" height="48" rx="9" fill="${state.raTarget === 'mtx' ? '#8C1D40' : '#FCF1F3'}" stroke="#8C1D40" stroke-width="1.8"/>
+                  <text x="68" y="116" text-anchor="middle" font-size="9.5" font-weight="800" fill="${state.raTarget === 'mtx' ? '#fff' : '#6D1430'}">Methotrexate</text>
+                  <text x="68" y="129" text-anchor="middle" font-size="8" fill="${state.raTarget === 'mtx' ? '#FFD9E2' : '#8C1D40'}">DHFR + AICAR</text>
+                  <text x="68" y="140" text-anchor="middle" font-size="7.5" fill="${state.raTarget === 'mtx' ? '#fff' : '#5C494E'}">↑ Adenosine (Wk)</text>
+
+                  <rect x="118" y="98" width="88" height="48" rx="9" fill="${state.raTarget === 'leflunomide' ? '#4338ca' : '#eef2ff'}" stroke="#4338ca" stroke-width="1.8"/>
+                  <text x="162" y="116" text-anchor="middle" font-size="9.5" font-weight="800" fill="${state.raTarget === 'leflunomide' ? '#fff' : '#312e81'}">Leflunomide</text>
+                  <text x="162" y="129" text-anchor="middle" font-size="8" fill="${state.raTarget === 'leflunomide' ? '#c7d2fe' : '#4338ca'}">Mito DHODH ⊥</text>
+                  <text x="162" y="140" text-anchor="middle" font-size="7.5" fill="${state.raTarget === 'leflunomide' ? '#fff' : '#4338ca'}">↓ Pyrimidines</text>
+
+                  <rect x="212" y="98" width="86" height="48" rx="9" fill="${state.raTarget === 'ssz_hcq' ? '#047857' : '#ecfdf5'}" stroke="#047857" stroke-width="1.8"/>
+                  <text x="255" y="116" text-anchor="middle" font-size="9.5" font-weight="800" fill="${state.raTarget === 'ssz_hcq' ? '#fff' : '#065f46'}">SSZ &amp; HCQ</text>
+                  <text x="255" y="129" text-anchor="middle" font-size="8" fill="${state.raTarget === 'ssz_hcq' ? '#a7f3d0' : '#047857'}">TLR7/9 &amp; NF-κB</text>
+                  <text x="255" y="140" text-anchor="middle" font-size="7.5" fill="${state.raTarget === 'ssz_hcq' ? '#fff' : '#065f46'}">Pregnancy-Safe</text>
+
+                  <!-- B-cell & Rituximab -->
+                  <circle cx="400" cy="95" r="38" fill="#ccfbf1" stroke="#0d9488" stroke-width="2"/>
+                  <text x="400" y="91" text-anchor="middle" font-size="11" font-weight="800" fill="#115e59">B Cell</text>
+                  <text x="400" y="105" text-anchor="middle" font-size="8.5" font-weight="700" fill="#0f766e">CD20⁺</text>
+                  <!-- CD20 Stalks + Rituximab Y-antibody -->
+                  <rect x="454" y="54" width="160" height="86" rx="10" fill="${state.raTarget === 'rituximab' ? '#0f766e' : '#f0fdfa'}" stroke="#0f766e" stroke-width="1.8"/>
+                  <text x="534" y="75" text-anchor="middle" font-size="10.5" font-weight="800" fill="${state.raTarget === 'rituximab' ? '#fff' : '#115e59'}">Y  Rituximab (Anti-CD20)</text>
+                  <text x="534" y="92" text-anchor="middle" font-size="8.5" fill="${state.raTarget === 'rituximab' ? '#ccfbf1' : '#0f766e'}">1. ADCC (Macrophage lysis)</text>
+                  <text x="534" y="106" text-anchor="middle" font-size="8.5" fill="${state.raTarget === 'rituximab' ? '#ccfbf1' : '#0f766e'}">2. CDC (Complement MAC)</text>
+                  <text x="534" y="120" text-anchor="middle" font-size="8.5" fill="${state.raTarget === 'rituximab' ? '#fde68a' : '#be123c'}" font-weight="700">⚠ Screen HBV (HBsAg/anti-HBc)!</text>
+                  <line x1="438" y1="95" x2="454" y2="95" stroke="#0f766e" stroke-width="2.5"/>
+
+                  <!-- Synovial Cytokine Cascade: Macrophage -> TNF-a & IL-6 -> JAK-STAT -> Erosion -->
+                  <rect x="24" y="206" width="106" height="94" rx="12" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+                  <text x="77" y="232" text-anchor="middle" font-size="10" font-weight="800" fill="#991b1b">Synovial</text>
+                  <text x="77" y="246" text-anchor="middle" font-size="10" font-weight="800" fill="#991b1b">Macrophage</text>
+                  <text x="77" y="266" text-anchor="middle" font-size="8.5" fill="#b91c1c">Secretes TNF-α,</text>
+                  <text x="77" y="280" text-anchor="middle" font-size="8.5" fill="#b91c1c">IL-6 &amp; IL-1β</text>
+
+                  <!-- TNF-a Path -->
+                  <line x1="130" y1="226" x2="170" y2="226" stroke="#dc2626" stroke-width="2"/>
+                  <rect x="170" y="204" width="142" height="44" rx="10" fill="${state.raTarget === 'tnf' ? '#be123c' : '#fff1f2'}" stroke="#be123c" stroke-width="1.8"/>
+                  <text x="241" y="222" text-anchor="middle" font-size="9.5" font-weight="800" fill="${state.raTarget === 'tnf' ? '#fff' : '#9f1239'}">Y  TNF-α Inhibitors (5) ⊥</text>
+                  <text x="241" y="236" text-anchor="middle" font-size="8" fill="${state.raTarget === 'tnf' ? '#ffe4e6' : '#be123c'}">Etan / Inflix / Adal / Cert / Gol</text>
+
+                  <!-- IL-6R Path -->
+                  <line x1="130" y1="280" x2="170" y2="280" stroke="#db2777" stroke-width="2"/>
+                  <rect x="170" y="258" width="142" height="44" rx="10" fill="${state.raTarget === 'il6' ? '#be185d' : '#fdf2f8'}" stroke="#be185d" stroke-width="1.8"/>
+                  <text x="241" y="276" text-anchor="middle" font-size="9.5" font-weight="800" fill="${state.raTarget === 'il6' ? '#fff' : '#831843'}">Y  Tocilizumab / Sarilumab</text>
+                  <text x="241" y="290" text-anchor="middle" font-size="8" fill="${state.raTarget === 'il6' ? '#fbcfe8' : '#be185d'}">Blocks IL-6R/gp130 (OK in HF)</text>
+
+                  <!-- Intracellular JAK-STAT -->
+                  <line x1="312" y1="226" x2="344" y2="250" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="3 2"/>
+                  <line x1="312" y1="280" x2="344" y2="262" stroke="#db2777" stroke-width="2"/>
+                  <rect x="344" y="216" width="136" height="82" rx="12" fill="${state.raTarget === 'jaki' ? '#b45309' : '#fffbeb'}" stroke="#b45309" stroke-width="2"/>
+                  <text x="412" y="236" text-anchor="middle" font-size="9.5" font-weight="800" fill="${state.raTarget === 'jaki' ? '#fff' : '#78350f'}">Intracellular JAK-STAT</text>
+                  <circle cx="372" cy="254" r="9" fill="#991b1b"/><text x="372" y="257" text-anchor="middle" font-size="8.5" font-weight="800" fill="#fff">P</text>
+                  <text x="422" y="257" text-anchor="middle" font-size="8.5" font-weight="700" fill="${state.raTarget === 'jaki' ? '#fef3c7' : '#92400e'}">JAK1/2/3 → STAT</text>
+                  <text x="412" y="276" text-anchor="middle" font-size="8.5" font-weight="800" fill="${state.raTarget === 'jaki' ? '#fff' : '#b45309'}">Tofa / Bari / Upadacitinib ⊥</text>
+                  <text x="412" y="289" text-anchor="middle" font-size="7.5" fill="${state.raTarget === 'jaki' ? '#fde68a' : '#b45309'}">Oral tsDMARD • MACE/VTE Box</text>
+
+                  <!-- Downstream Outcome: Pannus & Osteoclast Erosion -->
+                  <line x1="480" y1="256" x2="508" y2="256" stroke="#be123c" stroke-width="2"/>
+                  <rect x="508" y="218" width="110" height="78" rx="12" fill="#3E001D" stroke="#8C1D40" stroke-width="1.5"/>
+                  <text x="563" y="239" text-anchor="middle" font-size="9.5" font-weight="800" fill="#FFD9E2">Synoviocyte B</text>
+                  <text x="563" y="253" text-anchor="middle" font-size="8.5" fill="#fff">MMPs + RANKL</text>
+                  <text x="563" y="269" text-anchor="middle" font-size="8.5" font-weight="700" fill="#fda4af">→ Cartilage &amp;</text>
+                  <text x="563" y="283" text-anchor="middle" font-size="8.5" font-weight="700" fill="#fda4af">Bone Erosion</text>
+                </svg>
+              </div>
+
+              <!-- Dynamic Detail Card -->
+              <div class="lg:col-span-5 bg-[#FCF6F7] rounded-2xl border border-[#E5CFD4] p-4 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <h3 class="text-sm sm:text-base font-extrabold text-slate-900">${sel.name}</h3>
+                  <span class="text-[10px] font-bold px-2.5 py-1 rounded-full ${sel.badgeCls}">${sel.badge}</span>
+                </div>
+                <div class="text-xs p-2.5 rounded-xl bg-white border border-[#E5CFD4]">
+                  <strong class="text-[#8C1D40]">Molecular Target:</strong> ${sel.target}
+                </div>
+                <div class="text-xs leading-relaxed text-slate-700">
+                  <strong class="text-slate-900">Mechanism:</strong> ${sel.mechanism}
+                </div>
+                <div class="text-xs leading-relaxed text-slate-700">
+                  <strong class="text-emerald-800">Clinical Use &amp; Pearls:</strong> ${sel.clinical}
+                </div>
+                <div class="text-xs leading-relaxed p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-950">
+                  <strong>Toxicities &amp; Boxed Warnings:</strong> ${sel.toxicities}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pre-Biologic & Pre-JAKi Screening Protocol (Bangladesh NTP TB & HBV Context) -->
+          <div class="bg-gradient-to-br from-[#FCF1F3] to-white rounded-2xl border border-[#E8C2CC] p-5 shadow-xs space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-[#8C1D40]">Mandatory Ward Safety Protocol (NTP TB Bangladesh + Katzung 16e)</span>
+                <h3 class="text-base font-bold text-slate-900">Pre-Biologic &amp; Pre-JAKi Screening Checklist</h3>
+              </div>
+              <span class="text-xs font-extrabold px-3 py-1 rounded-full ${checkedCount === PRE_BIOLOGIC_CHECKS.length ? 'bg-emerald-600 text-white' : 'bg-[#FFD9E2] text-[#3E001D]'}">
+                ${checkedCount}/${PRE_BIOLOGIC_CHECKS.length} Verified
+              </span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5" id="pre-biologic-list">
+              ${PRE_BIOLOGIC_CHECKS.map(item => {
+                const ok = state.checkedScreening.has(item.id);
+                return `
+                  <button type="button" data-screen="${item.id}" class="text-left p-3.5 rounded-xl border transition-all ${ok ? 'bg-emerald-50 border-emerald-300' : 'bg-white border-[#E5CFD4] hover:border-[#8C1D40]'}">
+                    <div class="flex items-start gap-2.5">
+                      <span class="w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold shrink-0 mt-0.5 ${ok ? 'bg-emerald-600 text-white' : 'bg-[#F6E6E9] text-[#8C1D40]'}">${ok ? '✓' : '+'}</span>
+                      <div>
+                        <div class="text-xs font-bold text-slate-900">${item.title}</div>
+                        <p class="text-[11px] text-slate-600 mt-1 leading-relaxed">${item.detail}</p>
+                      </div>
+                    </div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- Filterable Master DMARD Comparison Table -->
+          <div class="bg-white rounded-2xl border border-[#E5CFD4] p-5 shadow-xs space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h3 class="text-base font-bold text-slate-900">Complete RA DMARD Matrix (Blueprint pp. 904–905 + Katzung / Lippincott)</h3>
+                <p class="text-xs text-slate-500">Filter by csDMARD, bDMARD, tsDMARD (JAKi), or Blueprint legacy agents.</p>
+              </div>
+              <div class="flex flex-wrap gap-1.5" id="dmard-filters">
+                ${[['all','All'],['csDMARD','csDMARDs'],['bDMARD','Biologics'],['tsDMARD','JAKi'],['legacy','Legacy (BP)']].map(([id, lbl]) => `
+                  <button type="button" data-dfilter="${id}" class="px-3 py-1 rounded-full text-xs font-semibold border ${state.dmardFilter === id ? 'bg-[#8C1D40] text-white border-[#8C1D40]' : 'bg-[#FCF6F7] text-slate-700 border-[#E5CFD4]'}">${lbl}</button>
+                `).join('')}
+              </div>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="bg-[#FCF1F3] text-[#3E001D] border-b border-[#E5CFD4]">
+                    <th class="p-2.5 font-bold">Drug / Class</th>
+                    <th class="p-2.5 font-bold">Tier &amp; Route</th>
+                    <th class="p-2.5 font-bold">Mechanism</th>
+                    <th class="p-2.5 font-bold">High-Yield Exam Pearl</th>
+                    <th class="p-2.5 font-bold">Key Toxicities</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-[#F0DCE0]">
+                  ${filteredDmards.map(d => `
+                    <tr class="hover:bg-[#FCF6F7]/80">
+                      <td class="p-2.5 font-bold text-slate-900">${d.drug}</td>
+                      <td class="p-2.5"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#F6E6E9] text-[#8C1D40]">${d.tier}</span><div class="text-[11px] text-slate-500 mt-0.5">${d.route}</div></td>
+                      <td class="p-2.5 text-slate-700">${d.target}</td>
+                      <td class="p-2.5 text-emerald-900 font-medium">${d.keyPearl}</td>
+                      <td class="p-2.5 text-rose-900">${d.majorTox}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          ${renderWhyCard('mtx_tb_hbv')}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // MODULE 6: GOUT PHARMACOLOGY ("PUT OUT THE FIRE, THEN LOWER THE FUEL")
+    // =========================================================================
+    function renderGout() {
+      const sel = GOUT_TARGETS[state.goutTarget] || GOUT_TARGETS.colchicine;
+      return `
+        <div class="space-y-6 fade-in">
+          ${renderPrimer('m6')}
+
+          <!-- Golden Rule Banner: Why ULT Is Never Started Mid-Flare -->
+          <div class="rounded-2xl bg-gradient-to-br from-[#7A1636] via-[#8C1D40] to-[#591029] text-white p-5 shadow-sm space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="px-3 py-1 rounded-full bg-white/15 text-[#FFD9E2] text-[11px] font-bold uppercase tracking-wider">Dr. Garg &amp; Golan Ch. 49 Golden Rule</span>
+              <span class="px-3 py-1 rounded-full bg-amber-400/25 border border-amber-200/40 text-xs font-extrabold text-amber-100">TARGET SERUM URATE &lt; 6.0 mg/dL</span>
+            </div>
+            <h2 class="text-lg sm:text-xl font-extrabold">Gout: "Put Out the Fire First, Then Lower the Fuel!"</h2>
+            <p class="text-xs sm:text-sm text-[#FCE8ED]/95 leading-relaxed">
+              <strong>NEVER initiate Urate-Lowering Therapy (Allopurinol / Febuxostat / Probenecid) during an acute flare!</strong> Rapidly dropping serum uric acid destabilizes &amp; partially dissolves intra-articular urate microtophi, shedding naked MSU crystals that trigger a severe rebound NLRP3/IL-1β flare. <em>(If the patient is ALREADY taking Allopurinol when a flare hits, DO NOT stop it.)</em> Always co-prescribe <strong>3–6 months of flare prophylaxis</strong> (low-dose Colchicine 0.6 mg or NSAID) when initiating ULT!
+            </p>
+          </div>
+
+          <!-- Interactive Two-Job Gout SVG -->
+          <div class="bg-white rounded-2xl border border-[#E5CFD4] p-5 shadow-xs space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-[#8C1D40]">Interactive Two-Job Pathway (TRC /859 &amp; /282 • Golan Ch. 49 • First Aid p. 497)</span>
+                <h3 class="text-base sm:text-lg font-bold text-slate-900">Acute Joint Flare vs. Chronic Liver/Kidney Urate Axis</h3>
+              </div>
+              <div class="flex flex-wrap gap-1.5" id="gout-target-controls">
+                ${Object.entries(GOUT_TARGETS).map(([k, item]) => `
+                  <button type="button" data-gtarget="${k}"
+                    class="px-3 py-1.5 rounded-full text-xs font-semibold border transition-all ${state.goutTarget === k ? 'bg-[#8C1D40] text-white border-[#8C1D40]' : 'bg-[#FCF6F7] text-slate-700 border-[#E5CFD4] hover:bg-[#F6E6E9]'}">
+                    ${item.job === 'acute' ? '🔥 ' : '💧 '}${k === 'nsaid_gout' ? 'NSAIDs' : k === 'colchicine' ? 'Colchicine' : k === 'steroids_il1' ? 'Steroids / IL-1' : k === 'allopurinol' ? 'Allopurinol' : k === 'febuxostat' ? 'Febuxostat' : k === 'probenecid_losartan' ? 'Probenecid / Losartan' : 'Pegloticase'}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+              <div class="lg:col-span-7 bg-[#FCF6F7] rounded-2xl border border-[#E5CFD4] p-3">
+                <svg viewBox="0 0 640 320" class="w-full h-auto" role="img" aria-label="Gout acute flare and chronic urate lowering pathway diagram">
+                  <!-- TOP HALF: JOB 1 ACUTE FLARE -->
+                  <rect x="10" y="10" width="620" height="136" rx="14" fill="#fff1f2" stroke="#fecdd3" stroke-width="1.5"/>
+                  <text x="24" y="29" font-size="10" font-weight="800" fill="#be123c">JOB 1 — PUT OUT THE FIRE (ACUTE GOUTY ARTHRITIS: 1st MTP PODAGRA)</text>
+
+                  <rect x="24" y="42" width="128" height="88" rx="10" fill="#fef9c3" stroke="#ca8a04" stroke-width="1.5"/>
+                  <text x="88" y="61" text-anchor="middle" font-size="9.5" font-weight="800" fill="#854d0e">MSU Crystals</text>
+                  <text x="88" y="75" text-anchor="middle" font-size="8" fill="#a16207">Needle-shaped,</text>
+                  <text x="88" y="88" text-anchor="middle" font-size="8" font-weight="700" fill="#a16207">(−) Birefringent</text>
+                  <text x="88" y="105" text-anchor="middle" font-size="8" fill="#854d0e">Yellow parallel /</text>
+                  <text x="88" y="117" text-anchor="middle" font-size="8" fill="#854d0e">Blue perpendicular</text>
+
+                  <line x1="152" y1="86" x2="180" y2="86" stroke="#be123c" stroke-width="2"/>
+
+                  <rect x="180" y="42" width="142" height="88" rx="10" fill="#ffffff" stroke="#e11d48" stroke-width="1.5"/>
+                  <text x="251" y="61" text-anchor="middle" font-size="9.5" font-weight="800" fill="#9f1239">Macrophage NLRP3</text>
+                  <text x="251" y="75" text-anchor="middle" font-size="8.5" fill="#be123c">Inflammasome → IL-1β</text>
+                  <rect x="192" y="85" width="118" height="36" rx="7" fill="${state.goutTarget === 'steroids_il1' ? '#b45309' : '#fffbeb'}" stroke="#b45309" stroke-width="1.5"/>
+                  <text x="251" y="100" text-anchor="middle" font-size="8.5" font-weight="800" fill="${state.goutTarget === 'steroids_il1' ? '#fff' : '#78350f'}">Steroids / Anakinra ⊥</text>
+                  <text x="251" y="113" text-anchor="middle" font-size="7.5" fill="${state.goutTarget === 'steroids_il1' ? '#fef3c7' : '#92400e'}">Safe in CKD / PUD!</text>
+
+                  <line x1="322" y1="86" x2="350" y2="86" stroke="#be123c" stroke-width="2"/>
+
+                  <rect x="350" y="42" width="136" height="88" rx="10" fill="${state.goutTarget === 'colchicine' ? '#4338ca' : '#eef2ff'}" stroke="#4338ca" stroke-width="1.8"/>
+                  <text x="418" y="61" text-anchor="middle" font-size="9.5" font-weight="800" fill="${state.goutTarget === 'colchicine' ? '#fff' : '#312e81'}">Colchicine (&lt;36h) ⊥</text>
+                  <text x="418" y="76" text-anchor="middle" font-size="8.2" fill="${state.goutTarget === 'colchicine' ? '#e0e7ff' : '#4338ca'}">Binds β-Tubulin →</text>
+                  <text x="418" y="90" text-anchor="middle" font-size="8.2" fill="${state.goutTarget === 'colchicine' ? '#e0e7ff' : '#4338ca'}">Stops Neutrophil</text>
+                  <text x="418" y="103" text-anchor="middle" font-size="8.2" fill="${state.goutTarget === 'colchicine' ? '#e0e7ff' : '#4338ca'}">Chemotaxis &amp; LTB₄</text>
+                  <text x="418" y="120" text-anchor="middle" font-size="7.5" font-weight="700" fill="${state.goutTarget === 'colchicine' ? '#fde68a' : '#be123c'}">⚠ CYP3A4 / P-gp Trap!</text>
+
+                  <rect x="498" y="42" width="120" height="88" rx="10" fill="${state.goutTarget === 'nsaid_gout' ? '#be123c' : '#ffffff'}" stroke="#be123c" stroke-width="1.8"/>
+                  <text x="558" y="63" text-anchor="middle" font-size="9.5" font-weight="800" fill="${state.goutTarget === 'nsaid_gout' ? '#fff' : '#9f1239'}">High-Dose NSAIDs</text>
+                  <text x="558" y="79" text-anchor="middle" font-size="8.2" fill="${state.goutTarget === 'nsaid_gout' ? '#ffe4e6' : '#be123c'}">Indomethacin /</text>
+                  <text x="558" y="92" text-anchor="middle" font-size="8.2" fill="${state.goutTarget === 'nsaid_gout' ? '#ffe4e6' : '#be123c'}">Naproxen (COX ⊥)</text>
+                  <text x="558" y="114" text-anchor="middle" font-size="8" font-weight="800" fill="${state.goutTarget === 'nsaid_gout' ? '#fde68a' : '#dc2626'}">✕ AVOID ASPIRIN!</text>
+
+                  <!-- BOTTOM HALF: JOB 2 CHRONIC URATE AXIS -->
+                  <rect x="10" y="160" width="620" height="150" rx="14" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1.5"/>
+                  <text x="24" y="179" font-size="10" font-weight="800" fill="#0f766e">JOB 2 — LOWER THE FUEL (CHRONIC URATE-LOWERING THERAPY • LIVER XO → KIDNEY URAT1)</text>
+
+                  <!-- Purine -> XO -> Uric Acid -->
+                  <rect x="24" y="218" width="94" height="44" rx="8" fill="#ffffff" stroke="#0d9488" stroke-width="1.5"/>
+                  <text x="71" y="237" text-anchor="middle" font-size="9" font-weight="800" fill="#115e59">Hypoxanthine</text>
+                  <text x="71" y="250" text-anchor="middle" font-size="8.5" fill="#0f766e">→ Xanthine</text>
+
+                  <line x1="118" y1="240" x2="148" y2="240" stroke="#0f766e" stroke-width="2"/>
+
+                  <!-- Notched Yellow XO Block -->
+                  <rect x="148" y="208" width="128" height="64" rx="10" fill="#fef08a" stroke="#ca8a04" stroke-width="2"/>
+                  <text x="212" y="228" text-anchor="middle" font-size="10" font-weight="800" fill="#713f12">Xanthine Oxidase</text>
+                  <text x="212" y="243" text-anchor="middle" font-size="8.5" font-weight="800" fill="${state.goutTarget === 'allopurinol' ? '#8C1D40' : '#854d0e'}">Allopurinol / Oxypurinol ⊥</text>
+                  <text x="212" y="256" text-anchor="middle" font-size="8.5" font-weight="800" fill="${state.goutTarget === 'febuxostat' ? '#c2410c' : '#854d0e'}">Febuxostat (Non-Purine) ⊥</text>
+                  <text x="212" y="290" text-anchor="middle" font-size="8" font-weight="800" fill="#be123c">⚠ LETHAL DDI: 6-MP / Azathioprine!</text>
+
+                  <line x1="276" y1="240" x2="310" y2="240" stroke="#be123c" stroke-width="2" stroke-dasharray="4 3"/>
+
+                  <!-- Plasma Uric Acid -->
+                  <rect x="310" y="218" width="90" height="44" rx="8" fill="#ffe4e6" stroke="#be123c" stroke-width="1.5"/>
+                  <text x="355" y="237" text-anchor="middle" font-size="9.5" font-weight="800" fill="#9f1239">Uric Acid</text>
+                  <text x="355" y="251" text-anchor="middle" font-size="8" fill="#be123c">(Target &lt;6)</text>
+
+                  <!-- Pegloticase Branch Up/Down -->
+                  <line x1="355" y1="262" x2="355" y2="275" stroke="#7e22ce" stroke-width="2"/>
+                  <rect x="298" y="275" width="154" height="28" rx="7" fill="${state.goutTarget === 'pegloticase' ? '#7e22ce' : '#f3e8ff'}" stroke="#7e22ce" stroke-width="1.5"/>
+                  <text x="375" y="292" text-anchor="middle" font-size="8.2" font-weight="800" fill="${state.goutTarget === 'pegloticase' ? '#fff' : '#6b21a8'}">Pegloticase → Allantoin (No G6PD!)</text>
+
+                  <!-- Kidney Proximal Tubule URAT1 -->
+                  <line x1="400" y1="240" x2="438" y2="240" stroke="#0d9488" stroke-width="2"/>
+                  <rect x="438" y="196" width="180" height="80" rx="12" fill="${state.goutTarget === 'probenecid_losartan' ? '#0f766e' : '#ffffff'}" stroke="#0f766e" stroke-width="1.8"/>
+                  <text x="528" y="215" text-anchor="middle" font-size="9.5" font-weight="800" fill="${state.goutTarget === 'probenecid_losartan' ? '#fff' : '#115e59'}">Kidney PCT (URAT1)</text>
+                  <text x="528" y="231" text-anchor="middle" font-size="8.5" font-weight="700" fill="${state.goutTarget === 'probenecid_losartan' ? '#ccfbf1' : '#0f766e'}">Probenecid &amp; Losartan ⊥</text>
+                  <text x="528" y="245" text-anchor="middle" font-size="8" fill="${state.goutTarget === 'probenecid_losartan' ? '#fff' : '#334155'}">Block Reabsorption → ↑ Excretion</text>
+                  <text x="528" y="261" text-anchor="middle" font-size="7.8" fill="${state.goutTarget === 'probenecid_losartan' ? '#fde68a' : '#be123c'}" font-weight="700">Avoid CrCl &lt;50 / Stones / Low ASA</text>
+                </svg>
+              </div>
+
+              <!-- Dynamic Gout Detail Card -->
+              <div class="lg:col-span-5 bg-[#FCF6F7] rounded-2xl border border-[#E5CFD4] p-4 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <h4 class="text-sm sm:text-base font-extrabold text-slate-900">${sel.name}</h4>
+                  <span class="text-[10px] font-bold px-2.5 py-1 rounded-full ${sel.badgeCls}">${sel.badge}</span>
+                </div>
+                <div class="text-xs p-2.5 rounded-xl bg-white border border-[#E5CFD4]">
+                  <strong class="text-[#8C1D40]">Site of Action:</strong> ${sel.site}
+                </div>
+                <div class="text-xs leading-relaxed text-slate-700">
+                  <strong class="text-slate-900">Mechanism &amp; Clinical Use:</strong> ${sel.mechanism}
+                </div>
+                <div class="text-xs leading-relaxed p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-950">
+                  <strong>High-Yield Trap &amp; Safety Pearl:</strong> ${sel.pearl}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Natural History (Golan Table 49-1) + Drugs Causing Hyperuricemia (Blueprint p. 906) -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div class="lg:col-span-7 bg-white rounded-2xl border border-[#E5CFD4] p-5 shadow-xs space-y-3">
+              <h3 class="text-base font-bold text-slate-900">4 Natural History Stages of Gout (Golan Table 49-1)</h3>
+              <div class="space-y-2">
+                ${GOUT_STAGES.map(s => `
+                  <div class="p-3 rounded-xl bg-[#FCF6F7] border border-[#E5CFD4] text-xs">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="font-extrabold text-[#8C1D40]">${s.stage}: ${s.name}</span>
+                    </div>
+                    <p class="text-slate-600 mt-0.5">${s.features}</p>
+                    <p class="text-slate-900 font-semibold mt-1">→ ${s.tx}</p>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="lg:col-span-5 bg-white rounded-2xl border border-[#E5CFD4] p-5 shadow-xs space-y-3">
+              <div>
+                <h3 class="text-base font-bold text-slate-900">Drugs Causing Hyperuricemia (Blueprint p. 906)</h3>
+                <p class="text-xs text-[#8C1D40] font-semibold mt-0.5">First Aid Mnemonic: "Painful tophi and feet need care"</p>
+              </div>
+              <div class="space-y-2">
+                ${GOUT_TRIGGERS.map(t => `
+                  <div class="p-3 rounded-xl bg-rose-50/70 border border-rose-200 text-xs">
+                    <div class="font-bold text-rose-950">${t.drug}</div>
+                    <p class="text-rose-900/90 mt-0.5">${t.mech}</p>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          ${renderWhyCard('gout_flare_colchicine')}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // MODULE 7: WARD DECISION LAB & SAFE DRUG PICKER
     // =========================================================================
     function renderClinical() {
       const c = CLINICAL_CASES[state.caseIndex];
@@ -2356,14 +3287,21 @@
             </div>
           </div>
 
-          <!-- Interactive Safe Drug Picker (Contraindication Matrix) -->
+          <!-- Interactive Safe Drug Picker (Contraindication & Lethal DDI Matrix) -->
           <div class="bg-white rounded-2xl border border-[#E5CFD4] p-5 shadow-xs space-y-4">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
-                <span class="text-[11px] font-bold uppercase tracking-wider text-[#8C1D40]">Interactive Clinical Simulator</span>
-                <h3 class="text-base font-bold text-slate-900">Safe Analgesic / NSAID Picker (Toggle Comorbidities)</h3>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-[#8C1D40]">Interactive Ward Simulator (NSAIDs • DGHS Dengue • RA DMARDs • Gout)</span>
+                <h3 class="text-base font-bold text-slate-900">Safe Drug Picker &amp; Lethal DDI Checker (Toggle Patient Flags)</h3>
               </div>
-              <button type="button" id="btn-clear-flags" class="text-xs font-semibold text-slate-600 hover:text-slate-900 px-2.5 py-1 rounded-lg border border-[#E5CFD4] self-start">Clear Flags</button>
+              <div class="flex items-center gap-2 flex-wrap">
+                <div class="flex flex-wrap gap-1" id="picker-cat-filters">
+                  ${[['all','All (12)'],['nsaid','NSAIDs / APAP'],['ra','RA DMARDs'],['gout','Gout']].map(([id, lbl]) => `
+                    <button type="button" data-pcat="${id}" class="px-2.5 py-1 rounded-full text-[11px] font-semibold border ${state.pickerCat === id ? 'bg-[#8C1D40] text-white border-[#8C1D40]' : 'bg-[#FCF6F7] text-slate-700 border-[#E5CFD4]'}">${lbl}</button>
+                  `).join('')}
+                </div>
+                <button type="button" id="btn-clear-flags" class="text-xs font-semibold text-slate-600 hover:text-slate-900 px-2.5 py-1 rounded-lg border border-[#E5CFD4]">Clear Flags</button>
+              </div>
             </div>
 
             <div class="flex flex-wrap gap-2" id="patient-flag-toggles">
@@ -2378,8 +3316,19 @@
               }).join('')}
             </div>
 
+            ${(state.patientFlags.has('dengue') || state.patientFlags.has('aza_6mp') || state.patientFlags.has('cyp3a4_pgp') || state.patientFlags.has('g6pd') || state.patientFlags.has('tb_hbv')) ? `
+              <div class="p-3.5 rounded-xl bg-[#3E001D] text-white text-xs space-y-1">
+                <div class="font-extrabold text-[#FFD9E2] uppercase tracking-wider">⚠ Active Guideline / Lethal DDI Alert</div>
+                ${state.patientFlags.has('dengue') ? `<p>• <strong>DGHS Bangladesh Dengue:</strong> STRICTLY ban ALL NSAIDs/Aspirin &amp; steroids. Give <strong>Paracetamol ONLY</strong> (Adults ≤3 g/d; Children 10–15 mg/kg/dose) + tepid sponging!</p>` : ''}
+                ${state.patientFlags.has('tb_hbv') ? `<p>• <strong>Pre-Biologic Screening (NTP TB / HBV):</strong> Treat Latent TB BEFORE TNF-αi/IL-6Ri/JAKi; give HBV prophylaxis BEFORE Rituximab/anti-TNF!</p>` : ''}
+                ${state.patientFlags.has('aza_6mp') ? `<p>• <strong>Lethal XO DDI:</strong> NEVER combine full-dose <strong>Allopurinol or Febuxostat</strong> with Azathioprine / 6-MP → fatal pancytopenia!</p>` : ''}
+                ${state.patientFlags.has('cyp3a4_pgp') ? `<p>• <strong>Silent Colchicine Toxicity:</strong> Clarithromycin / Verapamil / CsA block CYP3A4 + P-gp → fatal myelosuppression &amp; rhabdomyolysis WITHOUT warning diarrhea!</p>` : ''}
+                ${state.patientFlags.has('g6pd') ? `<p>• <strong>G6PD Crisis Alert:</strong> <strong>Pegloticase</strong> is STRICTLY contraindicated (H₂O₂ → hemolysis &amp; methemoglobinemia); avoid Sulfasalazine &amp; high-dose Aspirin!</p>` : ''}
+              </div>
+            ` : ''}
+
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-              ${DRUG_MATRIX.map(drug => {
+              ${DRUG_MATRIX.filter(d => state.pickerCat === 'all' || d.cat === state.pickerCat).map(drug => {
                 const activeFlags = [...state.patientFlags];
                 const hits = activeFlags.map(fid => ({ fid, rule: drug.rules[fid] })).filter(x => x.rule);
                 const hasDanger = hits.some(h => h.rule.level === 'danger');
@@ -2406,12 +3355,14 @@
 
           <!-- High-Yield Indications Quick Table -->
           <div class="bg-white rounded-2xl border border-[#E5CFD4] p-5 shadow-xs">
-            <h3 class="text-base font-bold text-slate-900 mb-3">Special Clinical Indications (Blueprint p. 890)</h3>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-              <div class="p-3 rounded-xl bg-[#FCF1F3] border border-[#E8C2CC]"><strong>Primary Dysmenorrhea:</strong> Mefenamic acid (↓ uterine PGs)</div>
-              <div class="p-3 rounded-xl bg-blue-50 border border-blue-200"><strong>Patent Ductus Arteriosus:</strong> IV Indomethacin / Ibuprofen</div>
-              <div class="p-3 rounded-xl bg-amber-50 border border-amber-200"><strong>Acute Gout:</strong> Indomethacin / Naproxen (avoid Aspirin!)</div>
-              <div class="p-3 rounded-xl bg-purple-50 border border-purple-200"><strong>MI / Stroke Prevention:</strong> Low-dose Aspirin (75–150 mg/d)</div>
+            <h3 class="text-base font-bold text-slate-900 mb-3">Special Clinical Indications Across Chapter 12</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+              <div class="p-3 rounded-xl bg-[#FCF1F3] border border-[#E8C2CC]"><strong>DGHS Dengue Fever:</strong> Paracetamol ONLY (≤3 g/d adult) + tepid sponging — ZERO NSAIDs!</div>
+              <div class="p-3 rounded-xl bg-blue-50 border border-blue-200"><strong>Patent Ductus Arteriosus:</strong> IV Indomethacin/Ibuprofen CLOSES; Alprostadil (PGE₁) OPENS.</div>
+              <div class="p-3 rounded-xl bg-amber-50 border border-amber-200"><strong>Primary Dysmenorrhea:</strong> Mefenamic acid (↓ uterine PGF₂α/PGE₂ hypercontractility).</div>
+              <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200"><strong>RA Anchor &amp; HF Biologic:</strong> Methotrexate (weekly + folate); Tocilizumab if Heart Failure!</div>
+              <div class="p-3 rounded-xl bg-purple-50 border border-purple-200"><strong>HTN + Gout Comorbidity:</strong> Switch Thiazides → <strong>Losartan</strong> (uricosuric ARB!).</div>
+              <div class="p-3 rounded-xl bg-rose-50 border border-rose-200"><strong>MI / Stroke Prevention:</strong> Low-dose Aspirin 75–150 mg/d (stop 7 days pre-op).</div>
             </div>
           </div>
         </div>
@@ -2657,6 +3608,8 @@
       else if (state.activeModule === 'classification') main.innerHTML = renderClassification();
       else if (state.activeModule === 'mechanisms') main.innerHTML = renderMechanisms();
       else if (state.activeModule === 'toxicities') main.innerHTML = renderToxicities();
+      else if (state.activeModule === 'ra_dmards') main.innerHTML = renderRADmards();
+      else if (state.activeModule === 'gout') main.innerHTML = renderGout();
       else if (state.activeModule === 'clinical') main.innerHTML = renderClinical();
       else if (state.activeModule === 'exam') main.innerHTML = renderExam();
 
@@ -2707,7 +3660,43 @@
         });
       });
 
-      // Module 5
+      // Module 5: RA & DMARDs
+      document.querySelectorAll('#ra-target-controls button[data-ratarget]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.raTarget = btn.dataset.ratarget;
+          render();
+        });
+      });
+      document.querySelectorAll('#dmard-filters button[data-dfilter]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.dmardFilter = btn.dataset.dfilter;
+          render();
+        });
+      });
+      document.querySelectorAll('#pre-biologic-list button[data-screen]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const sid = btn.dataset.screen;
+          if (state.checkedScreening.has(sid)) state.checkedScreening.delete(sid);
+          else state.checkedScreening.add(sid);
+          render();
+        });
+      });
+
+      // Module 6: Gout Pharmacology
+      document.querySelectorAll('#gout-target-controls button[data-gtarget]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.goutTarget = btn.dataset.gtarget;
+          render();
+        });
+      });
+
+      // Module 7: Ward Decision Lab & Safe Picker
+      document.querySelectorAll('#picker-cat-filters button[data-pcat]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.pickerCat = btn.dataset.pcat;
+          render();
+        });
+      });
       document.querySelectorAll('button[data-case]').forEach(btn => {
         btn.addEventListener('click', () => {
           state.caseIndex = Number(btn.dataset.case);
@@ -2816,7 +3805,7 @@
       if (fcBox) fcBox.addEventListener('click', toggleFlip);
       if (fcFlip) fcFlip.addEventListener('click', toggleFlip);
       if (fcPrev) fcPrev.addEventListener('click', () => { if (state.flashcardIndex > 0) { state.flashcardIndex--; state.flashcardFlipped = false; render(); } });
-      if (fcNext) fcNext.addEventListener('click', () => { if (state.flashcardIndex < VIVA_FLASHCARDS.length - 1) { state.flashcardIndex++; state.flashcardFlipped = false; render(); } });
+      if (fcNext) fcNext.addEventListener('click', () => { state.flashcardIndex++; state.flashcardFlipped = false; render(); });
 
       // Why? drill-down buttons
       document.querySelectorAll('button[data-why-next]').forEach(btn => {
