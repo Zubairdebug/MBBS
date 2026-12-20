@@ -20,7 +20,25 @@ This repository (`Zubairdebug/Pharma`, published at `https://zubairdebug.github.
    * If a chapter is huge (like Antimicrobials), split cleanly into Part A and Part B companion files and wire both into `index.html`.
    * Read local chapter PDFs/notes directly from `references/` on disk (even when git-ignored from `@` autocomplete), extract only the relevant chapter page range when possible for speed, and **never** commit `references/` to Git.
 
-## 2. Approved Pharmacology Reference Websites
+## 2. Conceptual Depth & "Why Behind Every Line" Writing Standard (Non-Negotiable)
+
+**Do NOT write high-yield one-liner dumps or assume prior pathology knowledge.** The goal is deep conceptual understanding where every clinical fact feels inevitable once you understand the mechanism:
+
+1. **Cellular & Molecular → Bigger Picture Ladder ("Start From Zero"):**
+   * Before introducing a single drug for any disease or physiological system (e.g., Leprosy, Kala-azar, Gout, Rheumatoid Arthritis, Malaria, TB, Inflammation), build a clear **Micro-to-Macro Concept Foundation** wherever applicable:
+     1. **Cellular / Molecular Level:** What is happening to the receptor, enzyme, ion channel, cell wall, or microbe inside host cells (e.g., *M. leprae* invading Schwann cells and macrophages; urate crystals triggering macrophage NLRP3 inflammasomes; arachidonic acid cleaved by PLA₂ → COX-1/COX-2)?
+     2. **Tissue / Organ / Immune Level:** How does that molecular event alter organ physiology or the immune response?
+     3. **Bigger Clinical Picture:** How does that produce the patient's visible signs, symptoms, and disease classification—and what exact biological bottleneck must the drug interrupt?
+2. **Define Every Unfamiliar Medical Term Inline (Not Hidden in a Glossary):**
+   * Never drop technical or classification terms without immediately explaining them in plain English + word roots right where they first appear (and optionally with an inline tap-to-explain tooltip).
+   * *Example (Leprosy):* Don't just list "Paucibacillary vs. Multibacillary MDT." Explain **what Leprosy is** (*Mycobacterium leprae* infecting cool skin and Schwann cells of peripheral nerves → demyelination, sensory loss, and painless ulcers), decode **Paucibacillary** (*pauci* = few + *bacilli* → strong Th1 cell-mediated immunity keeps bacterial load low, ≤5 skin lesions) vs. **Multibacillary** (*multi* = many + *bacilli* → weak cell-mediated immunity allows heavy intracellular bacterial growth, >5 lesions), and explain **why** that cellular immune difference directly dictates 2 drugs for 6 months (PB) vs. 3 drugs for 12 months (MB).
+3. **Causal Prose Over Telegraphic Bullets ("The Why Behind Every Line"):**
+   * Ban bare memorization bullets like *"Rifampicin monthly + Dapsone daily; G6PD hemolysis; Clofazimine → red-brown skin."*
+   * Every mechanism, dosing schedule, drug combination, contraindication, and adverse effect must follow a clear **cause-and-effect chain**: *Molecular/cellular target → Downstream physiological/organ effect → Clinical sign or side effect → Bedside decision/fix.*
+4. **Content Depth Beats UI Gimmicks:**
+   * Never sacrifice thorough, crystal-clear teaching prose just to pack in extra tabs or decorative widgets. Every module should read like an extraordinary professor explaining the topic from the cellular/molecular level up to the bedside until there are no unanswered "why?" questions left.
+
+## 3. Approved Pharmacology Reference Websites
 
 Use the built-in browser agent to cross-check visual mechanisms, clinical pearls, and pharmacology education resources from these trusted sites when building or verifying chapters:
 
@@ -30,7 +48,7 @@ Use the built-in browser agent to cross-check visual mechanisms, clinical pearls
 * **Interactive Clinical Pharmacology (ICP):** `https://www.icp.org.nz/`
 * **Pharmacology 2000:** `https://www.pharmacology2000.com/`
 
-## 3. Material You (M3) Maroon Design System
+## 4. Material You (M3) Maroon Design System
 
 Every chapter `.html` file and `index.html` must match this exact visual language:
 
@@ -53,7 +71,7 @@ Every chapter `.html` file and `index.html` must match this exact visual languag
 * **Hub Back-Link:** Every chapter header must include a circular back-arrow linking to `https://zubairdebug.github.io/Pharma/`.
 * **iPad & Mobile Safari Ergonomics:** Maintain ≥40–44px tap targets, horizontally scrollable tab strips (`overflow-x-auto`), and zero horizontal page overflow on narrow viewports.
 
-## 4. Required Chapter App Architecture & Study Features
+## 5. Required Chapter App Architecture & Study Features
 
 Build each chapter as a **single self-contained `.html` file** (Tailwind CDN `https://cdn.tailwindcss.com/3.4.17` + Lucide `https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js` + inline `<style>`, `<script>`, and interactive `<svg>` diagrams — no build step required for GitHub Pages).
 
@@ -78,7 +96,7 @@ Include all of the following in every chapter app:
     * Wrap all `localStorage` calls in `try/catch`.
     * Call `lucide.createIcons()` after every dynamic render.
 
-## 5. `index.html` Sync, Git Safety & Pre-Push QA
+## 6. `index.html` Sync, Git Safety & Pre-Push QA
 
 1. **Auto-Register New Chapters in `index.html`:** Whenever creating a new chapter `<slug>_pharmacology.html`, update `DEFAULT_CHAPTERS` in `index.html` with:
    * `status: 'live'`
