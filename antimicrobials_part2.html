@@ -160,6 +160,38 @@
       border: 1px dashed rgba(140, 29, 64, 0.32);
     }
 
+    /* Concept Foundation Micro-to-Macro Ladder & Inline Word-Root Decoders */
+    .concept-foundation {
+      background: linear-gradient(135deg, #FFF5F7 0%, #FCF1F3 100%);
+      border: 1px solid rgba(140, 29, 64, 0.16);
+      border-radius: 24px;
+    }
+    .rung-card {
+      background: #FFFFFF;
+      border: 1px solid var(--m3-outline);
+      border-radius: 18px;
+    }
+    .term-root {
+      display: inline;
+      background: #FFD9E2;
+      color: #3E001D;
+      padding: 1px 7px;
+      border-radius: 9999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: normal;
+      overflow-wrap: break-word;
+    }
+    .causal-chain {
+      border-left: 3.5px solid #8C1D40;
+      background: #FFFFFF;
+      border-radius: 16px;
+      padding: 12px 14px;
+      border-top: 1px solid #F3E5E8;
+      border-right: 1px solid #F3E5E8;
+      border-bottom: 1px solid #F3E5E8;
+    }
+
     /* Material You Animated Wavy Mastery Progress Bar */
     .m3-wavy-track {
       position: relative;
@@ -638,53 +670,53 @@
         species: 'All Plasmodium spp. (Day 1–10 post-bite)',
         drugs: 'Atovaquone-Proguanil (Malarone) • Primaquine • Tafenoquine',
         tone: 'teal',
-        biology: 'Anopheles mosquito injects sporozoites into skin capillaries; they invade hepatocytes within 30 minutes and mature into asymptomatic liver schizonts before bursting into blood.',
-        clinical: 'Causal prophylaxis (Blueprint p. 1040 CU-18M) kills hepatic schizonts BEFORE RBC invasion, so travelers only need to continue Atovaquone-Proguanil for 7 days after leaving the endemic area (unlike Chloroquine/Doxycycline/Mefloquine suppressive prophylaxis, which must continue 4 weeks post-travel!).'
+        biology: 'When an Anopheles mosquito bites, it injects motile sporozoites (spora = seed + zoon = animal) that reach hepatocytes within 30 minutes and multiply silently into liver schizonts (schizein = to split) before bursting into the bloodstream to start fever.',
+        clinical: 'Because causal prophylaxis (Blueprint p. 1040 CU-18M) kills those hepatic schizonts BEFORE RBC invasion begins, travelers only need to take Atovaquone-Proguanil for 7 days after leaving an endemic area — unlike suppressive blood drugs (Chloroquine, Doxycycline, Mefloquine), which must continue 4 full weeks post-travel to catch late-emerging parasites.'
       },
       hypnozoite: {
         title: 'Dormant Liver Hypnozoites (Radical Cure / Terminal Prophylaxis)',
         species: 'P. vivax & P. ovale ONLY (NOT P. falciparum!)',
         drugs: 'Primaquine (15 mg / 0.25–0.3 mg/kg/d × 14 d) • Tafenoquine (single dose)',
         tone: 'maroon',
-        biology: 'A subset of P. vivax and P. ovale sporozoites sleep inside hepatocytes for months to years as dormant hypnozoites — completely invisible to Chloroquine and ACTs.',
-        clinical: 'Mandatory for RADICAL CURE (eliminating BOTH blood + hepatic stages to prevent relapse!). Generates mitochondrial ROS toxic to parasites — therefore MUST screen G6PD deficiency (hemolysis!) and exclude pregnancy (fetus is relatively G6PD-deficient!).'
+        biology: 'Unlike P. falciparum, some P. vivax and P. ovale sporozoites arrest inside hepatocytes as sleeping hypnozoites (hypnos = sleep + zoon). Because they do not digest hemoglobin or divide rapidly, blood-stage drugs like Chloroquine and ACTs cannot see or harm them.',
+        clinical: 'Without eradicating hypnozoites, dormant parasites wake up months later to re-seed RBCs and cause true relapse. 14 days of Primaquine enters hepatocytes and destroys hypnozoites via quinoline-quinone reactive oxygen species (ROS) — achieving radical cure. Always check G6PD deficiency and exclude pregnancy first (unknown fetal G6PD → severe hemolysis!).'
       },
       fast_blood: {
         title: 'Rapid Erythrocytic Blood Schizonticides (Clinical Cure)',
         species: 'All Plasmodium spp. (symptomatic fever/rigors stage)',
         drugs: 'Artemisinins (Artesunate, Artemether) • Chloroquine • Quinine • Mefloquine • Lumefantrine • Piperaquine',
         tone: 'safe',
-        biology: 'Merozoites invade RBCs, digest hemoglobin inside an acidic food vacuole (pH ~5.2), and polymerize toxic free heme into harmless hemozoin crystals. Fever spikes coincide with synchronized RBC rupture.',
-        clinical: 'DGHS 6th Ed. First-Line: P. falciparum → 3-day Coartem (Artemether-Lumefantrine with fatty meal!). P. vivax → 3-day Chloroquine (10-10-5 mg/kg). Chloroquine blocks heme polymerase (PfCRT resistance); Artemisinins unleash heme-Fe²⁺-cleaved endoperoxide free radicals (PfKelch13 resistance!).'
+        biology: 'Merozoites invade RBCs and mature into feeding trophozoites (trophe = nourishment) that digest host hemoglobin inside an acidic food vacuole (pH ~5.2). That releases membrane-toxic free ferriprotoporphyrin IX (heme), which the parasite must polymerize into safe, inert hemozoin crystals.',
+        clinical: 'Interrupting this detox bottleneck kills blood-stage parasites rapidly and stops fever spikes. DGHS 6th Ed. First-Line: P. falciparum → 3-day Coartem (Artemether + Lumefantrine with a fatty meal — endoperoxide free-radical burst + long-t₁/₂ partner). P. vivax → 3-day Chloroquine (10-10-5 mg/kg; blocks hemozoin polymerization, resisted in P. falciparum by PfCRT efflux!).'
       },
       slow_blood: {
         title: 'Slow Blood Schizonticides & Antifolate Partner Agents',
         species: 'Suppressive Prophylaxis & ACT/Quinine Partners',
         drugs: 'Doxycycline • Clindamycin • Fansidar (Sulfadoxine-Pyrimethamine) • Atovaquone (cytochrome bc₁)',
         tone: 'indigo',
-        biology: 'Slower-acting antimicrobials inhibit apicoplast protein synthesis (Doxycycline, Clindamycin), sequential parasite folate synthesis (SP: DHPS + DHFR), or mitochondrial electron transport (Atovaquone).',
-        clinical: 'Doxycycline (100 mg OD, avoid in <8y & pregnancy!) is a top traveler chemoprophylaxis (4 wk post-travel) and partner to Quinine/Artesunate. Clindamycin pairs safely with Quinine in 1st-trimester pregnancy. Fansidar (SP) is used for IPTp (intermittent preventive therapy in pregnancy in Africa) — avoid 1st tri!'
+        biology: 'Instead of targeting heme immediately, these drugs starve slower essential pathways: bacterial-like apicoplast protein synthesis (Doxycycline, Clindamycin), sequential parasite folate synthesis (Sulfadoxine blocks DHPS + Pyrimethamine blocks DHFR), or mitochondrial electron transport (Atovaquone).',
+        clinical: 'Because they act slower (1–2 life cycles), they are paired with fast blood killers or used for suppressive chemoprophylaxis. Doxycycline (100 mg OD, avoid <8 y & pregnancy) must continue 4 weeks post-travel. Clindamycin pairs safely with Quinine in 1st-trimester pregnancy. Fansidar (SP) is used for IPTp (intermittent preventive therapy in pregnancy) after the 1st trimester.'
       },
       gametocyte: {
         title: 'Sexual Gametocytes (Transmission Blockade)',
         species: 'P. falciparum & P. vivax (infects biting mosquitoes)',
         drugs: 'Single low-dose Primaquine (0.25 mg/kg Day 1 for P. falciparum) • Chloroquine/ACT (P. vivax)',
         tone: 'amber',
-        biology: 'Some erythrocytic schizonts differentiate into male/female gametocytes. They cause NO clinical fever in the patient but perpetuate malaria transmission when ingested by Anopheles mosquitoes.',
-        clinical: 'DGHS 6th Ed. Update: Give a SINGLE low-dose Primaquine (0.25 mg/kg) on Day 1 alongside ACT in uncomplicated P. falciparum to render gametocytes non-infective (older Blueprint 2011 text cited 0.75 mg/kg / 45 mg). Note: Still CONTRAINDICATED in pregnancy, infants <6 mo & lactating mothers of <6 mo!'
+        biology: 'A fraction of blood-stage parasites differentiate into male and female gametocytes (gametes = spouse). Gametocytes cause zero clinical symptoms in the patient, but they remain infectious to feeding Anopheles mosquitoes and perpetuate community transmission.',
+        clinical: 'DGHS 6th Ed. Protocol: Adding a SINGLE low-dose Primaquine (0.25 mg/kg) on Day 1 alongside ACT in uncomplicated P. falciparum rapidly sterilizes gametocytes to block onward transmission (note: older Blueprint 2011 text cited 0.75 mg/kg / 45 mg). Because 0.25 mg/kg still poses hemolytic risk to unborn/tiny infants, avoid it in pregnancy, infants <6 mo & mothers breastfeeding infants <6 mo.'
       },
       severe_preg: {
         title: 'Severe / Cerebral Malaria & Pregnancy Rules',
         species: 'P. falciparum medical emergency (coma, shock, AKI, parasite >5%)',
         drugs: 'IV Artesunate (2.4 mg/kg at 0, 12, 24 h then OD) → full 3-d ACT • Fallback: IV Quinine in 5% Dextrose',
         tone: 'contra',
-        biology: 'Infected RBCs express PfEMP1 knobs that cytoadhere to cerebral and organ capillary endothelium (rosetting, microvascular ischemia, hypoglycemia, lactic acidosis).',
-        clinical: 'IV Artesunate cuts severe malaria mortality ~35% vs IV Quinine (NO hypoglycemia/QT arrhythmias!). Dose 2.4 mg/kg (3.0 mg/kg if <20 kg) IV/IM at 0, 12, 24 h then daily until PO tolerated → complete full 3-day ACT. Safe in ALL trimesters of pregnancy! (IV Quinine fallback requires 5% Dextrose drip to prevent hyperinsulinemic hypoglycemia!)'
+        biology: 'P. falciparum–infected RBCs express sticky PfEMP1 surface knobs that cytoadhere to cerebral, renal, and placental capillary endothelium (rosetting & microvascular obstruction → coma, lactic acidosis, AKI, and fetal growth restriction/stillbirth).',
+        clinical: 'Water-soluble IV Artesunate (2.4 mg/kg; 3.0 mg/kg if <20 kg) kills young circulating rings BEFORE they sequester in brain capillaries, cutting mortality ~35% vs IV Quinine without causing hyperinsulinemic hypoglycemia or QT arrhythmias — making it mandatory in ALL trimesters of pregnancy! Always finish with a full 3-day oral ACT once conscious.'
       }
     };
 
     // -----------------------------------------------------------------------
-    // MODULE 2: DEDICATED DRUG NAME DECODER & HIGH-YIELD MNEMONICS (26 ITEMS)
+    // MODULE 2: DEDICATED DRUG NAME DECODER & HIGH-YIELD MNEMONICS (28 ITEMS)
     // -----------------------------------------------------------------------
     const DECODER_ITEMS = [
       { group: 'fungal', stem: '-conazole', drugs: 'Fluconazole, Itraconazole, Voriconazole, Posaconazole, Isavuconazole, Ketoconazole', origin: 'From Latin con- + azole (5-membered nitrogen ring: imidazole = 2 N, triazole = 3 N).', hook: 'Triazoles (3 N’s) = far more selective for fungal CYP51 than human CYP/androgen enzymes!' },
@@ -707,6 +739,8 @@
       { group: 'para', stem: 'Artemisinin / Artesunate', drugs: 'Artesunate, Artemether, Dihydroartemisinin', origin: 'From Artemisia annua (sweet wormwood, Qinghaosu — Nobel Prize, Tu Youyou 2015!).', hook: 'Endoperoxide bridge snaps open via heme-Fe²⁺ → fastest-acting malaria killer on Earth!' },
       { group: 'para', stem: 'Miltefosine / SSG', drugs: 'Miltefosine, Sodium Stibogluconate (SSG)', origin: 'Miltefosine = alkylphosphocholine (disrupts membrane Akt/lipids). Stibo- = Latin stibium (antimony, Sb⁵⁺!).', hook: 'Miltefosine = oral Kala-azar/PKDL (STRICT teratogen!). Sb = symbol of antimony!' },
       { group: 'para', stem: 'Praziquantel / Ivermectin', drugs: 'Praziquantel, Ivermectin, Pyrantel pamoate, DEC', origin: 'Ivermectin = avermectin from Streptomyces avermitilis (Nobel Prize 2015!). Praziquantel = pyrazino-isoquinoline.', hook: 'Praziquantel = Ca²⁺ paralysis (flukes/tapes; NO ocular!). Ivermectin = Cl⁻ paralysis (round/scabies).' },
+      { group: 'para', stem: 'Dapsone (-sulfone)', drugs: 'Dapsone (diaminodiphenylsulfone)', origin: 'From di-amino-di-phenyl-sulfone — a structural mimic of PABA containing a sulfone (SO₂) bridge instead of carboxylic acid.', hook: 'Competitively blocks M. leprae DHPS (folP1) → stops folate/DNA. Hydroxylamine metabolite oxidizes Hb Fe²⁺→Fe³⁺ (metHb) & triggers G6PD hemolysis!' },
+      { group: 'para', stem: 'Clofazimine (-fazimine)', drugs: 'Clofazimine (riminophenazine dye)', origin: 'From chloro- + phen-azine + imine — a bright red-orange, fat-soluble dye originally synthesized in Ireland (1954) for TB.', hook: 'Binds guanine-rich mycobacterial DNA + accumulates in skin/macrophages (t₁/₂ ~70 d) → reversible red-brown skin & protects against Type 2 ENL!' },
       { group: 'mnem', stem: 'Amphoterrible', drugs: 'Amphotericin B Toxicities', origin: 'First Aid 2026 p. 194 classic.', hook: 'Fever/chills ("shake & bake"), hypotension, nephrotoxicity, ↓K⁺/↓Mg²⁺ wasting, anemia, IV phlebitis.' },
       { group: 'mnem', stem: 'Have You Dined (vudine)?', drugs: 'NRTIs & HIV Exceptions', origin: 'First Aid 2026 p. 198 classic.', hook: 'NRTIs (-vudine) = nucleoside mimics. Exceptions missing HIV-2: NNRTIs & Enfuvirtide!' },
       { group: 'mnem', stem: 'Fast Lumen, Fat Tissue', drugs: 'Albendazole PK Rule', origin: 'Blueprint™ p. 1066 (Katzung 16e).', hook: 'Empty stomach = GI worms stay exposed. Fatty meal (5× absorbed!) = Hydatid & Neurocysticercosis.' },
@@ -723,43 +757,43 @@
         title: 'Cell Wall: β-(1,3)-D-Glucan Synthase',
         class: 'Echinocandins (-fungin): Caspofungin, Micafungin, Anidulafungin',
         tone: 'safe',
-        biology: 'Fungal cell walls contain chitin and β-(1,3)-D-glucan polymers completely absent from human cells — enabling exceptional selective toxicity.',
-        clinical: 'First-line IV therapy for invasive candidemia & esophageal candidiasis; salvage for invasive Aspergillosis. CRITICAL GAP: ZERO activity against Cryptococcus neoformans or Mucorales! Side effects: mild GI upset, histamine-mediated flushing, ↑LFTs.'
+        biology: 'Unlike human cells (naked phospholipid membrane), fungi surround themselves with a rigid load-bearing cell wall woven from chitin and β-(1,3)-D-glucan cables. Blocking glucan synthase weakens the wall until internal osmotic pressure ruptures the fungal cell.',
+        clinical: 'Because humans completely lack β-glucan, Echinocandins are exceptionally safe and serve as 1st-line IV therapy for invasive candidemia & esophageal candidiasis (and salvage Aspergillosis). CRITICAL GAP: Cryptococcus neoformans (rich in α-glucan/capsule) and Mucorales contain very little β-(1,3)-D-glucan → ZERO Echinocandin activity! Mild histamine-mediated infusion flushing & ↑LFTs.'
       },
       squalene: {
         title: 'Ergosterol Step 1: Squalene Epoxidase',
         class: 'Allylamines: Terbinafine (PO/topical), Naftifine',
         tone: 'teal',
-        biology: 'Converts squalene → squalene-2,3-epoxide early in the fungal ergosterol pathway. Accumulation of squalene causes direct fungal membrane lysis (fungicidal).',
-        clinical: 'First-line oral therapy for dermatophyte onychomycosis (concentrates in nails/keratin for months; 6 wk fingernails, 12 wk toenails). Watch hepatotoxicity (check LFTs!), dysgeusia (taste disturbance), headaches & GI upset.'
+        biology: 'Squalene epoxidase is the first committed oxidative step converting linear squalene into squalene-2,3-epoxide on the path to ergosterol. Blocking it starves the membrane of ergosterol AND causes toxic squalene droplets to pile up — directly lysing the fungal membrane (fungicidal!).',
+        clinical: 'Because Terbinafine is intensely lipophilic and accumulates inside nail-bed keratin for months after stopping therapy, it is the #1 oral drug for dermatophyte onychomycosis (6 wk fingernails, 12 wk toenails). Rare hepatotoxicity (baseline/follow-up LFTs!) and reversible taste disturbance (dysgeusia).'
       },
       cyp51: {
         title: 'Ergosterol Step 2: Lanosterol 14α-Demethylase (CYP51)',
         class: 'Azoles (-conazole): Fluconazole, Itraconazole, Voriconazole, Posaconazole, Isavuconazole, Ketoconazole',
         tone: 'indigo',
-        biology: 'Fungal cytochrome P450 enzyme converting lanosterol → ergosterol. Blocking CYP51 depletes ergosterol and accumulates toxic 14α-methyl sterols, halting membrane integrity.',
-        clinical: 'Fluconazole = Candida & Cryptococcal meningitis maintenance (CSF!, clean endocrine!). Itraconazole = dimorphics/Sporothrix (avoid HF). Voriconazole = #1 invasive Aspergillosis (visual photopsia!). Posaconazole/Isavuconazole = Mucorales (Isavuconazole shortens QT!). Ketoconazole = endocrine inhibition (gynecomastia).'
+        biology: 'Fungal CYP51 (a heme-iron cytochrome P450 enzyme) trims a methyl group off lanosterol to synthesize ergosterol. Azoles coordinate their ring nitrogen directly to the CYP51 heme iron → depletes ergosterol, clogs the membrane with bulky 14α-methyl sterols, and arrests fungal growth (fungistatic).',
+        clinical: 'Drug choice follows selectivity & CSF entry: Fluconazole (clean endocrine, CSF+urine) → Candida & Crypto maintenance; Itraconazole (acid-dependent, negative inotrope → avoid HF!) → dimorphics/Sporothrix; Voriconazole → #1 Aspergillosis (retinal TRPM1 photopsia!); Posaconazole/Isavuconazole → Mucorales (Isavuconazole uniquely shortens QT!). Legacy Ketoconazole cross-blocks human CYP17A1 → gynecomastia & ↓cortisol.'
       },
       ergosterol: {
         title: 'Cell Membrane: Ergosterol Pore Formation',
         class: 'Polyenes: Amphotericin B (Deoxycholate / Liposomal) & Nystatin',
         tone: 'maroon',
-        biology: 'Fungi use ergosterol instead of human cholesterol. Amphipathic polyenes bind ergosterol with higher affinity, assembling transmembrane pores → rapid K⁺/Mg²⁺ leakage and fungal cell death.',
-        clinical: 'Amphotericin B covers the broadest systemic spectrum (Crypto, Histo, Blasto, Coccidio, Candida, Aspergillus, Mucor) + single-dose Liposomal AmB for BD Kala-azar! Nystatin is far too toxic IV → topical diaper rash & oral "swish and swallow" thrush ONLY.'
+        biology: 'Ergosterol (named from ergot fungus) gives fungal membranes the structural rigidity that cholesterol gives human cells. Amphipathic polyenes bind ergosterol ~10× tighter than cholesterol and self-assemble into barrel-like transmembrane pores — draining intracellular K⁺, Mg²⁺, and small molecules until the fungus dies (fungicidal).',
+        clinical: 'Widest systemic spectrum (Crypto, Histo, Blasto, Coccidio, Candida, Aspergillus, Mucor) PLUS single-dose Liposomal AmB for BD Kala-azar! Small cross-binding to human renal-tubular cholesterol drives "Amphoterrible" AKI & ↓K⁺/↓Mg²⁺ wasting — slashed by Liposomal AmB encapsulation. Nystatin is far too toxic IV → topical & oral "swish and swallow" ONLY.'
       },
       dna_5fc: {
         title: 'Nucleic Acids: Fungal Cytosine Deaminase → 5-FU',
         class: 'Antimetabolite: Flucytosine (5-FC)',
         tone: 'amber',
-        biology: 'Taken up via fungal cytosine permease and converted by fungal cytosine deaminase into 5-fluorouracil (5-FU) → inhibits thymidylate synthase & disrupts RNA/DNA synthesis.',
-        clinical: 'ALWAYS paired with Amphotericin B (AmB pores surge 5-FC entry & prevent rapid resistance!) for induction therapy of Cryptococcal meningitis. Toxicity: bone marrow suppression (neutropenia, thrombocytopenia), GI toxicity, ↑LFTs.'
+        biology: 'Flucytosine enters fungi via cytosine permease, where fungal cytosine deaminase converts it into toxic 5-fluorouracil (5-FU) — which gets incorporated into RNA (corrupting proteins) and inhibits thymidylate synthase (blocking DNA synthesis). Human cells lack cytosine deaminase, giving selective toxicity.',
+        clinical: 'Used almost exclusively WITH Amphotericin B (induction phase of Cryptococcal meningitis!) because AmB pores surge 5-FC entry and prevent rapid permease/deaminase resistance. Why marrow suppression still happens: normal gut bacteria convert small amounts of 5-FC → 5-FU, which enters human circulation and suppresses rapidly dividing bone marrow (neutropenia, thrombocytopenia).'
       },
       mitosis: {
         title: 'Mitotic Spindle: Microtubule Disruption',
         class: 'Griseofulvin (PO — keratin deposition)',
         tone: 'caution',
-        biology: 'Binds fungal tubulin/microtubules, arresting the mitotic spindle during metaphase. Deposits tightly into newly synthesized keratin precursor cells (hair, skin, nails).',
-        clinical: 'Classic oral choice for pediatric tinea capitis (take with a fatty meal!). Strong CYP450 inducer (reduces Warfarin/OCP efficacy!), disulfiram-like ethanol reaction, headache, photosensitivity & TERATOGENIC!'
+        biology: 'Dermatophytes consume surface keratin in hair, skin, and nails. Griseofulvin binds fungal α/β-tubulin microtubules to arrest the mitotic spindle in metaphase — halting cell division — and gets permanently locked inside newly synthesized human keratin precursor cells as they grow outward.',
+        clinical: 'Classic oral choice for pediatric tinea capitis (hair-shaft infection topical creams cannot reach; give with a fatty meal to boost absorption!). Because it induces hepatic CYP450, it accelerates Warfarin & OCP breakdown; also triggers disulfiram-like ethanol reactions, photosensitivity, headache, and teratogenicity!'
       }
     };
 
@@ -771,37 +805,37 @@
         title: '1. Attachment (gp120 ↔ CD4 / CCR5 Co-Receptor)',
         class: 'CCR5 Antagonist: Maraviroc',
         tone: 'teal',
-        detail: 'Binds the HOST cell CCR5 chemokine co-receptor (not a viral protein!), preventing HIV-1 gp120 docking and conformational change. Mandatory pre-treatment tropism assay — completely useless against CXCR4-tropic or dual-tropic HIV!'
+        detail: 'Before entering a CD4⁺ T-cell, HIV-1 gp120 must dock onto CD4 AND a chemokine co-receptor (usually CCR5 in early infection). Maraviroc blocks the HOST CCR5 receptor itself, locking HIV outside the cell — which is why a pre-treatment tropism assay is mandatory: it is completely useless against CXCR4-tropic or dual-tropic strains!'
       },
       fusion: {
         title: '2. Membrane Fusion (gp41 Six-Helix Bundle)',
         class: 'Fusion Inhibitor: Enfuvirtide (SC Injection)',
         tone: 'amber',
-        detail: 'Synthetic 36-amino-acid peptide mimicking gp41 HR2 to lock the six-helix bundle open, preventing viral-host membrane fusion. Salvage therapy ONLY; HIV-1 ONLY (ineffective against HIV-2!). Causes painful SC injection-site reactions.'
+        detail: 'Once docked, HIV-1 transmembrane gp41 folds like a hairpin (six-helix bundle) to pull the viral envelope flush against the host membrane. Enfuvirtide (a 36-amino-acid peptide mimic) wedges into gp41 to stop that hairpin snapping shut — salvage therapy ONLY, painful SC injection sites, and completely ineffective against HIV-2 (different gp41 sequence!).'
       },
       nrti: {
         title: '3. Reverse Transcription — Active Site (NRTIs / NtRTI)',
         class: 'Tenofovir (TDF/TAF), Lamivudine (3TC), Emtricitabine (FTC), Abacavir (ABC), Zidovudine (ZDV)',
         tone: 'safe',
-        detail: 'Competitive nucleoside/nucleotide analogs lacking a 3′-OH group → obligate DNA chain termination (require intracellular phosphorylation; Tenofovir is a nucleoTide monophosphate!). Backbone of BD NASP TLD (TDF + 3TC + DTG)! Watch: TDF (Fanconi/bone; TAF safer), ABC (screen HLA-B*57:01 hypersensitivity!), ZDV (anemia/neutropenia; mitochondrial lactic acidosis).'
+        detail: 'HIV reverse transcriptase copies viral RNA into proviral DNA. NRTIs/NtRTIs mimic native nucleotides EXCEPT they lack a 3′-OH hook — once inserted, the next nucleotide cannot attach (obligate chain termination!). All need intracellular phosphorylation (Tenofovir is already a nucleoTide monophosphate!). Watch: TDF (OAT1 uptake → proximal tubular Fanconi & ↓bone; TAF spares both!), Abacavir (screen HLA-B*57:01 before prescribing!), ZDV (mitochondrial marrow anemia/neutropenia).'
       },
       nnrti: {
         title: '4. Reverse Transcription — Allosteric Pocket (NNRTIs)',
         class: 'Efavirenz, Nevirapine, Rilpivirine, Doravirine',
         tone: 'indigo',
-        detail: 'Bind non-competitively to a hydrophobic pocket adjacent to the RT active site (NO phosphorylation required!). INEFFECTIVE against HIV-2! Common class SE: rash & hepatotoxicity. Efavirenz = vivid dreams/CNS/dizziness; Nevirapine = SJS/TEN & severe hepatitis.'
+        detail: 'Instead of competing at the active site (and needing NO phosphorylation!), NNRTIs wedge into a flexible hydrophobic pocket right behind the RT enzyme hinge, jamming its shape non-competitively. Because HIV-2 RT lacks that matching pocket, ALL NNRTIs miss HIV-2! Class toxicities: rash & hepatotoxicity (Efavirenz = vivid dreams/CNS; Nevirapine = severe hepatitis/SJS).'
       },
       integrase: {
         title: '5. Proviral DNA Integration (Host Chromosome)',
         class: 'INSTIs (-tegravir): Dolutegravir (DTG), Bictegravir, Raltegravir, Cabotegravir',
         tone: 'maroon',
-        detail: 'Chelate catalytic Mg²⁺ ions inside HIV integrase, halting covalent insertion of viral cDNA into host CD4⁺ genome. Core of BD NASP first-line TLD! High genetic barrier to resistance, rapid viral drop, mild weight gain/insomnia. Separate dosing from Ca²⁺/Fe²⁺/Mg²⁺/Al³⁺ antacids! Double DTG to 50 mg BID if co-treated with Rifampicin!'
+        detail: 'Once DNA is made, HIV integrase must snip and splice viral DNA permanently into the host CD4⁺ chromosome (creating the latent provirus). INSTIs chelate two catalytic Mg²⁺ ions inside integrase — halting integration cleanly! Because they love divalent cations, oral Ca²⁺/Fe²⁺/Mg²⁺/Al³⁺ antacids bind and block DTG absorption unless spaced apart! Core of BD NASP first-line TLD (double DTG to 50 mg BID when co-treated with Rifampicin!).'
       },
       protease: {
         title: '6. Maturation & Budding (Gag-Pol Proteolytic Cleavage)',
         class: 'PIs (-navir): Darunavir, Atazanavir, Lopinavir, Indinavir + Ritonavir / Cobicistat Booster',
         tone: 'caution',
-        detail: 'Block HIV aspartyl protease cleavage of Gag-Pol polyproteins → immature, non-infectious virions! Always boosted with low-dose Ritonavir or Cobicistat (potent CYP3A4 inhibitors → massive DDIs!). Metabolic SE: hyperglycemia, hyperlipidemia, lipodystrophy. Atazanavir = UGT1A1 unconjugated hyperbilirubinemia; Indinavir = nephrolithiasis crystals!'
+        detail: 'Late HIV proteins emerge fused as one long, non-infectious Gag-Pol polyprotein ribbon. HIV aspartyl protease acts like scissors to slice it into functional core/enzyme pieces during budding. PIs jam those scissors → hollow, immature, non-infectious virions! Always paired with Ritonavir or Cobicistat (potent CYP3A4 inhibitors that boost PI blood levels — creating major DDIs!). Watch metabolic syndrome (insulin resistance/lipids), Atazanavir (UGT1A1 jaundice), and Indinavir (urinary crystals).'
       }
     };
 
@@ -1485,6 +1519,34 @@
       `;
     }
 
+    function renderConceptFoundation({ badge, title, intro, rungs }) {
+      const icons = ['microscope', 'shield-half', 'stethoscope'];
+      const labels = ['1. Cellular & Molecular Level', '2. Tissue, Organ & Immune Level', '3. Bigger Clinical Picture & Drug Bottleneck'];
+      return `
+        <div class="concept-foundation p-4 sm:p-5 space-y-3.5">
+          <div class="space-y-1">
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#8C1D40] text-white text-[10px] font-extrabold uppercase tracking-wider">
+              <i data-lucide="layers" class="w-3 h-3"></i>
+              <span>${badge}</span>
+            </div>
+            <h4 class="text-base sm:text-lg font-extrabold text-[#3E001D] leading-snug">${title}</h4>
+            <p class="text-xs sm:text-[13px] text-[#3E001D]/90 leading-relaxed">${intro}</p>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-3 text-xs sm:text-[12.5px] leading-relaxed">
+            ${rungs.map((html, i) => `
+              <div class="rung-card p-3.5 space-y-1.5 shadow-sm">
+                <div class="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#8C1D40]">
+                  <i data-lucide="${icons[i] || 'circle'}" class="w-3.5 h-3.5 shrink-0"></i>
+                  <span>${labels[i] || `Step ${i + 1}`}</span>
+                </div>
+                <div class="text-[#201A1B]">${html}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
     function updateChrome() {
       document.body.dataset.depth = state.depth;
       document.body.classList.toggle('occlusion-on', state.recallMode);
@@ -1697,62 +1759,118 @@
           ${renderModuleHeader(mod)}
 
           <!-- Anti-Leprosy Section (BD NLP MDT) -->
-          <section class="m3-card p-4 sm:p-6 space-y-4">
+          <section class="m3-card p-4 sm:p-6 space-y-5">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <div class="m3-eyebrow">Blueprint™ pp. 1034–1035 • Bangladesh National Leprosy Programme (NLP)</div>
-                <h3 class="text-lg font-extrabold text-[#201A1B]">Anti-Leprosy MDT (PB vs. MB) &amp; Lepra Reactions</h3>
+                <h3 class="text-lg sm:text-xl font-extrabold text-[#201A1B]">Anti-Leprosy MDT (PB vs. MB) &amp; Lepra Reactions</h3>
               </div>
               <span class="chip-contra px-3 py-1 rounded-full text-[11px] font-extrabold">CARDINAL RULE: NEVER STOP MDT in Reactions!</span>
             </div>
+
+            ${renderConceptFoundation({
+              badge: 'Start From Zero • Leprosy (Hansen’s Disease)',
+              title: 'Why does a slow, cool-loving bacterium produce numbness, painless ulcers, and two totally different MDT schedules?',
+              intro: 'Leprosy (Hansen’s disease) is a chronic <span class="term-root">granulomatous</span> (tight clusters of immune macrophages walling off microbes) infection of cool skin and peripheral nerves caused by <em>Mycobacterium leprae</em> — an <span class="term-root">obligate intracellular</span> acid-fast bacillus that cannot survive in a petri dish and divides only once every <strong>12–14 days</strong>.',
+              rungs: [
+                '<em>M. leprae</em> prefers cool body zones (<strong>27–33°C</strong>: skin, earlobes, anterior eye, superficial nerve trunks — sparing the warm brain/CNS). Its surface lipoarabinomannan and PGL-1 bind <strong>laminin-2 on Schwann cells</strong> (the glial cells wrapping peripheral nerves in insulating myelin).',
+                'Your <strong>cell-mediated immunity (CMI)</strong> decides disease severity: strong <strong>Th1</strong> (IFN-γ/IL-2) immunity locks bacilli down in <span class="term-root">Paucibacillary (PB: pauci = few + bacilli)</span> disease (≤5 anesthetic lesions, smear-negative). Weak CMI / <strong>Th2</strong> skew permits unchecked intracellular growth inside foamy macrophages in <span class="term-root">Multibacillary (MB: multi = many + bacilli)</span> disease (&gt;5 symmetrical lesions or smear-positive, up to 10<sup>10</sup>–10<sup>11</sup> bacilli).',
+                'As Schwann cells break down, nerves thicken and lose myelin → <span class="term-root">anesthesia (an- = without + aisthesis = sensation)</span>, painless burns, neuropathic plantar ulcers, claw hand, and blindness. Because <strong>PB</strong> carries a tiny bacterial pool, <strong>2 drugs for 6 mo</strong> rarely meet a double mutant; <strong>MB</strong> carries billions of bacilli guaranteeing pre-existing single mutants, so it demands <strong>3 independent drugs for 12 mo</strong> to prevent resistance and clear slow persisters!'
+              ]
+            })}
+
             <div class="m3-table-wrap">
               <table class="m3-table">
-                <thead><tr><th>Leprosy Type</th><th>Criteria &amp; Duration</th><th>Monthly Supervised</th><th>Daily Self-Administered</th><th>Update Note</th></tr></thead>
+                <thead><tr><th>Leprosy Type</th><th>Immune Polarity, Criteria &amp; Duration</th><th>Monthly Supervised</th><th>Daily Self-Administered</th><th>Causal Rationale &amp; Update</th></tr></thead>
                 <tbody>
                   <tr>
                     <td><strong>Paucibacillary (PB)</strong></td>
-                    <td>1–5 anesthetic skin lesions, smear-negative • <strong>6 months</strong></td>
+                    <td><strong>Strong Th1 CMI</strong> • 1–5 well-demarcated anesthetic lesions, smear-negative • <strong>6 months</strong></td>
                     <td><strong>Rifampicin 600 mg</strong></td>
                     <td><strong>Dapsone 100 mg</strong></td>
-                    <td>WHO Uniform MDT update adds <strong>Clofazimine</strong> (3-drug) to PB as well as MB!</td>
+                    <td>Small bacterial load → low mutation risk. <em>WHO Uniform MDT update</em> now adds Clofazimine (3 drugs) to PB too so misclassified early MB cases never relapse!</td>
                   </tr>
                   <tr>
                     <td><strong>Multibacillary (MB)</strong></td>
-                    <td>&gt;5 skin lesions or smear-positive • <strong>12 months</strong></td>
+                    <td><strong>Weak Th1 / Th2 skew</strong> • &gt;5 skin lesions or smear-positive • <strong>12 months</strong></td>
                     <td><strong>Rifampicin 600 mg + Clofazimine 300 mg</strong></td>
                     <td><strong>Dapsone 100 mg + Clofazimine 50 mg</strong></td>
-                    <td>Child doses weight-adjusted; Rifampicin kills &gt;99.9% viable <em>M. leprae</em> after Dose 1.</td>
+                    <td>Massive bacterial load demands 3 separate mechanisms (RNA pol + folate + DNA) for a full 12 mo to kill dormant persisters; child doses are weight-adjusted.</td>
                   </tr>
                 </tbody>
               </table>
             </div>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs sm:text-[13px]">
-              <div class="m3-tonal p-4 space-y-1.5 border border-[#E5CFD4]">
-                <strong class="text-[#3E001D] text-sm block">Dapsone (Sulfone)</strong>
-                <span class="etym-chip">Diaminodiphenylsulfone • DHPS (folP1)</span>
-                <p>Also used for <em>PCP</em> prophylaxis &amp; dermatitis herpetiformis. <strong>Toxicities (DU-09J):</strong> <strong>G6PD hemolytic anemia</strong>, <strong>Methemoglobinemia</strong> (chocolate blood, SpO₂ ~85% → Methylene blue; <strong>use Ascorbic acid in G6PD!</strong>), peripheral neuropathy, sulfone syndrome.</p>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-3.5 text-xs sm:text-[13px] leading-relaxed">
+              <div class="causal-chain space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-1.5">
+                  <strong class="text-[#3E001D] text-sm">Why Rifampicin Works Once Monthly</strong>
+                  <span class="chip-safe px-2 py-0.5 rounded-full text-[10px] font-extrabold">Bactericidal</span>
+                </div>
+                <span class="etym-chip">rifa- (from “Rififi” film) • rpoB RNA polymerase</span>
+                <p><strong>Molecular → Bedside Chain:</strong> Rifampicin blocks bacterial DNA-dependent RNA polymerase (<em>rpoB</em> β-subunit), halting mRNA synthesis so a <strong>single 600 mg supervised dose kills &gt;99.9% of viable <em>M. leprae</em> within 3–4 days</strong>. Because <em>M. leprae</em> divides only every <strong>12–14 days</strong>, surviving persisters cannot repopulate between monthly clinic visits — making directly observed monthly dosing highly effective AND cheaper with fewer hepatic/CYP450 toxicity spikes than daily TB dosing!</p>
               </div>
-              <div class="m3-tonal p-4 space-y-1.5 border border-[#E5CFD4]">
-                <strong class="text-[#3E001D] text-sm block">Clofazimine</strong>
-                <span class="etym-chip">Phenazine dye • DNA + Anti-inflammatory</span>
-                <p>Long <strong>t₁/₂ ~70 days</strong>; concentrates in macrophages &amp; skin. <strong>SE:</strong> Reversible <strong>red-brown to nearly black skin hyperpigmentation</strong>, dry/ichthyotic skin, GI upset. Uniquely suppresses ENL reactions!</p>
+
+              <div class="causal-chain space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-1.5">
+                  <strong class="text-[#3E001D] text-sm">Why Dapsone Triggers G6PD Hemolysis &amp; MetHb</strong>
+                  <span class="chip-contra px-2 py-0.5 rounded-full text-[10px] font-extrabold">G6PD / MetHb</span>
+                </div>
+                <span class="etym-chip">Dapsone = di-amino-di-phenyl-sulfone • DHPS (folP1)</span>
+                <p><strong>Molecular → Bedside Chain:</strong> Dapsone mimics PABA to block <em>M. leprae</em> folate synthesis (also used in <em>PCP</em> prophylaxis &amp; dermatitis herpetiformis). Hepatic CYP enzymes oxidize it into <strong>dapsone hydroxylamine</strong>, which steals electrons from RBC iron (<strong>Fe²⁺ → Fe³⁺</strong> = <span class="term-root">methemoglobinemia</span>: “chocolate-brown” blood, SpO₂ stuck ~85%, unable to release O₂). Simultaneously, hydroxylamine generates ROS that drain reduced glutathione (GSH). Without <strong>G6PD</strong> to make NADPH, RBCs cannot recycle GSH → hemoglobin precipitates as <strong>Heinz bodies</strong> → splenic <strong>bite cells</strong> &amp; acute hemolysis! <em>Bedside fix:</em> Reverse metHb with IV Methylene blue — EXCEPT in G6PD deficiency, where Methylene blue needs NADPH and worsens hemolysis, so give <strong>Ascorbic acid (Vitamin C)</strong>!</p>
               </div>
-              <div class="m3-tonal p-4 space-y-1.5 border border-[#E5CFD4]">
-                <strong class="text-[#8C1D40] text-sm block">Type 1 vs. Type 2 (ENL) Reactions</strong>
-                <p><strong>Type 1 (Reversal — Type IV DTH):</strong> Red swollen skin plaques + <strong>acute severe neuritis</strong> → urgent <strong>Oral Prednisolone</strong>!<br><strong>Type 2 (ENL — Type III immune-complex / TNF-α, MB):</strong> Fever, painful nodules, iritis → <strong>Prednisolone / high-dose Clofazimine / Thalidomide</strong> (STRICT teratogen: phocomelia!).</p>
+
+              <div class="causal-chain space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-1.5">
+                  <strong class="text-[#3E001D] text-sm">Clofazimine &amp; Long-Term Skin Staining</strong>
+                  <span class="chip-amber px-2 py-0.5 rounded-full text-[10px] font-extrabold">t₁/₂ ~70 Days</span>
+                </div>
+                <span class="etym-chip">Clofazimine = chloro-phenazine-imine dye</span>
+                <p><strong>Molecular → Bedside Chain:</strong> Clofazimine is a fat-soluble red-orange dye that binds guanine-rich mycobacterial DNA and generates intracellular ROS (slow bacteriostatic kill, preventing Dapsone-resistant MB escape). Because it is intensely lipophilic, it accumulates inside skin, fat, and reticuloendothelial macrophages (<strong>t₁/₂ ~70 days</strong>) — causing <strong>reversible red-brown to nearly black skin hyperpigmentation</strong> and dry ichthyotic skin (counsel patients upfront so they don’t abandon MDT!). As a bonus, it suppresses macrophage cytokine bursts, actively dampening <strong>Type 2 ENL reactions</strong>.</p>
+              </div>
+            </div>
+
+            <!-- Type 1 vs Type 2 Lepra Reactions -->
+            <div class="deep-only rounded-2xl bg-[#FCF1F3] border border-[#E5CFD4] p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h4 class="font-extrabold text-[#3E001D] text-sm sm:text-base">Lepra Reactions: Immune Flare Against Bacterial Debris — Why MDT MUST Continue!</h4>
+                <span class="chip-maroon px-2.5 py-0.5 rounded-full text-[10px] font-extrabold">Immune-Mediated ≠ Drug Failure</span>
+              </div>
+              <p class="text-xs sm:text-[13px] text-[#3E001D]">As Rifampicin and Dapsone kill bacilli, dead bacterial antigens flood out of macrophages and suddenly wake up the immune system. <strong>Stopping MDT during a reaction would let surviving live bacilli multiply and develop resistance</strong> — so you ALWAYS continue MDT while calming the immune storm:</p>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-[13px] leading-relaxed">
+                <div class="m3-subpanel p-3.5 space-y-1">
+                  <strong class="text-[#8C1D40]">Type 1 Reaction (Reversal — Type IV DTH)</strong>
+                  <p>Occurs in borderline PB/MB patients when CD4⁺ Th1 T-cells suddenly surge against <em>M. leprae</em> antigens inside Schwann cells → existing skin patches turn bright red/edematous and nerves swell acutely inside tight bony tunnels (causing sudden foot drop, claw hand, or facial palsy within days). <strong>Fix:</strong> Urgent <strong>oral Prednisolone</strong> taper to rescue nerve function — continue MDT!</p>
+                </div>
+                <div class="m3-subpanel p-3.5 space-y-1">
+                  <strong class="text-[#8C1D40]">Type 2 Reaction — <span class="term-root">Erythema Nodosum Leprosum (ENL)</span></strong>
+                  <p><em>(erythema = red + nodosum = tender nodules + leprosum = of leprosy)</em> — occurs in high-load MB patients when antibodies bind massive released antigen to form <strong>Type III immune complexes</strong> depositing in skin, joints, eyes, testes, and nerves → complement activation + <strong>TNF-α fever/nodule storm</strong>. <strong>Fix:</strong> <strong>Prednisolone</strong>, high-dose <strong>Clofazimine</strong>, or <strong>Thalidomide</strong> (blocks TNF-α via cereblon; STRICTLY banned in pregnancy because it blocks fetal limb-bud angiogenesis → <span class="term-root">phocomelia: phoke = seal + melos = limb</span>)!</p>
+                </div>
               </div>
             </div>
           </section>
 
           <!-- Interactive Malaria Lifecycle SVG + DGHS 6th Ed. -->
-          <section class="m3-card p-4 sm:p-6 space-y-4">
+          <section class="m3-card p-4 sm:p-6 space-y-5">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <div class="m3-eyebrow">Interactive Lifecycle Map • Blueprint™ pp. 1036–1053 • BD DGHS 6th Ed.</div>
-                <h3 class="text-lg font-extrabold text-[#201A1B]">Antimalarials: P. falciparum vs. P. vivax Target Stages</h3>
+                <h3 class="text-lg sm:text-xl font-extrabold text-[#201A1B]">Antimalarials: P. falciparum vs. P. vivax Target Stages</h3>
               </div>
               <span class="chip-maroon px-3 py-1 rounded-full text-[11px] font-extrabold">Supports Recall Mode</span>
             </div>
+
+            ${renderConceptFoundation({
+              badge: 'Start From Zero • Malaria Pathophysiology & Lifecycle',
+              title: 'How does Plasmodium trigger shaking chills, cerebral coma, and relapses — and where is the toxic heme bottleneck?',
+              intro: 'Malaria is caused by <em>Plasmodium</em> protozoa transmitted by female <em>Anopheles</em> mosquitoes. Four key terms decode the whole lifecycle: <span class="term-root">Sporozoite (spora = seed)</span> enters liver → <span class="term-root">Schizont (schizein = to split)</span> bursts out → <span class="term-root">Hypnozoite (hypnos = sleep)</span> sleeps in liver (<em>P. vivax/ovale</em> ONLY) → <span class="term-root">Trophozoite (trophe = feeding)</span> eats RBC hemoglobin → <span class="term-root">Gametocyte (gametes = spouse)</span> infects mosquitoes.',
+              rungs: [
+                'Inside RBCs, feeding trophozoites break down hemoglobin inside an acidic <strong>food vacuole (pH ~5.2)</strong> for amino acids. This releases toxic <strong>free ferriprotoporphyrin IX (heme)</strong> that would shred the parasite’s own membrane — so Plasmodium survives ONLY by polymerizing free heme into inert <strong>hemozoin</strong> crystals.',
+                'Synchronized RBC rupture releases parasite debris and TNF-α/IL-1, producing classic rigors and fever spikes. Uniquely, <em>P. falciparum</em>–infected RBCs grow sticky <strong>PfEMP1 surface knobs</strong> that glue to cerebral, renal, and placental capillaries → microvascular blockage, lactic acidosis, coma, and fetal loss.',
+                '<strong>3 distinct drug jobs:</strong> (1) <strong>Blood schizonticides</strong> kill RBC stages to stop fever/coma by jamming heme detox (Chloroquine/Quinine) or exploding heme-Fe²⁺ into radicals (Artemisinins); (2) <strong>Primaquine</strong> kills sleeping liver hypnozoites (radical cure) + gametocytes; (3) <strong>IV Artesunate</strong> clears young circulating rings before brain sequestration!'
+              ]
+            })}
+
             <div class="overflow-x-auto no-scrollbar">${buildMalariaSvg()}</div>
             <div class="m3-tonal p-4 sm:p-5 border border-[#E5CFD4] space-y-2.5">
               <div class="flex flex-wrap items-center justify-between gap-2">
@@ -1763,27 +1881,48 @@
                 <span class="${toneCls} px-3 py-1 rounded-full text-[11px] font-extrabold">${ms.drugs.split('•')[0].trim()}</span>
               </div>
               <div class="text-xs font-bold text-[#8C1D40]">Agents: ${ms.drugs}</div>
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-[13px]">
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-[13px] leading-relaxed">
                 <div class="m3-subpanel p-3.5"><strong class="text-[#3E001D] block mb-1">Stage Biology</strong>${ms.biology}</div>
                 <div class="m3-subpanel p-3.5"><strong class="text-[#085D3A] block mb-1">Clinical &amp; DGHS 6th Ed. Rule</strong>${ms.clinical}</div>
               </div>
             </div>
 
-            <!-- High-Yield Antimalarial Drug Cards -->
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
-              <div class="m3-tonal p-4 space-y-1 border border-[#E5CFD4]">
-                <strong class="text-[#3E001D] text-sm">Coartem (Artemether + Lumefantrine)</strong>
-                <span class="etym-chip">Artemisia annua • Heme-Fe²⁺ radicals</span>
-                <p>DGHS 6e 1st-line uncomplicated <em>P. falciparum</em> (3 d w/ fatty meal!). Add single low-dose <strong>Primaquine 0.25 mg/kg</strong> Day 1 (not preg/G6PD). Watch QT (Lumefantrine) &amp; <code>PfKelch13</code>.</p>
+            <!-- 4 Deep Causal Antimalarial Monographs -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-3.5 text-xs sm:text-[13px] leading-relaxed">
+              <div class="causal-chain space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-1.5">
+                  <strong class="text-[#3E001D] text-sm">ACT (Coartem): Why Pair a Fast Killer + Slow Partner?</strong>
+                  <span class="chip-safe px-2 py-0.5 rounded-full text-[10px] font-extrabold">DGHS 6e 1st-Line Pf</span>
+                </div>
+                <span class="etym-chip">Artemether (Artemisia annua) + Lumefantrine</span>
+                <p><strong>Cause → Effect:</strong> Inside RBCs, heme-<strong>Fe²⁺</strong> snaps open Artemether’s fragile <strong>endoperoxide bridge (–O–O–)</strong>, unleashing a carbon-centered free-radical burst that alkylates parasite proteins and slashes biomass <strong>10,000-fold per 48-h cycle</strong>! However, Artemether has a tiny half-life (~1–2 h), so monotherapy leaves stragglers and breeds <strong>PfKelch13</strong> resistance. Pairing it with long-acting, lipophilic <strong>Lumefantrine (t₁/₂ 3–6 d — give with a FATTY meal/milk!)</strong> sweeps up every remaining parasite over days 3–10. DGHS 6th Ed. adds a <strong>single low-dose Primaquine (0.25 mg/kg) on Day 1</strong> to sterilize gametocytes and block mosquito transmission (legacy Blueprint 2011 text cited 0.75 mg/kg / 45 mg). Watch Lumefantrine QTc prolongation!</p>
               </div>
-              <div class="m3-tonal p-4 space-y-1 border border-[#E5CFD4]">
-                <strong class="text-[#3E001D] text-sm">Chloroquine &amp; Primaquine</strong>
-                <span class="etym-chip">-quine (Cinchona quinoline)</span>
-                <p><strong>Chloroquine:</strong> Blocks hemozoin biocrystallization (<em>PfCRT</em> resistance). SE: pruritus, bull’s-eye retinopathy. DOC <em>P. vivax</em>! Pair w/ <strong>Primaquine 15 mg × 14 d</strong> (hypnozoite radical cure — check G6PD!).</p>
+
+              <div class="causal-chain space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-1.5">
+                  <strong class="text-[#3E001D] text-sm">Why IV Artesunate Beats IV Quinine in Severe Malaria</strong>
+                  <span class="chip-contra px-2 py-0.5 rounded-full text-[10px] font-extrabold">Emergency DOC</span>
+                </div>
+                <span class="etym-chip">Artesunate (water-soluble) vs Quinine (-quine, Cinchona bark)</span>
+                <p><strong>Cause → Effect:</strong> IV Quinine only kills mature trophozoites — allowing young <em>P. falciparum</em> rings to mature, sprout PfEMP1 knobs, and plug brain capillaries! Worse, Quinine directly closes human <strong>pancreatic β-cell K<sub>ATP</sub> channels</strong> → depolarization → Ca²⁺ influx → <strong>severe hyperinsulinemic hypoglycemia</strong> (must infuse in 5% Dextrose!) plus <span class="term-root">cinchonism</span> (tinnitus, vertigo, blurred vision) and QT arrhythmias. <strong>IV Artesunate (2.4 mg/kg; 3.0 mg/kg if &lt;20 kg, at 0, 12, 24 h then OD → full 3-d oral ACT)</strong> kills young rings <em>before</em> sequestration, skips hypoglycemia/arrhythmias, and slashes severe malaria mortality by ~<strong>35%</strong>!</p>
               </div>
-              <div class="m3-tonal p-4 space-y-1 border border-[#E5CFD4]">
-                <strong class="text-[#3E001D] text-sm">Quinine, Mefloquine &amp; Pregnancy</strong>
-                <p><strong>Quinine:</strong> Cinchonism (tinnitus/vertigo), <strong>β-cell K<sub>ATP</sub> hyperinsulinemic hypoglycemia</strong> (infuse in D5W!), blackwater fever. <strong>Mefloquine:</strong> CI in epilepsy/psychiatry. <strong>Pregnancy (DGHS 6e):</strong> ACT all tri (classic 1st: Quinine+Clinda); Severe = <strong>IV Artesunate</strong>; NO Primaquine/Doxy!</p>
+
+              <div class="causal-chain space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-1.5">
+                  <strong class="text-[#3E001D] text-sm">Chloroquine &amp; Primaquine: Radical Cure + G6PD Trap</strong>
+                  <span class="chip-maroon px-2 py-0.5 rounded-full text-[10px] font-extrabold">P. vivax / ovale</span>
+                </div>
+                <span class="etym-chip">-quine (Quechua “quina-quina” = bark of bark)</span>
+                <p><strong>Cause → Effect:</strong> Chloroquine is a weak base that enters the acidic RBC food vacuole (pH ~5.2), gets protonated, and becomes <strong>ion-trapped at 1,000× plasma levels</strong> — jamming heme polymerase so toxic free heme shreds the parasite (<em>P. falciparum</em> resists via <strong>PfCRT</strong> efflux pump; <em>P. vivax</em> remains sensitive → 10-10-5 mg/kg over 3 d!). Long-term toxicity causes pruritus &amp; retinal pigment trapping (“bull’s-eye” retinopathy). Because sleeping liver <strong>hypnozoites</strong> don’t digest hemoglobin, Chloroquine cannot touch them → add <strong>Primaquine (15 mg / 0.25–0.3 mg/kg × 14 d)</strong> for <span class="term-root">radical cure</span>. Primaquine generates oxidative quinone-ROS — fatal to RBCs lacking <strong>G6PD</strong> (no NADPH → no glutathione → Heinz-body hemolysis!) and banned in pregnancy because fetal G6PD status is unknown.</p>
+              </div>
+
+              <div class="causal-chain space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-1.5">
+                  <strong class="text-[#3E001D] text-sm">Prophylaxis (Causal vs. Suppressive) &amp; Pregnancy Rules</strong>
+                  <span class="chip-teal px-2 py-0.5 rounded-full text-[10px] font-extrabold">DGHS 6e Pregnancy</span>
+                </div>
+                <span class="etym-chip">Mefloquine • Atovaquone-Proguanil • Fansidar (SP)</span>
+                <p><strong>Cause → Effect:</strong> <strong>Atovaquone</strong> blocks mitochondrial cytochrome bc₁ + <strong>Proguanil</strong> blocks DHFR — killing primary <em>liver</em> schizonts (<strong>causal prophylaxis</strong> → stop just <strong>7 days</strong> post-travel!). Suppressive blood drugs (<strong>Doxycycline</strong> [avoid &lt;8 y &amp; pregnancy], <strong>Mefloquine</strong> [CI in epilepsy/psychiatry!]) must continue <strong>4 weeks</strong> post-travel. <strong>Fansidar (SP)</strong> blocks DHPS+DHFR (IPTp after 1st tri). <strong>Pregnancy Safety (DGHS 6th Ed.):</strong> Severe malaria = <strong>IV Artesunate all trimesters</strong>; Uncomplicated <em>P. falciparum</em> = <strong>ACT all trimesters</strong> (classic 1st-tri Prof fallback: <em>Quinine + Clindamycin</em>); <em>P. vivax</em> = <strong>Chloroquine</strong> (weekly suppression until post-partum G6PD check). <strong>NEVER Primaquine, Doxycycline, or Tafenoquine!</strong></p>
               </div>
             </div>
           </section>
@@ -1799,7 +1938,7 @@
     function renderM2() {
       const mod = MODULES[1];
       const decGroups = [
-        { id: 'all', label: 'All (26)' },
+        { id: 'all', label: `All (${DECODER_ITEMS.length})` },
         { id: 'fungal', label: 'Antifungals' },
         { id: 'viral', label: 'Antivirals & HIV' },
         { id: 'hcv', label: 'HCV DAAs' },
@@ -1813,71 +1952,113 @@
           ${renderModuleHeader(mod)}
 
           <!-- Kala-azar (BD NKEP) -->
-          <section class="m3-card p-4 sm:p-6 space-y-4">
+          <section class="m3-card p-4 sm:p-6 space-y-5">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <div class="m3-eyebrow">Blueprint™ pp. 1054–1056 • Bangladesh NKEP Elimination Protocol</div>
-                <h3 class="text-lg font-extrabold text-[#201A1B]">Kala-azar (Visceral Leishmaniasis) &amp; PKDL</h3>
+                <h3 class="text-lg sm:text-xl font-extrabold text-[#201A1B]">Kala-azar (Visceral Leishmaniasis) &amp; PKDL</h3>
               </div>
               <span class="chip-safe px-3 py-1 rounded-full text-[11px] font-extrabold">Bangladesh Achieved WHO Elimination Validation!</span>
             </div>
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 text-xs sm:text-[13px]">
-              <div class="m3-tonal p-4 space-y-1.5 border-2 border-[#085D3A]/40">
-                <div class="flex justify-between items-center gap-1"><strong class="text-[#085D3A] text-sm">Liposomal AmB</strong><span class="chip-safe px-2 py-0.5 rounded-full text-[10px] font-extrabold">1st-Line NKEP</span></div>
-                <p><strong>Single-dose 10 mg/kg IV</strong> for primary VL (~98–100% cure; <em>15 mg/kg divided [5 mg/kg × 3]</em> in relapse/updated protocols). <strong>SOLE safe drug for Kala-azar in Pregnancy (DU-22N)!</strong></p>
+
+            ${renderConceptFoundation({
+              badge: 'Start From Zero • Kala-azar (Visceral Leishmaniasis)',
+              title: 'Why does a sandfly bite end up causing massive splenomegaly, pancytopenia, and a single-dose cure?',
+              intro: '<span class="term-root">Kala-azar</span> (Hindi/Bengali: “black fever,” referring to earthy-gray skin darkening) is caused by the protozoan <em>Leishmania donovani</em> (compare: <em>L. tropica</em> = cutaneous Oriental sore; <em>L. braziliensis</em> = mucocutaneous espundia) transmitted by the female <em>Phlebotomus</em> sandfly.',
+              rungs: [
+                'When the sandfly bites, it injects flagellated <span class="term-root">promastigotes (pro- = front + mastix = whip)</span>. Host macrophages swallow them — yet instead of dying in acid, the parasite transforms into round, flagellum-free <span class="term-root">amastigotes (a- = without + mastix; LD bodies)</span> that thrive INSIDE the macrophage’s acidic phagolysosome!',
+                'Infected <strong>reticuloendothelial macrophages</strong> carry amastigotes throughout the <strong>spleen, liver, and bone marrow</strong>. Massive macrophage proliferation and congestion produce towering <strong>hepatosplenomegaly</strong>, hypersplenism (trapping RBCs/WBCs/platelets), and marrow crowding → <span class="term-root">pancytopenia (pan = all + cyto = cell + penia = poverty)</span>: anemia, fatal secondary sepsis, and bleeding.',
+                'Months/years after apparent cure, surviving skin parasites can emerge as <span class="term-root">PKDL (Post-Kala-azar Dermal Leishmaniasis)</span> — painless hypopigmented macules/nodules that act as a reservoir for sandflies! <strong>Drug bottleneck:</strong> How do you kill a parasite hiding inside macrophages without destroying human kidneys? Use lipid <strong>liposomes</strong> that macrophages eagerly eat straight into the infected vacuole!'
+              ]
+            })}
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-xs sm:text-[13px] leading-relaxed">
+              <div class="causal-chain space-y-2 border-l-[#085D3A]">
+                <div class="flex justify-between items-center gap-1.5">
+                  <strong class="text-[#085D3A] text-sm">Why BD NKEP Uses Single-Dose Liposomal AmB (10 mg/kg IV)</strong>
+                  <span class="chip-safe px-2 py-0.5 rounded-full text-[10px] font-extrabold">1st-Line NKEP</span>
+                </div>
+                <span class="etym-chip">Amphotericin = amphoteric (acid + base) • Ergosterol pores</span>
+                <p><strong>Molecular → Bedside Chain:</strong> <em>Leishmania</em> membranes share <strong>ergosterol</strong> with fungi, so Amphotericin B punches lethal K⁺/Mg²⁺-leaking pores into amastigotes. Encapsulating AmB inside phospholipid <strong>liposomes</strong> keeps drug shielded from human renal tubules while <strong>reticuloendothelial macrophages phagocytose the liposomes straight into the exact phagolysosomes housing <em>L. donovani</em>!</strong> Result: ~<strong>98–100% cure from a single 10 mg/kg IV infusion</strong> (<em>updated/relapse schedules use 15 mg/kg divided as 5 mg/kg × 3 doses</em>) — and it is the <strong>SOLE safe Kala-azar drug in pregnancy (Blueprint DU-22N)!</strong></p>
               </div>
-              <div class="m3-tonal p-4 space-y-1.5 border border-[#E5CFD4]">
-                <div class="flex justify-between items-center gap-1"><strong class="text-[#3E001D] text-sm">Miltefosine (PO)</strong><span class="chip-contra px-2 py-0.5 rounded-full text-[10px] font-extrabold">TERATOGEN</span></div>
-                <p>Alkylphosphocholine (Akt/phospholipids). Oral <strong>50 mg BID × 28 d (VL)</strong>; <strong>12 weeks for PKDL</strong>! Strictly contraindicated in pregnancy (contraception × 5 mo post-Rx!).</p>
+
+              <div class="causal-chain space-y-2">
+                <div class="flex justify-between items-center gap-1.5">
+                  <strong class="text-[#3E001D] text-sm">Miltefosine (Oral): Why It Excels in PKDL — Yet Harms Fetuses</strong>
+                  <span class="chip-contra px-2 py-0.5 rounded-full text-[10px] font-extrabold">TERATOGEN</span>
+                </div>
+                <span class="etym-chip">Miltefosine = alkyl-phospho-choline (Akt/lipid blocker)</span>
+                <p><strong>Molecular → Bedside Chain:</strong> Originally developed as an anti-cancer drug, Miltefosine mimics membrane phospholipids to block parasite phospholipid biosynthesis and pro-survival <strong>Akt/PI3K signaling</strong>, triggering apoptosis. Its oral route (<strong>50 mg BID × 28 d for VL; 12 weeks for PKDL</strong>) avoids IV hospitalization and achieved high cure rates without SSG resistance — <strong>BUT</strong> disrupting phospholipid/Akt signaling in human embryos causes severe malformations, requiring <strong>mandatory contraception during therapy AND 5 months after stopping!</strong></p>
               </div>
-              <div class="m3-tonal p-4 space-y-1.5 border border-[#E5CFD4]">
-                <strong class="text-[#3E001D] text-sm block">Paromomycin (IM)</strong>
-                <p>Aminoglycoside used in combination regimens (e.g., + LAmB or Miltefosine). Reversible ototoxicity &amp; mild nephrotoxicity; less resistance than antimonials.</p>
+
+              <div class="causal-chain space-y-2">
+                <strong class="text-[#3E001D] text-sm block">Sodium Stibogluconate (SSG) — Why Replaced in BD</strong>
+                <span class="etym-chip">Stibo- = Latin stibium (antimony, Sb⁵⁺)</span>
+                <p><strong>Molecular → Bedside Chain:</strong> Pentavalent antimony (Sb⁵⁺) is reduced inside macrophages to trivalent Sb³⁺, which disables <em>Leishmania</em>’s antioxidant <strong>trypanothione reductase</strong> so macrophage ROS kill it. Decades of underdosing drove massive resistance across Bihar/Bangladesh — plus cardiac K⁺-channel blockade (<strong>QT prolongation/fatal arrhythmias</strong>) and <strong>chemical pancreatitis</strong> — relegating SSG to fallback only (still used for cutaneous leishmaniasis).</p>
               </div>
-              <div class="m3-tonal p-4 space-y-1.5 border border-[#E5CFD4]">
-                <strong class="text-[#3E001D] text-sm block">SSG (Sb⁵⁺) &amp; Pentamidine</strong>
-                <p><strong>SSG (Sodium Stibogluconate):</strong> High resistance in Bihar/BD; causes <strong>QT arrhythmias, chemical pancreatitis</strong>. <strong>Pentamidine:</strong> pancreatic β-cell toxicity (acute hypoglycemia → permanent diabetes!).</p>
+
+              <div class="causal-chain space-y-2">
+                <strong class="text-[#3E001D] text-sm block">Paromomycin (IM) &amp; Pentamidine (β-Cell Trap)</strong>
+                <span class="etym-chip">Paromo-mycin (aminoglycoside) • Penta-midine (diamidine)</span>
+                <p><strong>Molecular → Bedside Chain:</strong> <strong>Paromomycin</strong> (IM) is an aminoglycoside binding <em>Leishmania</em> ribosomes (paired with LAmB or Miltefosine to shorten therapy &amp; cut resistance; watch reversible ototoxicity/nephrotoxicity). <strong>Pentamidine</strong> binds parasite kinetoplast DNA — but also accumulates in human <strong>pancreatic β-cells</strong>, causing acute insulin-dump <strong>hypoglycemia</strong> followed by permanent destruction and <strong>diabetes mellitus!</strong></p>
               </div>
             </div>
           </section>
 
           <!-- Anti-Amoebics & Protozoa -->
-          <section class="m3-card p-4 sm:p-6 space-y-4">
+          <section class="m3-card p-4 sm:p-6 space-y-5">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <div class="m3-eyebrow">Blueprint™ pp. 1057–1063 • Entamoeba histolytica &amp; Luminal Protozoa</div>
-                <h3 class="text-lg font-extrabold text-[#201A1B]">Tissue vs. Luminal Amoebicides (Why Dual Therapy Is Mandatory)</h3>
+                <h3 class="text-lg sm:text-xl font-extrabold text-[#201A1B]">Tissue vs. Luminal Amoebicides (Why Dual Therapy Is Mandatory)</h3>
               </div>
               <span class="chip-amber px-3 py-1 rounded-full text-[11px] font-extrabold">ALWAYS Follow Tissue Rx w/ Luminal Cyst Killer!</span>
             </div>
+
+            ${renderConceptFoundation({
+              badge: 'Start From Zero • Amoebiasis (Entamoeba histolytica)',
+              title: 'Why do you need TWO completely different drugs to cure a single amoebic liver abscess?',
+              intro: 'Amoebiasis is caused by the anaerobic protozoan <em>Entamoeba histolytica</em> (literally <em>histo</em> = tissue + <em>lytica</em> = dissolving!) acquired through fecally contaminated food or water.',
+              rungs: [
+                '<em>E. histolytica</em> alternates between two forms: the <span class="term-root">Cyst (hard, dormant chitin-walled capsule)</span> that survives stomach acid to infect new hosts, and the <span class="term-root">Trophozoite (trophe = feeding, motile invader)</span> that hatches in the colon and uses <strong>amoebapores + cysteine proteases</strong> to dissolve epithelial tissue.',
+                'In the colon, invading trophozoites burrow under mucosa creating classic <strong>flask-shaped ulcers</strong> (bloody mucoid dysentery). Trophozoites entering portal-vein capillaries travel straight to the liver, liquefying hepatocytes into a sterile, chocolate-colored <strong>“anchovy-sauce” right-lobe amoebic liver abscess</strong>.',
+                '<strong>Why single-drug Metronidazole FAILS long-term:</strong> Oral Metronidazole is <strong>&gt;90% absorbed in the upper small intestine</strong> → it floods blood, bowel wall, and liver to kill every invasive trophozoite! However, very little reaches the distal colon lumen, where dormant cysts lack active <span class="term-root">PFOR (anaerobic enzyme)</span> to activate the drug. Without a follow-up <strong>luminal cyst killer</strong>, <strong>40–60% relapse or spread cysts to family!</strong>'
+              ]
+            })}
+
+            <div class="causal-chain text-xs sm:text-[13px] leading-relaxed">
+              <strong class="text-[#8C1D40]">How Metronidazole / Tinidazole Selectively Kill Anaerobes (and Cause the Disulfiram Reaction):</strong>
+              Inside anaerobic trophozoites (and bacteria like <em>Bacteroides / C. difficile</em>), electrons from <strong>pyruvate:ferredoxin oxidoreductase (PFOR)</strong> reduce the drug’s nitro (–NO₂) group into hyper-reactive <strong>nitroso free radicals</strong> that shatter parasite DNA strands (humans use aerobic mitochondria, not PFOR, so we are spared!). <em>Why no alcohol for 72 h?</em> Metronidazole inhibits hepatic <strong>aldehyde dehydrogenase (ALDH)</strong> → ethanol converts to acetaldehyde that cannot clear → violent flushing, nausea, vomiting, headache &amp; tachycardia (<strong>Disulfiram-like reaction</strong>) plus metallic taste!
+            </div>
+
             <div class="m3-table-wrap">
               <table class="m3-table">
-                <thead><tr><th>Amoebicide Class</th><th>Drugs &amp; Regimen</th><th>Target Form &amp; Site</th><th>Key Exam / Toxicity Trap</th></tr></thead>
+                <thead><tr><th>Amoebicide Class</th><th>Drugs &amp; Regimen</th><th>Target Form &amp; Site</th><th>Cause-and-Effect Pearl / Toxicity</th></tr></thead>
                 <tbody>
                   <tr>
-                    <td><strong>1. Luminal Amoebicides</strong><br><span class="text-[11px] text-[#766166]">(Poorly absorbed)</span></td>
+                    <td><strong>1. Luminal Amoebicides</strong><br><span class="text-[11px] text-[#766166]">(Poorly absorbed → stays in colon!)</span></td>
                     <td><strong>Diloxanide furoate</strong> (500 mg TID × 10 d) • <strong>Paromomycin</strong> (TID × 7 d) • <strong>Iodoquinol</strong></td>
                     <td>Asymptomatic colonic <strong>cysts</strong> &amp; luminal trophozoites</td>
-                    <td>Mandatory after Metronidazole (prevents 40–60% relapse!). <strong>Paromomycin = safe in pregnancy!</strong> Iodoquinol = <strong>SMON optic neuropathy</strong>.</td>
+                    <td>Mandatory after Metronidazole to erase the 40–60% cyst reservoir. <strong>Paromomycin = unabsorbed aminoglycoside safe in pregnancy!</strong> Iodoquinol = risk of <strong>SMON</strong> (Subacute Myelo-Optic Neuropathy).</td>
                   </tr>
                   <tr>
                     <td><strong>2. Mixed (Tissue + Partial Luminal)</strong></td>
                     <td><strong>Metronidazole</strong> (800 mg TID × 5–10 d) • <strong>Tinidazole</strong> (2 g OD × 3 d)</td>
                     <td>Invasive <strong>trophozoites</strong> (bowel wall, amoebic liver abscess)</td>
-                    <td>Proximally absorbed → misses colonic cysts! <strong>Disulfiram reaction w/ alcohol</strong>, metallic taste, neuropathy.</td>
+                    <td>Tinidazole gives longer t₁/₂ &amp; less GI upset than Metronidazole. Still misses luminal cysts → NEVER skip step 2!</td>
                   </tr>
                   <tr>
                     <td><strong>3. Systemic / Tissue Only</strong></td>
                     <td><strong>Chloroquine</strong> (liver adjunct, CU-03J) • Emetine / Dehydroemetine (obsolete)</td>
                     <td>Hepatic abscess trophozoites</td>
-                    <td>Chloroquine concentrates in liver. Emetine is severely cardiotoxic (ECG arrhythmias!).</td>
+                    <td>Chloroquine concentrates 200–500× in liver parenchyma as an adjunct to Metronidazole; Emetine is severely cardiotoxic (ECG arrhythmias).</td>
                   </tr>
                 </tbody>
               </table>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-              <div class="m3-container p-3.5"><strong class="text-[#3E001D]">Giardiasis (G. lamblia):</strong> Metronidazole (5–7 d) or <strong>Tinidazole 2 g single dose</strong> (also Nitazoxanide).</div>
-              <div class="m3-container p-3.5"><strong class="text-[#3E001D]">Trichomoniasis (T. vaginalis):</strong> Metronidazole / Tinidazole <strong>2 g single dose</strong> — <strong>ALWAYS treat sexual partner simultaneously!</strong></div>
+              <div class="m3-container p-3.5"><strong class="text-[#3E001D]">Giardiasis (G. lamblia):</strong> Flagellated trophozoite flattens jejunal villi → foul steatorrhea. Rx: Metronidazole (5–7 d) or <strong>Tinidazole 2 g × 1</strong> (or Nitazoxanide).</div>
+              <div class="m3-container p-3.5"><strong class="text-[#3E001D]">Trichomoniasis (T. vaginalis):</strong> No cyst form! Rx: Metronidazole / Tinidazole <strong>2 g single dose</strong> — <strong>ALWAYS treat sexual partner simultaneously</strong> to break ping-pong reinfection!</div>
               <div class="m3-container p-3.5"><strong class="text-[#3E001D]">Cryptosporidium &amp; Toxo:</strong> <strong>Nitazoxanide</strong> (PFOR, 500 mg BID × 3 d) for <em>Cryptosporidium</em>; <strong>Pyrimethamine + Sulfadiazine + Leucovorin</strong> for <em>Toxoplasma</em>.</div>
             </div>
           </section>
@@ -1927,21 +2108,51 @@
       return `
         <div class="module-enter space-y-6">
           ${renderModuleHeader(mod)}
-          <section class="m3-card p-4 sm:p-6 space-y-4">
+          <section class="m3-card p-4 sm:p-6 space-y-5">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <div class="m3-eyebrow">Blueprint™ pp. 1064–1069 • Bangladesh Common Helminths (CU-17M)</div>
-                <h3 class="text-lg font-extrabold text-[#201A1B]">Anthelmintic Pharmacology &amp; Dosage Schedule (SU-21M)</h3>
+                <h3 class="text-lg sm:text-xl font-extrabold text-[#201A1B]">Anthelmintic Pharmacology &amp; Dosage Schedule (SU-21M)</h3>
               </div>
-              <span class="etym-chip">-bendazole = "bendy worms" (β-tubulin blocker)</span>
+              <span class="etym-chip">-bendazole = “bendy worms” (β-tubulin blocker)</span>
             </div>
+
+            ${renderConceptFoundation({
+              badge: 'Start From Zero • Helminths (Multicellular Worms)',
+              title: 'Why do antibacterials fail on worms — and how do we starve or paralyze three different worm families?',
+              intro: '<span class="term-root">Helminth (helmins = worm)</span> infections are caused by macroscopic multicellular metazoa split into three groups: <span class="term-root">Nematodes (nema = thread → cylindrical roundworms)</span>, <span class="term-root">Cestodes (kestos = ribbon → flat, segmented tapeworms)</span>, and <span class="term-root">Trematodes (trema = hole/sucker → leaf-like flukes)</span>.',
+              rungs: [
+                'Adult worms rarely divide inside the host and possess eukaryotic 80S ribosomes — so peptidoglycan and 70S bacterial drugs do nothing! Instead, worms depend on <strong>continuous glucose absorption</strong> (via microtubule-transported GLUT pumps across their gut or outer <span class="term-root">tegument [skin]</span>) and <strong>constant muscle tone</strong> to cling against gut peristalsis or blood flow.',
+                'Selective toxicity exploits invertebrate-only wiring: worm <strong>β-tubulin</strong> binds benzimidazoles far tighter than human tubulin; invertebrate <strong>glutamate-gated Cl⁻ channels (GluCl)</strong> do not exist in humans (plus human blood-brain barrier P-gp pumps Ivermectin out!); and flatworm teguments open <strong>Ca²⁺ channels</strong> in response to Praziquantel.',
+                '<strong>Two master strategies:</strong> (1) <strong>Starve them</strong> (Albendazole/Mebendazole collapse microtubules → glycogen runs out → slow death &amp; expulsion over days), OR (2) <strong>Paralyze them</strong> — either <em>spastic contraction</em> (Pyrantel, Praziquantel) or <em>flaccid relaxation</em> (Ivermectin) so gut waves sweep them out or host immunity destroys them!'
+              ]
+            })}
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 text-xs sm:text-[13px] leading-relaxed">
+              <div class="causal-chain space-y-1.5">
+                <strong class="text-[#3E001D] text-sm">Albendazole &amp; Mebendazole (Nematodes + Tissue Cysts)</strong>
+                <span class="etym-chip">-bendazole = benz-imidazole • β-tubulin</span>
+                <p>Bind worm <strong>β-tubulin</strong> → microtubules crumble → intracellular glucose-transporter trafficking stops → glycogen &amp; ATP collapse → slow worm immobilization. <strong>Fasting vs. Fatty-Meal PK Chain:</strong> Empty stomach leaves &gt;95% inside the gut lumen (perfect for <em>Ascaris</em>/hookworm/whipworm/pinworm!). Taking with a <strong>fatty meal multiplies absorption ~5×</strong> into active hepatic <strong>albendazole sulfoxide</strong> that crosses CSF &amp; cyst walls for <strong>Neurocysticercosis (+ pre-steroids to block lethal edema!)</strong> and <strong>Hydatid cysts</strong>. Avoid in pregnancy (animal teratogen), cirrhosis &amp; &lt;2 yrs.</p>
+              </div>
+              <div class="causal-chain space-y-1.5">
+                <strong class="text-[#3E001D] text-sm">Praziquantel (Cestodes &amp; Trematodes)</strong>
+                <span class="etym-chip">Praziquantel = pyrazino-isoquinoline</span>
+                <p>Opens flatworm tegument <strong>Ca²⁺ channels</strong> → massive intracellular Ca²⁺ flood → immediate <strong>tetanic spastic paralysis</strong> (worms detach from blood/gut walls!) AND <strong>tegument vacuolization</strong> exposing hidden worm antigens so host neutrophils/antibodies shred them. Covers all <em>Schistosoma</em>, tapeworms &amp; flukes (<em>except Fasciola hepatica → Triclabendazole!</em>). <strong>Why banned in Ocular Cysticercosis:</strong> rapid antigen release inside the sealed eye causes retinal detachment &amp; permanent blindness!</p>
+              </div>
+              <div class="causal-chain space-y-1.5">
+                <strong class="text-[#3E001D] text-sm">Ivermectin (Nematodes &amp; Microfilariae)</strong>
+                <span class="etym-chip">Ivermectin = S. avermitilis (Nobel Prize 2015!)</span>
+                <p>Locks open invertebrate <strong>glutamate-gated Cl⁻ channels (GluCl)</strong> &amp; potentiates GABA → Cl⁻ rushes in → hyperpolarizing <strong>flaccid paralysis</strong> of worm pharynx &amp; body wall. DOC for <strong><em>Strongyloides</em></strong>, <strong><em>Onchocerca</em></strong> (river blindness; dying microfilariae trigger allergic <span class="term-root">Mazzotti reaction</span>), cutaneous larva migrans &amp; crusted scabies. Always rule out high-load <strong><em>Loa loa</em></strong> (massive microfilarial death plugs brain capillaries → fatal encephalopathy!).</p>
+              </div>
+            </div>
+
             <div class="m3-table-wrap">
               <table class="m3-table">
-                <thead><tr><th>Drug</th><th>Molecular Mechanism</th><th>Primary Indications &amp; Dose</th><th>Key Contraindication / Pearl</th></tr></thead>
+                <thead><tr><th>Drug</th><th>Class &amp; Mechanism</th><th>Primary Indications &amp; Dose (Blueprint SU-21M)</th><th>Key Contraindication / Pearl</th></tr></thead>
                 <tbody>
                   <tr>
                     <td><strong>Albendazole / Mebendazole</strong></td>
-                    <td>Binds helminth <strong>β-tubulin</strong> → halts microtubules → ↓glucose uptake → ATP depletion</td>
+                    <td>Benzimidazole • <strong>β-tubulin</strong> → ↓glucose/ATP</td>
                     <td><em>Ascaris</em>, hookworm, whipworm, pinworm (<strong>400 mg ×1</strong>; pinworm repeat 2 wk). <strong>Hydatid:</strong> 400 mg BID ≥1 mo. <strong>Neurocysticercosis:</strong> 400 mg BID × 21 d.</td>
                     <td><strong>Fasting = lumen • Fatty meal = 5× absorbed (tissue)!</strong> Pre-treat neurocysticercosis w/ <strong>steroids</strong>. Avoid in <strong>pregnancy, cirrhosis, &lt;2 yrs</strong>.</td>
                   </tr>
@@ -1949,25 +2160,25 @@
                     <td><strong>Pyrantel Pamoate</strong></td>
                     <td>Depolarizing <strong>nAChR</strong> agonist → persistent <strong>spastic paralysis</strong></td>
                     <td><em>Ascaris</em>, hookworm, pinworm (single oral dose 11 mg/kg)</td>
-                    <td><strong>ANTAGONIZES Piperazine</strong> (GABA flaccid paralysis)! Mild GI/CNS upset.</td>
+                    <td><strong>ANTAGONIZES Piperazine</strong> (GABA flaccid paralysis — opposing muscle effects cancel out!).</td>
                   </tr>
                   <tr>
                     <td><strong>Ivermectin</strong></td>
-                    <td>Activates <strong>GluCl / GABA Cl⁻</strong> channels → hyperpolarizing tonic paralysis</td>
-                    <td><strong><em>Strongyloides</em> DOC</strong>, <strong><em>Onchocerca</em></strong> (river blindness), cutaneous larva migrans, <strong>crusted scabies</strong></td>
-                    <td><strong>Mazzotti reaction</strong> (microfilaria lysis); check <strong><em>Loa loa</em></strong> (fatal encephalopathy!); avoid &lt;5 y / pregnancy.</td>
+                    <td><strong>GluCl / GABA Cl⁻</strong> channels → flaccid paralysis</td>
+                    <td><strong><em>Strongyloides</em> DOC</strong>, <strong><em>Onchocerca</em></strong>, cutaneous larva migrans, <strong>crusted scabies</strong></td>
+                    <td><strong>Mazzotti reaction</strong>; check <strong><em>Loa loa</em></strong> (fatal encephalopathy!); avoid &lt;5 y / pregnancy.</td>
                   </tr>
                   <tr>
                     <td><strong>Diethylcarbamazine (DEC)</strong></td>
-                    <td>Alters microfilarial surface → host immune opsonization &amp; death</td>
+                    <td>Strips microfilarial cloak → host immune opsonization</td>
                     <td><strong>Lymphatic filariasis</strong> (<em>W. bancrofti, B. malayi</em>): 6 mg/kg/d × 12 d</td>
                     <td>Allergic reaction to dying microfilariae; avoid in <em>Onchocerca</em> (blindness risk!).</td>
                   </tr>
                   <tr>
                     <td><strong>Praziquantel</strong></td>
-                    <td><strong>↑Ca²⁺ membrane permeability</strong> → spastic paralysis &amp; tegument vacuolization</td>
-                    <td>All <strong><em>Schistosoma</em></strong>, tapeworms (<em>Taenia, Diphyllobothrium, H. nana</em>) &amp; flukes (<em>except Fasciola → Triclabendazole!</em>)</td>
-                    <td><strong>STRICTLY CONTRAINDICATED in Ocular Cysticercosis</strong> (retinal lysis → blindness!). Rifampicin destroys levels!</td>
+                    <td><strong>↑Ca²⁺ influx</strong> → tetanic spasm &amp; tegument damage</td>
+                    <td>All <strong><em>Schistosoma</em></strong>, tapeworms (<em>Taenia, Diphyllobothrium, H. nana</em>) &amp; flukes (<em>Fasciola → Triclabendazole!</em>)</td>
+                    <td><strong>STRICTLY CONTRAINDICATED in Ocular Cysticercosis!</strong> Rifampicin collapses levels!</td>
                   </tr>
                   <tr>
                     <td><strong>Niclosamide</strong></td>
@@ -1983,20 +2194,20 @@
           <section class="m3-card p-4 sm:p-6 space-y-3">
             <div>
               <div class="m3-eyebrow">Ectoparasiticides • Scabies &amp; Pediculosis</div>
-              <h3 class="text-lg font-extrabold text-[#201A1B]">Permethrin, Ivermectin &amp; Topical Alternatives</h3>
+              <h3 class="text-lg font-extrabold text-[#201A1B]">Permethrin, Benzyl Benzoate, Ivermectin &amp; Topical Alternatives</h3>
             </div>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs sm:text-[13px]">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs sm:text-[13px] leading-relaxed">
               <div class="m3-tonal p-4 border-2 border-[#085D3A]/35 space-y-1.5">
                 <div class="flex justify-between gap-2"><strong class="text-[#085D3A] text-sm">Permethrin (5% / 1%)</strong><span class="chip-safe px-2 py-0.5 rounded-full text-[10px] font-extrabold">1st-Line Safe</span></div>
-                <p>Delays closure of arthropod <strong>voltage-gated Na⁺ channels</strong> → prolonged depolarization &amp; paralysis. <strong>5% cream</strong> (scabies — neck-to-toe overnight, repeat 7 d; treat all household contacts!) • <strong>1% rinse</strong> (head lice). <strong>Safe in pregnancy &amp; infants &gt;2 mo!</strong></p>
+                <p>Delays closure of arthropod <strong>voltage-gated Na⁺ channels</strong> → continuous nerve firing, depolarization &amp; mite paralysis (human Na⁺ channels recover rapidly!). <strong>5% cream</strong> (scabies — neck-to-toe overnight, repeat 7 d; treat ALL household contacts!) • <strong>1% rinse</strong> (head lice). <strong>Safe in pregnancy &amp; infants &gt;2 mo!</strong></p>
               </div>
               <div class="m3-tonal p-4 border border-[#E5CFD4] space-y-1.5">
                 <strong class="text-[#3E001D] text-sm block">Oral Ivermectin &amp; Benzyl Benzoate</strong>
-                <p><strong>Oral Ivermectin</strong> (200 µg/kg Days 1 &amp; 8–14): institutional outbreaks &amp; severe crusted ("Norwegian") scabies. <strong>Benzyl benzoate 25%:</strong> low-cost Bangladesh ward alternative (avoid irritated skin/infants).</p>
+                <p><strong>Oral Ivermectin</strong> (200 µg/kg Days 1 &amp; 8–14): reaches thick keratin crusts topicals cannot penetrate in <strong>crusted (“Norwegian”) scabies</strong> &amp; ward outbreaks. <strong>Benzyl benzoate 25%:</strong> low-cost Bangladesh scabies alternative (avoid broken/inflamed skin &amp; infants due to stinging/irritation).</p>
               </div>
               <div class="m3-tonal p-4 border border-[#E5CFD4] space-y-1.5">
                 <strong class="text-[#9F1239] text-sm block">Malathion &amp; Lindane Warning</strong>
-                <p><strong>Malathion 0.5%:</strong> irreversible AChE inhibitor for Permethrin-resistant head lice (flammable!). <strong>Lindane:</strong> blocks GABA<sub>A</sub> Cl⁻ → <strong>CNS seizures / neurotoxicity</strong> (strictly avoid in infants, pregnancy, &lt;50 kg!).</p>
+                <p><strong>Malathion 0.5%:</strong> irreversible AChE inhibitor causing cholinergic paralysis in Permethrin-resistant head lice (flammable!). <strong>Lindane:</strong> blocks CNS <strong>GABA<sub>A</sub> Cl⁻ channels</strong> if absorbed through skin → <strong>seizures &amp; neurotoxicity</strong> (strictly avoid in infants, pregnancy, &amp; &lt;50 kg!).</p>
               </div>
             </div>
           </section>
@@ -2050,14 +2261,26 @@
       return `
         <div class="module-enter space-y-6">
           ${renderModuleHeader(mod)}
-          <section class="m3-card p-4 sm:p-6 space-y-4">
+          <section class="m3-card p-4 sm:p-6 space-y-5">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <div class="m3-eyebrow">Interactive Target Map • Blueprint™ pp. 1070–1075</div>
-                <h3 class="text-lg font-extrabold text-[#201A1B]">Fungal Cell Wall, Ergosterol &amp; Nucleic Acid Target Map</h3>
+                <h3 class="text-lg sm:text-xl font-extrabold text-[#201A1B]">Fungal Cell Wall, Ergosterol &amp; Nucleic Acid Target Map</h3>
               </div>
               <span class="chip-maroon px-3 py-1 rounded-full text-[11px] font-extrabold">Supports Recall Mode</span>
             </div>
+
+            ${renderConceptFoundation({
+              badge: 'Start From Zero • Antifungals (Eukaryote vs. Eukaryote)',
+              title: 'Why are antifungal drugs more toxic than antibiotics — and which two structural differences save our organs?',
+              intro: 'Fungi causing <span class="term-root">mycoses (mykes = fungus)</span> are <strong>eukaryotes</strong> just like humans — we share 80S ribosomes, nuclei, mitochondria, and DNA polymerases! That makes selective toxicity far harder than killing bacteria.',
+              rungs: [
+                'Human cell membranes are stabilized by <strong>cholesterol</strong> and have <em>no cell wall</em>. Fungi instead stabilize their plasma membrane with <span class="term-root">ergosterol (named from ergot fungus)</span> AND wrap themselves in a rigid outer cell wall woven from <strong>β-(1,3)-D-glucan &amp; chitin</strong>.',
+                'Because human enzymes (especially <strong>liver CYP450 &amp; adrenal/testicular steroidogenic CYPs</strong>) slightly resemble fungal <strong>CYP51</strong> — and human cholesterol slightly resembles ergosterol — antifungals frequently cause cross-reactivity: <strong>nephrotoxicity, electrolyte wasting, CYP450 drug interactions &amp; endocrine disruption!</strong>',
+                '<strong>3 main strategies:</strong> (1) <strong>Tear ergosterol pores</strong> (Polyenes: AmB, Nystatin); (2) <strong>Block ergosterol synthesis</strong> (Squalene epoxidase → Terbinafine; CYP51 → Azoles <code>-conazole</code>); (3) <strong>Smash the β-glucan wall</strong> (Echinocandins <code>-fungin</code>), hijack fungal DNA (Flucytosine), or freeze fungal mitosis in keratin (Griseofulvin).'
+              ]
+            })}
+
             <div class="overflow-x-auto no-scrollbar">${buildFungalSvg()}</div>
             <div class="m3-tonal p-4 border border-[#E5CFD4] space-y-2">
               <div class="flex flex-wrap items-center justify-between gap-2">
@@ -2065,9 +2288,33 @@
                 <span class="${toneCls} px-2.5 py-0.5 rounded-full text-[11px] font-extrabold">${fs.class.split(':')[0]}</span>
               </div>
               <div class="text-xs font-bold text-[#8C1D40]">${fs.class}</div>
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-[13px]">
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-[13px] leading-relaxed">
                 <div class="m3-subpanel p-3.5"><strong class="text-[#3E001D] block mb-1">Molecular Target</strong>${fs.biology}</div>
                 <div class="m3-subpanel p-3.5"><strong class="text-[#085D3A] block mb-1">Clinical Use &amp; Gaps</strong>${fs.clinical}</div>
+              </div>
+            </div>
+
+            <!-- Deep Causal Antifungal Class Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-xs sm:text-[13px] leading-relaxed">
+              <div class="causal-chain space-y-1.5">
+                <strong class="text-[#3E001D] text-sm">Why Amphotericin B Causes “Amphoterrible” — &amp; How Liposomes Fix It</strong>
+                <span class="etym-chip">Amphotericin (amphoteric: acid + base) • Nystatin (NY State Lab)</span>
+                <p><strong>Molecular → Bedside Chain:</strong> Conventional AmB deoxycholate binds fungal ergosterol ~10× tighter than human cholesterol — yet still pokes pores in <strong>renal distal tubular cells</strong> → severe <strong>K⁺ &amp; Mg²⁺ wasting (distal RTA)</strong> + afferent arteriolar vasoconstriction (AKI — blunt with IV 0.9% NaCl loading!) + ↓EPO (normocytic anemia). Binding monocyte TLR2/4 sparks IL-1/TNF-α <strong>fever &amp; rigors (“shake &amp; bake”)</strong>. Wrapping AmB in <strong>phospholipid liposomes (LAmB)</strong> shields renal tubules &amp; RBCs while targeting infected macrophages! <strong>Nystatin</strong> stays topical/“swish &amp; swallow” only.</p>
+              </div>
+              <div class="causal-chain space-y-1.5">
+                <strong class="text-[#3E001D] text-sm">Azoles (-conazole): Imidazole Endocrine Block vs. Triazole Precision</strong>
+                <span class="etym-chip">-conazole = 5-ring azole (CYP51 lanosterol 14α-demethylase)</span>
+                <p><strong>Molecular → Bedside Chain:</strong> Adding a 3rd ring nitrogen (<strong>triazole</strong>: Fluconazole, Itraconazole, Voriconazole, Posaconazole, Isavuconazole) dramatically sharpens binding to <em>fungal</em> CYP51 vs human CYPs. Legacy <strong>Ketoconazole (imidazole, 2 N’s)</strong> cross-blocks human <strong>CYP17A1 / CYP11A1</strong> → drops testosterone &amp; cortisol (<strong>gynecomastia, ↓libido, adrenal suppression</strong>). Watch Voriconazole’s transient retinal <strong>visual photopsia</strong>, Itraconazole’s negative inotropy (avoid HF!), and Isavuconazole uniquely <strong>shortening QTc</strong>!</p>
+              </div>
+              <div class="causal-chain space-y-1.5">
+                <strong class="text-[#3E001D] text-sm">Echinocandins (-fungin) &amp; Why Cryptococcus / Mucor Escape</strong>
+                <span class="etym-chip">-fungin = β-(1,3)-D-glucan synthase wall blocker</span>
+                <p><strong>Molecular → Bedside Chain:</strong> Caspofungin, Micafungin &amp; Anidulafungin inhibit the enzyme spinning fungal β-(1,3)-D-glucan wall cables → osmotic lysis in <em>Candida</em> (#1 IV candidemia!) and salvage <em>Aspergillus</em>. Humans lack β-glucan → minimal toxicity (mild histamine flushing). <strong>Critical gap:</strong> <em>Cryptococcus neoformans</em> wraps itself in α-glucan/capsule and <em>Mucorales</em> use different wall polymers → <strong>ZERO Echinocandin killing!</strong></p>
+              </div>
+              <div class="causal-chain space-y-1.5">
+                <strong class="text-[#3E001D] text-sm">Flucytosine (5-FC), Terbinafine &amp; Griseofulvin</strong>
+                <span class="etym-chip">5-FC → 5-FU • Terbinafine (squalene) • Griseofulvin (keratin)</span>
+                <p><strong>Molecular → Bedside Chain:</strong> In Cryptococcal meningitis, <strong>AmB pores flood Flucytosine into yeast</strong>, where fungal <strong>cytosine deaminase</strong> converts it into DNA/RNA-halting <strong>5-FU</strong> (gut bacteria convert small amounts → myelosuppression!). <strong>Terbinafine</strong> blocks squalene epoxidase → toxic squalene accumulation in nail keratin (#1 onychomycosis; monitor LFTs &amp; taste loss). <strong>Griseofulvin</strong> arrests fungal mitotic microtubules inside growing hair keratin (tinea capitis w/ fatty meal; <strong>CYP inducer, disulfiram, teratogen!</strong>).</p>
               </div>
             </div>
           </section>
@@ -2158,14 +2405,26 @@
           ${renderModuleHeader(mod)}
 
           <!-- Interactive HIV-1 Replication SVG + BD NASP TLD -->
-          <section class="m3-card p-4 sm:p-6 space-y-4">
+          <section class="m3-card p-4 sm:p-6 space-y-5">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <div class="m3-eyebrow">Interactive Replication Map • Bangladesh NASP HIV/ART</div>
-                <h3 class="text-lg font-extrabold text-[#201A1B]">HIV-1 HAART Target Map &amp; First-Line TLD Protocol</h3>
+                <h3 class="text-lg sm:text-xl font-extrabold text-[#201A1B]">HIV-1 HAART Target Map &amp; First-Line TLD Protocol</h3>
               </div>
               <span class="chip-safe px-3 py-1 rounded-full text-[11px] font-extrabold">NASP 1st-Line: TLD (TDF + 3TC + DTG)</span>
             </div>
+
+            ${renderConceptFoundation({
+              badge: 'Start From Zero • Viral Replication & Why 3-Drug HAART Prevents Resistance',
+              title: 'How do we stop an obligate intracellular hijacker — and why does HIV destroy single-drug therapy in days?',
+              intro: 'Viruses lack ribosomes, cell walls, or independent metabolism — they hijack human cells to replicate! Effective antivirals must target <strong>virus-only enzymes or entry steps</strong>: e.g., <span class="term-root">Reverse Transcriptase (copies RNA → DNA)</span>, <span class="term-root">Integrase (splices viral DNA into our genome = provirus)</span>, and <span class="term-root">Viral Protease (slices Gag-Pol ribbons into mature virions)</span>.',
+              rungs: [
+                'Untreated HIV produces <strong>~10<sup>10</sup> new virions every single day</strong>! Worse, HIV’s Reverse Transcriptase has <strong>ZERO 3′→5′ proofreading</strong>, introducing ~1 random mutation per genome copied — mathematically guaranteeing that <em>every possible single-drug resistant mutant already exists</em> before you write the first prescription!',
+                'If you give <strong>1 or 2 drugs</strong>, pre-existing mutants immediately survive, expand, and cause rapid virologic failure — destroying CD4⁺ T-helper cells until opportunistic infections (PCP, TB, Crypto, Toxo) strike.',
+                '<strong>Why 3-Drug HAART (BD NASP <code>TLD</code>) Wins:</strong> Combining <strong>2 NRTIs (TDF + 3TC) + 1 high-barrier INSTI (Dolutegravir)</strong> requires a single virion to acquire <em>3 independent escape mutations simultaneously</em> (probability &lt;10<sup>−12</sup>!) — driving viral load undetectable, halting evolution, preventing sexual transmission (U=U!), and restoring CD4⁺ immunity.'
+              ]
+            })}
+
             <div class="overflow-x-auto no-scrollbar">${buildHivSvg()}</div>
             <div class="m3-tonal p-4 border border-[#E5CFD4] space-y-2">
               <div class="flex flex-wrap items-center justify-between gap-2">
@@ -2176,11 +2435,22 @@
               <p class="text-xs sm:text-[13px] text-[#534346] leading-relaxed">${hs.detail}</p>
             </div>
 
-            <!-- BD NASP Quick Reference Strip -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-              <div class="m3-container p-3.5 space-y-1"><strong class="text-[#3E001D]">TLD &amp; TB Co-Infection (NASP)</strong><p>Universal Test-and-Treat: <strong>TDF 300 + 3TC 300 + DTG 50 mg OD</strong>. With <strong>Rifampicin</strong> TB Rx → <strong>DOUBLE Dolutegravir to 50 mg BID!</strong></p></div>
-              <div class="m3-container p-3.5 space-y-1"><strong class="text-[#3E001D]">PEP &amp; PrEP Windows</strong><p><strong>PEP:</strong> Start <strong>TLD &lt;72 h</strong> post-exposure × <strong>28 days</strong>.<br><strong>PrEP:</strong> Daily/event-driven <strong>TDF + FTC</strong>.<br><strong>Pregnancy:</strong> TLD safe across trimesters (+ folate!).</p></div>
-              <div class="m3-container p-3.5 space-y-1"><strong class="text-[#3E001D]">CD4⁺ OI Prophylaxis (FA p. 199)</strong><p><strong>CD4 &lt;200:</strong> TMP-SMX (<em>Pneumocystis</em> / PCP).<br><strong>CD4 &lt;100:</strong> TMP-SMX (PCP + <em>Toxoplasma</em>).<br><em>(Abacavir: ALWAYS screen <strong>HLA-B*57:01</strong>!)</em></p></div>
+            <!-- BD NASP Quick Reference + Causal Drug Pearls -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs leading-relaxed">
+              <div class="causal-chain space-y-1">
+                <strong class="text-[#3E001D]">TLD &amp; Rifampicin Doubling (NASP)</strong>
+                <span class="etym-chip">-vudine (NRTI) • -tegravir (INSTI)</span>
+                <p>Universal Test-and-Treat: <strong>TDF 300 + 3TC 300 + DTG 50 mg OD</strong>. <em>Why double DTG in TB?</em> Rifampicin induces hepatic <strong>UGT1A1 &amp; CYP3A4</strong>, slashing DTG levels ~54% → give <strong>DTG 50 mg BID</strong> until 2 wk post-Rifampicin! Also space DTG from Ca²⁺/Fe²⁺/Mg²⁺ antacids (DTG chelates divalent ions!).</p>
+              </div>
+              <div class="causal-chain space-y-1">
+                <strong class="text-[#3E001D]">NRTI, NNRTI &amp; PI Key Safety Chains</strong>
+                <span class="etym-chip">-navir (PI: “navigate protease”)</span>
+                <p><strong>TDF</strong> enters renal proximal tubules via OAT1 → <strong>Fanconi syndrome &amp; bone loss</strong> (TAF enters T-cells directly → safer!). <strong>Abacavir:</strong> screen <strong>HLA-B*57:01</strong> (fatal hypersensitivity!). <strong>NNRTIs &amp; Enfuvirtide</strong> miss HIV-2. <strong>PIs (-navir)</strong> need <strong>Ritonavir/Cobicistat</strong> CYP3A4 boosting (massive DDIs!).</p>
+              </div>
+              <div class="causal-chain space-y-1">
+                <strong class="text-[#3E001D]">PEP, PrEP &amp; CD4⁺ OI Cutoffs</strong>
+                <p><strong>PEP:</strong> Start <strong>TLD &lt;72 h</strong> post-exposure × <strong>28 d</strong> (blocks integration before latent reservoir forms!). <strong>PrEP:</strong> <strong>TDF + FTC</strong>. <strong>Pregnancy:</strong> TLD safe across trimesters (+ folate!). <strong>OI Prophylaxis (FA p. 199):</strong> CD4 &lt;200 → TMP-SMX (<em>PCP</em>); CD4 &lt;100 → TMP-SMX (PCP + <em>Toxo</em>).</p>
+              </div>
             </div>
           </section>
 
@@ -2190,34 +2460,35 @@
               <div class="m3-eyebrow">Blueprint™ pp. 1076–1078, 1081 • First Aid 2026 pp. 196–200</div>
               <h3 class="text-lg font-extrabold text-[#201A1B]">Anti-Herpes, CMV, Influenza, HBV &amp; Curative HCV DAAs</h3>
             </div>
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 text-xs sm:text-[13px]">
-              <div class="m3-tonal p-4 space-y-1.5 border border-[#E5CFD4]">
-                <strong class="text-[#3E001D] text-sm block">HSV / VZV (-ciclovir)</strong>
-                <span class="etym-chip">Acyclovir • Valacyclovir • Famciclovir</span>
-                <p>Guanosine analogs activated selectively by viral <strong>UL23 thymidine kinase (TK)</strong> → obligate DNA chain terminator (safe in pregnancy!). IV high-dose → <strong>crystal nephropathy</strong> (hydrate aggressively!).</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 text-xs sm:text-[13px] leading-relaxed">
+              <div class="causal-chain space-y-1.5">
+                <strong class="text-[#3E001D] text-sm block">HSV / VZV (-ciclovir): Two-Step Safety Lock</strong>
+                <span class="etym-chip">-ciclovir = acyclic (no closed ribose) • Val- = prodrug</span>
+                <p>Acyclovir sits <strong>inert inside uninfected human cells</strong>! ONLY herpes-infected cells carry viral <strong>UL23 thymidine kinase (TK)</strong> to add the 1st phosphate → host kinases add 2 more → <span class="term-root">obligate chain termination</span> (no 3′-OH!). Poor aqueous solubility causes <strong>IV crystal nephropathy</strong> — hydrate briskly! (Safe in pregnancy!)</p>
               </div>
-              <div class="m3-tonal p-4 space-y-1.5 border border-[#E5CFD4]">
-                <strong class="text-[#3E001D] text-sm block">CMV &amp; Resistant Rescue</strong>
-                <span class="etym-chip">Ganciclovir • Foscarnet • Cidofovir</span>
-                <p><strong>Ganciclovir:</strong> Activated by viral <strong>UL97 kinase</strong> → myelosuppression! <strong>Foscarnet (PPi analog):</strong> bypasses TK/UL97 kinases for resistant HSV/CMV; nephrotoxic + <strong>↓Ca²⁺/↓Mg²⁺ seizures</strong>! <strong>Cidofovir:</strong> + Probenecid + saline.</p>
+              <div class="causal-chain space-y-1.5">
+                <strong class="text-[#3E001D] text-sm block">CMV &amp; Kinase-Resistant Rescue</strong>
+                <span class="etym-chip">Ganciclovir • Foscarnet (phosphono-formate)</span>
+                <p><strong>Ganciclovir</strong> requires CMV <strong>UL97 kinase</strong> (causes myelosuppression!). If HSV mutates TK or CMV mutates UL97, switch to <strong>Foscarnet</strong>: mimics <strong>pyrophosphate (PPi)</strong> to block viral DNA pol <em>directly with zero kinase activation!</em> Traps: nephrotoxicity + chelates serum <strong>Ca²⁺/Mg²⁺ → hypocalcemic seizures!</strong> (Cidofovir: + Probenecid + saline.)</p>
               </div>
-              <div class="m3-tonal p-4 space-y-1.5 border border-[#E5CFD4]">
-                <strong class="text-[#3E001D] text-sm block">Influenza A &amp; B (-amivir)</strong>
-                <span class="etym-chip">Oseltamivir • Zanamivir • Baloxavir</span>
-                <p><strong>Oseltamivir (PO prodrug, DU-21J)</strong> &amp; <strong>Zanamivir (inhaled):</strong> neuraminidase inhibitors blocking progeny release (&lt;48 h! Renal adjust Oseltamivir). <strong>Baloxavir:</strong> single-dose 5′ <strong>cap-snatching endonuclease</strong> blocker.</p>
+              <div class="causal-chain space-y-1.5">
+                <strong class="text-[#3E001D] text-sm block">Influenza A &amp; B (-amivir) &amp; Baloxavir</strong>
+                <span class="etym-chip">-amivir = neuraminidase mimic • Oseltamivir (DU-21J)</span>
+                <p>New influenza virions stick to host membrane sialic acid until viral <strong>neuraminidase</strong> snips them free. <strong>Oseltamivir (PO prodrug; adjust CKD)</strong> &amp; <strong>Zanamivir (inhaled)</strong> block that scissor — so give <strong>&lt;48 h</strong> before viral shedding peaks! <strong>Baloxavir</strong> blocks 5′ <strong>cap-snatching endonuclease</strong> in 1 dose.</p>
               </div>
-              <div class="m3-tonal p-4 space-y-1.5 border border-[#E5CFD4]">
+              <div class="causal-chain space-y-1.5">
                 <strong class="text-[#3E001D] text-sm block">Chronic Hepatitis B (HBV)</strong>
-                <p><strong>1st-line high resistance barrier:</strong> <strong>Tenofovir (TDF/TAF)</strong> &amp; <strong>Entecavir</strong> (oral nucleo(t)side RT inhibitors; also Lamivudine, Adefovir, Peg-IFN-α). Remember: stopping TDF in HIV/HBV co-infection causes severe HBV rebound flare!</p>
+                <p>HBV leaves durable nuclear <strong>cccDNA</strong>, so therapy suppresses RT long-term: <strong>Tenofovir (TDF/TAF)</strong> &amp; <strong>Entecavir</strong> (highest resistance barrier; also Lamivudine, Peg-IFN-α). <strong>Trap:</strong> Abruptly stopping TDF in HIV/HBV co-infection triggers a severe <strong>HBV rebound hepatitis flare!</strong></p>
               </div>
-              <div class="m3-tonal p-4 space-y-1.5 border border-[#E5CFD4] md:col-span-2">
-                <div class="flex flex-wrap justify-between items-center gap-2"><strong class="text-[#3E001D] text-sm">Hepatitis C (HCV) Pan-Genotypic Curative DAAs (&gt;95% SVR!)</strong><span class="chip-contra px-2 py-0.5 rounded-full text-[10px] font-extrabold">Screen HBV First!</span></div>
+              <div class="causal-chain space-y-1.5 md:col-span-2">
+                <div class="flex flex-wrap justify-between items-center gap-2"><strong class="text-[#3E001D] text-sm">Hepatitis C (HCV) Pan-Genotypic Curative DAAs (&gt;95% SVR — No cccDNA!)</strong><span class="chip-contra px-2 py-0.5 rounded-full text-[10px] font-extrabold">Screen HBV First!</span></div>
+                <p class="text-xs text-[#534346]">Unlike HBV, HCV is an RNA virus with <strong>NO nuclear archive</strong> — blocking two nonstructural proteins simultaneously cures it permanently in 8–12 weeks! Always screen HBsAg/anti-HBc first (clearing HCV can unleash fulminant <strong>HBV reactivation</strong>!).</p>
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 mt-1">
-                  <div class="m3-subpanel p-2.5"><strong>-buvir (NS5B RdRp)</strong><br><strong>Sofosbuvir</strong> (chain terminator). <em>Alert: lethal bradycardia w/ Amiodarone!</em></div>
-                  <div class="m3-subpanel p-2.5"><strong>-asvir (NS5A Assembly)</strong><br><strong>Velpatasvir, Pibrentasvir, Ledipasvir</strong> (replication &amp; release).</div>
-                  <div class="m3-subpanel p-2.5"><strong>-previr (NS3/4A Protease)</strong><br><strong>Glecaprevir, Grazoprevir</strong>. <em>AVOID in Child-Pugh B/C cirrhosis!</em></div>
+                  <div class="m3-subpanel p-2.5"><strong>-buvir (NS5B RdRp)</strong><br><strong>Sofosbuvir</strong> (“Base-copy” chain terminator). <em>Alert: lethal bradycardia w/ Amiodarone!</em></div>
+                  <div class="m3-subpanel p-2.5"><strong>-asvir (NS5A Assembly)</strong><br><strong>Velpatasvir, Pibrentasvir, Ledipasvir</strong> (“Assemble” replication complex).</div>
+                  <div class="m3-subpanel p-2.5"><strong>-previr (NS3/4A Protease)</strong><br><strong>Glecaprevir, Grazoprevir</strong> (“PRotease”). <em>Accumulates in liver → BAN in Child-Pugh B/C!</em></div>
                 </div>
-                <p class="text-[11px] text-[#534346] pt-1"><strong>Also FA/Blueprint:</strong> <strong>Ribavirin</strong> (IMP dehydrogenase → hemolytic anemia &amp; severe teratogen), <strong>Remdesivir</strong> (COVID-19 RdRp), <strong>Paxlovid</strong> (Nirmatrelvir/Ritonavir CYP3A4!), <strong>Palivizumab</strong> (anti-RSV F-protein mAb).</p>
+                <p class="text-[11px] text-[#534346] pt-1"><strong>Also FA/Blueprint:</strong> <strong>Ribavirin</strong> (blocks IMPDH → drops GTP; hemolytic anemia &amp; extreme teratogen!), <strong>Remdesivir</strong> (COVID-19 RdRp), <strong>Paxlovid</strong> (Nirmatrelvir/Ritonavir CYP3A4!), <strong>Palivizumab</strong> (anti-RSV F-protein mAb).</p>
               </div>
             </div>
           </section>
