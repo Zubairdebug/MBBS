@@ -79,8 +79,11 @@ Include all of the following in every chapter app:
 
 1. **Full Textbook Depth ON by Default:** Default `depth` / `depthMode` to `'deep'` (with a header toggle for `Core Review` vs. `Full Textbook Depth`).
 2. **Start-from-Scratch Maroon Hero Banner + Expandable 30-Second Beginner Primer** at the top of Module 1.
-3. **Interactive Visuals (Inline SVGs):** Clickable receptor, pathway, lifecycle, and organ-toxicity chain SVGs that dynamically update detail panels on click.
-4. **"Ask Why?" Progressive Mechanism Steppers:** Include 2–4 expandable multi-step "Ask Why?" cards connecting molecular/receptor physics directly to bedside clinical signs and exam traps.
+3. **Rich Interactive Visuals & Teaching Animations (Inline SVGs + CSS/JS Motion):**
+   * Include **as many animated, interactive inline SVGs as necessary** to visually teach every core receptor, enzyme, ribosome, ion-channel, pathway, lifecycle, organ-toxicity chain, and PK/PD or dose-response curve in the chapter (do not cap the count artificially).
+   * Every animation must **teach a mechanism** (not decorative motion)—use play/step-through controls or clickable drug/resistance toggles so students can watch a pathway flow, see the exact molecular bottleneck jam when a drug binds, and see downstream organ effects update live.
+   * Keep animations smooth (CSS transforms/stroke-dashoffset/opacity), responsive on iPad/mobile, and respect `@media (prefers-reduced-motion: reduce)`.
+4. **"Ask Why?" Progressive Mechanism Steppers:** Include as many expandable multi-step "Ask Why?" cards as needed to connect molecular/receptor physics directly to bedside clinical signs and exam traps.
 5. **Drug Name Decoder (INN Stems, Etymology & High-Yield Mnemonics):** Make drug names immediately digestible and easy to recall:
    * **Inline Stem & Etymology Chips** on drug cards/tables breaking down WHO INN suffixes/infixes and chemical/botanical/Greek-Latin roots (e.g., `-coxib` = COX-2 inhibitor, `-profen` = propionic acid + phenyl, `-mab` humanization/target infixes `-xi-/-zu-/-u-`, `-tinib` = kinase inhibitor, *Allopurinol* = *allo-* [other] + *purine* + *-ol*, *Colchicine* = *Colchicum* meadow saffron).
    * **Dedicated "Name Decoder & Mnemonics" Panel** (plus a compact stem & mnemonic box on the printable Cheat Sheet) grouping all chapter drug stems, memorable word-root hooks, and high-yield First Aid / Blueprint™ clinical & toxicity mnemonics.
