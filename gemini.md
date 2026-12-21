@@ -9,6 +9,7 @@ This repository (`Zubairdebug/Pharma`, published at `https://zubairdebug.github.
    * **Katzung** — *Basic & Clinical Pharmacology* (16th ed.)
    * **Lippincott** — *Illustrated Reviews: Pharmacology* (8th ed.)
    * **First Aid for the USMLE Step 1** (2026 / 36th ed.)
+   * **Stahl** — *Stahl's Essential Psychopharmacology: Neuroscientific Basis and Practical Applications* (5th ed.) — Primary CNS & Psychopharmacology reference
 2. **Chapter Skeleton & Fallback:**
    * Use **Blueprint™ Pharmacology (Vol. 1 & 2)** as the master chapter outline so **zero** MBBS Prof topics, short notes, or viva tables are missed.
    * Whenever a topic is thin in the primary textbooks (e.g., exam mnemonics, dosage schedules, superinfection short notes, university viva lists), use Blueprint™ content freely as fallback.
