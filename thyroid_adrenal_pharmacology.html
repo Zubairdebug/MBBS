@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#FFF8F8" />
+  <title>Ch. 08: Thyroid & Adrenal Pharmacology — Pharma Mastery Hub</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --m3-bg:#FFF8F8; --m3-surface:#FFFFFF; --m3-surface-low:#FCF1F3;
+      --m3-surface-container:#F6E6E9; --m3-primary:#8C1D40; --m3-primary-dark:#6D1430;
+      --m3-primary-container:#FFD9E2; --m3-on-primary-container:#3E001D; --m3-outline:#E5CFD4;
+      --ink:#201A1B; --muted:#5C494E; --safe:#ECFDF3; --safe-ink:#085D3A;
+      --caution:#FFFAEB; --caution-ink:#93370D; --avoid:#FFF1F3; --avoid-ink:#9F1239;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth;background:var(--m3-bg);-webkit-tap-highlight-color:transparent}
+    body{margin:0;background:var(--m3-bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','SF Pro Display','Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden;padding-bottom:82px}
+    h1,h2,h3,h4{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','SF Pro Text','Inter',system-ui,sans-serif;letter-spacing:-.02em}
+    button,input,select{font:inherit}
+    .card{background:var(--m3-surface);border:1px solid rgba(140,29,64,.11);border-radius:28px;box-shadow:0 2px 6px rgba(62,0,29,.04),0 14px 34px -18px rgba(140,29,64,.09)}
+    .panel{background:var(--m3-surface-low);border:1px solid rgba(140,29,64,.1);border-radius:20px}
+    .pill{border-radius:9999px;min-height:42px}
+    .m3-wavy-track{height:12px;border-radius:9999px;overflow:hidden;background:rgba(140,29,64,.13)}
+    .m3-wavy-fill{height:100%;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='12' viewBox='0 0 20 12'%3E%3Cpath d='M0 6 Q5 1 10 6 T20 6' fill='none' stroke='%238C1D40' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E");background-size:20px 12px;animation:wave 1.6s linear infinite;transition:width .4s}
+    @keyframes wave{to{background-position-x:20px}}
+    .rail{scrollbar-width:none}.rail::-webkit-scrollbar{display:none}
+    .module-tab[aria-current="page"]{background:var(--m3-primary);color:white}
+    .module{display:none}.module.active{display:block;animation:appear .2s ease-out}
+    @keyframes appear{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+    .eyebrow{font-size:.7rem;letter-spacing:.09em;text-transform:uppercase;font-weight:800;color:var(--m3-primary)}
+    .chip{display:inline-flex;align-items:center;border-radius:9999px;padding:.24rem .65rem;background:var(--m3-primary-container);color:var(--m3-on-primary-container);font-size:.72rem;font-weight:700}
+    .etym{display:inline-flex;align-items:center;min-height:40px;border:1px dashed rgba(140,29,64,.3);border-radius:9999px;background:var(--m3-surface-low);color:var(--m3-primary-dark);font-size:.72rem;font-weight:700;padding:.35rem .65rem;margin:.12rem}
+    input[type="checkbox"],input[type="radio"]{width:20px;height:20px;accent-color:var(--m3-primary);flex:none}
+    summary{min-height:42px;display:flex;align-items:center}
+    [data-term]{border-bottom:1px dotted var(--m3-primary);cursor:help;position:relative}
+    [data-term]::after{content:attr(data-tip);position:absolute;left:0;bottom:calc(100% + .4rem);z-index:25;width:min(280px,82vw);padding:.65rem .75rem;border-radius:12px;background:#3E001D;color:white;font-size:.75rem;font-weight:500;line-height:1.4;box-shadow:0 8px 26px #3e001d40;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .15s}
+    [data-term].term-open::after{opacity:1;visibility:visible}
+    .deep-only{display:block}body[data-depth="core"] .deep-only{display:none!important}
+    body.recall-on svg.recall-svg:not(.revealed) text{opacity:.04}
+    svg.recall-svg text{transition:opacity .2s}
+    .flow{stroke-dasharray:8 8;animation:dash 1.5s linear infinite}
+    @keyframes dash{to{stroke-dashoffset:-32}}
+    .blocked{opacity:.18;stroke-dasharray:4 7!important}
+    .drug-state{font-size:.86rem;font-weight:700;color:var(--m3-primary-dark)}
+    .option-card{border:1px solid var(--m3-outline);border-radius:18px;padding:.9rem}
+    .safety-safe{background:var(--safe);color:var(--safe-ink)}
+    .safety-caution{background:var(--caution);color:var(--caution-ink)}
+    .safety-avoid{background:var(--avoid);color:var(--avoid-ink)}
+    .why-step{border-left:3px solid var(--m3-primary);padding:.55rem .85rem;margin:.35rem 0;background:#fff;border-radius:0 12px 12px 0}
+    .flashcard{min-height:175px;perspective:900px;cursor:pointer}
+    .flash-inner{position:relative;min-height:175px;transform-style:preserve-3d;transition:transform .35s}
+    .flashcard.flipped .flash-inner{transform:rotateY(180deg)}
+    .flash-face{position:absolute;inset:0;backface-visibility:hidden;border-radius:20px;padding:1rem;background:var(--m3-surface-low);border:1px solid var(--m3-outline)}
+    .flash-back{transform:rotateY(180deg);overflow:auto}
+    .modal{position:fixed;inset:0;z-index:60;background:rgba(32,26,27,.55);display:grid;place-items:center;padding:1rem}
+    .modal[hidden]{display:none}.modal-box{width:min(720px,100%);max-height:85vh;overflow:auto;background:var(--m3-bg);border-radius:28px;padding:1.2rem}
+    .toast{position:fixed;z-index:80;bottom:95px;left:50%;transform:translateX(-50%);background:#3E001D;color:white;border-radius:999px;padding:.75rem 1rem;box-shadow:0 8px 26px #3e001d40;max-width:min(90vw,600px)}
+    .toast[hidden]{display:none}
+    table{border-collapse:collapse;width:100%;min-width:760px}
+    th,td{border-bottom:1px solid var(--m3-outline);padding:.75rem;text-align:left;vertical-align:top}
+    th{background:var(--m3-surface-low);color:var(--m3-primary-dark);font-size:.8rem}
+    .table-wrap{overflow-x:auto;border-radius:20px;border:1px solid var(--m3-outline)}
+    .diagram{width:100%;height:auto;max-height:360px}
+    .stepper-controls{display:flex;flex-wrap:wrap;gap:.5rem}
+    .kbd{font-size:.72rem;font-weight:700;background:var(--m3-surface-container);padding:.15rem .4rem;border-radius:6px}
+    @media(max-width:640px){.hero-title{font-size:1.8rem}.table-wrap{margin-inline:-.2rem}.card{border-radius:24px}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+    @media print{
+      body{padding:0;background:white;color:#111;font-size:9pt}
+      header,nav,footer,.no-print,#app-toast,#glossary-modal{display:none!important}
+      main{max-width:none!important;padding:0!important}
+      .module{display:none!important}#cheat-sheet{display:block!important}
+      .print-page{height:10in;break-after:page;overflow:hidden;padding:.18in}
+      .print-page:last-child{break-after:auto}
+      .card,.panel{box-shadow:none;border:1px solid #bbb;border-radius:10px;padding:.12in!important}
+      h1,h2,h3{margin:.05in 0}
+    }
+  </style>
+</head>
+<body data-depth="deep">
+  <header class="sticky top-0 z-40 bg-[#FFF8F8]/90 backdrop-blur-xl border-b border-[#E5CFD4]">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <a href="https://zubairdebug.github.io/Pharma/" aria-label="Back to Pharma Mastery Hub" class="pill w-11 h-11 flex shrink-0 items-center justify-center bg-[#8C1D40] text-white"><i data-lucide="arrow-left"></i></a>
+        <div class="min-w-0"><p class="eyebrow">Blueprint™ Vol. 2 · Chapter 08</p><h1 class="font-extrabold text-base sm:text-lg truncate">Thyroid & Adrenal Pharmacology</h1></div>
+      </div>
+      <div class="flex items-center gap-2 flex-wrap no-print">
+        <div class="inline-flex p-1 rounded-full bg-[#F6E6E9]" role="group" aria-label="Depth">
+          <button id="depth-core" class="pill px-3 text-xs font-bold">Core Review</button><button id="depth-deep" class="pill px-3 text-xs font-bold bg-[#8C1D40] text-white">Full Textbook Depth</button>
+        </div>
+        <button id="recall-toggle" class="pill px-3 bg-white border border-[#E5CFD4] text-xs font-bold" aria-pressed="false"><i data-lucide="eye-off" class="inline w-4 h-4"></i> Recall</button>
+        <button id="open-glossary" class="pill px-3 bg-[#FFD9E2] text-xs font-bold"><i data-lucide="book-open" class="inline w-4 h-4"></i> Glossary</button>
+        <button id="print-sheet" class="pill px-3 bg-white border border-[#E5CFD4] text-xs font-bold"><i data-lucide="printer" class="inline w-4 h-4"></i> Cheat Sheet</button>
+        <div class="flex items-center gap-2 rounded-full bg-[#FCF1F3] px-3 py-2"><span class="hidden sm:inline text-xs font-bold">Mastery</span><div class="w-20 m3-wavy-track"><div id="mastery-fill" class="m3-wavy-fill" style="width:0%"></div></div><b id="mastery-label" class="text-xs text-[#8C1D40]">0%</b></div>
+      </div>
+    </div>
+    <nav id="module-nav" class="rail overflow-x-auto border-t border-[#E5CFD4] bg-[#FCF1F3]/80 px-3 py-2 flex gap-2 max-w-7xl mx-auto no-print" aria-label="Chapter modules"></nav>
+  </header>
+
+  <main class="max-w-7xl mx-auto w-full px-3 sm:px-6 py-5 sm:py-7 space-y-6">
+    <section class="module active" id="module-m1" data-module="m1">
+      <div class="card overflow-hidden mb-5">
+        <div class="p-6 sm:p-9 text-white" style="background:radial-gradient(130% 140% at 90% 0%,#AD2652 0%,#8C1D40 46%,#49071C 100%)">
+          <p class="text-xs font-extrabold uppercase tracking-widest text-[#FFD9E2]">Module 1 · Blueprint™ pp. 636–640</p>
+          <h2 class="hero-title text-3xl sm:text-4xl font-extrabold mt-2">From iodide to a whole-body thyroid signal</h2>
+          <p class="mt-3 max-w-3xl text-sm sm:text-base leading-relaxed text-white/90">Start inside the follicle, follow thyroid hormone from synthesis to nuclear gene regulation, then connect replacement therapy and myxedema coma to the physiology they restore.</p>
+        </div>
+        <div class="p-5 sm:p-7 space-y-5">
+          <details class="panel p-4 sm:p-5" open>
+            <summary class="cursor-pointer font-extrabold text-[#8C1D40]">Expandable 30-second beginner primer</summary>
+            <p class="mt-3 leading-relaxed">The thyroid is a ring of follicular cells surrounding a protein-rich lumen called colloid. The brain measures circulating thyroid hormone: hypothalamic TRH stimulates pituitary TSH, and TSH tells follicular cells to capture iodide, attach it to thyroglobulin, and release mostly T4. T4 travels to tissues and is converted into active T3, which enters the nucleus and changes gene transcription. These genes raise cellular energy use, heat production and cardiovascular responsiveness. Hypothyroidism therefore slows many organs at once; levothyroxine supplies a stable T4 reservoir that the body can convert to T3 as needed.</p>
+          </details>
+          <div class="grid lg:grid-cols-3 gap-4">
+            <article class="panel p-4"><h3 class="font-extrabold">Micro → tissue</h3><p class="mt-2 text-sm leading-relaxed">Follicular cells polarize transport: the blood-facing membrane imports iodide, while the colloid-facing membrane exports it. Thyroglobulin is the scaffold on which iodinated tyrosines become T3 and T4.</p></article>
+            <article class="panel p-4"><h3 class="font-extrabold">Tissue → organ</h3><p class="mt-2 text-sm leading-relaxed">T3 binds nuclear thyroid receptors and changes transcription in heart, brain, muscle, liver and other tissues. More Na<sup>+</sup>/K<sup>+</sup>-ATPase and β<sub>1</sub>-adrenergic receptor expression help explain heat, oxygen use, heart rate and catecholamine sensitivity.</p></article>
+            <article class="panel p-4"><h3 class="font-extrabold">Organ → patient</h3><p class="mt-2 text-sm leading-relaxed">Low hormone slows cardiac output, gut transit, cognition and thermogenesis, producing fatigue, cold intolerance, constipation and bradycardia. Severe decompensation can impair ventilation and consciousness: myxedema coma is a medical emergency.</p></article>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid lg:grid-cols-2 gap-5">
+        <article class="card p-5 sm:p-6">
+          <p class="eyebrow">Micro-to-macro · hypothalamic–pituitary–thyroid axis</p><h3 class="text-xl font-extrabold mt-1">The brain sets the follicle’s production signal</h3>
+          <p class="mt-3 leading-relaxed">Hypothalamic <span data-term="TRH">thyrotropin-releasing hormone (TRH)</span> stimulates anterior-pituitary thyrotrophs to release <span data-term="TSH">thyroid-stimulating hormone (TSH)</span>. TSH binds a G<sub>s</sub>-coupled receptor on thyroid follicular cells, increasing cAMP/PKA signaling and driving iodide uptake, thyroglobulin production, hormone synthesis and release. Circulating T<sub>3</sub>/T<sub>4</sub> feed back to suppress TRH and TSH. Thus, primary thyroid failure usually raises TSH, while pituitary/hypothalamic failure produces an inappropriately low or normal TSH.</p>
+          <div class="panel p-3 mt-4">
+            <svg class="diagram recall-svg" viewBox="0 0 720 190" role="img" aria-label="HPT axis with negative feedback">
+              <defs><marker id="arr-hpt" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="none" stroke="#8C1D40" stroke-width="1.5"/></marker></defs>
+              <rect x="28" y="52" width="145" height="58" rx="16" fill="#F6E6E9"/><text x="100" y="76" text-anchor="middle" font-size="13">Hypothalamus</text><text x="100" y="95" text-anchor="middle" font-size="11">TRH</text>
+              <path class="flow" d="M180 81 H250" stroke="#8C1D40" stroke-width="3" marker-end="url(#arr-hpt)"/>
+              <rect x="258" y="52" width="145" height="58" rx="16" fill="#FCF1F3"/><text x="330" y="76" text-anchor="middle" font-size="13">Anterior pituitary</text><text x="330" y="95" text-anchor="middle" font-size="11">TSH</text>
+              <path class="flow" d="M410 81 H480" stroke="#8C1D40" stroke-width="3" marker-end="url(#arr-hpt)"/>
+              <rect x="488" y="52" width="185" height="58" rx="16" fill="#FFD9E2"/><text x="580" y="76" text-anchor="middle" font-size="13">Thyroid follicular cell</text><text x="580" y="95" text-anchor="middle" font-size="11">T4 + T3 → blood</text>
+              <path d="M585 124 C500 178 215 178 115 124" fill="none" stroke="#6D1430" stroke-width="2.5" stroke-dasharray="7 6" marker-end="url(#arr-hpt)"/>
+              <text x="355" y="164" text-anchor="middle" font-size="12" fill="#6D1430">T3/T4 negative feedback lowers TRH and TSH</text>
+            </svg>
+          </div>
+        </article>
+        <article class="card p-5 sm:p-6">
+          <p class="eyebrow">Follicular cell · synthesis step-by-step</p><h3 class="text-xl font-extrabold mt-1">Iodide becomes hormone on thyroglobulin</h3>
+          <p class="mt-3 leading-relaxed">Basolateral <span data-term="NIS">sodium–iodide symporter (NIS)</span> uses the sodium gradient to trap iodide from blood. Apical <span data-term="Pendrin">pendrin</span> moves iodide into colloid, where thyroid peroxidase (TPO) oxidizes iodide and attaches iodine to tyrosines on thyroglobulin: one iodine makes MIT, two make DIT. TPO then couples MIT + DIT into T<sub>3</sub> and DIT + DIT into T<sub>4</sub>. The gland stores these hormones still bound to thyroglobulin; TSH-stimulated endocytosis and lysosomal proteolysis release free hormone. MIT/DIT are deiodinated inside the follicle so their iodine can be recycled.</p>
+          <p class="deep-only mt-3 text-sm leading-relaxed">Most secretion is T<sub>4</sub>, a relatively stable prohormone reservoir. Peripheral 5′-deiodinase removes an outer-ring iodine to make receptor-active T<sub>3</sub>; inner-ring deiodination can inactivate hormone as reverse T<sub>3</sub>. T<sub>3</sub> binds TRα/TRβ, which associate with DNA response elements and co-regulators to alter gene transcription over hours to days. Parafollicular C cells also release calcitonin, which can lower osteoclast-mediated bone resorption; it is not thyroid-hormone replacement.</p>
+          <div class="panel p-3 mt-4"><p class="font-bold text-sm">Net transcriptional effect</p><p class="text-sm mt-1 leading-relaxed">↑ Na<sup>+</sup>/K<sup>+</sup>-ATPase and mitochondrial activity → ↑ basal metabolic rate and heat; ↑ β<sub>1</sub>-receptor expression → stronger response to catecholamines; ↑ cardiac rate/contractility and tissue oxygen use.</p></div>
+        </article>
+      </div>
+
+      <article class="card p-5 sm:p-6 mt-5">
+        <p class="eyebrow">Hypothyroidism · replacement logic</p><h3 class="text-xl font-extrabold mt-1">Why T4 is the usual replacement, and when T3 is different</h3>
+        <p class="mt-3 leading-relaxed">In primary hypothyroidism, low free T<sub>4</sub> removes pituitary feedback, so TSH rises; in central hypothyroidism, a TSH value alone can mislead and free T<sub>4</sub> guides replacement. <strong>Levothyroxine (T<sub>4</sub>)</strong> is preferred for routine replacement because its roughly 7-day half-life buffers missed-dose variation and peripheral deiodinases provide a regulated T<sub>3</sub> supply. The dose is individualized and titrated using TSH (or free T<sub>4</sub> in central disease), age, cardiac risk and pregnancy—not chosen from a single universal formula.</p>
+        <p class="mt-3 leading-relaxed"><strong>Liothyronine (T<sub>3</sub>)</strong> acts faster and has a shorter half-life with sharper serum peaks. That rapid cardiac and metabolic stimulation can provoke angina or arrhythmia, particularly in older adults or ischemic heart disease; it is not routine monotherapy. In selected critical-care circumstances clinicians may use it with monitoring, but IV levothyroxine remains the usual backbone of myxedema-coma treatment.</p>
+        <p class="mt-3 leading-relaxed"><strong>Other thyroid preparations:</strong> Liotrix is a fixed T<sub>4</sub>/T<sub>3</sub> combination and desiccated thyroid is animal-derived hormone. Neither offers the predictable, tissue-regulated T<sub>4</sub> replacement of levothyroxine, and T<sub>3</sub> peaks can complicate titration; they are not routine first-line replacement.</p>
+        <div class="grid md:grid-cols-2 gap-4 mt-4">
+          <div class="panel p-4"><h4 class="font-extrabold">Absorption is a prescribing variable</h4><p class="text-sm mt-2 leading-relaxed">Take levothyroxine consistently with water on an empty stomach, usually 30–60 minutes before breakfast, or at bedtime several hours after food. Calcium and iron bind/adsorb hormone in the gut; sucralfate, cholestyramine and some antacids also reduce absorption. Separate binding agents by about 4 hours when feasible. PPIs can reduce absorption in some patients by altering gastric acidity; check administration and TSH before escalating dose.</p></div>
+          <div class="panel p-4"><h4 class="font-extrabold">Pregnancy and high-risk patients</h4><p class="text-sm mt-2 leading-relaxed">Pregnancy raises thyroid-hormone requirements early; patients already treated often need an immediate dose increase (commonly about 20–30%, though individual needs can reach 30–50%), prompt TSH testing and monitoring about every 4 weeks through mid-pregnancy. The fetal brain depends on maternal T<sub>4</sub> early in gestation. In older adults or coronary disease, start lower and titrate gradually because rapid increases raise myocardial oxygen demand.</p></div>
+        </div>
+        <div class="panel p-4 mt-4"><strong>Myxedema coma — sequence matters:</strong> Severe hypothyroidism with hypothermia, hypoventilation, hypotension, hyponatremia or altered consciousness needs ICU-level support and treatment of the trigger. Give <strong>IV hydrocortisone before or with IV levothyroxine</strong> until adrenal insufficiency is excluded: thyroid hormone increases metabolic demand and cortisol clearance, which can expose limited adrenal reserve and precipitate adrenal crisis. IV T<sub>4</sub>, careful warming, ventilation/hemodynamic support and glucose/electrolyte correction proceed in monitored care; this is not outpatient dose adjustment.</div>
+      </article>
+    </section>
+
+    <section class="module" id="module-m2" data-module="m2">
+      <div class="card p-5 sm:p-7"><p class="eyebrow">Module 2 · Blueprint™ pp. 637–644</p><h2 class="text-2xl sm:text-3xl font-extrabold mt-1">Hyperthyroidism: block synthesis, release, conversion or symptoms</h2><p class="mt-3 leading-relaxed">Thyrotoxicosis means excess thyroid-hormone effect, whatever its source. Drug choice depends on whether the gland is synthesizing new hormone, leaking stored hormone, or simply producing dangerous adrenergic physiology.</p></div>
+      <article class="card p-5 sm:p-6 mt-5">
+        <p class="eyebrow">Six Blueprint antithyroid classes</p><h3 class="text-xl font-extrabold mt-1">Every class blocks a different bottleneck</h3>
+        <div class="table-wrap mt-4"><table><thead><tr><th>Class / examples</th><th>Target and cause → effect</th><th>Bedside use and important hazard</th></tr></thead><tbody>
+          <tr><td><strong>1 · Thioamides</strong><br>Carbimazole → methimazole; methimazole; PTU</td><td>Inhibit TPO-mediated oxidation, organification and coupling, so new T<sub>3</sub>/T<sub>4</sub> synthesis falls. PTU also inhibits peripheral 5′-deiodination, lowering T<sub>3</sub> more quickly.</td><td>Methimazole is usually preferred outside early pregnancy. PTU is used in 1st trimester and thyroid storm; monitor for fever/sore throat (urgent CBC for agranulocytosis) and jaundice/dark urine (urgent liver assessment). Both can cause rash and hypothyroidism.</td></tr>
+          <tr><td><strong>2 · Anion inhibitors</strong><br>Perchlorate, pertechnetate, thiocyanate</td><td>Compete with iodide at NIS, reducing iodide trapping before it reaches TPO. They do not directly block stored hormone release.</td><td>Historical/limited use because serious marrow toxicity, including aplastic anemia, constrains risk; perchlorate has selected specialist use in iodine/amiodarone-related settings.</td></tr>
+          <tr><td><strong>3 · Hormone-release inhibitors</strong><br>Lugol’s iodine, SSKI; lithium</td><td>High-dose iodide acutely suppresses organification and hormone release (Wolff–Chaikoff effect). Lithium can inhibit release of stored hormone by interfering with thyroglobulin processing.</td><td>Iodide rapidly reduces gland vascularity before thyroidectomy (often 7–14 days) and is used in storm only after a thioamide. The gland may “escape” after about 10–14 days; iodine load can instead trigger Jod–Basedow hyperthyroidism in autonomous tissue.</td></tr>
+          <tr><td><strong>4 · Peripheral T<sub>4</sub>→T<sub>3</sub> inhibitors</strong><br>PTU, propranolol, glucocorticoids, amiodarone</td><td>Reduce activating 5′-deiodination; less active T<sub>3</sub> is formed from T<sub>4</sub>. Propranolol is most relevant at high doses; steroids also reduce hormone release in thyroiditis.</td><td>Useful adjunctively in storm. Amiodarone causes iodine-rich thyroid dysfunction: Type 1 is iodine-driven synthesis in nodular/Graves gland; Type 2 is destructive thyroiditis with hormone leakage. Mixed forms occur.</td></tr>
+          <tr><td><strong>5 · Radioactive iodine</strong><br><sup>131</sup>I</td><td>NIS concentrates radioiodine in follicular tissue; β-particles damage the gland over weeks to months, reducing hormone-producing mass.</td><td>Often definitive for Graves/toxic nodules but commonly causes permanent hypothyroidism, requiring replacement. Contraindicated in pregnancy and lactation; avoid/caution in severe active Graves ophthalmopathy because it can worsen eye disease.</td></tr>
+          <tr><td><strong>6 · Symptom-control adjuvants</strong><br>Propranolol; diltiazem/verapamil</td><td>β-blockers blunt tremor, tachycardia and adrenergic symptoms; propranolol at higher doses also modestly inhibits T<sub>4</sub>→T<sub>3</sub>. Non-dihydropyridine CCBs slow AV nodal conduction if β-blockers are unsuitable.</td><td>They do not stop thyroid-hormone synthesis. Assess asthma, bradycardia, heart block and decompensated heart failure; control symptoms while definitive therapy takes effect.</td></tr>
+        </tbody></table></div>
+        <p class="deep-only mt-4 text-sm leading-relaxed"><strong>Thioamide pregnancy rule:</strong> PTU is generally selected during the first trimester because methimazole exposure during organogenesis is associated with a characteristic embryopathy including aplasia cutis and choanal/esophageal atresia. Switch to methimazole after the first trimester (often around week 16) because PTU carries a rare but potentially fulminant hepatic-injury risk. Use the lowest effective dose and coordinate specialist monitoring; untreated maternal thyrotoxicosis is also dangerous.</p>
+      </article>
+      <div class="grid lg:grid-cols-2 gap-5 mt-5">
+        <article class="card p-5 sm:p-6"><p class="eyebrow">Urgent toxicity recognition</p><h3 class="text-xl font-extrabold mt-1">A sore throat on methimazole or PTU changes the plan</h3><p class="mt-3 leading-relaxed">Thioamides can rarely suppress granulocyte production. Fever, mouth ulcers or sore throat may therefore be the first sign of <span data-term="agranulocytosis">agranulocytosis</span>—a profound neutrophil deficit that makes ordinary infection rapidly dangerous. Stop the suspected drug and obtain an urgent CBC with differential; do not simply wait for a routine appointment. Jaundice, dark urine, right-upper-quadrant pain or marked nausea warrants urgent liver assessment, particularly on PTU. The exact follow-up treatment depends on the blood count, infection status and endocrine specialist assessment.</p></article>
+        <article class="card p-5 sm:p-6"><p class="eyebrow">Thyroid storm · four-pillar sequence</p><h3 class="text-xl font-extrabold mt-1">PTU → wait ≥1 hour → iodide → propranolol → hydrocortisone</h3><p class="mt-3 leading-relaxed">Storm is life-threatening decompensated thyrotoxicosis with fever, severe tachyarrhythmia, CNS/GI dysfunction or heart failure. Give a thioamide first (PTU also reduces T<sub>4</sub>→T<sub>3</sub>), then wait at least one hour before iodide. If iodide arrives first, the thyroid has fresh substrate for organification; it can fuel new hormone synthesis, especially in autonomous tissue. After synthesis is blocked, iodide acutely inhibits release and organification. Add β-blockade for adrenergic toxicity and hydrocortisone to reduce conversion and cover possible relative adrenal insufficiency. ICU support and treatment of the precipitant are essential.</p></article>
+      </div>
+      <article class="card p-5 sm:p-6 mt-5"><p class="eyebrow">Mechanism check</p><h3 class="text-xl font-extrabold mt-1">Synthesis blockade is not immediate hormone removal</h3><p class="mt-3 leading-relaxed">Stored colloid hormone and circulating hormone persist after TPO is inhibited, so thioamides take time to improve ordinary hyperthyroidism. In thyroiditis, where preformed hormone leaks from damaged follicles rather than being newly synthesized, thioamides may contribute little; symptom control and treating the cause become more important. This is why mechanism and etiology must be established before choosing a “thyroid drug.”</p></article>
+    </section>
+
+    <section class="module" id="module-m3" data-module="m3">
+      <div class="card p-5 sm:p-7"><p class="eyebrow">Module 3 · Blueprint™ pp. 606–619</p><h2 class="text-2xl sm:text-3xl font-extrabold mt-1">Adrenal cortex: turn gene control into bedside effects</h2><p class="mt-3 leading-relaxed">Cortisol is both a metabolic hormone and a stress-response signal. Its receptor changes transcription over hours; the same mechanism that quiets inflammation can suppress host defense, bone formation and the patient’s own HPA axis.</p></div>
+      <div class="grid lg:grid-cols-2 gap-5 mt-5">
+        <article class="card p-5 sm:p-6">
+          <p class="eyebrow">Micro-to-macro · HPA axis and cortical zones</p><h3 class="text-xl font-extrabold mt-1">Three zones, three hormone families</h3>
+          <p class="mt-3 leading-relaxed">Stress and circadian input cause hypothalamic CRH to stimulate pituitary ACTH. ACTH primarily drives zona fasciculata cortisol and zona reticularis adrenal androgens; cortisol then feeds back to suppress CRH/ACTH. The outer <strong>zona glomerulosa</strong> makes aldosterone, regulated mainly by angiotensin II and plasma potassium (ACTH has a smaller transient influence). Aldosterone acts at distal-nephron mineralocorticoid receptors to retain sodium/water and excrete potassium/hydrogen. Fasciculata cortisol supports fuel availability and vascular responsiveness; reticularis DHEA/androstenedione provide androgen precursors.</p>
+          <div class="table-wrap mt-4"><table><thead><tr><th>Zone · outside → inside</th><th>Principal output</th><th>Main control / clinical link</th></tr></thead><tbody>
+            <tr><td>Glomerulosa — “GFR” outer cap</td><td>Aldosterone and deoxycorticosterone (mineralocorticoid pathway)</td><td>Angiotensin II and K<sup>+</sup> dominate regulation; sodium retention, potassium and hydrogen secretion.</td></tr>
+            <tr><td>Fasciculata — “F” middle</td><td>Cortisol and corticosterone (glucocorticoids)</td><td>ACTH; stress metabolism, anti-inflammatory and permissive vascular effects.</td></tr>
+            <tr><td>Reticularis — “R” inner mesh</td><td>DHEA, androstenedione and small estrogen output</td><td>ACTH; androgen precursors, especially relevant to pubic/axillary hair in adrenal disorders.</td></tr>
+          </tbody></table></div>
+        </article>
+        <article class="card p-5 sm:p-6">
+          <p class="eyebrow">Cytosol → nucleus · glucocorticoid receptor</p><h3 class="text-xl font-extrabold mt-1">A steroid–GR complex rewrites inflammatory programs</h3>
+          <p class="mt-3 leading-relaxed">Lipophilic glucocorticoid crosses the membrane and binds cytoplasmic GR held by chaperones including HSP90. Ligand binding changes receptor shape, releases the chaperone complex, and allows GR to dimerize and enter the nucleus. <strong>Transactivation</strong> at glucocorticoid-response elements (GREs) increases selected proteins: annexin-1/lipocortin-1 restrains phospholipase A<sub>2</sub> (PLA<sub>2</sub>), so less arachidonic acid substrate reaches <em>both</em> COX prostaglandin and LOX leukotriene pathways; PEPCK expression also rises, supporting gluconeogenesis.</p>
+          <p class="deep-only mt-3 text-sm leading-relaxed"><strong>Transrepression</strong> interferes with inflammatory transcription factors such as NF-κB and AP-1, lowering cytokines including IL-1, IL-2 and TNF-α. This is not a direct, selective enzyme blockade: broad gene-program effects explain both anti-inflammatory benefit and metabolic, infectious, skeletal and endocrine toxicity.</p>
+        </article>
+      </div>
+      <article class="card p-5 sm:p-6 mt-5">
+        <p class="eyebrow">Classification · equivalence and duration</p><h3 class="text-xl font-extrabold mt-1">Potency is not the same as duration</h3>
+        <p class="mt-3 leading-relaxed">Approximate anti-inflammatory equivalents help compare systemic exposure; they are not interchangeable prescriptions for every indication. Relative mineralocorticoid activity matters when edema, hypertension, hypokalemia or heart failure is present. Duration is a practical plasma/biologic-effect grouping and varies by preparation and patient.</p>
+        <div class="table-wrap mt-4"><table><thead><tr><th>Duration</th><th>Drug</th><th>Approx. equivalent systemic dose</th><th>Relative glucocorticoid potency</th><th>Relative mineralocorticoid potency</th></tr></thead><tbody>
+          <tr><td>Short<br>&lt;12 h</td><td>Hydrocortisone</td><td>20 mg</td><td>1</td><td>1</td></tr>
+          <tr><td>Short<br>&lt;12 h</td><td>Cortisone acetate</td><td>25 mg</td><td>0.8</td><td>0.8</td></tr>
+          <tr><td>Intermediate<br>12–36 h</td><td>Prednisone / prednisolone</td><td>5 mg / 5 mg</td><td>4 / 4</td><td>0.8 / 0.8</td></tr>
+          <tr><td>Intermediate<br>12–36 h</td><td>Methylprednisolone</td><td>4 mg</td><td>5</td><td>0.5</td></tr>
+          <tr><td>Intermediate<br>12–36 h</td><td>Triamcinolone</td><td>4 mg</td><td>5</td><td>~0</td></tr>
+          <tr><td>Long<br>&gt;36 h</td><td>Dexamethasone</td><td>0.75 mg</td><td>25–30</td><td>~0</td></tr>
+          <tr><td>Long<br>&gt;36 h</td><td>Betamethasone</td><td>0.6–0.75 mg</td><td>25–30</td><td>~0</td></tr>
+          <tr><td>Replacement-focused</td><td>Fludrocortisone</td><td>Mineralocorticoid replacement; dose individualized</td><td>Substantial</td><td>Very high (~125)</td></tr>
+        </tbody></table></div>
+        <div class="table-wrap mt-4"><table><thead><tr><th>Blueprint potency grouping</th><th>Representative drugs</th><th>Clinical interpretation</th></tr></thead><tbody>
+          <tr><td>Low</td><td>Prednisone, hydrocortisone, cortisone</td><td>Short-acting hydrocortisone/cortisone have more mineralocorticoid activity than many synthetic agents.</td></tr>
+          <tr><td>Intermediate</td><td>Prednisolone, methylprednisolone, triamcinolone, paramethasone, meprednisone</td><td>Intermediate anti-inflammatory strength; mineralocorticoid activity varies by drug.</td></tr>
+          <tr><td>High / long acting</td><td>Dexamethasone, betamethasone, fluprednisolone</td><td>Potent anti-inflammatory effect per mg and little mineralocorticoid activity for dexamethasone/betamethasone.</td></tr>
+        </tbody></table></div>
+        <div class="table-wrap mt-4"><table><thead><tr><th>Route</th><th>Representative preparations</th><th>Exposure logic</th></tr></thead><tbody>
+          <tr><td>Systemic oral</td><td>Hydrocortisone, cortisone acetate, prednisone, prednisolone, methylprednisolone, dexamethasone</td><td>Broad tissue exposure; duration and mineralocorticoid activity determine dosing and monitoring.</td></tr>
+          <tr><td>IV / IM</td><td>Hydrocortisone, methylprednisolone, dexamethasone, betamethasone</td><td>Used when rapid/monitored systemic delivery is needed or oral dosing is not feasible.</td></tr>
+          <tr><td>Inhaled / nasal</td><td>Beclomethasone, budesonide, ciclesonide, flunisolide, fluticasone, mometasone, triamcinolone</td><td>Targets airway/nasal inflammation and usually lowers systemic exposure; high doses or prolonged use can still suppress HPA function.</td></tr>
+          <tr><td>Topical / ophthalmic / rectal</td><td>Product-specific corticosteroid preparations</td><td>Local delivery does not eliminate absorption, skin/eye toxicity or systemic effects with extensive/prolonged use.</td></tr>
+          <tr><td>Intra-articular</td><td>Methylprednisolone, triamcinolone</td><td>Local joint treatment; repeated injections can still cause systemic absorption and joint/tissue harms.</td></tr>
+        </tbody></table></div>
+        <p class="mt-3 text-sm leading-relaxed"><strong>Prodrug nuance:</strong> prednisone is converted mainly by hepatic 11β-hydroxysteroid dehydrogenase type 1 to active prednisolone. Significant hepatic impairment can reduce this conversion, so prednisolone may be preferred when a systemic glucocorticoid is needed; verify the patient-specific indication and formulation.</p>
+      </article>
+      <div class="grid lg:grid-cols-2 gap-5 mt-5">
+        <article class="card p-5 sm:p-6">
+          <p class="eyebrow">Why inflammatory signs change</p><h3 class="text-xl font-extrabold mt-1">Leukocyte count can rise while immunity falls</h3>
+          <p class="mt-3 leading-relaxed">Glucocorticoids loosen neutrophils from endothelium and reduce their migration into tissues; circulating neutrophils therefore rise (demargination), even though local inflammatory recruitment and function are suppressed. Lymphocytes and eosinophils redistribute out of blood and may undergo apoptosis, causing lymphopenia/eosinopenia. A higher blood neutrophil count during steroid treatment is not proof that infection has improved.</p>
+          <p class="mt-3 leading-relaxed">Cortisol also has a catecholamine “permissive effect”: it maintains vascular smooth-muscle responsiveness to epinephrine/norepinephrine and supports blood pressure. In adrenal insufficiency, low vascular tone and poor stress tolerance can produce hypotension. This is why suspected adrenal crisis needs immediate parenteral hydrocortisone and fluids, not a delayed outpatient work-up.</p>
+        </article>
+        <article class="card p-5 sm:p-6">
+          <p class="eyebrow">Clinical uses · toxicity · safer withdrawal</p><h3 class="text-xl font-extrabold mt-1">The same GR effects create benefit and harm</h3>
+          <p class="mt-3 leading-relaxed"><strong>Uses:</strong> physiologic replacement in adrenal insufficiency and selected congenital adrenal hyperplasia; anti-inflammatory treatment for asthma exacerbation, autoimmune disease and cerebral edema; immunosuppression in selected transplant/immune disease protocols; and antenatal betamethasone or dexamethasone to accelerate fetal lung maturation when preterm delivery is likely. Dexamethasone also provides negative feedback in diagnostic suppression testing for hypercortisolism; interpretation requires the appropriate protocol and clinical context.</p>
+          <p class="mt-3 leading-relaxed"><strong>Systemic harms:</strong> chronic excess causes iatrogenic Cushing syndrome, hyperglycemia, proximal myopathy, osteoporosis/vertebral fracture, peptic ulcer risk (especially with NSAIDs), avascular necrosis, cataract/glaucoma, mood/sleep effects, infection and latent TB reactivation. Mineralocorticoid activity can add sodium/water retention, hypertension and hypokalemia. Use the lowest effective dose for the shortest feasible duration and monitor based on dose, duration and patient risks.</p>
+          <p class="mt-3 leading-relaxed"><strong>Tapering:</strong> sustained exogenous glucocorticoid suppresses CRH and ACTH; the adrenal cortex can atrophy and fail to make cortisol during illness or surgery. After prolonged or sufficiently high-dose exposure, do not stop abruptly: taper according to duration, dose and disease control, with a plan for adrenal recovery/stress coverage. Short courses may not need tapering; an individualized clinician decision is required.</p>
+        </article>
+      </div>
+      <article class="card p-5 sm:p-6 mt-5">
+        <p class="eyebrow">Mineralocorticoids and adrenocortical antagonists</p><h3 class="text-xl font-extrabold mt-1">Replace the missing signal—or block an excess pathway</h3>
+        <div class="table-wrap mt-4"><table><thead><tr><th>Drug / group</th><th>Primary mechanism</th><th>Clinical use / why the risk follows</th></tr></thead><tbody>
+          <tr><td>Aldosterone</td><td>Mineralocorticoid-receptor agonist in collecting-duct principal/intercalated cells.</td><td>Physiologic hormone; increases ENaC/Na<sup>+</sup>-K<sup>+</sup>-ATPase activity and sodium retention, while increasing K<sup>+</sup>/H<sup>+</sup> secretion.</td></tr>
+          <tr><td>Fludrocortisone</td><td>Potent mineralocorticoid with glucocorticoid activity.</td><td>Mineralocorticoid replacement in primary adrenal insufficiency; monitor blood pressure, edema, sodium and potassium because excess expands volume and wastes K<sup>+</sup>.</td></tr>
+          <tr><td>Ketoconazole</td><td>Inhibits several steroidogenic CYP enzymes at sufficient systemic dose.</td><td>Can reduce cortisol synthesis in hypercortisolism; hepatotoxicity, QT/DDI risk, sex-steroid suppression and adrenal insufficiency require specialist monitoring.</td></tr>
+          <tr><td>Aminoglutethimide</td><td>Inhibits cholesterol side-chain cleavage (CYP11A1), limiting the first committed step of steroid synthesis.</td><td>Historical/specialist use in steroid-dependent disease; broad steroid suppression can require glucocorticoid/mineralocorticoid replacement.</td></tr>
+          <tr><td>Metyrapone</td><td>Inhibits 11β-hydroxylase (CYP11B1), reducing cortisol synthesis.</td><td>Used in selected diagnostic/therapeutic settings; precursor accumulation may cause androgen/mineralocorticoid effects, hypertension, hypokalemia or hirsutism.</td></tr>
+          <tr><td>Trilostane</td><td>Inhibits 3β-hydroxysteroid dehydrogenase and reduces steroid synthesis.</td><td>Specialist use for hypercortisolism in selected settings; excessive blockade can cause adrenal insufficiency.</td></tr>
+          <tr><td>Abiraterone</td><td>Inhibits CYP17A1 (17α-hydroxylase/17,20-lyase), reducing androgen synthesis.</td><td>Used in advanced prostate cancer with prescribed glucocorticoid co-therapy; mineralocorticoid precursor excess can cause hypertension, edema and hypokalemia.</td></tr>
+          <tr><td>Mitotane</td><td>Adrenolytic and steroidogenesis-suppressing action in adrenal cortex.</td><td>Specialist treatment for adrenocortical carcinoma; GI/neurotoxicity and prolonged adrenal suppression mean cortisol replacement/monitoring may be needed.</td></tr>
+          <tr><td>Mifepristone</td><td>Glucocorticoid-receptor antagonist (also progesterone-receptor antagonist).</td><td>Can control hyperglycemia in selected endogenous Cushing syndrome when surgery is not feasible; cortisol concentrations do not reflect receptor blockade, and adrenal-insufficiency-like symptoms need expert assessment.</td></tr>
+          <tr><td>Spironolactone / eplerenone</td><td>Mineralocorticoid-receptor antagonists; spironolactone also binds androgen/progesterone receptors.</td><td>Primary aldosteronism and selected heart-failure indications; monitor potassium/renal function. Spironolactone can cause gynecomastia/sexual adverse effects; eplerenone is more receptor-selective.</td></tr>
+        </tbody></table></div>
+      </article>
+      <article class="card p-5 sm:p-6 mt-5">
+        <p class="eyebrow">Concise pituitary bridge</p><h3 class="text-xl font-extrabold mt-1">A few hypothalamic–pituitary tools connect the axes</h3>
+        <div class="grid md:grid-cols-3 gap-3 mt-4">
+          <div class="panel p-4"><strong>Somatostatin analogs</strong><p class="text-sm mt-2">Octreotide suppresses GH and several GI hormones by somatostatin-receptor activation; used in acromegaly and selected hormone-secreting neuroendocrine tumors. Gallstones, GI effects and glucose changes merit monitoring.</p></div>
+          <div class="panel p-4"><strong>Dopamine agonists</strong><p class="text-sm mt-2">Cabergoline and bromocriptine activate pituitary D<sub>2</sub> receptors to inhibit prolactin secretion and often shrink prolactinomas. Nausea, orthostatic symptoms and impulse-control/valvular risks depend on agent and cumulative exposure.</p></div>
+          <div class="panel p-4"><strong>ADH / water balance</strong><p class="text-sm mt-2">Desmopressin is a V<sub>2</sub>-biased vasopressin analog used for central diabetes insipidus and selected other indications; excess water retention can cause hyponatremia. Tolvaptan blocks V<sub>2</sub> and promotes aquaresis in selected hyponatremia/ADPKD settings; monitor sodium and liver safety per product label.</p></div>
+        </div>
+      </article>
+    </section>
+
+    <section class="module" id="module-m4" data-module="m4">
+      <div class="card p-5 sm:p-7"><p class="eyebrow">Module 4 · Mechanism studio</p><h2 class="text-2xl sm:text-3xl font-extrabold mt-1">Interactive diagrams, safe prescribing & name decoder</h2><p class="mt-3 leading-relaxed">Use each control to block a defined biochemical step; then trace the altered molecule to its tissue and clinical consequence. Recall Mode dims SVG labels until you tap a diagram.</p></div>
+      <div class="grid lg:grid-cols-2 gap-5 mt-5">
+        <article class="card p-5"><p class="eyebrow">SVG 1 · thyroid follicular cell</p><h3 class="text-lg font-extrabold">Trace iodide from blood to T<sub>3</sub>/T<sub>4</sub></h3><p class="text-sm mt-2 leading-relaxed">Select a drug target to show the blocked transport/synthesis/release/conversion step.</p>
+          <div class="panel p-3 mt-3"><svg class="diagram recall-svg" viewBox="0 0 650 240" role="img" aria-label="Interactive thyroid follicle: NIS, pendrin, TPO, hormone release and peripheral deiodinase">
+            <rect x="15" y="28" width="620" height="184" rx="20" fill="#FCF1F3" stroke="#E5CFD4"/><text x="28" y="52" font-size="12">BLOOD</text><text x="215" y="52" font-size="12">FOLLICULAR CELL</text><text x="508" y="52" font-size="12">COLLOID</text>
+            <path d="M145 58 V194 M470 58 V194" stroke="#8C1D40" stroke-width="5"/>
+            <text x="35" y="112" font-size="13">I⁻</text><path id="thyroid-nis" d="M62 112 H180" stroke="#8C1D40" stroke-width="4" class="flow"/><rect x="172" y="85" width="102" height="54" rx="12" fill="#FFD9E2"/><text x="223" y="108" text-anchor="middle" font-size="12">NIS</text><text x="223" y="126" text-anchor="middle" font-size="10">iodide trapping</text>
+            <path id="thyroid-pendrin" d="M277 112 H495" stroke="#8C1D40" stroke-width="4" class="flow"/><rect x="372" y="85" width="94" height="54" rx="12" fill="#F6E6E9"/><text x="419" y="108" text-anchor="middle" font-size="12">Pendrin</text><text x="419" y="126" text-anchor="middle" font-size="10">apical efflux</text>
+            <rect id="thyroid-tpo" x="500" y="79" width="112" height="68" rx="14" fill="#FFD9E2" stroke="#8C1D40"/><text x="556" y="103" text-anchor="middle" font-size="12">TPO + Tg</text><text x="556" y="121" text-anchor="middle" font-size="10">MIT/DIT → T₃/T₄</text>
+            <path id="thyroid-release" d="M548 151 V178 H98" fill="none" stroke="#8C1D40" stroke-width="3" class="flow"/><text x="305" y="176" text-anchor="middle" font-size="11">endocytosis + proteolysis → circulating T₄</text>
+            <path id="thyroid-deiod" d="M102 190 H342" fill="none" stroke="#6D1430" stroke-width="3" class="flow"/><text x="484" y="195" text-anchor="middle" font-size="11">5′-deiodinase: T₄ → T₃</text>
+          </svg></div>
+          <div class="stepper-controls mt-3"><button class="pill px-3 bg-[#8C1D40] text-white text-xs font-bold" data-action="thyroid-target" data-target="nis">Block NIS</button><button class="pill px-3 bg-[#F6E6E9] text-xs font-bold" data-action="thyroid-target" data-target="tpo">Block TPO</button><button class="pill px-3 bg-[#F6E6E9] text-xs font-bold" data-action="thyroid-target" data-target="release">Block release</button><button class="pill px-3 bg-[#F6E6E9] text-xs font-bold" data-action="thyroid-target" data-target="deiod">Block 5′-deiodinase</button></div><p id="thyroid-readout" class="drug-state mt-2" aria-live="polite">Flow is intact: synthesis, storage, release and peripheral activation can proceed.</p>
+        </article>
+        <article class="card p-5"><p class="eyebrow">SVG 2 · thyroid storm</p><h3 class="text-lg font-extrabold">Four-pillar timing visualizer</h3><p class="text-sm mt-2">Advance one intervention at a time; iodide stays locked until a thioamide has been given and allowed to act.</p>
+          <div class="panel p-3 mt-3"><svg class="diagram recall-svg" viewBox="0 0 720 180" role="img" aria-label="Four treatment pillars in thyroid storm with a one-hour delay before iodide">
+            <path d="M52 90 H668" stroke="#E5CFD4" stroke-width="6"/><circle id="storm-dot1" cx="62" cy="90" r="19" fill="#8C1D40"/><circle id="storm-dot2" cx="210" cy="90" r="19" fill="#E5CFD4"/><circle id="storm-dot3" cx="358" cy="90" r="19" fill="#E5CFD4"/><circle id="storm-dot4" cx="506" cy="90" r="19" fill="#E5CFD4"/><circle id="storm-dot5" cx="654" cy="90" r="19" fill="#E5CFD4"/>
+            <text x="62" y="95" fill="white" text-anchor="middle" font-size="12">1</text><text x="210" y="95" text-anchor="middle" font-size="12">2</text><text x="358" y="95" text-anchor="middle" font-size="12">3</text><text x="506" y="95" text-anchor="middle" font-size="12">4</text><text x="654" y="95" text-anchor="middle" font-size="12">5</text>
+            <text x="62" y="132" text-anchor="middle" font-size="11">PTU</text><text x="210" y="132" text-anchor="middle" font-size="11">wait ≥1 h</text><text x="358" y="132" text-anchor="middle" font-size="11">iodide</text><text x="506" y="132" text-anchor="middle" font-size="11">propranolol</text><text x="654" y="132" text-anchor="middle" font-size="11">hydrocortisone</text>
+            <text x="360" y="28" text-anchor="middle" font-size="12" fill="#6D1430">Four drug pillars · block organification before adding a large iodine load</text>
+          </svg></div>
+          <div class="stepper-controls mt-3"><button class="pill px-4 bg-[#8C1D40] text-white text-sm font-bold" data-action="storm-step">Advance sequence</button><button class="pill px-4 bg-[#F6E6E9] text-sm font-bold" data-action="storm-reset">Reset</button></div><p id="storm-readout" class="drug-state mt-2" aria-live="polite">Step 1 ready: give PTU (or thioamide per specialist protocol), then allow at least one hour before iodide.</p>
+        </article>
+        <article class="card p-5"><p class="eyebrow">SVG 3 · HPA feedback and taper</p><h3 class="text-lg font-extrabold">Exogenous steroid suppresses endogenous cortisol</h3><p class="text-sm mt-2">Toggle chronic exposure to reveal feedback suppression; tapering allows recovery rather than abruptly removing cortisol coverage.</p>
+          <div class="panel p-3 mt-3"><svg class="diagram recall-svg" viewBox="0 0 600 205" role="img" aria-label="HPA feedback and adrenal recovery during steroid taper">
+            <rect x="20" y="24" width="128" height="48" rx="12" fill="#F6E6E9"/><text x="84" y="53" text-anchor="middle" font-size="12">CRH → ACTH</text><path id="hpa-axis" d="M150 48 H267" stroke="#8C1D40" stroke-width="4" class="flow"/><rect x="274" y="24" width="132" height="48" rx="12" fill="#FFD9E2"/><text x="340" y="53" text-anchor="middle" font-size="12">Adrenal cortisol</text><path d="M410 49 C500 56 510 105 424 114" fill="none" stroke="#6D1430" stroke-width="2" stroke-dasharray="6 5"/><text x="490" y="92" text-anchor="middle" font-size="10">negative feedback</text>
+            <path d="M42 169 H555 M42 169 V111" fill="none" stroke="#5C494E" stroke-width="2"/><path id="taper-curve" d="M48 124 C150 124 190 150 280 157 S420 120 545 115" fill="none" stroke="#8C1D40" stroke-width="4"/><text x="295" y="194" text-anchor="middle" font-size="11">time → gradual taper permits HPA recovery</text><text x="48" y="105" font-size="10">endogenous cortisol</text>
+          </svg></div>
+          <div class="stepper-controls mt-3"><button class="pill px-4 bg-[#8C1D40] text-white text-sm font-bold" data-action="hpa-toggle">Toggle chronic steroid exposure</button></div><p id="hpa-readout" class="drug-state mt-2" aria-live="polite">Baseline feedback: ACTH supports endogenous cortisol; cortisol restrains CRH/ACTH.</p>
+        </article>
+        <article class="card p-5"><p class="eyebrow">SVG 4 · glucocorticoid receptor</p><h3 class="text-lg font-extrabold">Cytosolic GR becomes a nuclear transcription regulator</h3><p class="text-sm mt-2">Advance to compare GRE transactivation with NF-κB/AP-1 transrepression.</p>
+          <div class="panel p-3 mt-3"><svg class="diagram recall-svg" viewBox="0 0 600 220" role="img" aria-label="Glucocorticoid binding GR, HSP90 release, nuclear GRE and inflammatory mediator effects">
+            <rect x="18" y="65" width="145" height="72" rx="15" fill="#F6E6E9"/><text x="90" y="92" text-anchor="middle" font-size="12">Steroid + GR</text><text x="90" y="112" text-anchor="middle" font-size="10">HSP90 dissociates</text><path id="gr-flow1" d="M165 101 H246" stroke="#8C1D40" stroke-width="4" class="flow"/>
+            <rect x="254" y="65" width="124" height="72" rx="15" fill="#FFD9E2"/><text x="316" y="92" text-anchor="middle" font-size="12">GR dimer</text><text x="316" y="112" text-anchor="middle" font-size="10">nuclear entry</text><path id="gr-flow2" d="M380 101 H458" stroke="#8C1D40" stroke-width="4" class="flow"/>
+            <rect x="466" y="65" width="118" height="72" rx="15" fill="#FCF1F3"/><text x="525" y="92" text-anchor="middle" font-size="12">GRE / TFs</text><text x="525" y="112" text-anchor="middle" font-size="10">gene expression</text>
+            <text x="300" y="173" text-anchor="middle" font-size="11">Annexin-1 ↑ → PLA₂ ↓ → COX + LOX substrate ↓</text><text x="300" y="195" text-anchor="middle" font-size="11">NF-κB / AP-1 ↓ → IL-1, IL-2, TNF-α ↓</text>
+          </svg></div><div class="stepper-controls mt-3"><button class="pill px-4 bg-[#8C1D40] text-white text-sm font-bold" data-action="gr-step">Step GR mechanism</button></div><p id="gr-readout" class="drug-state mt-2" aria-live="polite">Steroid binds cytosolic GR; receptor is chaperone-bound before ligand.</p>
+        </article>
+        <article class="card p-5"><p class="eyebrow">SVG 5 · comparative potency</p><h3 class="text-lg font-extrabold">Glucocorticoid and mineralocorticoid activity</h3><p class="text-sm mt-2">Choose a representative drug. Relative bars are approximate teaching comparisons, not dose conversions.</p>
+          <div class="panel p-3 mt-3"><svg class="diagram recall-svg" viewBox="0 0 590 190" role="img" aria-label="Relative glucocorticoid and mineralocorticoid potency comparison">
+            <text x="14" y="50" font-size="12">Glucocorticoid</text><rect x="150" y="31" width="390" height="24" rx="12" fill="#E5CFD4"/><rect id="potency-gc" x="150" y="31" width="70" height="24" rx="12" fill="#8C1D40"/>
+            <text x="14" y="105" font-size="12">Mineralocorticoid</text><rect x="150" y="86" width="390" height="24" rx="12" fill="#E5CFD4"/><rect id="potency-mc" x="150" y="86" width="70" height="24" rx="12" fill="#D18CA0"/>
+            <text id="potency-label" x="295" y="151" text-anchor="middle" font-size="12">Hydrocortisone · GC 1× / MC 1×</text><text x="295" y="174" text-anchor="middle" font-size="10">reference: hydrocortisone = 1</text>
+          </svg></div>
+          <div class="stepper-controls mt-3"><button class="pill px-3 bg-[#F6E6E9] text-xs font-bold" data-action="potency" data-drug="hydrocortisone">Hydrocortisone</button><button class="pill px-3 bg-[#F6E6E9] text-xs font-bold" data-action="potency" data-drug="prednisolone">Prednisolone</button><button class="pill px-3 bg-[#F6E6E9] text-xs font-bold" data-action="potency" data-drug="dexamethasone">Dexamethasone</button><button class="pill px-3 bg-[#F6E6E9] text-xs font-bold" data-action="potency" data-drug="fludrocortisone">Fludrocortisone</button></div><p id="potency-readout" class="drug-state mt-2" aria-live="polite">Hydrocortisone is the reference: useful glucocorticoid and mineralocorticoid activity.</p>
+        </article>
+        <article class="card p-5"><p class="eyebrow">SVG 6 · adrenal steroidogenesis</p><h3 class="text-lg font-extrabold">Block steroid synthesis at the enzyme or gland level</h3><p class="text-sm mt-2">Toggle a therapeutic block; downstream cortisol output falls, but precursor and off-target effects differ.</p>
+          <div class="panel p-3 mt-3"><svg class="diagram recall-svg" viewBox="0 0 600 215" role="img" aria-label="Steroidogenesis pathway and drug inhibition sites">
+            <rect x="185" y="10" width="220" height="36" rx="11" fill="#F6E6E9"/><text x="295" y="33" text-anchor="middle" font-size="12">Cholesterol</text><path id="steroid-path1" d="M295 47 V73" stroke="#8C1D40" stroke-width="4"/>
+            <rect x="185" y="74" width="220" height="36" rx="11" fill="#FCF1F3"/><text x="295" y="97" text-anchor="middle" font-size="12">Pregnenolone → 17-OH intermediates</text><path id="steroid-path2" d="M295 111 V137" stroke="#8C1D40" stroke-width="4"/>
+            <rect x="185" y="138" width="220" height="36" rx="11" fill="#FFD9E2"/><text x="295" y="161" text-anchor="middle" font-size="12">11-deoxycortisol → Cortisol</text>
+            <text x="20" y="91" font-size="10">Ketoconazole</text><path d="M102 95 H174" stroke="#6D1430" stroke-width="2" stroke-dasharray="5 4"/><text x="430" y="145" font-size="10">Metyrapone: CYP11B1</text><path d="M410 146 H552" stroke="#6D1430" stroke-width="2" stroke-dasharray="5 4"/><text x="296" y="199" text-anchor="middle" font-size="10">Mitotane: adrenolytic gland effect</text>
+          </svg></div>
+          <div class="stepper-controls mt-3"><button class="pill px-3 bg-[#F6E6E9] text-xs font-bold" data-action="steroid-block" data-block="ketoconazole">Ketoconazole</button><button class="pill px-3 bg-[#F6E6E9] text-xs font-bold" data-action="steroid-block" data-block="metyrapone">Metyrapone</button><button class="pill px-3 bg-[#F6E6E9] text-xs font-bold" data-action="steroid-block" data-block="mitotane">Mitotane</button><button class="pill px-3 bg-white border border-[#E5CFD4] text-xs font-bold" data-action="steroid-reset">Reset</button></div><p id="steroid-readout" class="drug-state mt-2" aria-live="polite">Pathway open: cholesterol can feed adrenal steroid synthesis.</p>
+        </article>
+      </div>
+      <article class="card p-5 sm:p-6 mt-5" id="prescriber-lab">
+        <p class="eyebrow">Safe Prescriber Lab · educational decision support</p><h3 class="text-xl font-extrabold mt-1">Select patient flags; compare class-level cautions</h3>
+        <p class="mt-2 leading-relaxed">This decision aid highlights common pharmacology trade-offs; it does not prescribe or replace current local protocols, product labeling, emergency care or specialist judgment. A status is conditional on the selected flags and is not a patient-specific treatment order.</p>
+        <div id="risk-flags" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-2 mt-4"></div><div id="risk-results" class="grid md:grid-cols-2 xl:grid-cols-3 gap-3 mt-4" aria-live="polite"></div>
+      </article>
+      <div class="grid lg:grid-cols-2 gap-5 mt-5">
+        <article class="card p-5 sm:p-6" id="name-decoder">
+          <p class="eyebrow">Drug Name Decoder</p><h3 class="text-xl font-extrabold mt-1">Stems, roots & memory hooks</h3><p class="mt-3 leading-relaxed">A stem is a memory aid, not a perfect classification rule. Tap a chip to decode it; verify the actual drug, formulation and local product information.</p>
+          <div id="decoder-chips" class="flex flex-wrap gap-2 mt-3"></div><div id="decoder-detail" class="panel p-4 mt-4" aria-live="polite">Choose a stem to decode it.</div>
+          <div class="panel p-4 mt-4"><strong>Compact mnemonic anchors:</strong><div class="mt-2 flex flex-wrap"><span class="etym">TPO “MPT” = MIT/DIT and coupling</span><span class="etym">PTU: Pregnancy (1st) + peripheral T3</span><span class="etym">Steroids “-sone/-solone”</span><span class="etym">Dexamethasone: long, potent, little salt</span><span class="etym">Fludrocortisone: fluid/salt replacement</span><span class="etym">Metyrapone: 11β block</span></div></div>
+        </article>
+        <article class="card p-5 sm:p-6"><p class="eyebrow">Ask Why? · progressive mechanism steppers</p><h3 class="text-xl font-extrabold mt-1">Connect molecular cause to bedside decision</h3><div id="why-list" class="mt-4 space-y-3"></div></article>
+      </div>
+    </section>
+
+    <section class="module" id="module-m5" data-module="m5">
+      <div class="card p-5 sm:p-7"><p class="eyebrow">Module 5 · Active recall</p><h2 class="text-2xl sm:text-3xl font-extrabold mt-1">Bangladesh Prof + USMLE Step 1 exam suite</h2><p class="mt-3 leading-relaxed">Twenty single-best-answer questions with a 30-minute timer, track filters, shaky flags and rationales, plus 18 viva flashcards and one-click Anki CSV export.</p></div>
+      <article class="card p-5 sm:p-6 mt-5">
+        <div class="flex flex-wrap justify-between items-center gap-3"><div><p class="eyebrow">20 SBA block</p><h3 class="text-xl font-extrabold">Attempt first; review the rationale after</h3></div><div class="flex gap-2 items-center"><span id="timer-display" class="font-mono font-bold text-[#8C1D40]">30:00</span><button id="timer-toggle" class="pill px-4 bg-[#8C1D40] text-white text-sm font-bold">Start timer</button><button id="timer-reset" class="pill px-4 bg-[#F6E6E9] text-sm font-bold">Reset</button></div></div>
+        <div class="flex flex-wrap gap-2 mt-4"><label class="text-sm font-bold">Track <select id="exam-track" class="rounded-full border border-[#E5CFD4] px-3 py-2"><option value="all">All tracks</option><option value="prof">Bangladesh Prof</option><option value="usmle">USMLE Step 1</option></select></label><button id="grade-exam" class="pill px-4 bg-[#FFD9E2] text-sm font-bold">Grade visible answers</button><span id="score-label" class="self-center text-sm font-bold text-[#8C1D40]"></span></div>
+        <div id="exam-questions" class="mt-4 space-y-4"></div>
+      </article>
+      <article class="card p-5 sm:p-6 mt-5"><div class="flex flex-wrap justify-between items-center gap-3"><div><p class="eyebrow">18 viva + Step 1 flashcards</p><h3 class="text-xl font-extrabold">Tap to flip · mark uncertain cards shaky</h3></div><button id="anki-export" class="pill px-4 bg-[#8C1D40] text-white text-sm font-bold">Export Anki CSV</button></div><div class="flex flex-wrap gap-2 mt-4"><button id="card-prev" class="pill px-4 bg-[#F6E6E9] font-bold">Previous</button><button id="card-next" class="pill px-4 bg-[#F6E6E9] font-bold">Next</button><button id="card-shaky" class="pill px-4 bg-[#FFD9E2] font-bold">Flag shaky</button><span id="card-position" class="self-center text-sm font-bold"></span></div><div id="flashcard" class="flashcard mt-4" tabindex="0" role="button" aria-label="Flashcard, activate to flip"><div class="flash-inner"><div class="flash-face flex flex-col justify-center"><span class="eyebrow">Question</span><p id="flash-front" class="font-bold mt-2"></p></div><div class="flash-face flash-back flex flex-col justify-center"><span class="eyebrow">Answer</span><p id="flash-back" class="mt-2 text-sm leading-relaxed whitespace-pre-line"></p></div></div></div></article>
+    </section>
+
+    <section class="module" id="cheat-sheet" data-module="print">
+      <div class="print-page"><h1 class="text-2xl font-extrabold text-[#8C1D40]">Thyroid & Adrenal Pharmacology · Night-Before Sheet (1/2)</h1><p><strong>Blueprint™ Vol. 2 Ch. 08 · thyroid synthesis, replacement & antithyroid therapy</strong></p>
+        <div class="card p-4 mt-3"><h2 class="font-extrabold">Thyroid axis + synthesis</h2><p>TRH → TSH → follicular TSHR/cAMP. Blood iodide → basolateral NIS → apical pendrin → TPO oxidation/organification on thyroglobulin: MIT + DIT → T3; DIT + DIT → T4. TSH-driven endocytosis/proteolysis releases hormone. Peripheral 5′-deiodinase: T4 → active T3 → nuclear TRα/β → ↑Na/K-ATPase, β1 receptors, BMR and heat. T3/T4 inhibit TRH/TSH.</p><h2 class="font-extrabold mt-2">Hypothyroidism / emergency</h2><p>Levothyroxine (T4) preferred: t½ ~7 days, tissue conversion; take consistently fasting and separate Ca/Fe/sucralfate/cholestyramine (~4 h). PPIs can impair absorption in some. Pregnancy requirements rise early: commonly increase 20–30% promptly (individual needs may be 30–50%); check TSH about every 4 wk. Liothyronine (T3) is faster, peaks raise ischemia/arrhythmia risk. Myxedema coma: IV hydrocortisone before/with IV levothyroxine, ICU support, treat trigger.</p><h2 class="font-extrabold mt-2">Six antithyroid classes</h2><p>1 Thioamides: TPO block; PTU also T4→T3 block. PTU 1st trimester, switch to methimazole after organogenesis; fever/sore throat → stop and urgent CBC. 2 Anions: perchlorate/pertechnetate/thiocyanate block NIS; aplastic anemia limits. 3 Iodide/Lugol/SSKI inhibits organification/release, shrinks vascularity pre-op; escape ~10–14 d, Jod–Basedow possible; lithium blocks release. 4 PTU/propranolol/steroids/amiodarone reduce T4→T3. 5 I-131 selectively ablates; permanent hypothyroidism; no pregnancy/lactation. 6 β-blockers/CCB relieve symptoms, not synthesis.</p></div>
+        <div class="card p-4 mt-3"><h2 class="font-extrabold">Thyroid storm — sequence and why</h2><p>PTU → wait ≥1 h → iodide → propranolol (or suitable alternative) → hydrocortisone + ICU support. Thioamide first: otherwise incoming iodide can supply substrate for organification/new synthesis. Iodide later blocks release and organification. PTU, β-blockade and steroid lower T4→T3 by different degrees; treat the precipitant.</p><h2 class="font-extrabold mt-2">Name decoder</h2><p>Carbimazole → methimazole prodrug. PTU = propyl-thio-uracil; thio- = sulfur-containing class clue. “-thyr-” = thyroid-related, not a unique drug class. Anions compete at NIS; radioiodine targets NIS-rich thyroid. Verify stem against the drug’s actual mechanism.</p></div>
+      </div>
+      <div class="print-page"><h1 class="text-2xl font-extrabold text-[#8C1D40]">Thyroid & Adrenal Pharmacology · Night-Before Sheet (2/2)</h1>
+        <div class="card p-4 mt-3"><h2 class="font-extrabold">Adrenal zones + GR</h2><p>CRH → ACTH → zona fasciculata cortisol + reticularis DHEA/androstenedione; glomerulosa aldosterone mainly responds to Ang II/K+. Steroid–GR: HSP90 release → dimer → nucleus. GRE transactivation: annexin-1 inhibits PLA2 → arachidonic acid substrate for both COX and LOX falls; PEPCK ↑. Transrepression: NF-κB/AP-1 ↓ → IL-1, IL-2, TNF-α ↓. Neutrophil demargination raises blood count while tissue migration falls; lymphocytes/eosinophils fall. Cortisol keeps vessels catecholamine-responsive.</p><h2 class="font-extrabold mt-2">Equivalent systemic doses / duration</h2><p>Short &lt;12 h: hydrocortisone 20 mg = cortisone 25 mg. Intermediate 12–36 h: prednisone/prednisolone 5 mg = methylprednisolone/triamcinolone 4 mg. Long &gt;36 h: dexamethasone 0.75 mg ≈ betamethasone 0.6–0.75 mg. Relative GC potency (HC=1): cortisone .8, prednisone/pred 4, methylpred/triamc 5, dex/beta 25–30. MC: HC 1, cortisone/pred/prednisolone .8, methylpred .5, triamc/dex/beta ~0; fludrocortisone very high. Approximate, not individualized conversions.</p><h2 class="font-extrabold mt-2">Clinical use and toxicity</h2><p>Replacement; inflammation; immunosuppression; antenatal betamethasone/dexamethasone for fetal lung maturation. Chronic excess → Cushingoid features, hyperglycemia, infection/TB reactivation, osteoporosis, PUD (especially NSAID co-use), avascular necrosis, myopathy, cataract/glaucoma, edema/hypokalemia. HPA suppression: prolonged/high-dose exposure → taper; plan stress coverage for surgery/illness. Prednisone requires hepatic 11β-HSD1 conversion to prednisolone; prednisolone may be preferred in significant liver impairment.</p></div>
+        <div class="card p-4 mt-3"><h2 class="font-extrabold">Mineralocorticoids / antagonists / pituitary bridge</h2><p>Aldosterone/Fludrocortisone retain Na/water and waste K/H; monitor edema, BP and electrolytes. Ketoconazole: multiple steroid CYPs, liver/DDI/QT. Metyrapone: 11β-hydroxylase block; precursor effects. Mitotane: adrenolytic (adrenocortical carcinoma). Mifepristone: GR antagonist. Spironolactone/eplerenone: MR antagonists; hyperkalemia, spironolactone endocrine effects. Octreotide (somatostatin); cabergoline/bromocriptine (D2, prolactinoma); desmopressin (V2 agonist); tolvaptan (V2 antagonist).</p><h2 class="font-extrabold mt-2">Compact name decoder & bedside flags</h2><p>-sone/-solone glucocorticoid name cue, not potency; dexa-/beta- often long acting; fludro- points to strong salt-retaining activity; -conazole often azole antifungal, with ketoconazole’s steroid CYP inhibition at systemic doses; -tide often peptide drug, not specific target. First-trimester Graves: PTU; later switch to methimazole. Liver disease: avoid PTU if feasible; prednisolone bypasses prednisone activation. Active TB/PUD: glucocorticoid infection/GI risks. HF/edema: minimize mineralocorticoid burden. Chronic steroid before surgery: assess HPA suppression and stress-dose need.</p></div>
+        <p class="text-xs mt-3">Educational resource only. Follow current local protocols, product-specific labeling, and individualized clinician judgment. Thyroid storm, myxedema coma and adrenal crisis require emergency monitored care.</p>
+      </div>
+    </section>
+  </main>
+  <footer class="max-w-7xl mx-auto px-4 py-6 border-t border-[#E5CFD4] text-xs text-[#5C494E] no-print">Pharma Mastery Hub · Blueprint™ Vol. 2 Ch. 08 · Golan 4e · Katzung 16e · Lippincott 8e · First Aid 2026 · Educational resource, not a substitute for clinical care.</footer>
+  <div id="glossary-modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="glossary-title"><div class="modal-box"><div class="flex justify-between items-center gap-3"><h2 id="glossary-title" class="text-xl font-extrabold text-[#8C1D40]">Thyroid & adrenal pharmacology glossary</h2><button id="close-glossary" class="pill px-3 bg-[#F6E6E9] font-bold" aria-label="Close glossary">Close</button></div><input id="glossary-search" type="search" class="w-full rounded-full border border-[#E5CFD4] px-4 py-3 mt-4" placeholder="Search 40+ terms..." /><div id="glossary-entries" class="mt-4 space-y-2"></div></div></div>
+  <div id="app-toast" class="toast" hidden role="status" aria-live="polite"></div>
+
+  <script>
+    'use strict';
+    const STORAGE_KEY='thyroid_adrenal_ch08_v1';
+    const MODULES=[
+      {id:'m1',label:'1 · Thyroid synthesis & replacement'},
+      {id:'m2',label:'2 · Hyperthyroidism & storm'},
+      {id:'m3',label:'3 · Adrenal cortex & steroids'},
+      {id:'m4',label:'4 · Mechanisms & safe prescribing'},
+      {id:'m5',label:'5 · Exam & recall'}
+    ];
+    const SHAKY_SBA_KEY='thyroid_adrenal_ch08_shaky_sbas';
+    const SHAKY_CARDS_KEY='thyroid_adrenal_ch08_shaky_cards';
+    const INTERNAL_STATE_KEY='thyroid_adrenal_ch08_state_v1';
+    function toast(message){const el=document.getElementById('app-toast');el.textContent=message;el.hidden=false;clearTimeout(toast.timer);toast.timer=setTimeout(()=>{el.hidden=true},3500)}
+    function safeRead(key,fallback){
+      try{const raw=localStorage.getItem(key);if(raw===null)return fallback;return JSON.parse(raw)}
+      catch(error){toast('Saved progress could not be read; this session will continue without that saved item.');return fallback}
+    }
+    function safeWrite(key,value){
+      try{localStorage.setItem(key,JSON.stringify(value));return true}
+      catch(error){toast('Progress could not be saved in this browser. Check storage availability.');return false}
+    }
+    const savedProgress=safeRead(STORAGE_KEY,[]);
+    const savedStateValue=safeRead(INTERNAL_STATE_KEY,{});
+    const savedState=savedStateValue&&typeof savedStateValue==='object'&&!Array.isArray(savedStateValue)?savedStateValue:{};
+    const state={
+      active:'m1',completed:Array.isArray(savedProgress)?savedProgress:[],
+      shakySba:[],
+      shakyCards:[],
+      answers:savedState.answers&&typeof savedState.answers==='object'?savedState.answers:{},
+      depth:'deep',recall:false,flags:{},thyroidTarget:'',stormStep:1,hpa:false,grStep:0,cardIndex:0,seconds:1800,timer:null,steroidBlock:''
+    };
+    const savedShakySba=safeRead(SHAKY_SBA_KEY,[]);
+    const savedShakyCards=safeRead(SHAKY_CARDS_KEY,[]);
+    state.shakySba=Array.isArray(savedShakySba)?savedShakySba:[];
+    state.shakyCards=Array.isArray(savedShakyCards)?savedShakyCards:[];
+    function persist(){
+      safeWrite(STORAGE_KEY,state.completed);
+      safeWrite(INTERNAL_STATE_KEY,{answers:state.answers});
+      safeWrite(SHAKY_SBA_KEY,state.shakySba);
+      safeWrite(SHAKY_CARDS_KEY,state.shakyCards);
+    }
+    function icons(){if(window.lucide)window.lucide.createIcons()}
+    const nav=document.getElementById('module-nav');
+    function updateMastery(){const pct=Math.round(state.completed.length/MODULES.length*100);document.getElementById('mastery-fill').style.width=pct+'%';document.getElementById('mastery-label').textContent=pct+'%'}
+    function goModule(id){
+      state.active=id;
+      document.querySelectorAll('.module').forEach(el=>el.classList.toggle('active',el.dataset.module===id));
+      nav.querySelectorAll('[data-nav]').forEach(el=>el.setAttribute('aria-current',el.dataset.nav===id?'page':'false'));
+      window.scrollTo({top:0,behavior:'smooth'});
+    }
+    nav.innerHTML=MODULES.map(m=>'<button type="button" class="module-tab pill shrink-0 px-4 text-xs font-bold border border-[#E5CFD4]" data-nav="'+m.id+'" aria-current="'+(m.id===state.active?'page':'false')+'">'+m.label+'</button>').join('')+
+      '<button type="button" id="master-module" class="pill shrink-0 px-4 text-xs font-bold bg-[#FFD9E2] text-[#3E001D]">Mark module mastered</button>';
+    nav.addEventListener('click',e=>{const b=e.target.closest('[data-nav]');if(b){goModule(b.dataset.nav);return}if(e.target.closest('#master-module')){if(!state.completed.includes(state.active))state.completed.push(state.active);else state.completed=state.completed.filter(x=>x!==state.active);persist();updateMastery();toast(state.completed.includes(state.active)?'Module marked mastered.':'Mastery mark removed.')}});
+    updateMastery();icons();
+    document.getElementById('depth-core').addEventListener('click',()=>{state.depth='core';document.body.dataset.depth='core';document.getElementById('depth-core').className='pill px-3 text-xs font-bold bg-[#8C1D40] text-white';document.getElementById('depth-deep').className='pill px-3 text-xs font-bold'});
+    document.getElementById('depth-deep').addEventListener('click',()=>{state.depth='deep';document.body.dataset.depth='deep';document.getElementById('depth-deep').className='pill px-3 text-xs font-bold bg-[#8C1D40] text-white';document.getElementById('depth-core').className='pill px-3 text-xs font-bold'});
+    document.getElementById('recall-toggle').addEventListener('click',e=>{state.recall=!state.recall;document.body.classList.toggle('recall-on',state.recall);e.currentTarget.setAttribute('aria-pressed',String(state.recall));toast(state.recall?'Recall mode on — tap a diagram to reveal labels.':'Recall mode off.')});
+    document.addEventListener('click',e=>{const svg=e.target.closest('svg.recall-svg');if(svg&&state.recall)svg.classList.toggle('revealed')});
+    document.getElementById('print-sheet').addEventListener('click',()=>window.print());
+
+    const termDefs={
+      'TRH':'Thyrotropin-releasing hormone from hypothalamus; “thyro-” refers to thyroid and “-tropin” to stimulation.',
+      'TSH':'Thyroid-stimulating hormone from anterior pituitary; it stimulates thyroid follicular cells.',
+      'NIS':'Sodium–iodide symporter on the basolateral thyroid membrane; uses the sodium gradient to trap iodide from blood.',
+      'Pendrin':'Apical anion transporter that moves iodide toward follicular colloid; also known from inner-ear/kidney transport.',
+      'MIT':'Monoiodotyrosine: thyroglobulin tyrosine carrying one iodine; couples with DIT to form T3.',
+      'DIT':'Diiodotyrosine: thyroglobulin tyrosine carrying two iodine atoms; DIT+DIT forms T4.',
+      'TPO':'Thyroid peroxidase: oxidizes iodide, organifies tyrosines on thyroglobulin and catalyzes coupling.',
+      'organification':'Attachment of oxidized iodine to tyrosine residues on thyroglobulin inside colloid.',
+      'TRα/TRβ':'Nuclear thyroid hormone receptor isoforms; ligand binding changes transcription at thyroid-response elements.',
+      'TSHR':'TSH receptor, a G-protein-coupled receptor on thyroid follicular cells that primarily signals through Gs/cAMP.',
+      '5′-deiodinase':'Outer-ring deiodinating enzyme that converts T4 to active T3; PTU and several adjuncts reduce activity.',
+      'Wolff–Chaikoff effect':'Acute high-iodide inhibition of organification and hormone release; the normal gland often escapes after roughly 10–14 days.',
+      'Jod–Basedow':'Iodine-induced hyperthyroidism, often when autonomous thyroid tissue uses a sudden iodine load for hormone synthesis.',
+      'agranulocytosis':'Severe depletion of granulocytes, especially neutrophils, creating life-threatening infection risk.',
+      'myxedema coma':'Severe decompensated hypothyroidism with altered mental status and systemic failure; treat as an emergency even without literal coma.',
+      'thyrotoxicosis':'Clinical tissue exposure to excess thyroid hormone, from synthesis, release or exogenous hormone.',
+      'thyroid storm':'Acute decompensated thyrotoxicosis with severe systemic/organ dysfunction requiring emergency monitored treatment.',
+      'AIT Type 1':'Amiodarone-induced thyrotoxicosis from iodine-driven hormone synthesis in a susceptible nodular or Graves gland.',
+      'AIT Type 2':'Amiodarone-induced destructive thyroiditis; follicular injury releases stored hormone rather than increasing synthesis.',
+      'TRα':'Thyroid receptor alpha, prominent in heart and skeletal muscle; mediates many T3 tissue effects.',
+      'TRβ':'Thyroid receptor beta, important in liver and hypothalamic-pituitary feedback; mediates tissue-specific T3 effects.',
+      'HPA axis':'Hypothalamic–pituitary–adrenal endocrine pathway: CRH → ACTH → adrenal cortisol, with cortisol negative feedback.',
+      'CRH':'Corticotropin-releasing hormone from hypothalamus; stimulates pituitary ACTH release.',
+      'ACTH':'Adrenocorticotropic hormone from pituitary; stimulates adrenal fasciculata/reticularis steroid production.',
+      'zona glomerulosa':'Outer adrenal cortex zone making aldosterone; controlled mainly by angiotensin II and potassium.',
+      'zona fasciculata':'Middle adrenal cortex zone making cortisol under ACTH control.',
+      'zona reticularis':'Inner cortical zone making adrenal androgen precursors such as DHEA and androstenedione.',
+      'HSP90':'Heat-shock protein 90, a chaperone that stabilizes the unliganded glucocorticoid receptor; ligand-induced change releases the receptor complex.',
+      'GRE':'Glucocorticoid-response element, a DNA sequence through which activated glucocorticoid receptor alters gene transcription.',
+      'PEPCK':'Phosphoenolpyruvate carboxykinase, a gluconeogenic enzyme whose expression is increased by glucocorticoid signaling.',
+      'transactivation':'Increased transcription of selected genes after receptor binding DNA regulatory elements.',
+      'transrepression':'Reduced inflammatory gene transcription through interference with transcription factors such as NF-κB/AP-1.',
+      'Annexin-1':'Glucocorticoid-induced protein that restrains phospholipase A2, lowering arachidonic acid supply to COX and LOX pathways.',
+      'PLA₂':'Phospholipase A2, which liberates arachidonic acid from membrane phospholipids for eicosanoid synthesis.',
+      'NF-κB':'Inflammatory transcription factor that drives cytokine and immune-response gene expression.',
+      'AP-1':'Activator protein 1, a transcription-factor complex regulating inflammatory and growth-response genes.',
+      'demargination':'Neutrophil movement from vessel-wall marginated pools into circulating blood; steroids can raise measured blood neutrophils.',
+      'permissive effect':'Cortisol support of vascular responsiveness to catecholamines, helping maintain vascular tone and blood pressure.',
+      '11β-HSD1':'11β-hydroxysteroid dehydrogenase type 1; in liver it converts inactive prednisone to active prednisolone.',
+      'CYP11B1':'Mitochondrial 11β-hydroxylase; metyrapone inhibits it and reduces cortisol synthesis.',
+      'adrenal crisis':'Life-threatening acute cortisol deficiency with hypotension/shock, often requiring immediate parenteral hydrocortisone and fluids.',
+      'mineralocorticoid':'Hormone activity at mineralocorticoid receptors; aldosterone retains sodium and increases potassium/hydrogen excretion.',
+      'Cushing syndrome':'Clinical effects of chronic glucocorticoid excess, endogenous or medication-induced.',
+      'HPA suppression':'Reduced CRH/ACTH and adrenal cortisol capacity after sustained exogenous steroid exposure.',
+      'aquaretic':'Promoting electrolyte-free water excretion; tolvaptan does this by blocking vasopressin V2 receptors.',
+      'V2 receptor':'Vasopressin receptor in collecting ducts that increases aquaporin-mediated water reabsorption.',
+      'prolactinoma':'Pituitary lactotroph tumor that secretes prolactin; dopamine D2 agonists often reduce secretion and tumor size.',
+      'aplasia cutis':'Congenital absence of a patch of skin; methimazole exposure in early pregnancy has a rare association.',
+      'iodide escape':'Recovery of thyroid hormone production during continued high-iodide exposure, generally after a short-lived inhibitory response.',
+      'inhaled corticosteroid':'Airway-delivered glucocorticoid (e.g., budesonide) that reduces airway inflammation; high/prolonged exposure can still have systemic effects.'
+    };
+    const glossary=document.getElementById('glossary-modal');
+    function renderGlossary(query=''){
+      const q=query.toLowerCase();const terms=Object.entries(termDefs).filter(([term,def])=>(term+' '+def).toLowerCase().includes(q));
+      document.getElementById('glossary-entries').innerHTML=terms.map(([term,def])=>'<article class="panel p-3"><strong>'+term+'</strong><p class="text-sm mt-1">'+def+'</p></article>').join('')||'<p>No matching term found.</p>';
+      icons();
+    }
+    document.getElementById('open-glossary').addEventListener('click',()=>{renderGlossary();glossary.hidden=false;document.getElementById('glossary-search').focus()});
+    document.getElementById('close-glossary').addEventListener('click',()=>{glossary.hidden=true});
+    glossary.addEventListener('click',e=>{if(e.target===glossary)glossary.hidden=true});
+    document.addEventListener('keydown',e=>{if(e.key==='Escape')glossary.hidden=true});
+    document.getElementById('glossary-search').addEventListener('input',e=>renderGlossary(e.target.value));
+    document.querySelectorAll('[data-term]').forEach(el=>{el.tabIndex=0;el.setAttribute('aria-haspopup','true')});
+    function toggleTermTip(el){
+      if(!el||!termDefs[el.dataset.term])return;
+      document.querySelectorAll('[data-term].term-open').forEach(item=>{if(item!==el)item.classList.remove('term-open')});
+      const opening=!el.classList.contains('term-open');
+      el.dataset.tip=opening?termDefs[el.dataset.term]:'';
+      el.classList.toggle('term-open',opening);
+      el.setAttribute('aria-label',opening?el.textContent.trim()+': '+termDefs[el.dataset.term]:el.textContent.trim());
+    }
+    document.addEventListener('click',e=>{const el=e.target.closest('[data-term]');if(el)toggleTermTip(el);else document.querySelectorAll('[data-term].term-open').forEach(item=>item.classList.remove('term-open'))});
+    document.addEventListener('keydown',e=>{const el=e.target instanceof Element?e.target.closest('[data-term]'):null;if(el&&(e.key==='Enter'||e.key===' ')){e.preventDefault();toggleTermTip(el)}});
+
+    const decoder=[
+      ['-sone / -solone','Common glucocorticoid name endings (prednisone, prednisolone, hydrocortisone); they do not reliably identify duration, potency or salt-retaining activity.'],
+      ['-thyr-','A thyroid-related word stem in drug/physiology names (thyroxine, antithyroid); it does not identify a unique mechanism.'],
+      ['thio-','Sulfur-containing clue in thioamides such as propylthiouracil; remember the class blocks thyroid peroxidase, while PTU also reduces T4→T3.'],
+      ['Carbimazole','A prodrug converted to active methimazole; both suppress thyroid hormone synthesis through TPO inhibition.'],
+      ['PTU','Propyl-thio-uracil: thioamide, first-trimester option and peripheral deiodinase inhibitor; severe hepatic injury is the major caution.'],
+      ['fludro-','Fludrocortisone has strong mineralocorticoid (“fluid/salt-retaining”) action and is used for replacement; monitor volume and potassium.'],
+      ['dexa- / beta-','Dexamethasone and betamethasone are long-acting, potent glucocorticoids with minimal mineralocorticoid activity.'],
+      ['-conazole','Common azole-antifungal ending. Ketoconazole at systemic doses also inhibits adrenal steroidogenic CYP enzymes, with liver and interaction risks.'],
+      ['-tide','Often found in peptide medicines (octreotide, desmopressin), but the suffix alone does not specify receptor or clinical effect.'],
+      ['-thyroxine','Thyroxine is T4; levothyroxine is the synthetic replacement form with a long half-life and regulated peripheral conversion.'],
+      ['Prednisone → prednisolone','Prednisone is activated mainly by hepatic 11β-HSD1; prednisolone is active and may be preferred when hepatic conversion is impaired.'],
+      ['Metyrapone','Name hook: “meta-rate” cortisol production by blocking 11β-hydroxylase (CYP11B1); precursor accumulation can increase androgen/mineralocorticoid effects.'],
+      ['Spironolactone / eplerenone','Mineralocorticoid-receptor antagonists; spironolactone has antiandrogen/progestin effects, while eplerenone is more selective.'],
+      ['Lugol / SSKI','Iodide preparations; acute high dose inhibits release/organification, but use after thioamide during storm and remember escape/Jod–Basedow.']
+    ];
+    document.getElementById('decoder-chips').innerHTML=decoder.map((x,i)=>'<button class="etym" type="button" data-decode="'+i+'">'+x[0]+'</button>').join('');
+    document.getElementById('decoder-chips').addEventListener('click',e=>{const b=e.target.closest('[data-decode]');if(!b)return;const item=decoder[Number(b.dataset.decode)];document.getElementById('decoder-detail').innerHTML='<strong>'+item[0]+'</strong><p class="mt-2">'+item[1]+'</p>';icons()});
+
+    const why=[
+      ['Why give PTU at least one hour BEFORE iodide in thyroid storm?',['PTU inhibits TPO so iodide cannot be efficiently organified into new thyroid hormone.','An iodide load given first can become abundant substrate for synthesis in a functioning/autonomous gland.','Once thioamide blockade is established, iodide can rapidly inhibit release and organification.','Therefore thioamide first, allow ≥1 hour, then iodide; simultaneous or reversed ordering risks feeding synthesis.']],
+      ['Why give hydrocortisone before or with T4 in myxedema coma?',['Severe illness may include unrecognized primary or secondary adrenal insufficiency.','Thyroid hormone increases metabolic demand and accelerates cortisol clearance.','A limited adrenal reserve may be unable to meet the newly increased demand, precipitating adrenal crisis.','Give IV hydrocortisone before or with IV levothyroxine until adrenal insufficiency is reasonably excluded.']],
+      ['Why can steroids raise blood neutrophils while suppressing immunity?',['Glucocorticoids detach neutrophils from endothelium and move marginated cells into circulating blood.','They also reduce neutrophil migration into tissue and suppress many inflammatory signals.','Lymphocytes/eosinophils redistribute or decline, while infection defenses can weaken despite neutrophilia.','Interpret CBC with symptoms and exposure: steroid-associated neutrophilia does not rule out infection.']],
+      ['Why must long-term systemic glucocorticoids be tapered?',['Exogenous cortisol-like signal suppresses hypothalamic CRH and pituitary ACTH by negative feedback.','Without ACTH stimulation, adrenal cortisol production falls and the cortex can atrophy.','Abrupt withdrawal can leave too little endogenous cortisol for basal needs or stress.','After prolonged/high-dose exposure, taper to support recovery and plan stress dosing for surgery/serious illness.']],
+      ['Why choose prednisolone over prednisone in significant liver impairment?',['Prednisone is a prodrug that relies largely on hepatic 11β-HSD1 conversion to prednisolone.','Severe liver dysfunction can make activation less reliable.','Prednisolone is already active, so its availability is less dependent on that conversion step.','When a systemic glucocorticoid is indicated, consider prednisolone and monitor clinical response; individualize the choice.']],
+      ['Why does levothyroxine interact with calcium and iron?',['Levothyroxine is absorbed in the small intestine after dissolving in the stomach.','Calcium/iron can bind or adsorb it in the gut, reducing the fraction available for absorption.','Lower absorbed dose can raise TSH despite apparently taking the prescription.','Use consistent fasting administration and separate binding supplements by about four hours; recheck TSH after changes.']],
+      ['Why does radioiodine often cause permanent hypothyroidism?',['NIS concentrates iodine analog in follicular cells.','I-131 beta particles damage the hormone-producing follicular tissue over weeks to months.','Reduced functioning gland mass means hormone output can fall below physiologic needs.','Monitor thyroid function and replace with levothyroxine when hypothyroidism develops; never use during pregnancy/lactation.']],
+      ['Why can prednisolone cause more edema than dexamethasone at equivalent anti-inflammatory effect?',['Hydrocortisone/prednisolone retain some mineralocorticoid-receptor activity.','Renal sodium reabsorption expands extracellular fluid and can increase potassium loss.','Edema, hypertension or hypokalemia can worsen in susceptible patients.','Consider indication-specific dose and a lower-mineralocorticoid agent where appropriate; monitor volume and electrolytes.']]
+    ];
+    document.getElementById('why-list').innerHTML=why.map(([q,steps])=>'<details class="panel p-4"><summary class="cursor-pointer font-extrabold text-[#8C1D40]">Ask Why? '+q+'</summary><div class="mt-3">'+steps.map((s,j)=>'<p class="why-step"><b>Step '+(j+1)+'.</b> '+s+'</p>').join('')+'</div></details>').join('');
+
+    const riskFlags=[
+      ['preg1','1st-trimester pregnancy'],['preg23','2nd/3rd-trimester pregnancy'],['storm','Thyroid storm'],['myxedema','Myxedema coma'],
+      ['liver','Severe liver disease'],['tbpud','Active TB / peptic ulcer'],['hf','Heart failure / edema'],['surgery','Chronic steroid user facing surgery'],
+      ['ophthalmopathy','Severe active Graves ophthalmopathy']
+    ];
+    document.getElementById('risk-flags').innerHTML=riskFlags.map(([id,label])=>'<label class="option-card flex gap-2 items-start text-sm"><input type="checkbox" data-risk="'+id+'" class="mt-1"><span>'+label+'</span></label>').join('');
+    const advice=[
+      ['Methimazole',f=>f.preg1?'avoid':f.liver?'caution':'safe',f=>f.preg1?'Avoid during first-trimester organogenesis when feasible because of embryopathy risk; PTU is generally used, then switch after trimester 1.':f.liver?'Assess hepatic status and symptoms; avoid severe drug-related injury, obtain specialist monitoring.':'Usually preferred thioamide outside first trimester; fever/sore throat needs urgent CBC.'],
+      ['Propylthiouracil (PTU)',f=>f.liver?'caution':f.preg1||f.storm?'safe':f.preg23?'avoid':'caution',f=>f.liver?'Use caution, especially if another option is suitable: PTU has a rare potentially fulminant hepatotoxicity risk; assess jaundice/dark urine urgently.':f.preg1?'Generally preferred thioamide in first trimester; transition to methimazole after organogenesis under endocrine/obstetric care.':f.storm?'Useful in storm because it blocks TPO and peripheral T4→T3; iodide must follow after at least one hour.':f.preg23?'Usually switch to methimazole after first trimester to reduce rare severe PTU hepatic injury.':'Use selectively; counsel fever/sore throat (CBC) and hepatic warning symptoms.'],
+      ['Radioactive iodine (I-131)',f=>f.preg1||f.preg23||f.ophthalmopathy?'avoid':'caution',f=>f.preg1||f.preg23?'Contraindicated during pregnancy; choose antithyroid therapy and specialist obstetric care.':f.ophthalmopathy?'Avoid/caution in severe active Graves ophthalmopathy because treatment can worsen eye disease; discuss alternatives.':'May be definitive for selected Graves/toxic nodules; counsel delayed effect and likely lifelong thyroid replacement.'],
+      ['High-dose iodide / SSKI',f=>f.preg1||f.preg23?'caution':f.storm?'safe':'caution',f=>f.storm?'Use only after a thioamide (≥1-hour gap); otherwise iodine can fuel synthesis.':'Short-term specialist use only (e.g., pre-op); prolonged exposure escapes blockade and may provoke iodine-induced dysfunction.'],
+      ['Levothyroxine (T4)',f=>f.myxedema?'safe':f.hf?'caution':'safe',f=>f.myxedema?'IV replacement is urgent; give IV hydrocortisone before/with T4 until adrenal insufficiency is excluded.':f.hf?'Start/titrate cautiously in cardiac disease; excess increases heart rate and myocardial oxygen demand.':'Routine hypothyroidism replacement; monitor TSH/free T4 and separate absorption-binding agents.'],
+      ['Liothyronine (T3)',f=>f.hf||f.myxedema?'caution':'caution',f=>f.myxedema?'Not the usual sole backbone; any selected ICU use needs close cardiac monitoring alongside IV T4/hydrocortisone.':'Rapid peaks can provoke ischemia/arrhythmia; not routine replacement, especially with cardiac disease.'],
+      ['Propranolol / rate control',f=>f.storm?'safe':f.hf?'caution':'safe',f=>f.storm?'Rapid monitored adrenergic control is a storm pillar; assess hemodynamics and contraindications.':f.hf?'Use caution in decompensated HF or low output; a suitable non-DHP CCB may be considered in selected cases.':'Check asthma, bradycardia and conduction disease; diltiazem is an alternative when β-blockade is unsuitable.'],
+      ['Systemic glucocorticoid',f=>f.myxedema||f.storm||f.surgery?'safe':f.tbpud?'caution':'caution',f=>f.myxedema?'IV hydrocortisone should precede/accompany T4 until adrenal insufficiency is excluded.':f.storm?'Hydrocortisone supports adrenal coverage and reduces T4→T3; give as part of emergency monitored care.':f.surgery?'Assess HPA suppression and give perioperative stress coverage when indicated; do not abruptly stop chronic therapy.':f.tbpud?'May worsen infection/reactivate latent TB and add GI risk, especially with NSAIDs; assess prophylaxis and protection.':'Use lowest effective dose/duration; monitor glucose, infection, bone and GI risk.'],
+      ['Prednisone vs prednisolone',f=>f.liver?'caution':'safe',f=>f.liver?'Prednisone activation can be impaired in significant hepatic disease; consider active prednisolone if a systemic steroid is required.':'Prednisone is commonly used when hepatic activation is intact; both can suppress HPA axis with sustained exposure.'],
+      ['Fludrocortisone / mineralocorticoid load',f=>f.hf?'avoid':'caution',f=>f.hf?'Avoid unnecessary mineralocorticoid load: sodium/water retention can worsen edema and congestion; if replacement is essential, specialist-adjust and monitor.':'For indicated adrenal mineralocorticoid replacement, titrate to blood pressure, symptoms, sodium and potassium.'],
+      ['Steroid-synthesis inhibitors',f=>f.liver?'caution':'caution',f=>f.liver?'Ketoconazole has hepatic-injury and interaction risk; avoid or specialist-manage according to agent/indication and liver status.':'Ketoconazole, metyrapone and mitotane have distinct targets and serious toxicity; monitor endocrine status and specialist protocols.']
+    ];
+    function renderSafety(){
+      const f=state.flags;
+      document.getElementById('risk-results').innerHTML=advice.map(([name,grade,detail])=>{const g=grade(f);const label=g==='avoid'?'Avoid / contraindicated':g==='caution'?'Caution / individualize':'Generally compatible';return '<article class="option-card safety-'+g+'"><div class="flex justify-between gap-2"><strong>'+name+'</strong><span class="font-extrabold text-xs">'+label+'</span></div><p class="text-sm mt-2">'+detail(f)+'</p></article>'}).join('');
+      icons();
+    }
+    document.getElementById('risk-flags').addEventListener('change',e=>{const b=e.target.closest('[data-risk]');if(!b)return;state.flags[b.dataset.risk]=b.checked;renderSafety()});
+    renderSafety();
+
+    function setFlowBlocked(id,blocked){const el=document.getElementById(id);if(el)el.classList.toggle('blocked',blocked)}
+    const thyroidTargets={
+      nis:{ids:['thyroid-nis'],text:'NIS blocked: iodide trapping falls (perchlorate/pertechnetate/thiocyanate); synthesis substrate is limited.'},
+      tpo:{ids:['thyroid-tpo'],text:'TPO blocked: iodide may reach colloid, but oxidation/organification/coupling fall (methimazole or PTU); stored hormone is not instantly removed.'},
+      release:{ids:['thyroid-release'],text:'Release blocked: stored thyroglobulin hormone is not efficiently liberated (high-dose iodide or lithium); effect is time-limited/indication-specific.'},
+      deiod:{ids:['thyroid-deiod'],text:'5′-deiodinase blocked: peripheral T4→T3 activation falls (PTU, high-dose propranolol, glucocorticoids or amiodarone); synthesis itself is not blocked.'}
+    };
+    document.addEventListener('click',e=>{
+      const b=e.target.closest('[data-action]');if(!b)return;
+      const action=b.dataset.action;
+      if(action==='thyroid-target'){
+        const target=b.dataset.target;state.thyroidTarget=state.thyroidTarget===target?'':target;
+        ['thyroid-nis','thyroid-pendrin','thyroid-tpo','thyroid-release','thyroid-deiod'].forEach(id=>setFlowBlocked(id,false));
+        if(state.thyroidTarget)thyroidTargets[state.thyroidTarget].ids.forEach(id=>setFlowBlocked(id,true));
+        document.getElementById('thyroid-readout').textContent=state.thyroidTarget?thyroidTargets[state.thyroidTarget].text:'Flow is intact: synthesis, storage, release and peripheral activation can proceed.';
+      }
+      if(action==='storm-step'){
+        if(state.stormStep<5)state.stormStep++;
+        for(let i=1;i<=5;i++){const dot=document.getElementById('storm-dot'+i);dot.setAttribute('fill',i<=state.stormStep?'#8C1D40':'#E5CFD4')}
+        document.getElementById('storm-readout').textContent=[
+          'PTU given: TPO blockade begins and peripheral T4→T3 conversion falls.',
+          'Wait at least one hour: establish thioamide block before introducing iodide substrate.',
+          'Iodide now inhibits release/organification after synthesis blockade is in place.',
+          'Add propranolol (or a suitable alternative) for adrenergic toxicity and rate control.',
+          'Give hydrocortisone to reduce T4→T3 conversion and cover possible adrenal insufficiency; provide ICU support.'
+        ][state.stormStep-1];
+      }
+      if(action==='storm-reset'){
+        state.stormStep=1;for(let i=1;i<=5;i++)document.getElementById('storm-dot'+i).setAttribute('fill',i===1?'#8C1D40':'#E5CFD4');
+        document.getElementById('storm-readout').textContent='Step 1 ready: give PTU (or thioamide per specialist protocol), then allow at least one hour before iodide.';
+      }
+      if(action==='hpa-toggle'){
+        state.hpa=!state.hpa;setFlowBlocked('hpa-axis',state.hpa);
+        document.getElementById('taper-curve').setAttribute('d',state.hpa?'M48 124 C120 125 165 166 250 164 S410 148 545 115':'M48 124 C150 124 190 150 280 157 S420 120 545 115');
+        document.getElementById('hpa-readout').textContent=state.hpa?'Chronic steroid: CRH/ACTH fall and adrenal output wanes. Abrupt withdrawal risks adrenal insufficiency; gradual taper/stress plan allows recovery.':'Baseline feedback: ACTH supports endogenous cortisol; cortisol restrains CRH/ACTH.';
+      }
+      if(action==='gr-step'){
+        state.grStep=(state.grStep+1)%4;
+        const messages=['Steroid binds cytosolic GR; receptor is chaperone-bound before ligand.','Ligand changes GR conformation; HSP90/chaperone complex dissociates.','GR dimer enters nucleus and binds GREs to alter gene transcription.','Annexin-1 restrains PLA2 (COX + LOX substrate falls); GR also represses NF-κB/AP-1 cytokine programs.'];
+        document.getElementById('gr-readout').textContent=messages[state.grStep];
+        setFlowBlocked('gr-flow1',state.grStep===0);setFlowBlocked('gr-flow2',state.grStep<2);
+      }
+      if(action==='potency'){
+        const values={
+          hydrocortisone:{gc:1,mc:1,label:'Hydrocortisone · GC 1× / MC 1×',text:'Reference steroid: glucocorticoid activity plus meaningful salt-retaining activity.'},
+          prednisolone:{gc:4,mc:.8,label:'Prednisolone · GC 4× / MC 0.8×',text:'Intermediate acting with greater anti-inflammatory potency per mg and some mineralocorticoid effect.'},
+          dexamethasone:{gc:30,mc:0,label:'Dexamethasone · GC 25–30× / MC ~0×',text:'Long acting and potent; little salt-retaining activity, but substantial HPA suppression risk.'},
+          fludrocortisone:{gc:10,mc:125,label:'Fludrocortisone · high GC / very high MC',text:'Potent mineralocorticoid replacement; high sodium-retaining activity can worsen edema/HF.'}
+        };
+        const v=values[b.dataset.drug];document.getElementById('potency-gc').setAttribute('width',String(Math.min(390,v.gc/30*390)));
+        document.getElementById('potency-mc').setAttribute('width',String(Math.min(390,v.mc/125*390)));
+        document.getElementById('potency-label').textContent=v.label;document.getElementById('potency-readout').textContent=v.text;
+      }
+      if(action==='steroid-block'){
+        state.steroidBlock=b.dataset.block;
+        setFlowBlocked('steroid-path1',state.steroidBlock==='ketoconazole'||state.steroidBlock==='mitotane');
+        setFlowBlocked('steroid-path2',state.steroidBlock==='metyrapone'||state.steroidBlock==='mitotane');
+        document.getElementById('steroid-readout').textContent={
+          ketoconazole:'Ketoconazole inhibits several steroidogenic CYP enzymes: cortisol and sex-steroid synthesis may fall; liver/DDI/QT risk needs monitoring.',
+          metyrapone:'Metyrapone inhibits CYP11B1 (11β-hydroxylase): cortisol falls while 11-deoxycortisol/androgen-mineralocorticoid precursors can rise.',
+          mitotane:'Mitotane damages adrenal cortical tissue and suppresses steroid production; prolonged adrenal insufficiency may require replacement.'
+        }[state.steroidBlock];
+      }
+      if(action==='steroid-reset'){
+        state.steroidBlock='';setFlowBlocked('steroid-path1',false);setFlowBlocked('steroid-path2',false);
+        document.getElementById('steroid-readout').textContent='Pathway open: cholesterol can feed adrenal steroid synthesis.';
+      }
+    });
+
+    const exam=[
+      {track:'usmle',q:'A patient with primary hypothyroidism has low free T4. Which lab pattern is expected if the pituitary is intact?',opts:['Low TSH from loss of feedback','High TSH from loss of negative feedback','Undetectable TRH with normal TSH','High T3 with low TSH'],ans:1,why:'Primary thyroid failure lowers T4/T3 feedback, so pituitary TSH rises when the pituitary is intact.'},
+      {track:'prof',q:'Which transporter traps iodide from blood into thyroid follicular cells?',opts:['Pendrin','NIS','TPO','DIO2'],ans:1,why:'Basolateral sodium–iodide symporter (NIS) uses the sodium gradient to concentrate iodide inside the follicular cell.'},
+      {track:'usmle',q:'Thyroid peroxidase catalyzes which key biosynthetic events?',opts:['Iodide trapping and TSH release','Oxidation, organification and coupling','T4 conversion to reverse T3','Thyroglobulin proteolysis only'],ans:1,why:'TPO oxidizes iodide, attaches iodine to tyrosines on thyroglobulin, and couples iodotyrosines to form T3/T4.'},
+      {track:'prof',q:'Which coupling reaction forms T3?',opts:['MIT + DIT','DIT + DIT','MIT + MIT','T4 + iodine'],ans:0,why:'One MIT plus one DIT produces T3; two DIT residues couple to form T4.'},
+      {track:'usmle',q:'Why is levothyroxine preferred for routine hypothyroidism replacement?',opts:['It blocks TPO directly','Its long half-life provides a stable T4 reservoir for regulated T3 conversion','It has no cardiac effects at any dose','It suppresses TSH within minutes'],ans:1,why:'T4 has an approximately seven-day half-life, yielding stable exposure and tissue-regulated conversion to active T3.'},
+      {track:'prof',q:'A patient takes levothyroxine with an iron tablet and develops elevated TSH. Best explanation?',opts:['Iron induces thyroid deiodinase','Iron reduces intestinal levothyroxine absorption','Iron causes TSH-receptor blockade','Iron increases T4 renal clearance'],ans:1,why:'Iron can bind/adsorb levothyroxine in the gut and lower absorption; separate doses and reassess TSH.'},
+      {track:'usmle',q:'Before IV levothyroxine for suspected myxedema coma, which drug should be given until adrenal insufficiency is excluded?',opts:['IV hydrocortisone','Methimazole','Radioiodine','Fludrocortisone alone'],ans:0,why:'Thyroid hormone can increase cortisol demand/clearance; hydrocortisone first or with T4 reduces risk of precipitating adrenal crisis.'},
+      {track:'prof',q:'A patient needs an antithyroid drug during the first trimester. Which is generally preferred?',opts:['Methimazole','Propylthiouracil','Radioactive iodine','Perchlorate for all patients'],ans:1,why:'PTU is generally used in first trimester to avoid methimazole-associated embryopathy; switch to methimazole later because PTU can cause severe hepatotoxicity.'},
+      {track:'usmle',q:'A patient taking methimazole reports fever and sore throat. What is the priority?',opts:['Continue and recheck in one month','Stop the drug and urgently obtain CBC with differential','Add levothyroxine immediately','Give SSKI without assessment'],ans:1,why:'These symptoms can signal agranulocytosis; stop thioamide and urgently check blood count, with clinical evaluation for infection.'},
+      {track:'prof',q:'Why is iodide administered after PTU in thyroid storm?',opts:['PTU accelerates renal iodine clearance','Thioamide blockade prevents incoming iodide from fueling new organification/synthesis','Iodide inactivates propranolol','Iodide must be absorbed with PTU in the stomach'],ans:1,why:'Thioamide is given first and allowed to act; iodide given first can provide substrate for new hormone synthesis.'},
+      {track:'usmle',q:'Which agent additionally reduces peripheral T4-to-T3 conversion among thioamides?',opts:['Methimazole only','Propylthiouracil','Perchlorate only','Lithium only'],ans:1,why:'PTU inhibits TPO and peripheral 5′-deiodinase, reducing active T3 formation.'},
+      {track:'prof',q:'A patient taking amiodarone develops thyrotoxicosis with destructive thyroiditis. Which AIT subtype best fits?',opts:['Type 1','Type 2','Jod-Basedow alone','Central hyperthyroidism'],ans:1,why:'Type 2 AIT is destructive thyroiditis causing release of stored hormone; Type 1 is iodine-driven synthesis in susceptible tissue.'},
+      {track:'usmle',q:'Radioactive iodine therapy is contraindicated in which situation?',opts:['Lactation','Stable adult with toxic nodule','Prior thyroidectomy','Subclinical hypothyroidism after treatment'],ans:0,why:'I-131 is contraindicated in pregnancy and lactation because radioiodine can damage fetal/infant thyroid tissue.'},
+      {track:'prof',q:'Which adrenal zone makes aldosterone, mainly under angiotensin II and potassium control?',opts:['Zona fasciculata','Zona reticularis','Zona glomerulosa','Adrenal medulla'],ans:2,why:'The outer zona glomerulosa synthesizes aldosterone; renin–angiotensin signaling and potassium are its main regulators.'},
+      {track:'usmle',q:'Glucocorticoid-induced annexin-1 reduces eicosanoid production by inhibiting:',opts:['PLA2 and arachidonic acid release upstream of COX and LOX','COX-2 only','5-lipoxygenase only','Thromboxane receptors'],ans:0,why:'Annexin-1 restrains PLA2, reducing arachidonic-acid substrate for both cyclooxygenase and lipoxygenase pathways.'},
+      {track:'prof',q:'A patient on systemic glucocorticoids has neutrophilia but lymphopenia. Which mechanism explains this?',opts:['Increased neutrophil demargination with lymphocyte redistribution','Bone marrow failure','Increased lymphocyte production and tissue trapping of neutrophils','Agranulocytosis'],ans:0,why:'Steroids demarginate neutrophils into blood while reducing tissue migration; lymphocytes redistribute/decrease, so blood neutrophilia does not prove infection is absent.'},
+      {track:'usmle',q:'Which is approximately equivalent to prednisone 5 mg for anti-inflammatory effect?',opts:['Hydrocortisone 5 mg','Methylprednisolone 4 mg','Dexamethasone 5 mg','Fludrocortisone 5 mg'],ans:1,why:'Approximate systemic equivalence: prednisone 5 mg ≈ prednisolone 5 mg ≈ methylprednisolone 4 mg ≈ hydrocortisone 20 mg.'},
+      {track:'prof',q:'Why can abrupt cessation after prolonged high-dose corticosteroid therapy cause hypotension?',opts:['Aldosterone receptors are permanently activated','CRH/ACTH suppression leaves adrenal cortisol reserve inadequate','Cortisol immediately increases potassium excretion','Steroids directly block catecholamine synthesis'],ans:1,why:'Exogenous glucocorticoid suppresses CRH/ACTH; adrenal atrophy can leave insufficient cortisol during withdrawal or stress, so taper and stress planning may be required.'},
+      {track:'usmle',q:'A patient with severe liver disease requires systemic glucocorticoid. Why may prednisolone be chosen over prednisone?',opts:['Prednisone is converted to prednisolone mainly by hepatic 11β-HSD1','Prednisolone activates TSH receptors','Prednisone is only active in kidney','Prednisolone has no glucocorticoid receptor effect'],ans:0,why:'Prednisone is a prodrug activated mainly by hepatic 11β-HSD1; impaired hepatic conversion can make prednisolone more reliable.'},
+      {track:'prof',q:'Which antagonist blocks the mineralocorticoid receptor and may cause gynecomastia?',opts:['Metyrapone','Spironolactone','Ketoconazole','Mifepristone'],ans:1,why:'Spironolactone blocks mineralocorticoid receptors and also antagonizes androgen receptors, which can cause gynecomastia; eplerenone is more selective.'}
+    ];
+    function renderExam(){
+      const track=document.getElementById('exam-track').value;
+      const filtered=exam.map((x,i)=>({...x,index:i})).filter(x=>track==='all'||x.track===track);
+      document.getElementById('exam-questions').innerHTML=filtered.map(x=>'<article class="panel p-4"><div class="flex flex-wrap justify-between gap-2"><strong>Q'+(x.index+1)+'. '+x.q+'</strong><span class="chip">'+(x.track==='prof'?'Bangladesh Prof':'USMLE Step 1')+'</span></div><div class="mt-3 space-y-2">'+x.opts.map((o,i)=>'<label class="flex gap-2 items-start text-sm"><input type="radio" name="q'+x.index+'" value="'+i+'" '+(state.answers[x.index]===i?'checked':'')+'><span>'+o+'</span></label>').join('')+'</div><label class="inline-flex items-center gap-2 mt-3 text-xs font-bold"><input type="checkbox" data-shaky-sba="'+x.index+'" '+(state.shakySba.includes(x.index)?'checked':'')+'> Shaky</label><p class="text-sm mt-2"><strong>Rationale:</strong> '+x.why+'</p></article>').join('');
+      icons();
+    }
+    renderExam();
+    document.getElementById('exam-track').addEventListener('change',renderExam);
+    document.getElementById('exam-questions').addEventListener('change',e=>{
+      const radio=e.target.closest('input[type="radio"]');if(radio){state.answers[radio.name.slice(1)]=Number(radio.value);persist()}
+      const shaky=e.target.closest('[data-shaky-sba]');if(shaky){const i=Number(shaky.dataset.shakySba);state.shakySba=shaky.checked?Array.from(new Set([...state.shakySba,i])):state.shakySba.filter(x=>x!==i);persist()}
+    });
+    document.getElementById('grade-exam').addEventListener('click',()=>{
+      const track=document.getElementById('exam-track').value;const list=exam.map((x,i)=>({...x,index:i})).filter(x=>track==='all'||x.track===track);
+      const score=list.reduce((sum,x)=>sum+(state.answers[x.index]===x.ans?1:0),0);
+      document.getElementById('score-label').textContent='Score: '+score+' / '+list.length+' · Review each rationale.';
+      toast('Exam graded. Review the explanations beside each question.');
+    });
+    function updateTimer(){const m=String(Math.floor(state.seconds/60)).padStart(2,'0');const s=String(state.seconds%60).padStart(2,'0');document.getElementById('timer-display').textContent=m+':'+s}
+    document.getElementById('timer-toggle').addEventListener('click',e=>{
+      if(state.seconds===0){toast('The timer has ended. Reset it to start a new attempt.');return}
+      if(state.timer){clearInterval(state.timer);state.timer=null;e.currentTarget.textContent='Resume timer';return}
+      e.currentTarget.textContent='Pause timer';
+      state.timer=setInterval(()=>{state.seconds=Math.max(0,state.seconds-1);updateTimer();if(state.seconds===0){clearInterval(state.timer);state.timer=null;e.currentTarget.textContent='Time complete';toast('30-minute exam timer complete.')}},1000);
+    });
+    document.getElementById('timer-reset').addEventListener('click',()=>{if(state.timer)clearInterval(state.timer);state.timer=null;state.seconds=1800;updateTimer();document.getElementById('timer-toggle').textContent='Start timer'});
+
+    const cards=[
+      ['Trace thyroid hormone synthesis from blood iodide to T4.','NIS traps blood iodide → pendrin moves it into colloid → TPO oxidizes/organifies iodine on thyroglobulin → DIT + DIT couples as T4 → endocytosis/proteolysis releases hormone.'],
+      ['What coupling forms T3 and T4?','MIT + DIT forms T3; DIT + DIT forms T4. Both are formed on thyroglobulin in colloid.'],
+      ['Why is levothyroxine usually preferred?','T4 has a long ~7-day half-life and provides a stable reservoir; peripheral tissues regulate its conversion to active T3.'],
+      ['Name four common levothyroxine absorption interactions.','Calcium, iron, sucralfate and cholestyramine can reduce absorption; PPIs can impair it in some patients. Consistent fasting dosing and separation help.'],
+      ['Why give hydrocortisone before/with T4 in myxedema coma?','Undiagnosed adrenal insufficiency may be exposed by rising metabolic demand and cortisol clearance; hydrocortisone reduces risk of adrenal crisis.'],
+      ['What are the thioamide mechanisms?','Methimazole/carbimazole and PTU inhibit TPO-dependent synthesis; PTU additionally inhibits peripheral 5′-deiodination.'],
+      ['State the pregnancy thioamide sequence.','PTU is generally used in trimester 1 to avoid methimazole embryopathy; switch to methimazole after trimester 1 to limit PTU severe hepatic risk.'],
+      ['What symptom on a thioamide needs urgent CBC?','Fever or sore throat (also mouth ulcers) may indicate agranulocytosis: stop drug and obtain urgent CBC/differential.'],
+      ['Why is iodide delayed in thyroid storm?','Give thioamide first and allow at least one hour; otherwise iodine substrate may fuel organification/new hormone synthesis.'],
+      ['Differentiate Type 1 and Type 2 amiodarone thyrotoxicosis.','Type 1 is iodine-driven synthesis in susceptible nodular/Graves tissue; Type 2 is destructive thyroiditis leaking stored hormone.'],
+      ['Which three adrenal zones and outputs?','Glomerulosa: aldosterone; fasciculata: cortisol; reticularis: DHEA/androstenedione. “GFR” outside-to-inside helps recall order.'],
+      ['How do glucocorticoids reduce eicosanoids?','GR increases annexin-1/lipocortin-1, which restrains PLA2; less arachidonic acid reaches both COX and LOX pathways.'],
+      ['Why can steroid treatment cause blood neutrophilia?','Demargination moves neutrophils from vessel walls into blood; tissue migration falls. Lymphocytes/eosinophils can redistribute or decline.'],
+      ['Why taper prolonged systemic steroid therapy?','CRH/ACTH suppression reduces adrenal cortisol reserve; abrupt withdrawal can cause adrenal insufficiency, especially during stress.'],
+      ['Why prefer prednisolone over prednisone in severe liver dysfunction?','Prednisone relies mainly on hepatic 11β-HSD1 activation to prednisolone; active prednisolone bypasses that conversion step.'],
+      ['Approximate prednisone 5 mg equivalence?','About hydrocortisone 20 mg, prednisolone 5 mg, methylprednisolone 4 mg or dexamethasone 0.75 mg; approximate systemic anti-inflammatory equivalents.'],
+      ['What does metyrapone inhibit, and what follows?','CYP11B1 (11β-hydroxylase); cortisol falls and precursor levels rise, potentially causing androgen/mineralocorticoid effects.'],
+      ['What is the perioperative concern in chronic steroid use?','Suppressed HPA axis may not mount a cortisol stress response; assess exposure and provide perioperative stress-dose coverage when indicated.']
+    ];
+    function renderCard(){
+      const c=cards[state.cardIndex];const el=document.getElementById('flashcard');el.classList.remove('flipped');
+      document.getElementById('flash-front').textContent=c[0];document.getElementById('flash-back').textContent=c[1];
+      document.getElementById('card-position').textContent=(state.cardIndex+1)+' / '+cards.length+(state.shakyCards.includes(state.cardIndex)?' · Shaky':'');
+      document.getElementById('card-shaky').textContent=state.shakyCards.includes(state.cardIndex)?'Unflag shaky':'Flag shaky';
+      icons();
+    }
+    document.getElementById('card-prev').addEventListener('click',()=>{state.cardIndex=(state.cardIndex+cards.length-1)%cards.length;renderCard()});
+    document.getElementById('card-next').addEventListener('click',()=>{state.cardIndex=(state.cardIndex+1)%cards.length;renderCard()});
+    document.getElementById('card-shaky').addEventListener('click',()=>{const i=state.cardIndex;state.shakyCards=state.shakyCards.includes(i)?state.shakyCards.filter(x=>x!==i):[...state.shakyCards,i];persist();renderCard()});
+    document.getElementById('flashcard').addEventListener('click',()=>document.getElementById('flashcard').classList.toggle('flipped'));
+    document.getElementById('flashcard').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.currentTarget.classList.toggle('flipped')}});
+    renderCard();
+    function csvCell(value){return '"'+String(value).replace(/"/g,'""')+'"'}
+    document.getElementById('anki-export').addEventListener('click',()=>{
+      const rows=[['Front','Back','Tags'],...cards.map((c,i)=>[c[0],c[1],'pharmacology thyroid adrenal chapter08'+(state.shakyCards.includes(i)?' shaky':'')])];
+      const csv=rows.map(row=>row.map(csvCell).join(',')).join('\r\n');
+      const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='thyroid_adrenal_ch08_anki.csv';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);toast('Anki CSV exported (18 cards).');
+    });
+    icons();
+  </script>
+</body>
+</html>
