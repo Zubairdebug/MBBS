@@ -10,173 +10,498 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <style>
-    :root {
-      --m3-bg: #FFF8F8;
-      --m3-surface: #FFFFFF;
-      --m3-surface-low: #FCF1F3;
-      --m3-surface-container: #F6E6E9;
-      --m3-surface-high: #F0DCE0;
-      --m3-primary: #8C1D40;
-      --m3-primary-hover: #721533;
-      --m3-primary-container: #FFD9E2;
-      --m3-on-primary-container: #3E001D;
-      --m3-secondary-container: #F2DCE1;
-      --m3-on-secondary-container: #2B151C;
-      --m3-tertiary-container: #FFDCC2;
-      --m3-on-tertiary-container: #2E1500;
-      --m3-outline: #E5CFD4;
-      --m3-text: #201A1B;
-      --m3-muted: #5C494E;
-    }
-    body {
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background-color: var(--m3-bg);
-      color: var(--m3-text);
-    }
-    h1, h2, h3, .font-display {
-      font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
-    }
-    .m3-card {
-      background: var(--m3-surface);
-      border: 1px solid var(--m3-outline);
-      border-radius: 28px;
-      transition: transform 0.2s cubic-bezier(0.2, 0, 0, 1), box-shadow 0.2s ease, border-color 0.2s ease;
-    }
-    .m3-card-interactive:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 10px 28px -8px rgba(140, 29, 64, 0.14);
-      border-color: #C78A9C;
-    }
-    .m3-tonal {
-      background: var(--m3-surface-low);
-      border: 1px solid var(--m3-outline);
-      border-radius: 24px;
-    }
-    .m3-pill {
-      border-radius: 9999px;
-      transition: all 0.18s ease;
-    }
-    .fade-in { animation: fadeIn 0.24s ease-out; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    @import url('https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500;1,6..72,600&display=swap');
 
-    /* SF Pro native stack (true SF Pro on Apple devices, clean fallback elsewhere) */
+    :root {
+      color-scheme: light;
+      --canvas-bg: #F6F4F2;
+      --ambient-wash-1: rgba(140, 29, 64, 0.08);
+      --ambient-wash-2: rgba(186, 148, 122, 0.11);
+      --ambient-wash-3: rgba(120, 152, 168, 0.08);
+      --glass-surface: rgba(255, 255, 255, 0.58);
+      --glass-elevated: rgba(255, 255, 255, 0.76);
+      --glass-pill: rgba(255, 255, 255, 0.68);
+      --glass-blur: blur(24px) saturate(180%);
+      --glass-border: rgba(255, 255, 255, 0.72);
+      --glass-border-outer: rgba(28, 22, 26, 0.07);
+      --glass-specular: inset 0 1px 0 rgba(255, 255, 255, 0.92), inset 0 -1px 0 rgba(28, 22, 26, 0.04);
+      --glass-shadow: 0 12px 36px -14px rgba(24, 18, 24, 0.10), 0 2px 6px rgba(24, 18, 24, 0.04);
+      --ink-primary: #1C191C;
+      --ink-secondary: #575056;
+      --accent-oxblood: #7C1D38;
+      --accent-oxblood-hover: #65172D;
+      --accent-oxblood-soft: rgba(124, 29, 56, 0.10);
+      --on-accent: #FFFFFF;
+      --progress-fill: linear-gradient(90deg, #7C1D38, #C4607C);
+      --spring: 260ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --canvas-bg: #121014;
+      --ambient-wash-1: rgba(160, 62, 110, 0.18);
+      --ambient-wash-2: rgba(92, 76, 160, 0.16);
+      --ambient-wash-3: rgba(62, 92, 130, 0.12);
+      --glass-surface: rgba(30, 26, 34, 0.62);
+      --glass-elevated: rgba(40, 35, 45, 0.80);
+      --glass-pill: rgba(48, 42, 54, 0.68);
+      --glass-border: rgba(255, 255, 255, 0.12);
+      --glass-border-outer: rgba(0, 0, 0, 0.35);
+      --glass-specular: inset 0 1px 0 rgba(255, 255, 255, 0.07), inset 0 -1px 0 rgba(0, 0, 0, 0.20);
+      --glass-shadow: 0 14px 40px -16px rgba(0, 0, 0, 0.55), 0 2px 6px rgba(0, 0, 0, 0.24);
+      --ink-primary: #F2EDF0;
+      --ink-secondary: #C3BAC1;
+      --accent-oxblood: #F2A7BE;
+      --accent-oxblood-hover: #F7C0D0;
+      --accent-oxblood-soft: rgba(242, 167, 190, 0.13);
+      --on-accent: #2A0F18;
+      --progress-fill: linear-gradient(90deg, #C9637F, #F2A7BE);
+    }
+
     body {
-      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Inter', system-ui, sans-serif !important;
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', system-ui, sans-serif;
+      background-color: var(--canvas-bg);
+      color: var(--ink-primary);
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
+      font-variant-numeric: tabular-nums;
+    }
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(60vw 50vh at 8% 0%, var(--ambient-wash-1), transparent 70%),
+        radial-gradient(55vw 55vh at 100% 18%, var(--ambient-wash-2), transparent 70%),
+        radial-gradient(70vw 60vh at 40% 100%, var(--ambient-wash-3), transparent 70%);
     }
     h1, h2, h3, h4, .font-display {
-      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Inter', system-ui, sans-serif !important;
-      letter-spacing: -0.02em;
+      font-family: 'Newsreader', 'Iowan Old Style', Georgia, serif;
+      font-optical-sizing: auto;
+      letter-spacing: -0.012em;
     }
-    /* Material You (M3) Expressive Tonal Borders & Surfaces */
-    .m3-card, .rounded-2xl {
-      border-radius: 28px !important;
-      border-color: rgba(140, 29, 64, 0.11) !important;
-      box-shadow: 0 1px 2px rgba(62, 0, 29, 0.04);
+    body h1 { font-weight: 600; }
+    body main h2 { font-weight: 600; font-size: clamp(1.75rem, 3.6vw, 2.4rem); line-height: 1.15; }
+    body main h3 { font-weight: 600; font-size: 1.3rem; }
+    body main h4 { font-weight: 600; font-size: 1.2rem; line-height: 1.3; }
+    body #add-modal h2 { font-weight: 600; font-size: 1.25rem; }
+    :focus-visible { outline: 2px solid var(--accent-oxblood); outline-offset: 2px; }
+
+    /* Frosted panes */
+    .glass-bar, .m3-card, .m3-tonal, body main > section:first-of-type {
+      background: var(--glass-surface);
+      -webkit-backdrop-filter: var(--glass-blur);
+      backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 0 0 1px var(--glass-border-outer), var(--glass-specular), var(--glass-shadow);
     }
-    .rounded-xl {
-      border-radius: 20px !important;
-      border-color: rgba(140, 29, 64, 0.10);
+    .m3-card, .m3-tonal { border-radius: 26px; }
+    .m3-card { transition: transform var(--spring), box-shadow var(--spring); }
+    @media (hover: hover) {
+      .m3-card-interactive:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 0 0 1px var(--accent-oxblood-soft), var(--glass-specular), 0 18px 42px -16px rgba(24, 18, 24, 0.22);
+      }
     }
-    .m3-tonal {
-      border-radius: 28px !important;
-      border-color: rgba(140, 29, 64, 0.08) !important;
+    .m3-pill { border-radius: 9999px; transition: transform var(--spring), background-color var(--spring), color var(--spring); }
+    button.m3-pill:active, a.m3-pill:active { transform: scale(0.98); }
+    button.m3-pill, a.m3-pill {
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
-    /* Material You Wavy Progress Bar */
-    .m3-wavy-track {
-      position: relative;
-      height: 12px;
+    body .rounded-2xl { border-radius: 18px; }
+    body .rounded-xl { border-radius: 14px; }
+
+    /* Floating header */
+    .glass-bar { border-radius: 26px; background: var(--glass-elevated); }
+    .header-mark { background: var(--accent-oxblood-soft); color: var(--accent-oxblood); box-shadow: var(--glass-specular); }
+    .header-title { color: var(--ink-primary); }
+    .header-sub { color: var(--ink-secondary); }
+    .header-btn {
+      background: var(--glass-pill);
+      color: var(--ink-primary);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 0 0 1px var(--glass-border-outer), var(--glass-specular);
+    }
+    .header-btn:hover { color: var(--accent-oxblood); }
+    .header-count { min-height: 44px; }
+    .theme-toggle { width: 44px; height: 44px; }
+    .theme-toggle .icon-sun,
+    :root[data-theme="dark"] .theme-toggle .icon-moon { display: none; }
+    :root[data-theme="dark"] .theme-toggle .icon-sun { display: inline-flex; }
+
+    /* Hero: luminous glass in place of the solid banner */
+    body main > section:first-of-type { border-radius: 28px; color: var(--ink-primary); }
+    body main > section:first-of-type .text-white { color: var(--ink-primary); }
+    body main > section:first-of-type p { color: var(--ink-secondary); max-width: 68ch; line-height: 1.75; }
+    body main > section:first-of-type p strong { color: var(--ink-primary); }
+    body [class~="text-[#FFD9E2]"] { color: var(--accent-oxblood); }
+    body [class~="text-[#FCE8ED]/90"] { color: var(--ink-secondary); }
+    body a[class~="text-[#FFD9E2]"] { min-height: 44px; }
+    body [class~="bg-white/15"] { background: var(--accent-oxblood-soft); }
+    body [class~="bg-white/12"] {
+      background: var(--glass-elevated);
+      border-color: var(--glass-border);
+      box-shadow: 0 0 0 1px var(--glass-border-outer), var(--glass-specular);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      border-radius: 20px;
+    }
+
+    /* Hairline mastery rail (class names are emitted by the page script) */
+    .m3-wavy-track, .m3-wavy-track-dark {
+      height: 7px;
       border-radius: 9999px;
       overflow: hidden;
-      background-color: rgba(140, 29, 64, 0.12);
-    }
-    .m3-wavy-track-dark {
-      background-color: rgba(0, 0, 0, 0.28);
+      background: var(--accent-oxblood-soft);
+      box-shadow: inset 0 1px 2px var(--glass-border-outer);
     }
     .m3-wavy-fill {
       height: 100%;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='12' viewBox='0 0 20 12'%3E%3Cpath d='M0 6 Q 5 1, 10 6 T 20 6' fill='none' stroke='%238C1D40' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E");
-      background-repeat: repeat-x;
-      background-position: 0 center;
-      background-size: 20px 12px;
-      animation: m3WaveFlow 1.6s linear infinite;
-      transition: width 0.45s cubic-bezier(0.2, 0, 0, 1);
-    }
-    .m3-wavy-fill-light {
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='12' viewBox='0 0 20 12'%3E%3Cpath d='M0 6 Q 5 1, 10 6 T 20 6' fill='none' stroke='%23FFD9E2' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E");
-    }
-    @keyframes m3WaveFlow {
-      from { background-position-x: 0; }
-      to { background-position-x: 20px; }
+      border-radius: 9999px;
+      background: var(--progress-fill);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      transition: width var(--spring);
     }
 
+    /* Theme the hard-coded utility colours used in the page markup */
+    body [class~="text-[#201A1B]"] { color: var(--ink-primary); }
+    body [class~="text-[#5C494E]"],
+    body [class~="text-[#7A5D65]"] { color: var(--ink-secondary); }
+    body [class~="text-[#8C1D40]"],
+    body [class~="text-[#3E001D]"] { color: var(--accent-oxblood); }
+    body [class~="bg-white"] { background-color: var(--glass-pill); color: var(--ink-primary); }
+    body [class~="bg-[#FCF1F3]"],
+    body [class~="bg-[#F6E6E9]"] { background-color: var(--glass-pill); }
+    body [class~="bg-[#FFD9E2]"] { background-color: var(--accent-oxblood-soft); }
+    body [class~="bg-[#8C1D40]"] {
+      background-color: var(--accent-oxblood);
+      border-color: var(--accent-oxblood);
+      color: var(--on-accent);
+    }
+    body [class~="bg-[#8C1D40]"]:hover { background-color: var(--accent-oxblood-hover); }
+    body [class~="border-[#E5CFD4]"],
+    body [class~="border-[#F0DCE0]"] { border-color: var(--accent-oxblood-soft); }
+    body [class~="hover:bg-[#F6E6E9]"]:hover,
+    body [class~="hover:bg-[#F0DCE0]"]:hover { background-color: var(--accent-oxblood-soft); }
+    body input::placeholder { color: var(--ink-secondary); opacity: 0.85; }
+    body #chapter-search, body #add-chapter-form input, body #add-chapter-form select { min-height: 44px; }
+    body #add-chapter-form input, body #add-chapter-form select, body #chapter-search { font-size: 16px; }
+    body #add-chapter-form input:focus, body #add-chapter-form select:focus, body #chapter-search:focus { border-color: var(--accent-oxblood); }
+    body #add-chapter-form option { background: var(--canvas-bg); color: var(--ink-primary); }
+    #btn-close-modal { width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+
+    body footer { background: var(--glass-surface); border-color: var(--glass-border-outer); }
+
+    #add-modal-backdrop { background: rgba(18, 16, 20, 0.48); }
+    #add-modal > .relative {
+      width: calc(100% - 1.5rem);
+      max-height: calc(100dvh - 6rem);
+      overflow-y: auto;
+      background: var(--canvas-bg);
+      border-color: var(--glass-border);
+      box-shadow: var(--glass-specular), 0 30px 70px -24px rgba(0, 0, 0, 0.45);
+    }
+    #dash-toast {
+      background: var(--glass-elevated);
+      color: var(--ink-primary);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 0 0 1px var(--glass-border-outer), var(--glass-shadow);
+      -webkit-backdrop-filter: var(--glass-blur);
+      backdrop-filter: var(--glass-blur);
+    }
+
+    .fade-in { animation: fadeIn var(--spring); }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Hero spotlight: a resting wash that follows the pointer on desktop */
+    body main > #hero { position: relative; isolation: isolate; }
+    #hero::before, #hero::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+    }
+    #hero::before {
+      background: radial-gradient(420px circle at var(--mx, 18%) var(--my, 0%), var(--spot), transparent 70%);
+    }
+    #hero::after {
+      background: radial-gradient(360px circle at 92% 100%, var(--ambient-wash-2), transparent 70%);
+      animation: drift 9s ease-in-out 2 alternate;
+    }
+    @keyframes drift { to { transform: translate3d(-9%, -6%, 0); } }
+    :root { --spot: rgba(124, 29, 56, 0.11); --shine: rgba(255, 255, 255, 0.85); --amber: #B45309; }
+    :root[data-theme="dark"] { --spot: rgba(242, 167, 190, 0.14); --shine: rgba(255, 255, 255, 0.07); --amber: #F0B267; }
+
+    .hero-eyebrow { display: flex; align-items: center; gap: 10px; color: var(--accent-oxblood); }
+    .hero-eyebrow::before { content: ''; width: 28px; height: 1px; background: currentColor; opacity: 0.6; }
+    body main #hero h2 { font-size: clamp(2rem, 4.6vw, 3.1rem); line-height: 1.08; text-wrap: balance; }
+    #hero h2 em { font-weight: 500; color: var(--accent-oxblood); }
+
+    /* Receptor figure: agonist vs antagonist, pure CSS state */
+    .rx-figure {
+      border-radius: 20px;
+      background: var(--glass-elevated);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 0 0 1px var(--glass-border-outer), var(--glass-specular);
+      padding: 12px;
+    }
+    .rx-figure legend { float: left; width: 100%; text-align: center; font-size: 12px; font-weight: 600; color: var(--ink-secondary); margin-bottom: 8px; }
+    .rx-switch { clear: both; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 3px; border-radius: 9999px; background: var(--accent-oxblood-soft); }
+    .rx-switch label {
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      cursor: pointer;
+      transition: background-color var(--spring), box-shadow var(--spring), transform var(--spring);
+    }
+    .rx-switch label:active { transform: scale(0.98); }
+    #rx-agonist:checked ~ .rx-switch label[for="rx-agonist"], #rx-antagonist:checked ~ .rx-switch label[for="rx-antagonist"] { background: var(--canvas-bg); box-shadow: var(--glass-specular), 0 2px 8px -2px rgba(24, 18, 24, 0.18); }
+    #rx-agonist:focus-visible ~ .rx-switch label[for="rx-agonist"], #rx-antagonist:focus-visible ~ .rx-switch label[for="rx-antagonist"] { outline: 2px solid var(--accent-oxblood); outline-offset: 1px; }
+    .rx-svg { display: block; width: 100%; max-width: 320px; margin: 4px auto 0; font-size: 11px; font-weight: 600; }
+    .rx-svg text { fill: var(--ink-secondary); }
+    .rx-membrane { stroke: var(--ink-secondary); stroke-width: 1; opacity: 0.35; }
+    .rx-lipids { stroke: var(--ink-secondary); stroke-width: 5; stroke-linecap: round; stroke-dasharray: 0 11; opacity: 0.3; }
+    .rx-body { fill: var(--canvas-bg); stroke: var(--accent-oxblood); stroke-width: 1.5; stroke-linejoin: round; }
+    .rx-ligand { fill: var(--accent-oxblood); }
+    .rx-signal { fill: none; stroke: var(--accent-oxblood); stroke-width: 2; stroke-dasharray: 4 5; }
+    .rx-node { fill: var(--accent-oxblood-soft); stroke: var(--accent-oxblood); stroke-width: 1; }
+    .rx-svg .rx-node-label { fill: var(--ink-primary); }
+    .rx-antagonist, .rx-caption-antagonist { display: none; }
+    #rx-antagonist:checked ~ * .rx-agonist,
+    #rx-antagonist:checked ~ .rx-caption-agonist { display: none; }
+    #rx-antagonist:checked ~ * .rx-antagonist { display: inline; }
+    #rx-antagonist:checked ~ .rx-caption-antagonist { display: block; }
+    #rx-antagonist:checked ~ * .rx-ligand { fill: var(--amber); }
+    #rx-antagonist:checked ~ * .rx-node { fill: none; stroke: var(--ink-secondary); stroke-dasharray: 3 4; }
+    .rx-figure p.rx-caption { font-size: 12px; line-height: 1.5; text-align: center; margin-top: 6px; min-height: 36px; }
+    /* Each selection replays the binding, then rests in the bound state */
+    #rx-agonist:checked ~ * .rx-ligand { animation: bindA 3.2s cubic-bezier(0.22, 1, 0.36, 1) 2; }
+    #rx-antagonist:checked ~ * .rx-ligand { animation: bindB 3.2s cubic-bezier(0.22, 1, 0.36, 1) 2; }
+    #rx-agonist:checked ~ * .rx-signal { animation: flow 0.8s linear 8, arrive 3.2s ease 2; }
+    #rx-agonist:checked ~ * .rx-response { animation: arrive 3.2s ease 2; }
+    @keyframes bindA { 0% { transform: translateY(-26px); opacity: 0; } 15% { opacity: 1; } 40%, 100% { transform: translateY(0); } }
+    @keyframes bindB { 0% { transform: translateY(-26px); opacity: 0; } 15% { opacity: 1; } 40%, 100% { transform: translateY(0); } }
+    @keyframes flow { to { stroke-dashoffset: -18; } }
+    @keyframes arrive { 0%, 35% { opacity: 0.15; } 55%, 100% { opacity: 1; } }
+
+    /* Chapter cards */
+    #chapters-grid article { position: relative; isolation: isolate; overflow: hidden; }
+    #chapters-grid article::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 0%), var(--spot), transparent 72%);
+      opacity: 0;
+      transition: opacity var(--spring);
+    }
+    #chapters-grid article::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 26px;
+      right: 26px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--accent-oxblood), transparent);
+      opacity: 0;
+      transform: scaleX(0.4);
+      transition: opacity var(--spring), transform var(--spring);
+    }
+    #chapters-grid .m3-card-interactive:focus-within::before,
+    #chapters-grid .m3-card-interactive:focus-within::after { opacity: 1; transform: none; }
+    #chapters-grid article > div:first-child > div:first-child > div:first-child {
+      box-shadow: var(--glass-specular), 0 0 0 1px var(--accent-oxblood-soft);
+      transition: transform var(--spring);
+    }
+    #chapters-grid article > div:first-child > div:first-child > span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--glass-pill);
+      color: var(--ink-secondary);
+      box-shadow: 0 0 0 1px var(--glass-border-outer), var(--glass-specular);
+    }
+    #chapters-grid .m3-card-interactive > div:first-child > div:first-child > span::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 9999px;
+      background: #0F766E;
+    }
+    :root[data-theme="dark"] #chapters-grid .m3-card-interactive > div:first-child > div:first-child > span::before { background: #5EC4B6; }
+    #chapters-grid h4 { transition: color var(--spring); }
+    #chapters-grid a svg { transition: transform var(--spring); }
+    #chapters-grid article:not(.m3-card-interactive) {
+      opacity: 1;
+      background: transparent;
+      border: 1px dashed var(--accent-oxblood-soft);
+      box-shadow: none;
+    }
+    @media (hover: hover) {
+      #chapters-grid .m3-card-interactive:hover::before,
+      #chapters-grid .m3-card-interactive:hover::after { opacity: 1; transform: none; }
+      #chapters-grid .m3-card-interactive:hover > div:first-child > div:first-child > div:first-child { transform: translateY(-2px); }
+      #chapters-grid .m3-card-interactive:hover h4 { color: var(--accent-oxblood); }
+      #chapters-grid a:hover svg { transform: translate(2px, -2px); }
+    }
+
+    /* One-time entrance, so filtering and search stay instant */
+    #chapters-grid.is-entering > article { animation: rise 420ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+    #chapters-grid.is-entering > article:nth-child(2) { animation-delay: 45ms; }
+    #chapters-grid.is-entering > article:nth-child(3) { animation-delay: 90ms; }
+    #chapters-grid.is-entering > article:nth-child(4) { animation-delay: 135ms; }
+    #chapters-grid.is-entering > article:nth-child(5) { animation-delay: 180ms; }
+    #chapters-grid.is-entering > article:nth-child(6) { animation-delay: 225ms; }
+    #chapters-grid.is-entering > article:nth-child(n+7) { animation-delay: 270ms; }
+    @keyframes rise { from { opacity: 0; transform: translateY(12px); } }
+    .m3-wavy-fill { position: relative; overflow: hidden; }
+    .m3-wavy-fill::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.55) 50%, transparent 70%);
+      transform: translateX(-100%);
+      animation: sheen 1.4s ease 500ms 1;
+    }
+    @keyframes sheen { to { transform: translateX(100%); } }
+
+    @media (max-width: 639px) {
+      .header-sub, .header-count, .header-add-label { display: none; }
+      #btn-add-chapter { width: 44px; padding: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+      .m3-card-interactive:hover, button.m3-pill:active, a.m3-pill:active { transform: none; }
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col antialiased">
 
   <!-- Material You Top App Bar -->
-  <header class="sticky top-0 z-30 bg-[#FFF8F8]/90 backdrop-blur-md border-b border-[#E5CFD4]">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3.5">
-        <div class="w-11 h-11 rounded-2xl bg-[#8C1D40] text-white flex items-center justify-center shadow-sm shrink-0">
+  <header class="sticky top-0 z-30 px-3 sm:px-6 pt-3">
+    <div class="glass-bar max-w-6xl mx-auto px-3 sm:px-4 py-2.5 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="header-mark w-11 h-11 rounded-full flex items-center justify-center shrink-0">
           <i data-lucide="graduation-cap" class="w-5 h-5"></i>
         </div>
-        <div>
-          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-[#201A1B] leading-tight">Pharma Mastery Hub</h1>
-          <p class="text-xs text-[#5C494E]">USMLE Step 1 • MBBS 2nd Prof • Blueprint™ + First Aid 2026 + Golan 4e</p>
+        <div class="min-w-0">
+          <h1 class="header-title text-lg sm:text-2xl leading-tight">Pharma Mastery Hub</h1>
+          <p class="header-sub text-xs">USMLE Step 1 • MBBS 2nd Prof • Blueprint™ + First Aid 2026 + Golan 4e</p>
         </div>
       </div>
 
-      <div class="flex items-center gap-2.5 flex-wrap">
-        <button id="btn-add-chapter" type="button" class="m3-pill inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold bg-[#FFD9E2] text-[#3E001D] hover:bg-[#F9C6D3]">
-          <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-          <span>Add Chapter Link</span>
-        </button>
-        <div class="m3-pill flex items-center gap-2 bg-[#F6E6E9] px-3.5 py-2 border border-[#E5CFD4]">
-          <span class="text-xs font-semibold text-[#5C494E]">Live Apps</span>
-          <span id="live-count-badge" class="text-xs font-extrabold text-[#8C1D40]">1</span>
+      <div class="flex items-center gap-2 shrink-0">
+        <div class="header-count header-btn m3-pill flex items-center gap-2 px-4">
+          <span class="header-sub text-xs font-semibold">Live Apps</span>
+          <span id="live-count-badge" class="text-xs font-bold">1</span>
         </div>
+        <button id="btn-add-chapter" type="button" class="header-btn m3-pill gap-1.5 px-4 text-xs font-semibold" aria-label="Add Chapter Link">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span class="header-add-label">Add Chapter Link</span>
+        </button>
+        <button id="btn-theme" type="button" class="theme-toggle header-btn m3-pill" aria-label="Night mode" aria-pressed="false">
+          <i data-lucide="moon" class="icon-moon w-4 h-4"></i>
+          <i data-lucide="sun" class="icon-sun w-4 h-4"></i>
+        </button>
       </div>
     </div>
+    <script>
+      (() => {
+        const root = document.documentElement;
+        const button = document.getElementById('btn-theme');
+        const apply = (theme) => {
+          const dark = theme === 'dark';
+          root.dataset.theme = dark ? 'dark' : 'light';
+          button.setAttribute('aria-pressed', String(dark));
+        };
+        let saved = null;
+        try { saved = localStorage.getItem('pharma_theme'); } catch (e) {}
+        apply(saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+        button.addEventListener('click', () => {
+          const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+          apply(next);
+          try { localStorage.setItem('pharma_theme', next); } catch (e) {}
+        });
+        window.addEventListener('storage', (e) => {
+          if (e.key === 'pharma_theme' && e.newValue) apply(e.newValue);
+        });
+      })();
+    </script>
   </header>
 
   <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 flex-1 space-y-6 fade-in">
 
-    <!-- Material You Hero Container -->
-    <section class="rounded-[32px] bg-gradient-to-br from-[#7A1636] via-[#8C1D40] to-[#591029] text-white p-6 sm:p-8 shadow-md relative overflow-hidden">
-      <div class="absolute -right-12 -top-12 w-56 h-56 rounded-full bg-white/10 blur-2xl pointer-events-none"></div>
-      <div class="absolute -left-10 -bottom-16 w-48 h-48 rounded-full bg-[#FFD9E2]/15 blur-2xl pointer-events-none"></div>
-
-      <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-        <div class="space-y-2.5 max-w-2xl">
-          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-[#FFD9E2] text-[11px] font-bold uppercase tracking-wider">
-            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+    <!-- Hero Spotlight -->
+    <section id="hero" class="p-6 sm:p-10 overflow-hidden">
+      <div class="relative z-10 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-center gap-7 lg:gap-10">
+        <div class="space-y-4 max-w-2xl">
+          <div class="hero-eyebrow text-[11px] font-bold uppercase tracking-[0.14em]">
             <span>Interactive Pharmacology Dashboard</span>
           </div>
-          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight">
-            From Cellular Mechanism to Exam Mastery
+          <h2>
+            From Cellular Mechanism to <em>Exam Mastery</em>
           </h2>
-          <p class="text-sm text-[#FCE8ED]/90 leading-relaxed">
+          <p class="text-sm sm:text-[15px]">
             Every chapter combines <strong>Blueprint™</strong> Prof outlines, <strong>First Aid 2026</strong> Step 1 boards, <strong>Golan 4e</strong> deep mechanisms, <strong>Katzung 16e</strong>, and <strong>Lippincott 8e</strong>—with SVG recall mode, timed Step 1 blocks, and 1-click Anki CSV export.
           </p>
         </div>
 
-        <!-- Live Mastery Summary Pill -->
-        <div class="bg-white/12 backdrop-blur-md border border-white/20 rounded-3xl p-4 sm:p-5 min-w-[265px] space-y-3">
-          <div class="flex items-center justify-between text-xs">
-            <span class="text-[#FFD9E2] font-semibold">Overall Progress</span>
-            <span id="hero-overall-pct" class="font-extrabold text-white text-sm">0%</span>
+        <div class="space-y-3 w-full max-w-md lg:max-w-none mx-auto">
+          <!-- Live Mastery Summary Pill -->
+          <div class="bg-white/12 backdrop-blur-md border border-white/20 rounded-3xl p-4 sm:p-5 min-w-[265px] space-y-3">
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-[#FFD9E2] font-semibold">Overall Progress</span>
+              <span id="hero-overall-pct" class="font-extrabold text-white text-sm">0%</span>
+            </div>
+            <div class="w-full m3-wavy-track m3-wavy-track-dark">
+              <div id="hero-overall-bar" class="m3-wavy-fill m3-wavy-fill-light" style="width: 0%"></div>
+            </div>
+            <div class="flex items-center justify-between gap-4 text-[11px] text-[#FCE8ED]/90">
+              <span id="hero-shaky-count">0 shaky cards flagged</span>
+              <a id="hero-quick-launch" href="https://zubairdebug.github.io/Pharma/cns_part2.html" class="font-bold text-[#FFD9E2] hover:underline inline-flex items-center gap-1">
+                Launch Ch. 10B: CNS Part 2 <i data-lucide="arrow-right" class="w-3 h-3"></i>
+              </a>
+            </div>
           </div>
-          <div class="w-full m3-wavy-track m3-wavy-track-dark">
-            <div id="hero-overall-bar" class="m3-wavy-fill m3-wavy-fill-light" style="width: 0%"></div>
-          </div>
-          <div class="flex items-center justify-between gap-4 text-[11px] text-[#FCE8ED]/90">
-            <span id="hero-shaky-count">0 shaky cards flagged</span>
-            <a id="hero-quick-launch" href="https://zubairdebug.github.io/Pharma/cns_part2.html" class="font-bold text-[#FFD9E2] hover:underline inline-flex items-center gap-1">
-              Launch Ch. 10B: CNS Part 2 <i data-lucide="arrow-right" class="w-3 h-3"></i>
-            </a>
-          </div>
+
+          <fieldset class="rx-figure">
+            <legend>What happens when a drug binds?</legend>
+            <input type="radio" name="rx-mode" id="rx-agonist" class="sr-only" checked />
+            <input type="radio" name="rx-mode" id="rx-antagonist" class="sr-only" />
+            <div class="rx-switch">
+              <label for="rx-agonist">Agonist</label>
+              <label for="rx-antagonist">Antagonist</label>
+            </div>
+            <div>
+              <svg class="rx-svg" viewBox="0 0 320 164" aria-hidden="true">
+                <path class="rx-membrane" d="M16 64H304M16 96H304" />
+                <path class="rx-lipids" d="M19 69H304M19 91H304" />
+                <path class="rx-body" d="M134 56H150L160 72L170 56H186V104Q186 110 180 110H140Q134 110 134 104Z" />
+                <path class="rx-ligand" d="M150 56L160 72L170 56V44Q170 40 166 40H154Q150 40 150 44Z" />
+                <text x="182" y="42"><tspan class="rx-agonist">Agonist</tspan><tspan class="rx-antagonist">Antagonist</tspan></text>
+                <text x="194" y="84">Receptor</text>
+                <path class="rx-signal rx-agonist" d="M160 112V134" />
+                <path class="rx-antagonist" d="M150 122H170" fill="none" stroke="var(--amber)" stroke-width="3" stroke-linecap="round" />
+                <g class="rx-response">
+                  <rect class="rx-node" x="94" y="136" width="132" height="24" rx="12" />
+                  <text class="rx-node-label" x="160" y="152" text-anchor="middle"><tspan class="rx-agonist">Cell response</tspan><tspan class="rx-antagonist">No response</tspan></text>
+                </g>
+              </svg>
+            </div>
+            <p class="rx-caption rx-caption-agonist">Binds <strong>and activates</strong>: it has affinity plus intrinsic activity.</p>
+            <p class="rx-caption rx-caption-antagonist">Binds but <strong>does not activate</strong>: it occupies the site and keeps the agonist out.</p>
+          </fieldset>
         </div>
       </div>
     </section>
@@ -197,7 +522,7 @@
         <h3 class="text-base sm:text-lg font-extrabold text-[#201A1B]">Pharmacology Chapters</h3>
         <span id="visible-chapters-label" class="text-xs font-semibold text-[#5C494E]"></span>
       </div>
-      <div id="chapters-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      <div id="chapters-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
     </section>
 
     <!-- Active Reference Library Strip -->
@@ -535,41 +860,45 @@
             const isLive = c.status === 'live';
             const pct = readModuleProgress(c.storageKey, c.totalModules);
             return `
-              <article class="m3-card ${isLive ? 'm3-card-interactive' : 'opacity-80'} p-5 flex flex-col justify-between gap-4">
-                <div class="space-y-3">
-                  <div class="flex items-start justify-between gap-3">
-                    <div class="w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 ${isLive ? 'bg-[#FFD9E2] text-[#8C1D40]' : 'bg-[#F6E6E9] text-[#7A5D65]'}">
-                      <i data-lucide="${c.icon || 'book-open'}" class="w-5 h-5"></i>
+              <article class="m3-card ${isLive ? 'm3-card-interactive' : 'opacity-80'} p-4 flex flex-col justify-between gap-3">
+                <div class="space-y-2">
+                  <div class="flex items-start gap-3">
+                    <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${isLive ? 'bg-[#FFD9E2] text-[#8C1D40]' : 'bg-[#F6E6E9] text-[#7A5D65]'}">
+                      <i data-lucide="${c.icon || 'book-open'}" class="w-4 h-4"></i>
                     </div>
-                    <span class="m3-pill text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 ${isLive ? 'bg-[#8C1D40] text-white' : 'bg-[#F6E6E9] text-[#7A5D65]'}">
-                      ${isLive ? 'Live App' : 'Coming Soon'}
+                    <div class="min-w-0 flex-1">
+                      <h4 class="text-sm font-extrabold leading-snug text-[#201A1B]">${c.title}</h4>
+                      <div class="text-[10px] font-bold text-[#8C1D40] mt-0.5">${c.system} ? ${c.ref}</div>
+                    </div>
+                    <span class="m3-pill shrink-0 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 ${isLive ? 'bg-[#8C1D40] text-white' : 'bg-[#F6E6E9] text-[#7A5D65]'}">
+                      ${isLive ? 'Live' : 'Soon'}
                     </span>
                   </div>
 
-                  <div>
-                    <div class="text-[11px] font-bold text-[#8C1D40]">${c.system} • ${c.ref}</div>
-                    <h4 class="text-base font-extrabold text-[#201A1B] mt-0.5">${c.title}</h4>
-                    <p class="text-xs text-[#5C494E] mt-1.5 leading-relaxed">${c.desc}</p>
-                  </div>
+                  <p class="text-xs text-[#5C494E] leading-relaxed line-clamp-2" title="${String(c.desc || '').replace(/"/g, '&quot;')}">${c.desc}</p>
 
-                  <div class="flex flex-wrap gap-1.5">
-                    ${(c.tags || []).map(t => `<span class="text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-[#FCF1F3] text-[#5C494E] border border-[#E5CFD4]">${t}</span>`).join('')}
+                  <div class="flex flex-wrap gap-1">
+                    ${(c.tags || []).map(t => `<span class="text-[10px] font-semibold px-2 rounded-full bg-[#FCF1F3] text-[#5C494E] border border-[#E5CFD4]">${t}</span>`).join('')}
                   </div>
                 </div>
 
-                <div class="pt-3 border-t border-[#F0DCE0] space-y-2.5">
+                <div class="pt-2.5 border-t border-[#F0DCE0]">
                   ${isLive ? `
-                    <div class="flex items-center justify-between text-[11px]">
-                      <span class="font-semibold text-[#5C494E]">Saved Mastery</span>
-                      <span class="font-extrabold text-[#8C1D40]">${pct}%</span>
+                    <div class="flex items-center gap-3">
+                      <div class="flex-1 min-w-0 space-y-1.5">
+                        <div class="flex items-center justify-between text-[11px]">
+                          <span class="font-semibold text-[#5C494E]">Saved Mastery</span>
+                          <span class="font-extrabold text-[#8C1D40]">${pct}%</span>
+                        </div>
+                        <div class="w-full m3-wavy-track">
+                          <div class="m3-wavy-fill" style="width: ${pct}%"></div>
+                        </div>
+                      </div>
+                      <a href="${c.file}" aria-label="Open ${String(c.title).replace(/"/g, '&quot;')}" class="m3-pill shrink-0 min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 text-xs font-bold bg-[#8C1D40] text-white hover:bg-[#721533] transition-colors">
+                        <span>Open</span>
+                        <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+                      </a>
                     </div>
-                    <div class="w-full m3-wavy-track">
-                      <div class="m3-wavy-fill" style="width: ${pct}%"></div>
-                    </div>
-                    <a href="${c.file}" class="m3-pill w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 text-xs font-bold bg-[#8C1D40] text-white hover:bg-[#721533] transition-colors">
-                      <span>Open Interactive App</span>
-                      <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
-                    </a>
                   ` : `
                     <div class="text-[11px] font-semibold text-[#7A5D65] text-center py-1.5 bg-[#FCF1F3] rounded-full">
                       Build next with your Master Template
@@ -629,6 +958,25 @@
     });
 
     render();
+  </script>
+
+  <!-- Decorative only: card entrance and pointer spotlight -->
+  <script>
+    (() => {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const grid = document.getElementById('chapters-grid');
+      grid.classList.add('is-entering');
+      setTimeout(() => grid.classList.remove('is-entering'), 800);
+
+      if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+      document.querySelector('main').addEventListener('pointermove', (e) => {
+        const target = e.target.closest('#hero, #chapters-grid article');
+        if (!target) return;
+        const box = target.getBoundingClientRect();
+        target.style.setProperty('--mx', `${e.clientX - box.left}px`);
+        target.style.setProperty('--my', `${e.clientY - box.top}px`);
+      }, { passive: true });
+    })();
   </script>
 </body>
 </html>
