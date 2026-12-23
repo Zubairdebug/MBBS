@@ -228,7 +228,8 @@
       -webkit-backdrop-filter: var(--glass-blur);
       backdrop-filter: var(--glass-blur);
     }
-    .wordmark { justify-self: start; font-size: 14px; font-weight: 500; letter-spacing: 0.42em; }
+    /* Display optical size at text scale: the thin, high-contrast cut reads like a masthead. */
+    .wordmark { justify-self: start; font: 400 23px/1 var(--serif); font-variation-settings: 'opsz' 72; letter-spacing: 0.24em; }
     .wordmark { transition: --sys 1000ms ease; }
     .wordmark a { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; }
     .emblem { width: 20px; height: 20px; flex: none; fill: none; stroke: var(--sys); stroke-width: 1.5; animation: spin 8s linear infinite; }
@@ -570,7 +571,7 @@
       body { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
       .wrap, .top { width: calc(100% - 32px); }
       .top { grid-template-columns: 1fr auto; padding-left: 12px; }
-      .wordmark { letter-spacing: 0.2em; }
+      .wordmark { font-size: 20px; letter-spacing: 0.16em; }
       .wordmark a { gap: 9px; }
       .top-actions .pill { padding: 0 14px; letter-spacing: 0.1em; }
       .nav {
