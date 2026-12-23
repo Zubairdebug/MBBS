@@ -204,7 +204,7 @@
 
     /* ── Header ────────────────────────────────────────────────────────── */
     /* One near-black pill in both themes, so it carries its own dark palette for everything inside it. */
-    .top {
+    .top, .corner {
       --bar: #16160F;
       --ink-primary: #EDEAE1;
       --ink-secondary: #A9A69C;
@@ -218,23 +218,29 @@
       --c-cvs: #F87171;
       --c-gi: #4ADE80;
       --c-general: #C084FC;
-      position: absolute;
-      top: 28px;
-      left: 50%;
-      translate: -50% 0;
+      position: fixed;
+      top: 22px;
       z-index: 30;
-      display: flex;
-      align-items: center;
-      gap: 24px;
-      width: max-content;
       min-height: 56px;
-      padding: 0 24px;
       border-radius: 999px;
       color: var(--ink-primary);
       background: var(--bar);
       box-shadow: 0 0 0 1px rgba(237, 234, 225, 0.08), 0 14px 34px -16px rgba(0, 0, 0, 0.5);
+    }
+    .top {
+      left: 50%;
+      translate: -50% 0;
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      width: max-content;
+      padding: 0 24px;
       transition: --sys 1000ms ease;
     }
+    /* Search sits alone in the corner: top right, or bottom right on phones, under the thumb. */
+    .corner { right: max(22px, calc((100vw - 1240px) / 2 + 12px)); display: grid; place-items: center; width: 56px; height: 56px; transition: background-color var(--silk), color var(--silk); }
+    .corner svg.lucide { width: 18px; height: 18px; }
+    .corner[aria-expanded="true"] { background: var(--ink-primary); color: var(--bar); }
     .top button, .top .hit { color: inherit; }
     .bar-link {
       position: relative;
@@ -272,6 +278,9 @@
       left: 50%;
       translate: -50% 0;
       width: min(640px, 100vw - 32px);
+      max-height: calc(100dvh - 104px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
       padding: 8px 22px 20px;
       border-radius: 22px;
       background: color-mix(in srgb, var(--bar) 95%, transparent);
@@ -564,6 +573,7 @@
       .pill-ink:hover { opacity: 0.84; }
       .segmented .pill:hover, .filters .pill:not([aria-pressed="true"]):hover { color: var(--ink-primary); }
       .link:hover::after { transform: scaleX(1); }
+      .corner:not([aria-expanded="true"]):hover { color: rgba(237, 234, 225, 0.62); }
       .top .bar-link:hover { color: rgba(237, 234, 225, 0.62); }
       .top .is-dim:hover { color: var(--sys); }
       .thumb:hover .art { background: rgba(237, 234, 225, 0.13); }
@@ -594,7 +604,8 @@
     @media (max-width: 760px) {
       .wrap { width: calc(100% - 20px); }
       .collection, .ledger, footer { padding-inline: 6px; }
-      .top { top: 22px; gap: 18px; padding: 0 20px; }
+      .top { top: 16px; gap: 20px; padding: 0 22px; }
+      .corner { top: auto; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); }
       .bar-link { font-size: 13.5px; }
       .top .wide-only { display: none; }
       #btn-menu { display: inline-flex; }
@@ -645,11 +656,11 @@
       .dlg-body h3.serif { font-size: 31px; }
       .dlg-actions .push { margin-left: 0; }
       .field-row { grid-template-columns: 1fr; gap: 0; }
-      #toast { bottom: calc(16px + env(safe-area-inset-bottom)); }
+      #toast { bottom: calc(84px + env(safe-area-inset-bottom)); }
     }
 
     @media (max-width: 372px) {
-      .top { gap: 11px; padding: 0 14px; }
+      .top { gap: 16px; padding: 0 16px; }
       .bar-link { font-size: 12.5px; }
       .logo-3d { width: 76px; height: 26.5px; }
     }
@@ -678,7 +689,6 @@
       <button type="button" class="bar-link wide-only" data-nav="index">Archive</button>
       <button type="button" class="bar-link wide-only" data-sources aria-haspopup="dialog">Sources</button>
     </nav>
-    <button type="button" class="bar-link is-icon" id="btn-search" aria-label="Search" aria-expanded="false" aria-controls="drawer"><i data-lucide="search"></i></button>
     <button type="button" class="bar-link" id="btn-menu" aria-expanded="false" aria-controls="menu">Menu</button>
     <button type="button" class="bar-link" id="btn-add" aria-haspopup="dialog"><span class="dot wide-only" aria-hidden="true"></span><span class="wide-only">Add (<span id="add-no">01</span>)</span><i data-lucide="plus"></i></button>
     <button type="button" class="bar-link is-icon is-dim wide-only" data-theme-toggle></button>
@@ -702,6 +712,7 @@
       <button type="button" class="bar-link menu-row is-dim" data-theme-toggle data-label></button>
     </div>
   </header>
+  <button type="button" class="corner" id="btn-search" aria-label="Search" aria-expanded="false" aria-controls="drawer"><i data-lucide="search"></i></button>
 
   <main class="wrap">
     <section id="stage" class="stage" aria-roledescription="carousel" aria-label="Featured volumes"></section>
@@ -1513,7 +1524,7 @@
       if (state.query) { setQuery(''); searchBox.focus(); } else toggleSearch(false);
     });
     document.addEventListener('pointerdown', (e) => {
-      if (!e.target.closest('.top') && !e.target.closest('dialog')) closePanels();
+      if (!e.target.closest('.top, .corner') && !e.target.closest('dialog')) closePanels();
     });
 
     // ── Theme ──────────────────────────────────────────────────────────
