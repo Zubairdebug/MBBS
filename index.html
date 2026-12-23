@@ -2,611 +2,804 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pharma Mastery Hub — USMLE Step 1 &amp; MBBS Prof</title>
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>PHARMA — USMLE Step 1 &amp; MBBS Prof</title>
+  <meta name="description" content="Interactive pharmacology volumes for MBBS 2nd Prof (Bangladesh) and USMLE Step 1." />
+  <meta name="theme-color" content="#F1F0EC" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%23121211'/%3E%3Cpath d='M12 24V8h5a4.5 4.5 0 0 1 0 9h-5' stroke='%23F8F8F5' stroke-width='2' fill='none'/%3E%3C/svg%3E" />
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem('pharma_theme'); } catch (e) {}
+      var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400..500;1,6..72,400..500&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500;1,6..72,600&display=swap');
-
+    /* ── Tokens (AGENTS.md §4) ─────────────────────────────────────────── */
     :root {
       color-scheme: light;
-      --canvas-bg: #F6F4F2;
-      --ambient-wash-1: rgba(140, 29, 64, 0.08);
-      --ambient-wash-2: rgba(186, 148, 122, 0.11);
-      --ambient-wash-3: rgba(120, 152, 168, 0.08);
-      --glass-surface: rgba(255, 255, 255, 0.58);
-      --glass-elevated: rgba(255, 255, 255, 0.76);
-      --glass-pill: rgba(255, 255, 255, 0.68);
-      --glass-blur: blur(24px) saturate(180%);
-      --glass-border: rgba(255, 255, 255, 0.72);
-      --glass-border-outer: rgba(28, 22, 26, 0.07);
-      --glass-specular: inset 0 1px 0 rgba(255, 255, 255, 0.92), inset 0 -1px 0 rgba(28, 22, 26, 0.04);
-      --glass-shadow: 0 12px 36px -14px rgba(24, 18, 24, 0.10), 0 2px 6px rgba(24, 18, 24, 0.04);
-      --ink-primary: #1C191C;
-      --ink-secondary: #575056;
-      --accent-oxblood: #7C1D38;
-      --accent-oxblood-hover: #65172D;
-      --accent-oxblood-soft: rgba(124, 29, 56, 0.10);
-      --on-accent: #FFFFFF;
-      --progress-fill: linear-gradient(90deg, #7C1D38, #C4607C);
-      --spring: 260ms cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    :root[data-theme="dark"] {
-      color-scheme: dark;
-      --canvas-bg: #121014;
-      --ambient-wash-1: rgba(160, 62, 110, 0.18);
-      --ambient-wash-2: rgba(92, 76, 160, 0.16);
-      --ambient-wash-3: rgba(62, 92, 130, 0.12);
-      --glass-surface: rgba(30, 26, 34, 0.62);
-      --glass-elevated: rgba(40, 35, 45, 0.80);
-      --glass-pill: rgba(48, 42, 54, 0.68);
-      --glass-border: rgba(255, 255, 255, 0.12);
-      --glass-border-outer: rgba(0, 0, 0, 0.35);
-      --glass-specular: inset 0 1px 0 rgba(255, 255, 255, 0.07), inset 0 -1px 0 rgba(0, 0, 0, 0.20);
-      --glass-shadow: 0 14px 40px -16px rgba(0, 0, 0, 0.55), 0 2px 6px rgba(0, 0, 0, 0.24);
-      --ink-primary: #F2EDF0;
-      --ink-secondary: #C3BAC1;
-      --accent-oxblood: #F2A7BE;
-      --accent-oxblood-hover: #F7C0D0;
-      --accent-oxblood-soft: rgba(242, 167, 190, 0.13);
-      --on-accent: #2A0F18;
-      --progress-fill: linear-gradient(90deg, #C9637F, #F2A7BE);
+      --canvas-bg: #F1F0EC;
+      --wash-1: rgba(194, 65, 12, 0.06);
+      --wash-2: rgba(37, 99, 235, 0.06);
+      --wash-3: rgba(15, 118, 110, 0.07);
+
+      --glass-surface: rgba(255, 255, 255, 0.56);
+      --glass-elevated: rgba(255, 255, 255, 0.78);
+      --glass-pill: rgba(255, 255, 255, 0.62);
+      --glass-pill-hover: rgba(255, 255, 255, 0.88);
+      --glass-blur: blur(26px) saturate(185%);
+
+      --glass-border: rgba(255, 255, 255, 0.80);
+      --glass-outer: rgba(18, 18, 17, 0.08);
+      --glass-specular: inset 0 1px 0 rgba(255, 255, 255, 0.96), inset 0 -1px 0 rgba(18, 18, 17, 0.04);
+      --glass-shadow: 0 18px 42px -20px rgba(18, 18, 17, 0.12), 0 2px 6px rgba(18, 18, 17, 0.04);
+
+      /* --ink-muted sits below 4.5:1 on this canvas, so it only draws lines and marks, never text. */
+      --ink-primary: #121211;
+      --ink-secondary: #4D4C48;
+      --ink-muted: #7A7872;
+      --hairline: rgba(18, 18, 17, 0.09);
+      --cta-bg: #121211;
+      --cta-ink: #F8F8F5;
+
+      --signal-danger: #BE123C;
+      --signal-danger-soft: rgba(190, 18, 60, 0.10);
+
+      --c-endocrine: #C2410C;
+      --c-cns: #1D4ED8;
+      --c-antimicrobials: #0F766E;
+      --c-autacoids: #BE123C;
+      --c-ans: #4338CA;
+      --c-cvs: #B91C1C;
+      --c-gi: #15803D;
+      --c-general: #7E22CE;
+
+      --field: 20%;
+      --scrim: rgba(18, 18, 17, 0.28);
+      --serif: 'Newsreader', 'Iowan Old Style', Georgia, serif;
+      --sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      --mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Consolas, monospace;
+      --silk: 260ms cubic-bezier(0.22, 1, 0.36, 1);
     }
 
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --canvas-bg: #0A0A0C;
+      --wash-1: rgba(251, 146, 60, 0.09);
+      --wash-2: rgba(96, 165, 250, 0.10);
+      --wash-3: rgba(45, 212, 191, 0.08);
+
+      --glass-surface: rgba(24, 24, 28, 0.58);
+      --glass-elevated: rgba(34, 34, 40, 0.78);
+      --glass-pill: rgba(34, 34, 40, 0.62);
+      --glass-pill-hover: rgba(48, 48, 56, 0.84);
+
+      --glass-border: rgba(255, 255, 255, 0.13);
+      --glass-outer: rgba(255, 255, 255, 0.08);
+      --glass-specular: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 -1px 0 rgba(0, 0, 0, 0.42);
+      --glass-shadow: 0 22px 52px -18px rgba(0, 0, 0, 0.65), 0 2px 8px rgba(0, 0, 0, 0.35);
+
+      --ink-primary: #F4F3EE;
+      --ink-secondary: #AEACA4;
+      --ink-muted: #787670;
+      --hairline: rgba(255, 255, 255, 0.09);
+      --cta-bg: #F4F3EE;
+      --cta-ink: #0E0E10;
+
+      --signal-danger: #FB7185;
+      --signal-danger-soft: rgba(251, 113, 133, 0.12);
+
+      --c-endocrine: #FB923C;
+      --c-cns: #60A5FA;
+      --c-antimicrobials: #2DD4BF;
+      --c-autacoids: #FB7185;
+      --c-ans: #818CF8;
+      --c-cvs: #F87171;
+      --c-gi: #4ADE80;
+      --c-general: #C084FC;
+
+      --field: 20%;
+      --scrim: rgba(0, 0, 0, 0.56);
+    }
+
+    /* Registered so the light field can fade from one system colour to the next. */
+    @property --sys { syntax: '<color>'; inherits: true; initial-value: #121211; }
+    [data-tone] { --sys: var(--ink-primary); }
+    [data-tone="endocrine"] { --sys: var(--c-endocrine); }
+    [data-tone="cns"] { --sys: var(--c-cns); }
+    [data-tone="antimicrobials"] { --sys: var(--c-antimicrobials); }
+    [data-tone="autacoids"] { --sys: var(--c-autacoids); }
+    [data-tone="ans"] { --sys: var(--c-ans); }
+    [data-tone="cvs"] { --sys: var(--c-cvs); }
+    [data-tone="gi"] { --sys: var(--c-gi); }
+    [data-tone="general"] { --sys: var(--c-general); }
+
+    /* ── Base ──────────────────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; }
+    * { margin: 0; }
+    /* Set on html as well as body: otherwise body hands its clip to the viewport and the light field widens phones. */
+    html { overflow-x: clip; -webkit-text-size-adjust: 100%; scrollbar-gutter: stable; background: var(--canvas-bg); }
+    html:has(dialog[open]) { overflow: hidden; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', system-ui, sans-serif;
-      background-color: var(--canvas-bg);
+      min-height: 100vh;
+      overflow-x: clip;
       color: var(--ink-primary);
+      font: 400 15px/1.6 var(--sans);
       -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
-      font-variant-numeric: tabular-nums;
     }
     body::before {
       content: '';
       position: fixed;
       inset: 0;
-      z-index: -1;
-      pointer-events: none;
+      z-index: -2;
       background:
-        radial-gradient(60vw 50vh at 8% 0%, var(--ambient-wash-1), transparent 70%),
-        radial-gradient(55vw 55vh at 100% 18%, var(--ambient-wash-2), transparent 70%),
-        radial-gradient(70vw 60vh at 40% 100%, var(--ambient-wash-3), transparent 70%);
+        radial-gradient(60vw 60vh at 8% 4%, var(--wash-1), transparent 70%),
+        radial-gradient(70vw 70vh at 96% 30%, var(--wash-2), transparent 70%),
+        radial-gradient(70vw 60vh at 30% 100%, var(--wash-3), transparent 70%),
+        var(--canvas-bg);
     }
-    h1, h2, h3, h4, .font-display {
-      font-family: 'Newsreader', 'Iowan Old Style', Georgia, serif;
-      font-optical-sizing: auto;
-      letter-spacing: -0.012em;
-    }
-    body h1 { font-weight: 600; }
-    body main h2 { font-weight: 600; font-size: clamp(1.75rem, 3.6vw, 2.4rem); line-height: 1.15; }
-    body main h3 { font-weight: 600; font-size: 1.3rem; }
-    body main h4 { font-weight: 600; font-size: 1.2rem; line-height: 1.3; }
-    body #add-modal h2 { font-weight: 600; font-size: 1.25rem; }
-    :focus-visible { outline: 2px solid var(--accent-oxblood); outline-offset: 2px; }
+    h1, h2, h3 { font-weight: 400; text-wrap: balance; }
+    ul, ol, dl, dd { padding: 0; margin: 0; list-style: none; }
+    a { color: inherit; text-decoration: none; }
+    button, input, select { font: inherit; color: inherit; }
+    button { background: none; border: 0; padding: 0; cursor: pointer; }
+    button, a { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+    [hidden] { display: none !important; }
+    :focus-visible { outline: 2px solid var(--ink-primary); outline-offset: 3px; }
+    ::selection { background: var(--cta-bg); color: var(--cta-ink); }
+    svg.lucide { width: 16px; height: 16px; stroke-width: 1.5; flex: none; }
 
-    /* Frosted panes */
-    .glass-bar, .m3-card, .m3-tonal, body main > section:first-of-type {
+    .wrap { width: min(1240px, 100% - 48px); margin-inline: auto; }
+    .serif { font-family: var(--serif); font-optical-sizing: auto; }
+    .mono { font-family: var(--mono); font-size: 12px; font-variant-numeric: tabular-nums; }
+    .micro { font-size: 11px; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; }
+    .soft { color: var(--ink-secondary); }
+    .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .nb { white-space: nowrap; }
+    .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--sys); flex: none; }
+    .rail { height: 2px; border-radius: 2px; background: var(--hairline); overflow: hidden; }
+    .rail i { display: block; height: 100%; background: var(--sys); transform-origin: left; transition: transform var(--silk); }
+
+    .glass {
       background: var(--glass-surface);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 0 0 1px var(--glass-outer), var(--glass-specular), var(--glass-shadow);
       -webkit-backdrop-filter: var(--glass-blur);
       backdrop-filter: var(--glass-blur);
-      border: 1px solid var(--glass-border);
-      box-shadow: 0 0 0 1px var(--glass-border-outer), var(--glass-specular), var(--glass-shadow);
     }
-    .m3-card, .m3-tonal { border-radius: 26px; }
-    .m3-card { transition: transform var(--spring), box-shadow var(--spring); }
-    @media (hover: hover) {
-      .m3-card-interactive:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 0 0 1px var(--accent-oxblood-soft), var(--glass-specular), 0 18px 42px -16px rgba(24, 18, 24, 0.22);
-      }
-    }
-    .m3-pill { border-radius: 9999px; transition: transform var(--spring), background-color var(--spring), color var(--spring); }
-    button.m3-pill:active, a.m3-pill:active { transform: scale(0.98); }
-    button.m3-pill, a.m3-pill {
-      min-height: 44px;
+
+    .pill {
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      gap: 10px;
+      min-height: 44px;
+      padding: 0 20px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      white-space: nowrap;
+      transition: background-color var(--silk), color var(--silk), border-color var(--silk), opacity var(--silk);
     }
-    body .rounded-2xl { border-radius: 18px; }
-    body .rounded-xl { border-radius: 14px; }
+    .pill-glass { background: var(--glass-pill); border-color: var(--glass-border); box-shadow: 0 0 0 1px var(--glass-outer); }
+    .pill-ink { background: var(--cta-bg); color: var(--cta-ink); }
+    .pill-danger { color: var(--signal-danger); }
+    .pill-icon { width: 44px; padding: 0; }
 
-    /* Floating header */
-    .glass-bar { border-radius: 26px; background: var(--glass-elevated); }
-    .header-mark { background: var(--accent-oxblood-soft); color: var(--accent-oxblood); box-shadow: var(--glass-specular); }
-    .header-title { color: var(--ink-primary); }
-    .header-sub { color: var(--ink-secondary); }
-    .header-btn {
-      background: var(--glass-pill);
-      color: var(--ink-primary);
-      border: 1px solid var(--glass-border);
-      box-shadow: 0 0 0 1px var(--glass-border-outer), var(--glass-specular);
-    }
-    .header-btn:hover { color: var(--accent-oxblood); }
-    .header-count { min-height: 44px; }
-    .theme-toggle { width: 44px; height: 44px; }
-    .theme-toggle .icon-sun,
-    :root[data-theme="dark"] .theme-toggle .icon-moon { display: none; }
-    :root[data-theme="dark"] .theme-toggle .icon-sun { display: inline-flex; }
-
-    /* Hero: luminous glass in place of the solid banner */
-    body main > section:first-of-type { border-radius: 28px; color: var(--ink-primary); }
-    body main > section:first-of-type .text-white { color: var(--ink-primary); }
-    body main > section:first-of-type p { color: var(--ink-secondary); max-width: 68ch; line-height: 1.75; }
-    body main > section:first-of-type p strong { color: var(--ink-primary); }
-    body [class~="text-[#FFD9E2]"] { color: var(--accent-oxblood); }
-    body [class~="text-[#FCE8ED]/90"] { color: var(--ink-secondary); }
-    body a[class~="text-[#FFD9E2]"] { min-height: 44px; }
-    body [class~="bg-white/15"] { background: var(--accent-oxblood-soft); }
-    body [class~="bg-white/12"] {
-      background: var(--glass-elevated);
-      border-color: var(--glass-border);
-      box-shadow: 0 0 0 1px var(--glass-border-outer), var(--glass-specular);
-      -webkit-backdrop-filter: none;
-      backdrop-filter: none;
-      border-radius: 20px;
+    .link { position: relative; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
+    .link::after, .nav button::after {
+      content: '';
+      position: absolute;
+      left: 0; right: 0; bottom: 10px;
+      height: 1px;
+      background: currentColor;
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform var(--silk);
     }
 
-    /* Hairline mastery rail (class names are emitted by the page script) */
-    .m3-wavy-track, .m3-wavy-track-dark {
-      height: 7px;
-      border-radius: 9999px;
-      overflow: hidden;
-      background: var(--accent-oxblood-soft);
-      box-shadow: inset 0 1px 2px var(--glass-border-outer);
+    /* ── Header ────────────────────────────────────────────────────────── */
+    /* The glass is a pseudo-element so the header itself never becomes the
+       containing block for the fixed phone nav. */
+    .top {
+      position: sticky;
+      top: 12px;
+      z-index: 30;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      width: min(1240px, 100% - 48px);
+      margin: 12px auto 0;
+      padding: 6px 6px 6px 16px;
     }
-    .m3-wavy-fill {
-      height: 100%;
-      border-radius: 9999px;
-      background: var(--progress-fill);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
-      transition: width var(--spring);
-    }
-
-    /* Theme the hard-coded utility colours used in the page markup */
-    body [class~="text-[#201A1B]"] { color: var(--ink-primary); }
-    body [class~="text-[#5C494E]"],
-    body [class~="text-[#7A5D65]"] { color: var(--ink-secondary); }
-    body [class~="text-[#8C1D40]"],
-    body [class~="text-[#3E001D]"] { color: var(--accent-oxblood); }
-    body [class~="bg-white"] { background-color: var(--glass-pill); color: var(--ink-primary); }
-    body [class~="bg-[#FCF1F3]"],
-    body [class~="bg-[#F6E6E9]"] { background-color: var(--glass-pill); }
-    body [class~="bg-[#FFD9E2]"] { background-color: var(--accent-oxblood-soft); }
-    body [class~="bg-[#8C1D40]"] {
-      background-color: var(--accent-oxblood);
-      border-color: var(--accent-oxblood);
-      color: var(--on-accent);
-    }
-    body [class~="bg-[#8C1D40]"]:hover { background-color: var(--accent-oxblood-hover); }
-    body [class~="border-[#E5CFD4]"],
-    body [class~="border-[#F0DCE0]"] { border-color: var(--accent-oxblood-soft); }
-    body [class~="hover:bg-[#F6E6E9]"]:hover,
-    body [class~="hover:bg-[#F0DCE0]"]:hover { background-color: var(--accent-oxblood-soft); }
-    body input::placeholder { color: var(--ink-secondary); opacity: 0.85; }
-    body #chapter-search, body #add-chapter-form input, body #add-chapter-form select { min-height: 44px; }
-    body #add-chapter-form input, body #add-chapter-form select, body #chapter-search { font-size: 16px; }
-    body #add-chapter-form input:focus, body #add-chapter-form select:focus, body #chapter-search:focus { border-color: var(--accent-oxblood); }
-    body #add-chapter-form option { background: var(--canvas-bg); color: var(--ink-primary); }
-    #btn-close-modal { width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; }
-
-    body footer { background: var(--glass-surface); border-color: var(--glass-border-outer); }
-
-    #add-modal-backdrop { background: rgba(18, 16, 20, 0.48); }
-    #add-modal > .relative {
-      width: calc(100% - 1.5rem);
-      max-height: calc(100dvh - 6rem);
-      overflow-y: auto;
-      background: var(--canvas-bg);
-      border-color: var(--glass-border);
-      box-shadow: var(--glass-specular), 0 30px 70px -24px rgba(0, 0, 0, 0.45);
-    }
-    #dash-toast {
-      background: var(--glass-elevated);
-      color: var(--ink-primary);
-      border: 1px solid var(--glass-border);
-      box-shadow: 0 0 0 1px var(--glass-border-outer), var(--glass-shadow);
-      -webkit-backdrop-filter: var(--glass-blur);
-      backdrop-filter: var(--glass-blur);
-    }
-
-    .fade-in { animation: fadeIn var(--spring); }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
-
-    /* Hero spotlight: a resting wash that follows the pointer on desktop */
-    body main > #hero { position: relative; isolation: isolate; }
-    #hero::before, #hero::after {
+    .top::before {
       content: '';
       position: absolute;
       inset: 0;
       z-index: -1;
-      pointer-events: none;
-    }
-    #hero::before {
-      background: radial-gradient(420px circle at var(--mx, 18%) var(--my, 0%), var(--spot), transparent 70%);
-    }
-    #hero::after {
-      background: radial-gradient(360px circle at 92% 100%, var(--ambient-wash-2), transparent 70%);
-      animation: drift 9s ease-in-out 2 alternate;
-    }
-    @keyframes drift { to { transform: translate3d(-9%, -6%, 0); } }
-    :root { --spot: rgba(124, 29, 56, 0.11); --shine: rgba(255, 255, 255, 0.85); --amber: #B45309; }
-    :root[data-theme="dark"] { --spot: rgba(242, 167, 190, 0.14); --shine: rgba(255, 255, 255, 0.07); --amber: #F0B267; }
-
-    .hero-eyebrow { display: flex; align-items: center; gap: 10px; color: var(--accent-oxblood); }
-    .hero-eyebrow::before { content: ''; width: 28px; height: 1px; background: currentColor; opacity: 0.6; }
-    body main #hero h2 { font-size: clamp(2rem, 4.6vw, 3.1rem); line-height: 1.08; text-wrap: balance; }
-    #hero h2 em { font-weight: 500; color: var(--accent-oxblood); }
-
-    /* Receptor figure: agonist vs antagonist, pure CSS state */
-    .rx-figure {
-      border-radius: 20px;
+      border-radius: 999px;
       background: var(--glass-elevated);
       border: 1px solid var(--glass-border);
-      box-shadow: 0 0 0 1px var(--glass-border-outer), var(--glass-specular);
-      padding: 12px;
+      box-shadow: 0 0 0 1px var(--glass-outer), var(--glass-specular), var(--glass-shadow);
+      -webkit-backdrop-filter: var(--glass-blur);
+      backdrop-filter: var(--glass-blur);
     }
-    .rx-figure legend { float: left; width: 100%; text-align: center; font-size: 12px; font-weight: 600; color: var(--ink-secondary); margin-bottom: 8px; }
-    .rx-switch { clear: both; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 3px; border-radius: 9999px; background: var(--accent-oxblood-soft); }
-    .rx-switch label {
-      min-height: 44px;
+    .wordmark { justify-self: start; font-size: 14px; font-weight: 500; letter-spacing: 0.42em; }
+    .wordmark { transition: --sys 1000ms ease; }
+    .wordmark a { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; }
+    .letters { display: inline-flex; align-items: center; }
+    /* A capsule turning inside a benzene ring; the letter A carries a heartbeat for its crossbar. */
+    .emblem { width: 34px; height: 34px; flex: none; fill: none; stroke: var(--ink-primary); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    .emblem g { transform-origin: 20px 20px; animation: spin 14s linear infinite; }
+    .emblem .capsule { stroke: var(--sys); animation-duration: 5s; animation-direction: reverse; }
+    .emblem .half { fill: var(--sys); }
+    .beat-a { width: 14px; height: 11.4px; margin-right: 0.38em; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+    .beat-a:last-child { margin-right: 0; }
+    .beat { stroke: var(--sys); stroke-dasharray: 100 100; animation: beat 2.4s ease-in-out infinite; }
+    @keyframes beat { 0% { stroke-dashoffset: 100; } 40%, 75% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -100; } }
+    .nav { display: flex; gap: 34px; }
+    .nav button { position: relative; min-height: 44px; color: var(--ink-secondary); transition: color var(--silk); }
+    .nav button[aria-expanded="true"] { color: var(--ink-primary); }
+    .nav button[aria-expanded="true"]::after { transform: scaleX(1); }
+    .top-actions { justify-self: end; display: flex; gap: 6px; }
+    .top-actions .pill { padding: 0 18px; }
+
+    .drawer {
+      position: absolute;
+      top: calc(100% + 10px);
+      left: 0; right: 0;
+      padding: 14px 26px 18px;
+      border-radius: 26px;
+      background: var(--glass-elevated);
+      animation: drop var(--silk);
+    }
+    .drawer-field { display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--ink-muted); transition: border-color var(--silk); }
+    .drawer-field:focus-within { border-color: var(--ink-primary); }
+    .drawer-field input {
+      flex: 1;
+      min-width: 0;
+      height: 60px;
+      border: 0;
+      outline: 0;
+      background: none;
+      font: 400 26px/1.2 var(--serif);
+    }
+    .drawer-field input::placeholder { color: var(--ink-secondary); opacity: 1; }
+    .drawer-field input::-webkit-search-cancel-button { display: none; }
+    .drawer-status { padding: 14px 0 6px; }
+    .hit {
       display: flex;
       align-items: center;
-      justify-content: center;
-      border-radius: 9999px;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--ink-primary);
-      cursor: pointer;
-      transition: background-color var(--spring), box-shadow var(--spring), transform var(--spring);
+      gap: 14px;
+      width: 100%;
+      min-height: 48px;
+      padding: 8px 0;
+      text-align: left;
+      border-top: 1px solid var(--hairline);
     }
-    .rx-switch label:active { transform: scale(0.98); }
-    #rx-agonist:checked ~ .rx-switch label[for="rx-agonist"], #rx-antagonist:checked ~ .rx-switch label[for="rx-antagonist"] { background: var(--canvas-bg); box-shadow: var(--glass-specular), 0 2px 8px -2px rgba(24, 18, 24, 0.18); }
-    #rx-agonist:focus-visible ~ .rx-switch label[for="rx-agonist"], #rx-antagonist:focus-visible ~ .rx-switch label[for="rx-antagonist"] { outline: 2px solid var(--accent-oxblood); outline-offset: 1px; }
-    .rx-svg { display: block; width: 100%; max-width: 320px; margin: 4px auto 0; font-size: 11px; font-weight: 600; }
-    .rx-svg text { fill: var(--ink-secondary); }
-    .rx-membrane { stroke: var(--ink-secondary); stroke-width: 1; opacity: 0.35; }
-    .rx-lipids { stroke: var(--ink-secondary); stroke-width: 5; stroke-linecap: round; stroke-dasharray: 0 11; opacity: 0.3; }
-    .rx-body { fill: var(--canvas-bg); stroke: var(--accent-oxblood); stroke-width: 1.5; stroke-linejoin: round; }
-    .rx-ligand { fill: var(--accent-oxblood); }
-    .rx-signal { fill: none; stroke: var(--accent-oxblood); stroke-width: 2; stroke-dasharray: 4 5; }
-    .rx-node { fill: var(--accent-oxblood-soft); stroke: var(--accent-oxblood); stroke-width: 1; }
-    .rx-svg .rx-node-label { fill: var(--ink-primary); }
-    .rx-antagonist, .rx-caption-antagonist { display: none; }
-    #rx-antagonist:checked ~ * .rx-agonist,
-    #rx-antagonist:checked ~ .rx-caption-agonist { display: none; }
-    #rx-antagonist:checked ~ * .rx-antagonist { display: inline; }
-    #rx-antagonist:checked ~ .rx-caption-antagonist { display: block; }
-    #rx-antagonist:checked ~ * .rx-ligand { fill: var(--amber); }
-    #rx-antagonist:checked ~ * .rx-node { fill: none; stroke: var(--ink-secondary); stroke-dasharray: 3 4; }
-    .rx-figure p.rx-caption { font-size: 12px; line-height: 1.5; text-align: center; margin-top: 6px; min-height: 36px; }
-    /* Each selection replays the binding, then rests in the bound state */
-    #rx-agonist:checked ~ * .rx-ligand { animation: bindA 3.2s cubic-bezier(0.22, 1, 0.36, 1) 2; }
-    #rx-antagonist:checked ~ * .rx-ligand { animation: bindB 3.2s cubic-bezier(0.22, 1, 0.36, 1) 2; }
-    #rx-agonist:checked ~ * .rx-signal { animation: flow 0.8s linear 8, arrive 3.2s ease 2; }
-    #rx-agonist:checked ~ * .rx-response { animation: arrive 3.2s ease 2; }
-    @keyframes bindA { 0% { transform: translateY(-26px); opacity: 0; } 15% { opacity: 1; } 40%, 100% { transform: translateY(0); } }
-    @keyframes bindB { 0% { transform: translateY(-26px); opacity: 0; } 15% { opacity: 1; } 40%, 100% { transform: translateY(0); } }
-    @keyframes flow { to { stroke-dashoffset: -18; } }
-    @keyframes arrive { 0%, 35% { opacity: 0.15; } 55%, 100% { opacity: 1; } }
+    .hit .serif { flex: 1; min-width: 0; font-size: 18px; line-height: 1.3; }
+    .hit .mono { white-space: nowrap; }
 
-    /* Chapter cards */
-    #chapters-grid article { position: relative; isolation: isolate; overflow: hidden; }
-    #chapters-grid article::before {
+    /* ── Hero ──────────────────────────────────────────────────────────── */
+    .stage { position: relative; margin-top: 32px; transition: --sys 1000ms ease; }
+    .stage::before {
       content: '';
       position: absolute;
-      inset: 0;
+      inset: -200px -240px -320px;
       z-index: -1;
+      background:
+        radial-gradient(closest-side, color-mix(in srgb, var(--sys) var(--field), transparent), transparent) 88% 0 / 62% 78% no-repeat,
+        radial-gradient(closest-side, color-mix(in srgb, var(--sys) calc(var(--field) * 0.55), transparent), transparent) 4% 100% / 56% 66% no-repeat;
       pointer-events: none;
-      background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 0%), var(--spot), transparent 72%);
-      opacity: 0;
-      transition: opacity var(--spring);
+      animation: drift 16s ease-in-out infinite alternate;
     }
-    #chapters-grid article::after {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 26px;
-      right: 26px;
-      height: 1px;
-      background: linear-gradient(90deg, transparent, var(--accent-oxblood), transparent);
-      opacity: 0;
-      transform: scaleX(0.4);
-      transition: opacity var(--spring), transform var(--spring);
+    .hero { position: relative; display: grid; border-radius: 26px; overflow: hidden; }
+    .slide { display: grid; grid-template-columns: minmax(0, 1fr) 328px; gap: 64px; min-height: 580px; padding: 48px; }
+    .hero-copy { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; }
+    .hero-eyebrow { display: flex; align-items: center; gap: 12px; }
+    .hero h2 { margin-block: auto 0; padding-top: 48px; font-size: clamp(56px, 7.6vw, 104px); line-height: 0.96; letter-spacing: -0.035em; }
+    .hero h2.is-long { font-size: clamp(42px, 5.2vw, 70px); line-height: 1.02; letter-spacing: -0.028em; }
+    .hero-rest { display: block; max-width: 24ch; margin-top: 22px; font-size: clamp(24px, 2.7vw, 36px); line-height: 1.16; letter-spacing: -0.015em; color: var(--ink-secondary); }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 40px; }
+
+    .spec {
+      position: relative;
+      align-self: end;
+      display: flex;
+      flex-direction: column;
+      min-height: 400px;
+      padding: 26px;
+      border-radius: 22px;
+      background:
+        radial-gradient(120% 70% at 100% 0%, color-mix(in srgb, var(--sys) 13%, transparent), transparent 70%),
+        var(--glass-surface);
     }
-    #chapters-grid .m3-card-interactive:focus-within::before,
-    #chapters-grid .m3-card-interactive:focus-within::after { opacity: 1; transform: none; }
-    #chapters-grid article > div:first-child > div:first-child > div:first-child {
-      box-shadow: var(--glass-specular), 0 0 0 1px var(--accent-oxblood-soft);
-      transition: transform var(--spring);
-    }
-    #chapters-grid article > div:first-child > div:first-child > span {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: var(--glass-pill);
-      color: var(--ink-secondary);
-      box-shadow: 0 0 0 1px var(--glass-border-outer), var(--glass-specular);
-    }
-    #chapters-grid .m3-card-interactive > div:first-child > div:first-child > span::before {
-      content: '';
-      width: 6px;
-      height: 6px;
-      border-radius: 9999px;
-      background: #0F766E;
-    }
-    :root[data-theme="dark"] #chapters-grid .m3-card-interactive > div:first-child > div:first-child > span::before { background: #5EC4B6; }
-    #chapters-grid h4 { transition: color var(--spring); }
-    #chapters-grid a svg { transition: transform var(--spring); }
-    #chapters-grid article:not(.m3-card-interactive) {
-      opacity: 1;
-      background: transparent;
-      border: 1px dashed var(--accent-oxblood-soft);
-      box-shadow: none;
-    }
+    .spec-top { display: flex; justify-content: space-between; gap: 12px; }
+    .spec-pct { margin-top: auto; padding-top: 56px; font-size: 92px; line-height: 0.9; letter-spacing: -0.045em; font-variant-numeric: lining-nums tabular-nums; }
+    .spec-pct small { font-size: 0.42em; letter-spacing: 0; margin-left: 4px; }
+    .spec .rail { margin: 22px 0 10px; }
+    .facts > div { display: flex; justify-content: space-between; gap: 16px; padding: 11px 0; border-top: 1px solid var(--hairline); }
+    .facts > div:first-child { border-top: 0; }
+    .facts dt { color: var(--ink-secondary); }
+
+    .ledger { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; margin-top: 56px; }
+    .ledger div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; padding-top: 14px; border-top: 1px solid var(--ink-primary); }
+
+    /* ── Chapter art ───────────────────────────────────────────────────── */
+    .art { display: block; width: 100%; overflow: hidden; fill: none; stroke-linecap: round; stroke-linejoin: round; pointer-events: none;
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); }
+    .art .ln { stroke: color-mix(in srgb, var(--ink-primary) 34%, transparent); stroke-width: 1.1; }
+    .art .faint { stroke: var(--hairline); }
+    .art .ac { stroke: var(--sys); stroke-width: 1.6; }
+    .art .fa { fill: var(--sys); stroke: none; }
+    .art .fl { fill: color-mix(in srgb, var(--sys) 8%, transparent); }
+    .art .flow { stroke-width: 4; stroke-dasharray: 0.01 12.49; animation: flow 1.6s linear infinite; }
+    .art .mesh { stroke-width: 5; stroke-linecap: butt; stroke-dasharray: 1.4 0.6; animation: mesh 3s linear infinite; }
+    .art .scroll { animation: scroll 2.2s linear infinite; }
+    .art .draw { stroke-dasharray: 100 100; animation: draw 7s cubic-bezier(0.4, 0, 0.2, 1) infinite; animation-delay: calc(var(--n, 0) * 300ms); }
+    .art .spin, .art .pulse, .art .bob { transform-box: fill-box; transform-origin: center; }
+    .art .spin { animation: spin 60s linear infinite; }
+    .art .pulse { animation: pulse 2.8s ease-in-out infinite; animation-delay: calc(var(--n, 0) * -420ms); }
+    .art .bob { animation: bob 3.6s ease-in-out infinite; animation-delay: calc(var(--n, 0) * -700ms); }
+    .art .cross { animation: cross 2.2s cubic-bezier(0.3, 0, 0.5, 1) infinite; animation-delay: calc(var(--n, 0) * -440ms); }
+    .art:not(.run) * { animation-play-state: paused; }
+    @keyframes flow { to { stroke-dashoffset: -12.5; } }
+    @keyframes mesh { to { stroke-dashoffset: -2; } }
+    @keyframes scroll { from { transform: translateX(var(--beat)); } to { transform: none; } }
+    @keyframes draw { 0% { stroke-dashoffset: 100; opacity: 1; } 32%, 88% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes pulse { 50% { transform: scale(0.62); opacity: 0.5; } }
+    @keyframes bob { 50% { transform: translate(4px, -3px); } }
+    @keyframes cross { 0% { opacity: 0; } 20%, 70% { opacity: 1; } 100% { transform: translateX(28px); opacity: 0; } }
+
+    .hero .art { position: absolute; top: 28px; right: 28px; width: 620px; }
+    .plate .art { width: 100%; max-width: 380px; height: 160px; margin: 14px 0 0 auto; }
+    .is-planned .art { opacity: 0.62; }
+    #look-body .art { margin: 0 0 28px; max-height: 190px; }
+
+    /* ── Rolling hero ──────────────────────────────────────────────────── */
+    .slide { position: relative; grid-area: 1 / 1; visibility: hidden; }
+    .slide.is-on, .slide.is-leaving { visibility: visible; }
+    .reel { display: flex; align-items: center; gap: 32px; margin-top: 18px; }
+    .reel-marks { position: relative; flex: 1; min-width: 0; display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; }
+    .reel-marks::-webkit-scrollbar { display: none; }
+    .mark { flex: 1 0 44px; min-height: 44px; text-align: left; color: var(--ink-secondary); transition: color var(--silk); }
+    .mark:focus-visible { outline-offset: -2px; }
+    .mark[aria-current] { color: var(--ink-primary); }
+    .mark-line { display: block; height: 2px; margin-bottom: 9px; border-radius: 2px; background: color-mix(in srgb, var(--ink-muted) 40%, transparent); overflow: hidden; }
+    .mark-line i { display: block; height: 100%; background: var(--sys); transform: scaleX(0); transform-origin: left; }
+    .mark[aria-current] i { transform: none; animation: clock 6.5s linear; }
+    @keyframes clock { from { transform: scaleX(0); } }
+    .reel-keys { display: flex; }
+    .is-paused .mark i,
+    .stage:has(:focus-visible) .mark i,
+    html:has(dialog[open]) .mark i,
+    .top:has(#drawer:not([hidden])) ~ main .mark i { animation-play-state: paused; }
     @media (hover: hover) {
-      #chapters-grid .m3-card-interactive:hover::before,
-      #chapters-grid .m3-card-interactive:hover::after { opacity: 1; transform: none; }
-      #chapters-grid .m3-card-interactive:hover > div:first-child > div:first-child > div:first-child { transform: translateY(-2px); }
-      #chapters-grid .m3-card-interactive:hover h4 { color: var(--accent-oxblood); }
-      #chapters-grid a:hover svg { transform: translate(2px, -2px); }
+      .hero:hover ~ .reel .mark i { animation-play-state: paused; }
+      .reel-keys .pill:hover { background: var(--glass-pill-hover); }
+      .mark:hover { color: var(--ink-primary); }
     }
 
-    /* One-time entrance, so filtering and search stay instant */
-    #chapters-grid.is-entering > article { animation: rise 420ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
-    #chapters-grid.is-entering > article:nth-child(2) { animation-delay: 45ms; }
-    #chapters-grid.is-entering > article:nth-child(3) { animation-delay: 90ms; }
-    #chapters-grid.is-entering > article:nth-child(4) { animation-delay: 135ms; }
-    #chapters-grid.is-entering > article:nth-child(5) { animation-delay: 180ms; }
-    #chapters-grid.is-entering > article:nth-child(6) { animation-delay: 225ms; }
-    #chapters-grid.is-entering > article:nth-child(n+7) { animation-delay: 270ms; }
+    /* The light field breathes; everything filled with progress fills as it arrives. */
+    @keyframes drift { to { transform: translate3d(-5%, 4%, 0) scale(1.08); } }
+    @keyframes fill { from { transform: scaleX(0); } }
+    .enter .seen .rail i { animation: fill 1200ms 260ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+
+    /* ── Collection ────────────────────────────────────────────────────── */
+    .collection { padding-top: 112px; scroll-margin-top: 0; }
+    .head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
+    .head h2 { font-size: clamp(40px, 4.6vw, 60px); line-height: 1; letter-spacing: -0.028em; }
+    .segmented { display: flex; padding: 4px; border-radius: 999px; background: var(--glass-surface); }
+    .segmented .pill { color: var(--ink-secondary); }
+    .segmented .pill[aria-pressed="true"] { background: var(--cta-bg); color: var(--cta-ink); }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 36px; }
+    .filters .pill { gap: 9px; padding: 0 16px; color: var(--ink-secondary); }
+    .filters .pill[aria-pressed="true"] { background: var(--cta-bg); border-color: var(--cta-bg); color: var(--cta-ink); }
+    .count { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; min-height: 44px; margin: 16px 0 12px; }
+
+    .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+    .plate {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      min-height: 408px;
+      padding: 26px 26px 14px;
+      border-radius: 22px;
+      transition: background-color var(--silk), transform var(--silk);
+    }
+    .plate.is-wide { grid-column: span 2; }
+    .plate-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .code { display: inline-flex; align-items: center; gap: 10px; }
+    .plate h3 { margin-block: auto 26px; padding-top: 24px; font-size: 32px; line-height: 1.08; letter-spacing: -0.02em; }
+    .is-wide h3 { font-size: 44px; line-height: 1.04; letter-spacing: -0.026em; }
+    .rest { display: block; max-width: 30ch; margin-top: 10px; font-size: 0.62em; line-height: 1.28; letter-spacing: -0.005em; color: var(--ink-secondary); }
+    /* The title link covers the whole plate; Quick look sits above it. */
+    .cover::after { content: ''; position: absolute; inset: 0; border-radius: 22px; }
+    .cover:focus-visible { outline: 0; }
+    .cover:focus-visible::after { outline: 2px solid var(--ink-primary); outline-offset: 3px; }
+    .plate-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 4px; }
+    .plate-foot .link { z-index: 1; }
+
+    .next { margin-top: 88px; }
+    .next-title { margin-bottom: 24px; font-size: 32px; line-height: 1.1; letter-spacing: -0.02em; }
+    .plate.is-planned {
+      min-height: 320px;
+      padding-bottom: 26px;
+      border: 1px dashed var(--ink-muted);
+      box-shadow: none;
+      background: color-mix(in srgb, var(--glass-surface) 55%, transparent);
+    }
+    .is-planned h3 { margin-bottom: 0; font-size: 27px; }
+    .is-planned .cover { text-align: left; font: inherit; letter-spacing: inherit; }
+
+    .archive { border-radius: 22px; padding: 6px 28px; }
+    .row {
+      position: relative;
+      display: grid;
+      grid-template-columns: 34px minmax(0, 1fr) 132px 150px 92px;
+      align-items: center;
+      gap: 28px;
+      padding: 22px 0;
+      border-top: 1px solid var(--hairline);
+    }
+    .row:first-child { border-top: 0; }
+    .row h3 { text-wrap: wrap; font-size: 23px; line-height: 1.2; letter-spacing: -0.012em; }
+    .row h3 .rest { display: inline; font-size: 1em; }
+    .row .cover::after { inset: 0 -14px; border-radius: 12px; }
+    .row .cover { text-align: left; font: inherit; letter-spacing: inherit; }
+    .row p { margin-top: 5px; max-width: 62ch; font-size: 14px; line-height: 1.55; }
+    .row .rail { margin-top: 8px; }
+    .row .link { z-index: 1; justify-self: end; }
+
+    .empty { display: flex; flex-direction: column; align-items: flex-start; gap: 24px; padding: 48px; border-radius: 22px; }
+    .empty p { max-width: 26ch; font-size: 32px; line-height: 1.15; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+
+    .enter .plate, .enter .row { animation: rise 560ms cubic-bezier(0.22, 1, 0.36, 1) backwards; animation-delay: calc(mod(var(--i), 3) * 90ms); }
+    .enter .plate:not(.seen), .enter .row:not(.seen) { animation-play-state: paused; }
     @keyframes rise { from { opacity: 0; transform: translateY(12px); } }
-    .m3-wavy-fill { position: relative; overflow: hidden; }
-    .m3-wavy-fill::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.55) 50%, transparent 70%);
-      transform: translateX(-100%);
-      animation: sheen 1.4s ease 500ms 1;
-    }
-    @keyframes sheen { to { transform: translateX(100%); } }
+    @keyframes drop { from { opacity: 0; transform: translateY(-8px); } }
 
-    @media (max-width: 639px) {
-      .header-sub, .header-count, .header-add-label { display: none; }
-      #btn-add-chapter { width: 44px; padding: 0; }
+    .by { display: inline-flex; align-items: center; min-height: 44px; text-transform: none; font-size: 13px; letter-spacing: 0.04em; color: var(--ink-primary); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
+    footer { margin-top: 128px; padding-bottom: 36px; text-align: center; }
+
+    /* ── Dialogs ───────────────────────────────────────────────────────── */
+    dialog.glass {
+      width: min(600px, 100% - 32px);
+      max-height: min(820px, 100dvh - 32px);
+      margin: auto;
+      padding: 0;
+      border-radius: 26px;
+      color: var(--ink-primary);
+      /* The extra canvas layer keeps the glass bright over the dimmed page. */
+      background: linear-gradient(var(--glass-elevated), var(--glass-elevated)), color-mix(in srgb, var(--canvas-bg) 60%, transparent);
+      scrollbar-width: thin;
+      scrollbar-color: var(--ink-muted) transparent;
+      overflow: auto;
+      overscroll-behavior: contain;
     }
+    dialog[open] { animation: rise var(--silk); }
+    dialog::backdrop { background: var(--scrim); }
+    .dlg-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 18px 0 32px; }
+    .dlg-body { padding: 14px 32px 32px; }
+    .dlg-body h3.serif { font-size: 38px; line-height: 1.06; letter-spacing: -0.024em; }
+    .dlg-body .prose { max-width: 68ch; margin: 20px 0; line-height: 1.75; }
+    .dlg-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+    .dlg-actions .push { margin-left: auto; }
+    #look-body .code { margin-bottom: 28px; }
+    #look-body .rail { margin: 20px 0 4px; }
+    .ref { margin-top: 16px; line-height: 1.7; }
+
+    .source-group + .source-group { margin-top: 36px; }
+    .source-group h3 { padding-bottom: 12px; color: var(--ink-secondary); }
+    .source-group li { display: grid; grid-template-columns: 34px 1fr; align-items: baseline; padding: 13px 0; border-top: 1px solid var(--hairline); }
+    .source-group strong { display: block; font: 400 22px/1.2 var(--serif); letter-spacing: -0.01em; }
+    .source-group.is-plain li { display: block; padding: 11px 0; }
+
+    .field { margin-top: 20px; }
+    .field label { display: block; margin-bottom: 8px; font-size: 13px; font-weight: 500; }
+    .field input, .field select {
+      width: 100%;
+      height: 48px;
+      padding: 0 16px;
+      border: 1px solid var(--ink-muted);
+      border-radius: 14px;
+      background-color: var(--glass-pill);
+      font-size: 16px;
+    }
+    .field select option { background: var(--canvas-bg); color: var(--ink-primary); }
+    .field input::placeholder { color: var(--ink-secondary); opacity: 1; }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .form-error { margin-top: 18px; padding: 12px 16px; border-radius: 14px; background: var(--signal-danger-soft); color: var(--signal-danger); font-size: 14px; }
+    #custom-section { margin-top: 36px; }
+    .custom-list li { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 0; border-top: 1px solid var(--hairline); }
+    .custom-list li:first-child { margin-top: 12px; }
+    .custom-list div { min-width: 0; overflow-wrap: anywhere; }
+    .custom-list strong { display: block; font: 400 20px/1.25 var(--serif); }
+
+    #toast {
+      position: fixed;
+      left: 50%;
+      bottom: 28px;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: max-content;
+      max-width: calc(100vw - 32px);
+      min-height: 48px;
+      padding: 0 24px;
+      border-radius: 26px;
+      background: var(--cta-bg);
+      color: var(--cta-ink);
+      font-size: 14px;
+      translate: -50% 0;
+      animation: rise var(--silk);
+    }
+    #toast span { padding: 12px 0; overflow-wrap: anywhere; }
+    #toast button { min-height: 44px; margin-right: -12px; padding: 0 12px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+
+    @media (hover: hover) {
+      .pill-glass:hover { background: var(--glass-pill-hover); }
+      .pill-ink:hover { opacity: 0.84; }
+      .segmented .pill:hover, .filters .pill:not([aria-pressed="true"]):hover, .nav button:hover { color: var(--ink-primary); }
+      .link:hover::after, .nav button:hover::after { transform: scaleX(1); }
+      .plate:hover { background-color: var(--glass-elevated); transform: translateY(-3px); }
+      .row:hover h3, .hit:hover .serif { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
+    }
+    :active.pill { opacity: 0.7; }
+
+    /* ── iPad ──────────────────────────────────────────────────────────── */
+    @media (max-width: 1080px) {
+      .slide { grid-template-columns: minmax(0, 1fr) 280px; gap: 32px; padding: 36px; }
+      .hero .art { width: 500px; right: 20px; }
+      .nav { gap: 20px; }
+      .nav button { letter-spacing: 0.12em; }
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .plate.is-wide { grid-column: auto; }
+      .is-wide h3 { font-size: 32px; line-height: 1.08; }
+      .plate:last-child:nth-child(odd) { grid-column: 1 / -1; }
+      .row { grid-template-columns: 34px minmax(0, 1fr) 120px 92px; gap: 20px; }
+      .row .where { grid-column: 3; }
+      .row .state { grid-column: 3; }
+      .row .where { align-self: end; }
+      .row .state { align-self: start; }
+      .row > .no, .row > .main, .row > .link { grid-row: 1 / span 2; }
+      .row > .link { grid-column: 4; }
+      .row { row-gap: 4px; }
+    }
+
+    /* ── Phone ─────────────────────────────────────────────────────────── */
+    @media (max-width: 760px) {
+      body { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+      .wrap, .top { width: calc(100% - 32px); }
+      .top { grid-template-columns: 1fr auto; padding-left: 12px; }
+      .wordmark { letter-spacing: 0.2em; }
+      .wordmark a { gap: 9px; }
+      .emblem { width: 30px; height: 30px; }
+      .beat-a { margin-right: 0.2em; }
+      .top-actions .pill { padding: 0 14px; letter-spacing: 0.1em; }
+      .nav {
+        position: fixed;
+        left: 16px; right: 16px;
+        bottom: calc(12px + env(safe-area-inset-bottom));
+        justify-content: space-between;
+        gap: 0;
+        padding: 4px 8px;
+        border-radius: 999px;
+        background: var(--glass-elevated);
+        border: 1px solid var(--glass-border);
+        box-shadow: 0 0 0 1px var(--glass-outer), var(--glass-specular), var(--glass-shadow);
+        -webkit-backdrop-filter: var(--glass-blur);
+        backdrop-filter: var(--glass-blur);
+      }
+      .nav button { flex: 1; letter-spacing: 0.1em; color: var(--ink-primary); }
+      .nav button::after { left: 14px; right: 14px; }
+      .drawer { padding: 6px 20px 14px; }
+      .drawer-field input { font-size: 21px; }
+
+      .stage { margin-top: 20px; }
+      .stage::before { inset: -160px -120px; }
+      .slide { grid-template-columns: minmax(0, 1fr); grid-template-rows: 1fr auto auto; gap: 0; min-height: 0; padding: 26px 20px 20px; }
+      .hero h2 { padding-top: 56px; }
+      .hero-actions { margin-top: 32px; }
+      .hero-copy, .spec { padding-inline: 6px; }
+      .spec { min-height: 0; padding: 22px; }
+      .spec-pct { padding-top: 44px; }
+      .hero .art { position: static; order: 1; width: 100%; margin: 28px 0 -38px; }
+      .reel { flex-direction: column; align-items: stretch; gap: 6px; }
+      .reel-marks { gap: 8px; }
+      .reel-keys { justify-content: center; }
+      .spec { order: 2; }
+      .ledger { grid-template-columns: 1fr; gap: 18px; margin-top: 36px; }
+      .ledger div { border-color: var(--hairline); }
+
+      .collection { padding-top: 88px; }
+      .head { flex-direction: column; align-items: stretch; }
+      .segmented .pill { flex: 1; }
+      .filters { flex-wrap: nowrap; margin-inline: -16px; padding: 2px 16px; overflow-x: auto; scrollbar-width: none; }
+      .filters::-webkit-scrollbar { display: none; }
+      .grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+      .plate { min-height: 372px; padding: 22px 22px 10px; }
+      .plate.is-planned { min-height: 292px; }
+      /* One blur per screenful is enough on a phone. */
+      .plate, .archive, .empty { -webkit-backdrop-filter: none; backdrop-filter: none; }
+      .next { margin-top: 64px; }
+
+      .archive { padding: 4px 20px; }
+      .row { grid-template-columns: minmax(0, 1fr) auto; gap: 12px 16px; padding: 22px 0 12px; }
+      .row > .no { grid-area: 1 / 2; justify-self: end; }
+      .row > .where { grid-area: 1 / 1; }
+      .row > .main { grid-area: 2 / 1 / auto / -1; }
+      .row > .state { grid-area: 3 / 1; align-self: center; width: 130px; }
+      .row > .link { grid-area: 3 / 2; }
+
+      footer { margin-top: 88px; }
+      .empty { padding: 32px 24px; }
+      .dlg-head { padding: 14px 14px 0 24px; }
+      .dlg-body { padding: 10px 24px 24px; }
+      .dlg-body h3.serif { font-size: 31px; }
+      .dlg-actions .push { margin-left: 0; }
+      .field-row { grid-template-columns: 1fr; gap: 0; }
+      #toast { bottom: calc(80px + env(safe-area-inset-bottom)); }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation: none !important; transition: none !important; }
-      .m3-card-interactive:hover, button.m3-pill:active, a.m3-pill:active { transform: none; }
+      .plate:hover { transform: none; }
+      #btn-roll { display: none; }
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col antialiased">
+<body>
 
-  <!-- Material You Top App Bar -->
-  <header class="sticky top-0 z-30 px-3 sm:px-6 pt-3">
-    <div class="glass-bar max-w-6xl mx-auto px-3 sm:px-4 py-2.5 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-3 min-w-0">
-        <div class="header-mark w-11 h-11 rounded-full flex items-center justify-center shrink-0">
-          <i data-lucide="graduation-cap" class="w-5 h-5"></i>
-        </div>
-        <div class="min-w-0">
-          <h1 class="header-title text-lg sm:text-2xl leading-tight">Pharma Mastery Hub</h1>
-          <p class="header-sub text-xs">USMLE Step 1 • MBBS 2nd Prof • Blueprint™ + First Aid 2026 + Golan 4e</p>
-        </div>
-      </div>
-
-      <div class="flex items-center gap-2 shrink-0">
-        <div class="header-count header-btn m3-pill flex items-center gap-2 px-4">
-          <span class="header-sub text-xs font-semibold">Live Apps</span>
-          <span id="live-count-badge" class="text-xs font-bold">1</span>
-        </div>
-        <button id="btn-add-chapter" type="button" class="header-btn m3-pill gap-1.5 px-4 text-xs font-semibold" aria-label="Add Chapter Link">
-          <i data-lucide="plus" class="w-4 h-4"></i>
-          <span class="header-add-label">Add Chapter Link</span>
-        </button>
-        <button id="btn-theme" type="button" class="theme-toggle header-btn m3-pill" aria-label="Night mode" aria-pressed="false">
-          <i data-lucide="moon" class="icon-moon w-4 h-4"></i>
-          <i data-lucide="sun" class="icon-sun w-4 h-4"></i>
-        </button>
-      </div>
+  <header class="top" id="top">
+    <h1 class="wordmark" id="wordmark" data-tone="cns"><a href="#top" aria-label="PHARMA">
+      <svg class="emblem" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+        <g class="ring"><path d="M20 2.5 35.2 11.25v17.5L20 37.5 4.8 28.75v-17.5Z"/><path d="M20 6.6 31.6 13.3M31.6 26.7 20 33.4M8.4 26.7V13.3"/></g>
+        <g class="capsule"><rect x="14.6" y="9.5" width="10.8" height="21" rx="5.4"/><path class="half" d="M14.6 20h10.8v5.1a5.4 5.4 0 0 1-10.8 0Z"/><path d="M14.6 20h10.8"/></g>
+      </svg>
+      <span class="letters" aria-hidden="true">PH<svg class="beat-a" viewBox="0 0 16 13"><path d="M1.2 12.4 8 .8l6.8 11.6"/><path class="beat" pathLength="100" d="M3.6 8.6h2l1.3-3 2 5 1.2-2h2.3"/></svg>RM<svg class="beat-a" viewBox="0 0 16 13"><path d="M1.2 12.4 8 .8l6.8 11.6"/><path class="beat" pathLength="100" d="M3.6 8.6h2l1.3-3 2 5 1.2-2h2.3"/></svg></span></a></h1>
+    <nav class="nav" aria-label="Main">
+      <button type="button" class="micro" data-nav="plates">Volumes</button>
+      <button type="button" class="micro" data-nav="index">Archive</button>
+      <button type="button" class="micro" id="btn-sources" aria-haspopup="dialog">Sources</button>
+      <button type="button" class="micro" id="btn-search" aria-expanded="false" aria-controls="drawer">Search</button>
+    </nav>
+    <div class="top-actions">
+      <button type="button" class="pill pill-glass micro" id="btn-theme">Night</button>
+      <button type="button" class="pill pill-ink micro" id="btn-add" aria-haspopup="dialog"><span>Add (<span id="add-no">01</span>)</span></button>
     </div>
-    <script>
-      (() => {
-        const root = document.documentElement;
-        const button = document.getElementById('btn-theme');
-        const apply = (theme) => {
-          const dark = theme === 'dark';
-          root.dataset.theme = dark ? 'dark' : 'light';
-          button.setAttribute('aria-pressed', String(dark));
-        };
-        let saved = null;
-        try { saved = localStorage.getItem('pharma_theme'); } catch (e) {}
-        apply(saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
-        button.addEventListener('click', () => {
-          const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
-          apply(next);
-          try { localStorage.setItem('pharma_theme', next); } catch (e) {}
-        });
-        window.addEventListener('storage', (e) => {
-          if (e.key === 'pharma_theme' && e.newValue) apply(e.newValue);
-        });
-      })();
-    </script>
+
+    <div id="drawer" class="drawer glass" role="search" hidden>
+      <div class="drawer-field">
+        <input id="search" type="search" aria-label="Search volumes" placeholder="Drug, chapter or guideline" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" />
+        <button type="button" class="pill pill-icon" id="search-clear" aria-label="Clear search" hidden><i data-lucide="x"></i></button>
+        <button type="button" class="link micro" id="search-close">Close</button>
+      </div>
+      <p id="search-status" class="drawer-status mono soft" role="status"></p>
+      <ul id="search-hits"></ul>
+    </div>
   </header>
 
-  <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 flex-1 space-y-6 fade-in">
+  <main class="wrap">
+    <section id="stage" class="stage" aria-roledescription="carousel" aria-label="Featured volumes"></section>
+    <dl id="ledger" class="ledger" aria-label="Library totals"></dl>
 
-    <!-- Hero Spotlight -->
-    <section id="hero" class="p-6 sm:p-10 overflow-hidden">
-      <div class="relative z-10 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-center gap-7 lg:gap-10">
-        <div class="space-y-4 max-w-2xl">
-          <div class="hero-eyebrow text-[11px] font-bold uppercase tracking-[0.14em]">
-            <span>Interactive Pharmacology Dashboard</span>
-          </div>
-          <h2>
-            From Cellular Mechanism to <em>Exam Mastery</em>
-          </h2>
-          <p class="text-sm sm:text-[15px]">
-            Every chapter combines <strong>Blueprint™</strong> Prof outlines, <strong>First Aid 2026</strong> Step 1 boards, <strong>Golan 4e</strong> deep mechanisms, <strong>Katzung 16e</strong>, and <strong>Lippincott 8e</strong>—with SVG recall mode, timed Step 1 blocks, and 1-click Anki CSV export.
-          </p>
-        </div>
-
-        <div class="space-y-3 w-full max-w-md lg:max-w-none mx-auto">
-          <!-- Live Mastery Summary Pill -->
-          <div class="bg-white/12 backdrop-blur-md border border-white/20 rounded-3xl p-4 sm:p-5 min-w-[265px] space-y-3">
-            <div class="flex items-center justify-between text-xs">
-              <span class="text-[#FFD9E2] font-semibold">Overall Progress</span>
-              <span id="hero-overall-pct" class="font-extrabold text-white text-sm">0%</span>
-            </div>
-            <div class="w-full m3-wavy-track m3-wavy-track-dark">
-              <div id="hero-overall-bar" class="m3-wavy-fill m3-wavy-fill-light" style="width: 0%"></div>
-            </div>
-            <div class="flex items-center justify-between gap-4 text-[11px] text-[#FCE8ED]/90">
-              <span id="hero-shaky-count">0 shaky cards flagged</span>
-              <a id="hero-quick-launch" href="https://zubairdebug.github.io/Pharma/cns_part2.html" class="font-bold text-[#FFD9E2] hover:underline inline-flex items-center gap-1">
-                Launch Ch. 10B: CNS Part 2 <i data-lucide="arrow-right" class="w-3 h-3"></i>
-              </a>
-            </div>
-          </div>
-
-          <fieldset class="rx-figure">
-            <legend>What happens when a drug binds?</legend>
-            <input type="radio" name="rx-mode" id="rx-agonist" class="sr-only" checked />
-            <input type="radio" name="rx-mode" id="rx-antagonist" class="sr-only" />
-            <div class="rx-switch">
-              <label for="rx-agonist">Agonist</label>
-              <label for="rx-antagonist">Antagonist</label>
-            </div>
-            <div>
-              <svg class="rx-svg" viewBox="0 0 320 164" aria-hidden="true">
-                <path class="rx-membrane" d="M16 64H304M16 96H304" />
-                <path class="rx-lipids" d="M19 69H304M19 91H304" />
-                <path class="rx-body" d="M134 56H150L160 72L170 56H186V104Q186 110 180 110H140Q134 110 134 104Z" />
-                <path class="rx-ligand" d="M150 56L160 72L170 56V44Q170 40 166 40H154Q150 40 150 44Z" />
-                <text x="182" y="42"><tspan class="rx-agonist">Agonist</tspan><tspan class="rx-antagonist">Antagonist</tspan></text>
-                <text x="194" y="84">Receptor</text>
-                <path class="rx-signal rx-agonist" d="M160 112V134" />
-                <path class="rx-antagonist" d="M150 122H170" fill="none" stroke="var(--amber)" stroke-width="3" stroke-linecap="round" />
-                <g class="rx-response">
-                  <rect class="rx-node" x="94" y="136" width="132" height="24" rx="12" />
-                  <text class="rx-node-label" x="160" y="152" text-anchor="middle"><tspan class="rx-agonist">Cell response</tspan><tspan class="rx-antagonist">No response</tspan></text>
-                </g>
-              </svg>
-            </div>
-            <p class="rx-caption rx-caption-agonist">Binds <strong>and activates</strong>: it has affinity plus intrinsic activity.</p>
-            <p class="rx-caption rx-caption-antagonist">Binds but <strong>does not activate</strong>: it occupies the site and keeps the agonist out.</p>
-          </fieldset>
+    <section id="collection-section" class="collection" aria-labelledby="collection-title">
+      <div class="head">
+        <h2 id="collection-title" class="serif">Volumes</h2>
+        <div class="segmented glass" role="group" aria-label="Collection view">
+          <button type="button" class="pill micro" data-view="plates">Plates</button>
+          <button type="button" class="pill micro" data-view="index">Archive</button>
         </div>
       </div>
-    </section>
-
-    <!-- Search & System Filter Bar -->
-    <section class="m3-tonal p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
-      <div class="relative flex-1 max-w-md">
-        <i data-lucide="search" class="w-4 h-4 text-[#7A5D65] absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-        <input id="chapter-search" type="text" placeholder="Search chapter, drug class, or exam tag..."
-          class="w-full pl-10 pr-4 py-2.5 text-xs sm:text-sm rounded-full bg-white border border-[#E5CFD4] text-[#201A1B] placeholder-[#8C7279] focus:outline-none focus:ring-2 focus:ring-[#8C1D40]/30 focus:border-[#8C1D40]" />
+      <div id="filters" class="filters" role="group" aria-label="Filter by organ system"></div>
+      <div class="count">
+        <p id="count-label" class="mono soft" aria-live="polite"></p>
+        <button type="button" class="link micro" id="query-clear" hidden>Clear search<i data-lucide="x"></i></button>
       </div>
-      <div id="system-filters" class="flex flex-wrap gap-1.5"></div>
+      <div id="collection"></div>
     </section>
-
-    <!-- Chapters Grid -->
-    <section>
-      <div class="flex items-center justify-between mb-3 px-1">
-        <h3 class="text-base sm:text-lg font-extrabold text-[#201A1B]">Pharmacology Chapters</h3>
-        <span id="visible-chapters-label" class="text-xs font-semibold text-[#5C494E]"></span>
-      </div>
-      <div id="chapters-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
-    </section>
-
-    <!-- Active Reference Library Strip -->
-    <section class="m3-card p-5 space-y-3">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-2">
-          <div class="w-8 h-8 rounded-xl bg-[#FFD9E2] text-[#8C1D40] flex items-center justify-center">
-            <i data-lucide="library" class="w-4 h-4"></i>
-          </div>
-          <h3 class="text-sm sm:text-base font-extrabold text-[#201A1B]">Synced Study Sources (Pharma Notebook)</h3>
-        </div>
-        <span class="text-[11px] font-semibold px-3 py-1 rounded-full bg-[#FCF1F3] text-[#8C1D40] border border-[#E5CFD4]">All Active</span>
-      </div>
-      <div class="flex flex-wrap gap-2 text-xs">
-        <span class="px-3 py-1.5 rounded-full bg-[#FCF1F3] border border-[#E5CFD4] font-semibold text-[#3E001D]">Blueprint™ Pharmacology Vol 1 &amp; 2</span>
-        <span class="px-3 py-1.5 rounded-full bg-[#FCF1F3] border border-[#E5CFD4] font-semibold text-[#3E001D]">First Aid USMLE Step 1 (2026)</span>
-        <span class="px-3 py-1.5 rounded-full bg-[#FCF1F3] border border-[#E5CFD4] font-semibold text-[#3E001D]">Golan’s Principles of Pharmacology 4e</span>
-        <span class="px-3 py-1.5 rounded-full bg-[#FCF1F3] border border-[#E5CFD4] font-semibold text-[#3E001D]">Katzung 16th Edition</span>
-        <span class="px-3 py-1.5 rounded-full bg-[#FCF1F3] border border-[#E5CFD4] font-semibold text-[#3E001D]">Lippincott Illustrated Reviews 8e</span>
-        <span class="px-3 py-1.5 rounded-full bg-[#FCF1F3] border border-[#E5CFD4] font-semibold text-[#3E001D]">Stahl’s Essential Psychopharmacology 5e</span>
-      </div>
-    </section>
-
   </main>
 
-  <footer class="border-t border-[#E5CFD4] bg-[#FCF1F3] py-4 mt-8">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#5C494E]">
-      <span>Pharma Mastery Hub • GitHub Pages Study Dashboard</span>
-      <span>Tip: Add to Home Screen on phone/tablet for 1-tap access</span>
-    </div>
-  </footer>
+  <footer class="wrap"><p class="micro soft">© 2026 PHARMA · BY <a class="by" href="https://github.com/zubairdebug">zubairdebug</a></p></footer>
 
-  <!-- Add Chapter Modal -->
-  <div id="add-modal" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="add-modal-title">
-    <div id="add-modal-backdrop" class="absolute inset-0 bg-[#201A1B]/50 backdrop-blur-xs"></div>
-    <div class="relative z-10 max-w-md w-full mx-auto my-12 bg-[#FFF8F8] rounded-[28px] shadow-2xl border border-[#E5CFD4] overflow-hidden">
-      <div class="px-5 py-4 border-b border-[#E5CFD4] bg-[#FCF1F3] flex items-center justify-between">
-        <h2 id="add-modal-title" class="text-base font-extrabold text-[#201A1B]">Add a Chapter Web App</h2>
-        <button id="btn-close-modal" type="button" class="p-1.5 rounded-full text-[#5C494E] hover:bg-[#F0DCE0]" aria-label="Close">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
-      </div>
-      <form id="add-chapter-form" class="p-5 space-y-3.5 text-xs">
-        <div>
-          <label class="block font-bold text-[#3E001D] mb-1">Chapter Title</label>
-          <input id="inp-title" type="text" required placeholder="e.g., Autonomic Pharmacology (ANS)" class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-[#E5CFD4] focus:outline-none focus:border-[#8C1D40]" />
+  <dialog id="dlg-look" class="glass" aria-labelledby="look-title">
+    <div class="dlg-head">
+      <p class="micro">Quick look</p>
+      <button type="button" class="pill pill-icon" data-close aria-label="Close"><i data-lucide="x"></i></button>
+    </div>
+    <div id="look-body" class="dlg-body"></div>
+  </dialog>
+
+  <dialog id="dlg-sources" class="glass" aria-labelledby="sources-title">
+    <div class="dlg-head">
+      <h2 id="sources-title" class="micro">Sources</h2>
+      <button type="button" class="pill pill-icon" data-close aria-label="Close"><i data-lucide="x"></i></button>
+    </div>
+    <div class="dlg-body">
+      <section class="source-group">
+        <h3>Primary textbooks, in order of authority</h3>
+        <ol>
+          <li><span class="mono">1</span><span><strong>Katzung</strong><span class="soft">Basic &amp; Clinical Pharmacology, 16th ed.</span></span></li>
+          <li><span class="mono">2</span><span><strong>Golan</strong><span class="soft">Principles of Pharmacology, 4th ed.</span></span></li>
+          <li><span class="mono">3</span><span><strong>Lippincott</strong><span class="soft">Illustrated Reviews: Pharmacology, 8th ed.</span></span></li>
+          <li><span class="mono">4</span><span><strong>First Aid</strong><span class="soft">USMLE Step 1, 2026 (36th ed.)</span></span></li>
+          <li><span class="mono">5</span><span><strong>Stahl</strong><span class="soft">Essential Psychopharmacology, 5th ed. Primary CNS reference.</span></span></li>
+        </ol>
+      </section>
+      <section class="source-group is-plain">
+        <h3>Chapter skeleton and viva</h3>
+        <ul>
+          <li><strong>Blueprint™ Pharmacology, Vol. 1 &amp; 2</strong><span class="soft">Master chapter outline and fallback</span></li>
+          <li><strong>PharmaProff Viva Bank</strong><span class="soft">Prof viva questions, tagged “Prof Viva” in chapters</span></li>
+        </ul>
+      </section>
+      <section class="source-group is-plain">
+        <h3>Bangladesh guidelines</h3>
+        <ul>
+          <li>DGHS Standard Treatment Guidelines</li>
+          <li>DGHS Dengue Guideline</li>
+          <li>DGHS Malaria Guideline, 6th ed.</li>
+          <li>NTP Tuberculosis Guideline, 6th ed.</li>
+          <li>NKEP Kala-azar Guideline</li>
+          <li>NLP Leprosy MDT</li>
+          <li>icddr,b Cholera Protocol</li>
+          <li>BMU (BSMMU) Antibiotic Guidelines</li>
+          <li>NASP HIV/ART Guideline</li>
+        </ul>
+      </section>
+    </div>
+  </dialog>
+
+  <dialog id="dlg-add" class="glass" aria-labelledby="add-title">
+    <div class="dlg-head">
+      <h2 id="add-title" class="micro">Add custom volume</h2>
+      <button type="button" class="pill pill-icon" data-close aria-label="Close"><i data-lucide="x"></i></button>
+    </div>
+    <div class="dlg-body">
+      <form id="add-form" novalidate>
+        <div class="field">
+          <label for="inp-title">Chapter title</label>
+          <input id="inp-title" required autocomplete="off" placeholder="e.g. Autonomic Pharmacology" />
         </div>
-        <div>
-          <label class="block font-bold text-[#3E001D] mb-1">Exact HTML Filename in Repo</label>
-          <input id="inp-file" type="text" required placeholder="e.g., ans_pharmacology.html" class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-[#E5CFD4] focus:outline-none focus:border-[#8C1D40]" />
+        <div class="field">
+          <label for="inp-file">HTML filename in the repo, or an https link</label>
+          <input id="inp-file" required autocomplete="off" placeholder="e.g. ans_pharmacology.html" autocapitalize="off" spellcheck="false" />
         </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block font-bold text-[#3E001D] mb-1">System Category</label>
-            <select id="inp-system" class="w-full px-3 py-2.5 rounded-2xl bg-white border border-[#E5CFD4] focus:outline-none focus:border-[#8C1D40]">
-              <option value="Autacoids">Autacoids</option>
-              <option value="General">General</option>
-              <option value="ANS">ANS</option>
-              <option value="CVS">CVS</option>
-              <option value="CNS">CNS</option>
-              <option value="Antimicrobials">Antimicrobials</option>
-              <option value="Endocrine">Endocrine</option>
-              <option value="GI & Resp">GI &amp; Resp</option>
-            </select>
+        <div class="field-row">
+          <div class="field">
+            <label for="inp-system">Organ system</label>
+            <select id="inp-system"></select>
           </div>
-          <div>
-            <label class="block font-bold text-[#3E001D] mb-1">Blueprint Ch.</label>
-            <input id="inp-ref" type="text" placeholder="e.g., Ch. 4" class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-[#E5CFD4] focus:outline-none focus:border-[#8C1D40]" />
+          <div class="field">
+            <label for="inp-ref">Blueprint chapter (optional)</label>
+            <input id="inp-ref" autocomplete="off" placeholder="e.g. Ch. 4" />
           </div>
         </div>
-        <div>
-          <label class="block font-bold text-[#3E001D] mb-1">Short Description</label>
-          <input id="inp-desc" type="text" placeholder="Key mechanisms, prototypes & toxicities..." class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-[#E5CFD4] focus:outline-none focus:border-[#8C1D40]" />
+        <div class="field">
+          <label for="inp-desc">Short description (optional)</label>
+          <input id="inp-desc" autocomplete="off" placeholder="Mechanisms, prototypes and toxicities" />
         </div>
-        <div class="flex justify-end gap-2 pt-2">
-          <button type="button" id="btn-cancel-modal" class="m3-pill px-4 py-2 font-semibold text-[#5C494E] hover:bg-[#F0DCE0]">Cancel</button>
-          <button type="submit" class="m3-pill px-5 py-2 font-bold bg-[#8C1D40] text-white hover:bg-[#721533]">Save Chapter</button>
+        <p id="form-error" class="form-error" role="alert" hidden></p>
+        <div class="dlg-actions">
+          <button type="submit" class="pill pill-ink">Save volume</button>
+          <button type="button" class="pill pill-glass" data-close>Cancel</button>
         </div>
       </form>
+      <section id="custom-section" hidden>
+        <h3 class="soft">Your volumes, saved in this browser</h3>
+        <ul id="custom-list" class="custom-list"></ul>
+      </section>
     </div>
-  </div>
+  </dialog>
 
-  <!-- Toast -->
-  <div id="dash-toast" class="fixed bottom-5 right-5 z-50 hidden bg-[#3E001D] text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg"></div>
+  <div id="toast" role="status" hidden></div>
 
   <script>
     // =========================================================================
@@ -753,230 +946,708 @@
       }
     ];
 
-    const SYSTEMS = ['All', 'Autacoids', 'ANS', 'CVS', 'Antimicrobials', 'CNS', 'Endocrine', 'General', 'GI & Resp'];
-
-    let customChapters = [];
-    try {
-      const saved = JSON.parse(localStorage.getItem('pharma_hub_custom_chapters') || '[]');
-      if (Array.isArray(saved)) customChapters = saved;
-    } catch (e) {}
-
-    const state = {
-      query: '',
-      system: 'All'
+    // Card code + two-line scope for the dashboard. Chapters without an entry fall back to `desc`.
+    const CARD_META = {
+      nsaid: { code: '12', scope: 'COX and 5-LOX pathways, aspirin and paracetamol toxicity, DMARDs and gout.' },
+      ans: { code: '', scope: 'Cholinergics, sympathomimetics, α/β-blockers, glaucoma and organophosphate poisoning.' },
+      cvs: { code: '', scope: 'Diuretics, RAAS blockers, CCBs, nitrates, antiarrhythmics, heart failure and lipids.' },
+      abx_part1: { code: '13A', scope: 'Cell wall, ribosome, folate and gyrase targets, resistance, and NTP anti-TB therapy.' },
+      abx_part2: { code: '13B', scope: 'Leprosy, malaria, kala-azar, amoebae and helminths, fungi, HIV and hepatitis.' },
+      cns_part1: { code: '10A', scope: 'Sedative-hypnotics, opioids, antidepressants and antipsychotics.' },
+      cns_part2: { code: '10B', scope: 'Antiepileptics, parkinsonism, general and local anaesthetics, muscle relaxants.' },
+      endo: { code: '', scope: 'Insulin and oral hypoglycemics, corticosteroids, thyroid, bone and reproductive hormones.' },
+      diabetes_ch08: { code: '08A', scope: 'β-cell signalling, insulin curves, oral agents, incretins, SGLT-2 and GDM.' },
+      thyroid_adrenal_ch08: { code: '08B', scope: 'Thyroid synthesis, antithyroid drugs, thyroid storm and adrenal steroids.' }
     };
 
-    function getAllChapters() {
-      return [...DEFAULT_CHAPTERS, ...customChapters];
-    }
+    const SYSTEMS = [
+      { key: 'All', label: 'All', tone: 'all', prefix: 'ALL' },
+      { key: 'Endocrine', label: 'Endocrine', tone: 'endocrine', prefix: 'END' },
+      { key: 'CNS', label: 'CNS & Psych', tone: 'cns', prefix: 'CNS' },
+      { key: 'Antimicrobials', label: 'Antimicrobials', tone: 'antimicrobials', prefix: 'ABX' },
+      { key: 'Autacoids', label: 'Autacoids & NSAIDs', tone: 'autacoids', prefix: 'AUT' },
+      { key: 'ANS', label: 'ANS', tone: 'ans', prefix: 'ANS' },
+      { key: 'CVS', label: 'CVS & Renal', tone: 'cvs', prefix: 'CVS' },
+      { key: 'GI & Resp', label: 'GI & Respiratory', tone: 'gi', prefix: 'GIR' },
+      { key: 'General', label: 'General & Hematology', tone: 'general', prefix: 'GEN' }
+    ];
 
-    function readModuleProgress(storageKey, totalModules = 6) {
-      if (!storageKey) return 0;
+    const KEY_CUSTOM = 'pharma_hub_custom_chapters';
+    const KEY_VIEW = 'pharma_hub_view';
+    const KEY_LAST = 'pharma_hub_last_opened';
+    const DEFAULT_SPOTLIGHT = 'cns_part2';
+
+    const $ = (id) => document.getElementById(id);
+    const root = document.documentElement;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const icons = () => { if (window.lucide) window.lucide.createIcons(); };
+    const pad = (n) => String(n).padStart(2, '0');
+
+    function readStore(key) {
+      try { return localStorage.getItem(key); } catch (e) { return null; }
+    }
+    function writeStore(key, value) {
+      try { localStorage.setItem(key, value); return true; } catch (e) { return false; }
+    }
+    function readArray(key) {
       try {
-        const arr = JSON.parse(localStorage.getItem(storageKey) || '[]');
-        if (Array.isArray(arr)) return Math.min(100, Math.round((arr.length / (totalModules || 6)) * 100));
-      } catch (e) {}
-      return 0;
+        const value = JSON.parse(readStore(key) || '[]');
+        return Array.isArray(value) ? value : [];
+      } catch (e) { return []; }
+    }
+    const readCustom = () => readArray(KEY_CUSTOM).filter((c) => c && c.id && c.title);
+
+    let customChapters = readCustom();
+    const state = { system: 'All', query: '', view: readStore(KEY_VIEW) === 'index' ? 'index' : 'plates' };
+
+    const systemFor = (name) => SYSTEMS.find((s) => s.key === name) || SYSTEMS.find((s) => s.key === 'General');
+
+    function safeHref(value) {
+      const raw = String(value || '').trim();
+      if (!raw) return '';
+      try {
+        const protocol = new URL(raw, location.href).protocol;
+        return protocol === 'https:' || protocol === 'http:' || (protocol === 'file:' && location.protocol === 'file:') ? raw : '';
+      } catch (e) { return ''; }
     }
 
-    function readShakyCount(keys) {
-      if (!Array.isArray(keys)) return 0;
-      let total = 0;
-      keys.forEach(k => {
-        try {
-          const arr = JSON.parse(localStorage.getItem(k) || '[]');
-          if (Array.isArray(arr)) total += arr.length;
-        } catch (e) {}
-      });
-      return total;
-    }
-
-    let toastTimer = null;
-    function showToast(msg) {
-      const el = document.getElementById('dash-toast');
-      if (!el) return;
-      el.textContent = msg;
-      el.classList.remove('hidden');
-      if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
-    }
-
-    function render() {
-      const all = getAllChapters();
-      const liveApps = all.filter(c => c.status === 'live');
-      const liveBadge = document.getElementById('live-count-badge');
-      if (liveBadge) liveBadge.textContent = `${liveApps.length} Live`;
-
-      // Overall progress across live chapters
-      const totalPct = liveApps.length
-        ? Math.round(liveApps.reduce((acc, c) => acc + readModuleProgress(c.storageKey, c.totalModules), 0) / liveApps.length)
-        : 0;
-      const totalShaky = liveApps.reduce((acc, c) => acc + readShakyCount(c.shakyKeys), 0);
-
-      const pctEl = document.getElementById('hero-overall-pct');
-      const barEl = document.getElementById('hero-overall-bar');
-      const shakyEl = document.getElementById('hero-shaky-count');
-      if (pctEl) pctEl.textContent = `${totalPct}%`;
-      if (barEl) barEl.style.width = `${totalPct}%`;
-      if (shakyEl) shakyEl.textContent = `${totalShaky} shaky card${totalShaky === 1 ? '' : 's'} flagged`;
-
-      // System Filter Chips
-      const sf = document.getElementById('system-filters');
-      if (sf) {
-        sf.innerHTML = SYSTEMS.map(sys => {
-          const active = state.system === sys;
-          return `
-            <button type="button" data-sys="${sys}"
-              class="m3-pill px-3.5 py-1.5 text-xs font-semibold border ${active ? 'bg-[#8C1D40] text-white border-[#8C1D40] shadow-xs' : 'bg-white text-[#5C494E] border-[#E5CFD4] hover:bg-[#F6E6E9]'}">
-              ${sys}
-            </button>
-          `;
-        }).join('');
-        sf.querySelectorAll('button[data-sys]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            state.system = btn.dataset.sys;
-            render();
-          });
+    // Live, then custom, then planned. Numbers cover the whole library, so filtering never renumbers a volume.
+    function getAllChapters() {
+      const custom = customChapters.map((c) => Object.assign({}, c, { status: 'live', custom: true }));
+      return [
+        ...DEFAULT_CHAPTERS.filter((c) => c.status === 'live'),
+        ...custom,
+        ...DEFAULT_CHAPTERS.filter((c) => c.status !== 'live')
+      ].map((c, i) => {
+        const sys = systemFor(c.system);
+        const meta = CARD_META[c.id] || {};
+        const cut = c.title.indexOf(': ');
+        return Object.assign({}, c, {
+          no: pad(i + 1),
+          live: c.status === 'live',
+          tone: sys.tone,
+          systemLabel: sys.label,
+          mark: meta.code || pad(i + 1),
+          code: c.custom ? sys.prefix + ' · Custom' : sys.prefix + (meta.code ? ' · ' + meta.code : ''),
+          lead: cut > 0 ? c.title.slice(0, cut) : c.title,
+          rest: cut > 0 ? c.title.slice(cut + 2) : '',
+          scope: meta.scope || c.desc || '',
+          href: c.status === 'live' ? safeHref(c.file) : ''
         });
-      }
-
-      // Filter chapters
-      const q = state.query.trim().toLowerCase();
-      const filtered = all.filter(c => {
-        const matchSys = state.system === 'All' || c.system === state.system;
-        const matchQ = !q || c.title.toLowerCase().includes(q) || c.desc.toLowerCase().includes(q) || c.ref.toLowerCase().includes(q) || c.system.toLowerCase().includes(q);
-        return matchSys && matchQ;
       });
-
-      const visLbl = document.getElementById('visible-chapters-label');
-      if (visLbl) visLbl.textContent = `Showing ${filtered.length} of ${all.length}`;
-
-      const grid = document.getElementById('chapters-grid');
-      if (grid) {
-        if (filtered.length === 0) {
-          grid.innerHTML = `<div class="col-span-full m3-tonal p-8 text-center text-xs text-[#5C494E]">No chapters match your filter.</div>`;
-        } else {
-          grid.innerHTML = filtered.map(c => {
-            const isLive = c.status === 'live';
-            const pct = readModuleProgress(c.storageKey, c.totalModules);
-            return `
-              <article class="m3-card ${isLive ? 'm3-card-interactive' : 'opacity-80'} p-4 flex flex-col justify-between gap-3">
-                <div class="space-y-2">
-                  <div class="flex items-start gap-3">
-                    <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${isLive ? 'bg-[#FFD9E2] text-[#8C1D40]' : 'bg-[#F6E6E9] text-[#7A5D65]'}">
-                      <i data-lucide="${c.icon || 'book-open'}" class="w-4 h-4"></i>
-                    </div>
-                    <div class="min-w-0 flex-1">
-                      <h4 class="text-sm font-extrabold leading-snug text-[#201A1B]">${c.title}</h4>
-                      <div class="text-[10px] font-bold text-[#8C1D40] mt-0.5">${c.system} ? ${c.ref}</div>
-                    </div>
-                    <span class="m3-pill shrink-0 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 ${isLive ? 'bg-[#8C1D40] text-white' : 'bg-[#F6E6E9] text-[#7A5D65]'}">
-                      ${isLive ? 'Live' : 'Soon'}
-                    </span>
-                  </div>
-
-                  <p class="text-xs text-[#5C494E] leading-relaxed line-clamp-2" title="${String(c.desc || '').replace(/"/g, '&quot;')}">${c.desc}</p>
-
-                  <div class="flex flex-wrap gap-1">
-                    ${(c.tags || []).map(t => `<span class="text-[10px] font-semibold px-2 rounded-full bg-[#FCF1F3] text-[#5C494E] border border-[#E5CFD4]">${t}</span>`).join('')}
-                  </div>
-                </div>
-
-                <div class="pt-2.5 border-t border-[#F0DCE0]">
-                  ${isLive ? `
-                    <div class="flex items-center gap-3">
-                      <div class="flex-1 min-w-0 space-y-1.5">
-                        <div class="flex items-center justify-between text-[11px]">
-                          <span class="font-semibold text-[#5C494E]">Saved Mastery</span>
-                          <span class="font-extrabold text-[#8C1D40]">${pct}%</span>
-                        </div>
-                        <div class="w-full m3-wavy-track">
-                          <div class="m3-wavy-fill" style="width: ${pct}%"></div>
-                        </div>
-                      </div>
-                      <a href="${c.file}" aria-label="Open ${String(c.title).replace(/"/g, '&quot;')}" class="m3-pill shrink-0 min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 text-xs font-bold bg-[#8C1D40] text-white hover:bg-[#721533] transition-colors">
-                        <span>Open</span>
-                        <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
-                      </a>
-                    </div>
-                  ` : `
-                    <div class="text-[11px] font-semibold text-[#7A5D65] text-center py-1.5 bg-[#FCF1F3] rounded-full">
-                      Build next with your Master Template
-                    </div>
-                  `}
-                </div>
-              </article>
-            `;
-          }).join('');
-        }
-      }
-
-      if (window.lucide) window.lucide.createIcons();
     }
 
-    // Modal & Form Controls
-    const modal = document.getElementById('add-modal');
-    const openModal = () => { modal.classList.remove('hidden'); if (window.lucide) window.lucide.createIcons(); };
-    const closeModal = () => modal.classList.add('hidden');
+    function progressOf(chapter) {
+      const total = chapter.totalModules || 0;
+      const done = chapter.storageKey ? Math.min(total, readArray(chapter.storageKey).length) : 0;
+      return { done, total, pct: total ? Math.round((done / total) * 100) : 0 };
+    }
 
-    document.getElementById('btn-add-chapter').addEventListener('click', openModal);
-    document.getElementById('btn-close-modal').addEventListener('click', closeModal);
-    document.getElementById('btn-cancel-modal').addEventListener('click', closeModal);
-    document.getElementById('add-modal-backdrop').addEventListener('click', closeModal);
+    function shakyOf(chapter) {
+      const keys = chapter.shakyKeys || [];
+      const sbas = keys[0] ? readArray(keys[0]).length : 0;
+      const cards = keys[1] ? readArray(keys[1]).length : 0;
+      return { sbas, cards, total: sbas + cards };
+    }
 
-    document.getElementById('add-chapter-form').addEventListener('submit', (e) => {
+    function matchesQuery(c) {
+      const words = state.query.trim().toLowerCase().split(/\s+/);
+      const text = [c.title, c.desc, c.ref, c.system, c.systemLabel, c.code, c.scope, (c.tags || []).join(' ')].join(' ').toLowerCase();
+      return words.every((word) => text.includes(word));
+    }
+    const matchesSystem = (c) => state.system === 'All' || systemFor(c.system).key === state.system;
+
+    // ── Shared fragments ───────────────────────────────────────────────
+    // Keep hyphenated names such as Kala-azar on one line.
+    const restHtml = (c) => esc(c.rest).replace(/[\p{L}\d]+-[\p{L}\d]+/gu, '<span class="nb">$&</span>');
+    const titleHtml = (c) => esc(c.lead) + (c.rest ? `<span class="vh">: </span><span class="rest">${restHtml(c)}</span>` : '');
+    const railHtml = (pct) => `<div class="rail" aria-hidden="true"><i style="transform:scaleX(${pct / 100})"></i></div>`;
+    const codeHtml = (c) => `<span class="code mono"><span class="dot" aria-hidden="true"></span>${esc(c.code)}</span>`;
+    // Volumes that cannot be opened lead to Quick look instead.
+    const coverHtml = (c) => c.href
+      ? `<a class="cover" href="${esc(c.href)}" data-open="${esc(c.id)}">${titleHtml(c)}</a>`
+      : `<button type="button" class="cover" data-look="${esc(c.id)}" aria-haspopup="dialog">${titleHtml(c)}</button>`;
+    const lookHtml = (c) => `<button type="button" class="link" data-look="${esc(c.id)}" aria-haspopup="dialog" aria-label="Quick look: ${esc(c.title)}">Quick look</button>`;
+    const progressText = (p) => p.total ? `${p.done}/${p.total} modules` : 'Not tracked';
+
+    // ── Chapter art ────────────────────────────────────────────────────
+    // One line drawing per chapter, each showing something that chapter teaches. 440 × 200 units.
+    // Classes: ln quiet line, ac accent line, fa accent fill, fl faint fill; the rest name a motion.
+    const times = (n, fn) => Array.from({ length: n }, (_, i) => fn(i)).join('');
+    const polar = (cx, cy, r, deg) => [cx + r * Math.cos(deg * Math.PI / 180), cy + r * Math.sin(deg * Math.PI / 180)].map((v) => v.toFixed(1));
+    const polygon = (cx, cy, r, n, turn, cls) => `<polygon class="${cls}" points="${times(n, (i) => polar(cx, cy, r, turn + i * 360 / n).join(',') + ' ')}"/>`;
+    const dot = (x, y, r, cls, i) => `<circle cx="${x}" cy="${y}" r="${r}" class="${cls}" style="--n:${i || 0}"/>`;
+    const flow = (d) => `<path class="ln" d="${d}"/><path class="ac flow" pathLength="100" d="${d}"/>`;
+    const trace = (y, width, beat, cls) => `<path class="${cls} scroll" style="--beat:${-width}px" d="M${-width} ${y}${beat.repeat(Math.ceil(440 / width) + 2)}"/>`;
+
+    const ART = {
+      // Membrane arachidonate splitting into the COX and 5-LOX arms
+      nsaid: () => times(27, (i) => `<g class="ln"><circle cx="${12 + i * 16}" cy="16" r="5"/><path d="M${10 + i * 16} 21v17M${14 + i * 16} 21v17"/></g>`)
+        + flow('M220 40V78C220 112 124 92 112 138') + flow('M220 40V78C220 112 316 92 328 138')
+        + `<circle class="ln fl" cx="220" cy="78" r="13"/>` + dot(220, 78, 4, 'fa pulse')
+        + polygon(112, 162, 20, 5, -90, 'ac') + `<path class="ln" d="M131 156l16-9 16 9 16-9 16 9M124 178l18 8 16-8 16 8"/>`
+        + `<path class="ac" d="M282 160l16-12 16 12 16-12 16 12 16-12 16 12 16-12"/><path class="ln" d="M298 148v-14M330 172v14"/>`,
+
+      // Rod bacterium: cross-linked wall turning over, ribosomes and nucleoid inside
+      abx_part1: () => `<rect class="ac mesh" pathLength="120" x="52" y="34" width="336" height="132" rx="66"/><rect class="ln" x="62" y="44" width="316" height="112" rx="56"/><rect class="ln" x="70" y="52" width="300" height="96" rx="48"/>`
+        + `<path class="ac flow" pathLength="100" d="M140 102c14-30 34-30 42 0s30 28 40 0 30-30 40 0 26 26 40-4"/><path class="ln" d="M140 102c14-30 34-30 42 0s30 28 40 0 30-30 40 0 26 26 40-4"/>`
+        + [[112, 84], [128, 124], [170, 134], [204, 70], [250, 132], [290, 74], [318, 122], [334, 92]].map(([x, y], i) => `<g class="pulse" style="--n:${i}"><circle class="fa" cx="${x}" cy="${y}" r="4"/><circle class="fa" cx="${x + 5}" cy="${y - 4}" r="2.6"/></g>`).join(''),
+
+      // Plasmodium signet rings in red cells, beside an icosahedral virus
+      abx_part2: () => `<circle class="ln fl" cx="112" cy="102" r="76"/><circle class="ln" cx="112" cy="102" r="70"/><g class="spin"><circle class="ln" cx="112" cy="102" r="50" opacity="0"/><circle class="ac" cx="126" cy="88" r="21" stroke-dasharray="112 20"/><circle class="fa" cx="146" cy="82" r="5.5"/></g>`
+        + `<circle class="ln fl" cx="240" cy="62" r="44"/><circle class="ln" cx="240" cy="62" r="39"/>` + times(6, (i) => { const [x, y] = polar(240, 62, 19, i * 60); return dot(x, y, 5, 'fa pulse', i); })
+        + polygon(340, 124, 62, 6, -90, 'ac') + polygon(340, 124, 34, 3, -90, 'ac')
+        + times(6, (i) => { const [a, b] = polar(340, 124, 62, -90 + i * 60); const [c, d] = polar(340, 124, 34, -90 + Math.round(i / 2) * 120); return `<path class="ln" d="M${a} ${b}L${c} ${d}"/>`; })
+        + times(12, (i) => { const [a, b] = polar(340, 124, 62, i * 30); const [c, d] = polar(340, 124, 73, i * 30); return `<path class="ln" d="M${a} ${b}L${c} ${d}"/>` + dot(c, d, 2.4, 'fa'); }),
+
+      // Synapse: vesicles, transmitter crossing the cleft, receptors
+      cns_part1: () => `<path class="ln fl" d="M0 80H108C150 80 156 28 200 28c30 0 36 34 36 72s-6 72-36 72c-44 0-50-52-92-52H0"/><path class="ln fl" d="M440 72h-96c-32 0-38-44-54-44-14 0-18 34-18 72s4 72 18 72c16 0 22-44 54-44h96"/>`
+        + flow('M0 100H138')
+        + [[176, 72], [204, 56], [172, 124], [202, 146], [206, 102]].map(([x, y], i) => `<g class="bob" style="--n:${i}"><circle class="ac" cx="${x}" cy="${y}" r="11"/><circle class="fa" cx="${x - 3}" cy="${y - 2}" r="2"/><circle class="fa" cx="${x + 4}" cy="${y + 1}" r="2"/><circle class="fa" cx="${x - 1}" cy="${y + 5}" r="2"/></g>`).join('')
+        + times(5, (i) => dot(238, 60 + i * 20, 3, 'fa cross', i * 2 % 5))
+        + times(5, (i) => `<path class="ac" d="M267 ${55 + i * 20}h12M267 ${65 + i * 20}h12"/>`) + flow('M300 100H440'),
+
+      // EEG: two quiet leads above a 3-per-second spike-and-wave discharge
+      cns_part2: () => trace(30, 40, 'q5-8 10 0t10 0t10 0t10 0', 'ln') + trace(64, 44, 'q4-7 8 0t8 0q6-12 14 0t14 0', 'ln')
+        + trace(148, 52, 'h10l6-66l7 84l5-18q12-36 24 0', 'ac') + `<path class="ln" d="M0 190H440" stroke-dasharray="1 9"/>`,
+
+      // Insulin time-action curves: rapid, regular, NPH, glargine
+      diabetes_ch08: () => `<path class="ln" d="M20 14V176H430"/>` + times(12, (i) => `<path class="ln" d="M${52 + i * 33} 176v6"/>`)
+        + `<path class="ac fl draw" pathLength="100" d="M20 176C50 176 52 22 84 22S118 176 160 176"/><path class="ac draw" style="--n:1" pathLength="100" d="M20 176C70 176 88 62 128 62S196 176 250 176"/><path class="ln draw" style="--n:2" pathLength="100" d="M20 176C90 176 130 96 200 96S310 176 372 176"/><path class="ln draw" style="--n:3" pathLength="100" d="M20 176C36 142 60 136 90 136H430"/>`,
+
+      // Thyroid follicles: cuboidal cells around colloid, hormone leaving
+      thyroid_adrenal_ch08: () => [[118, 102, 84, 20], [262, 66, 52, 14], [346, 138, 56, 15]].map(([x, y, r, n], k) =>
+        `<circle class="ln" cx="${x}" cy="${y}" r="${r}"/><circle class="ac fl" cx="${x}" cy="${y}" r="${r - 18}"/><g class="spin" style="--n:${k}">`
+        + times(n, (i) => { const deg = i * 360 / n; const [a, b] = polar(x, y, r - 18, deg); const [c, d] = polar(x, y, r, deg); const [e, f] = polar(x, y, r - 9, deg + 180 / n); return `<path class="ln" d="M${a} ${b}L${c} ${d}"/>` + dot(e, f, 2.6, 'fa'); })
+        + '</g>' + times(5, (i) => { const [a, b] = polar(x, y, (r - 18) * 0.5, i * 72 + k * 20); return dot(a, b, 3, 'fa pulse', i + k); })).join(''),
+
+      // Sympathetic (short then long) above parasympathetic (long then short)
+      ans: () => flow('M44 58H140') + flow('M160 58H372') + flow('M44 142H296') + flow('M316 142H372')
+        + [[30, 58], [30, 142]].map(([x, y]) => `<circle class="ln fl" cx="${x}" cy="${y}" r="15"/>` + dot(x, y, 4, 'fa')).join('')
+        + dot(150, 58, 10, 'ac') + dot(306, 142, 10, 'ac') + times(5, (i) => dot(212 + i * 32, 58, 4.5, 'fa pulse', i))
+        + `<rect class="ln fl" x="374" y="28" width="52" height="60" rx="16"/><rect class="ln fl" x="374" y="112" width="52" height="60" rx="16"/>`,
+
+      // ECG
+      cvs: () => times(11, (i) => `<path class="ln faint" d="M${i * 44} 0V200"/>`) + times(5, (i) => `<path class="ln faint" d="M0 ${12 + i * 44}H440"/>`)
+        + trace(118, 110, 'h20q8-14 16 0h10l4 8l7-84l8 100l5-24h12q12-26 26 0h2', 'ac'),
+
+      // Hypothalamus, pituitary, gland, with negative feedback returning
+      endo: () => flow('M88 72H188') + flow('M244 72H338') + `<path class="ln" d="M366 102C366 196 60 196 60 104" stroke-dasharray="3 6"/><path class="ac" d="M50 114l10-12 10 12"/>`
+        + [60, 216, 366].map((x, i) => `<circle class="ln fl" cx="${x}" cy="72" r="28"/>` + dot(x, 72, 9, 'ac') + dot(x, 72, 3.5, 'fa pulse', i)).join(''),
+
+      // Any custom volume: a fused-ring skeleton
+      custom: () => [[120, 118], [171.96, 118], [197.94, 73], [249.9, 73]].map(([x, y]) => polygon(x, y, 30, 6, -90, 'ac')).join('')
+        + `<path class="ln" d="M94 133l-26 15M275.9 58l26-15 26 15 26-15 26 15"/>` + [[68, 148], [302, 43], [354, 43], [120, 88], [249.9, 103]].map(([x, y], i) => dot(x, y, 4, 'fa pulse', i)).join('')
+    };
+    const artHtml = (c) => `<svg class="art" viewBox="0 0 440 200" aria-hidden="true" focusable="false">${(ART[c.id] || ART.custom)()}</svg>`;
+
+    // Drawings move, and plates arrive, only while on screen.
+    const watcher = new IntersectionObserver((entries) => entries.forEach((e) => {
+      e.target.classList.toggle('run', e.isIntersecting);
+      if (e.isIntersecting) e.target.classList.add('seen');
+    }), { threshold: 0.08 });
+    const watch = (box) => box.querySelectorAll('.art, .plate, .row').forEach((el) => watcher.observe(el));
+
+    // ── Hero ───────────────────────────────────────────────────────────
+    function spotlightChapter(all) {
+      const live = all.filter((c) => c.href);
+      const last = live.find((c) => c.id === readStore(KEY_LAST));
+      if (last) return { chapter: last, label: 'Currently studying' };
+      const partial = live
+        .filter((c) => { const p = progressOf(c).pct; return p > 0 && p < 100; })
+        .sort((a, b) => progressOf(b).pct - progressOf(a).pct)[0];
+      if (partial) return { chapter: partial, label: 'Currently studying' };
+      return { chapter: live.find((c) => c.id === DEFAULT_SPOTLIGHT) || live[0], label: 'Start here' };
+    }
+
+    // Every volume is a slide in the same grid cell, so the stage never changes height as it rolls.
+    let slides = [];
+    let current = 0;
+    let userPaused = false;
+
+    function slideHtml(c, i, spot) {
+      const p = progressOf(c);
+      const s = shakyOf(c);
+      return `
+          <div class="slide ${i === current ? 'is-on' : ''}" data-tone="${c.tone}" role="group" aria-roledescription="slide" aria-label="${i + 1} of ${slides.length}" ${i === current ? '' : 'inert'}>
+            ${artHtml(c)}
+            <div class="hero-copy">
+              <p class="hero-eyebrow micro"><span class="dot" aria-hidden="true"></span>${c.id === spot.chapter.id ? spot.label : esc(c.systemLabel)}</p>
+              <h2 class="serif ${c.lead.length > 14 ? 'is-long' : ''}">${esc(c.lead)}${c.rest ? `<span class="vh">: </span><span class="hero-rest">${restHtml(c)}</span>` : ''}</h2>
+              <div class="hero-actions">
+                <a class="pill pill-ink" href="${esc(c.href)}" data-open="${esc(c.id)}">${p.done ? 'Resume' : 'Open chapter'}<i data-lucide="arrow-up-right"></i></a>
+                <button type="button" class="pill pill-glass" data-look="${esc(c.id)}" aria-haspopup="dialog">Quick look</button>
+              </div>
+            </div>
+            <aside class="spec glass" aria-label="Chapter progress">
+              <p class="spec-top mono"><span>NO. ${c.no}</span><span>${esc(c.code)}</span></p>
+              <p class="spec-pct serif">${p.total ? `<span data-pct="${p.pct}">${p.pct}</span><small>%</small>` : '—'}<span class="vh"> mastery</span></p>
+              ${railHtml(p.pct)}
+              <dl class="facts mono">
+                <div><dt>Mastery</dt><dd>${progressText(p)}</dd></div>
+                <div><dt>Shaky SBAs</dt><dd>${s.sbas}</dd></div>
+                <div><dt>Shaky cards</dt><dd>${s.cards}</dd></div>
+              </dl>
+            </aside>
+          </div>`;
+    }
+
+    function renderHero(all) {
+      const spot = spotlightChapter(all);
+      if (!spot.chapter) return;
+      const keep = slides[current] && slides[current].id;
+      slides = all.filter((c) => c.href);
+      current = Math.max(0, slides.findIndex((c) => c.id === (keep || spot.chapter.id)));
+      const stage = $('stage');
+      stage.dataset.tone = $('wordmark').dataset.tone = slides[current].tone;
+      stage.innerHTML = `
+        <div class="hero glass">${slides.map((c, i) => slideHtml(c, i, spot)).join('')}</div>
+        <div class="reel">
+          <div class="reel-marks">${slides.map((c, i) => `
+            <button type="button" class="mark mono" data-slide="${i}" data-tone="${c.tone}" aria-label="Show ${esc(c.title)}" ${i === current ? 'aria-current="true"' : ''}><span class="mark-line"><i></i></span>${esc(c.mark)}</button>`).join('')}
+          </div>
+          <div class="reel-keys">
+            <button type="button" class="pill pill-icon" data-step="-1" aria-label="Previous volume"><i data-lucide="arrow-left"></i></button>
+            <button type="button" class="pill pill-icon" id="btn-roll"></button>
+            <button type="button" class="pill pill-icon" data-step="1" aria-label="Next volume"><i data-lucide="arrow-right"></i></button>
+          </div>
+        </div>`;
+      setPaused(userPaused);
+      watch(stage);
+    }
+
+    function setPaused(paused) {
+      userPaused = paused;
+      $('stage').classList.toggle('is-paused', paused);
+      $('btn-roll').setAttribute('aria-label', paused ? 'Play rolling volumes' : 'Pause rolling volumes');
+      $('btn-roll').innerHTML = `<i data-lucide="${paused ? 'play' : 'pause'}"></i>`;
+      icons();
+    }
+
+    function countUp(el) {
+      const end = Number(el.dataset.pct);
+      const start = performance.now();
+      (function tick(now) {
+        const t = Math.min(1, Math.max(0, (now - start) / 1100));
+        el.textContent = Math.round(end * (1 - Math.pow(1 - t, 3)));
+        if (t < 1 && el.isConnected) requestAnimationFrame(tick);
+      })(start);
+    }
+
+    function rollTo(index, direction) {
+      const next = (index + slides.length) % slides.length;
+      if (next === current) return;
+      const cards = $('stage').querySelectorAll('.slide');
+      const marks = $('stage').querySelectorAll('.mark');
+      const from = cards[current];
+      const to = cards[next];
+      const way = direction || (next > current ? 1 : -1);
+      cards.forEach((card) => { card.getAnimations().forEach((a) => a.cancel()); card.classList.remove('is-leaving'); });
+      from.classList.remove('is-on');
+      from.inert = true;
+      to.classList.add('is-on');
+      to.inert = false;
+      marks[current].removeAttribute('aria-current');
+      marks[next].setAttribute('aria-current', 'true');
+      const strip = marks[next].parentNode;
+      strip.scrollTo({ left: marks[next].offsetLeft - strip.clientWidth / 2, behavior: reducedMotion.matches ? 'auto' : 'smooth' });
+      current = next;
+      $('stage').dataset.tone = $('wordmark').dataset.tone = slides[next].tone;
+      if (reducedMotion.matches) return;
+
+      const timing = { duration: 1000, easing: 'cubic-bezier(0.65, 0, 0.2, 1)' };
+      from.classList.add('is-leaving');
+      from.animate([{ transform: 'none' }, { transform: `translateX(${-100 * way}%)` }], timing).onfinish = () => from.classList.remove('is-leaving');
+      to.animate([{ transform: `translateX(${100 * way}%)` }, { transform: 'none' }], timing);
+      const pct = to.querySelector('[data-pct]');
+      if (pct) countUp(pct);
+    }
+
+    // The filling line under the current volume is the clock. Hover, focus, an open dialog, a hidden
+    // tab and reduced motion all stop that animation in CSS, which stops the rolling with it.
+    $('stage').addEventListener('animationend', (e) => { if (e.animationName === 'clock') rollTo(current + 1, 1); });
+    $('stage').addEventListener('click', (e) => {
+      const mark = e.target.closest('[data-slide]');
+      const step = e.target.closest('[data-step]');
+      if (mark) rollTo(Number(mark.dataset.slide));
+      else if (step) rollTo(current + Number(step.dataset.step), Number(step.dataset.step));
+      else if (e.target.closest('#btn-roll')) setPaused(!userPaused);
+    });
+    let touch = null;
+    $('stage').addEventListener('touchstart', (e) => { touch = e.touches.length === 1 && e.target.closest('.hero') ? e.touches[0] : null; }, { passive: true });
+    $('stage').addEventListener('touchend', (e) => {
+      if (!touch) return;
+      const dx = e.changedTouches[0].clientX - touch.clientX;
+      const dy = e.changedTouches[0].clientY - touch.clientY;
+      touch = null;
+      if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.5) rollTo(current + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
+    }, { passive: true });
+
+    // Custom volumes report no progress, so only registry chapters count toward the totals.
+    function renderLedger(all) {
+      const tracked = all.filter((c) => c.live && c.storageKey);
+      const progress = tracked.map(progressOf);
+      const shaky = tracked.map(shakyOf);
+      const sum = (list, key) => list.reduce((n, item) => n + item[key], 0);
+      const pct = tracked.length ? Math.round(sum(progress, 'pct') / tracked.length) : 0;
+      $('ledger').innerHTML = [
+        ['Library mastery', pct + '%'],
+        ['Modules complete', `${sum(progress, 'done')}/${sum(progress, 'total')}`],
+        ['Shaky', `${sum(shaky, 'sbas')} SBAs · ${sum(shaky, 'cards')} cards`]
+      ].map(([term, value]) => `<div><dt class="soft">${term}</dt><dd class="mono">${value}</dd></div>`).join('');
+      // The counter is the number the next added volume will take.
+      $('add-no').textContent = pad(all.filter((c) => c.live).length + 1);
+    }
+
+    // ── Collection ─────────────────────────────────────────────────────
+    // On a 3-column grid, widen the first (and last) plate so no row is left with a gap.
+    function isWide(i, n) {
+      if (n < 2 || n % 3 === 0) return false;
+      return i === 0 || (n % 3 === 1 && i === n - 1);
+    }
+
+    function plateHtml(c, i, n) {
+      const p = progressOf(c);
+      return `
+        <article class="plate glass ${isWide(i, n) ? 'is-wide' : ''}" data-tone="${c.tone}" style="--i:${i}">
+          <p class="plate-top">${codeHtml(c)}<span class="mono soft">NO. ${c.no}</span></p>
+          ${artHtml(c)}
+          <h3 class="serif">${coverHtml(c)}</h3>
+          ${railHtml(p.pct)}
+          <div class="plate-foot"><span class="mono soft">${progressText(p)}</span>${lookHtml(c)}</div>
+        </article>`;
+    }
+
+    const plannedHtml = (c, i, n) => `
+        <article class="plate glass is-planned ${isWide(i, n) ? 'is-wide' : ''}" data-tone="${c.tone}" style="--i:${i}">
+          <p class="plate-top">${codeHtml(c)}<span class="mono soft">Planned</span></p>
+          ${artHtml(c)}
+          <h3 class="serif">${coverHtml(c)}</h3>
+        </article>`;
+
+    function rowHtml(c, i) {
+      const p = progressOf(c);
+      return `
+        <li class="row" data-tone="${c.tone}" style="--i:${i}">
+          <span class="no mono soft">${c.no}</span>
+          <div class="main"><h3 class="serif">${c.rest ? coverHtml(c).replace('<span class="vh">: </span>', ': ') : coverHtml(c)}</h3><p class="soft">${esc(c.scope)}</p></div>
+          <span class="where">${codeHtml(c)}</span>
+          <div class="state mono soft">${c.live ? progressText(p) + (p.total ? railHtml(p.pct) : '') : 'Planned'}</div>
+          ${lookHtml(c)}
+        </li>`;
+    }
+
+    function renderCollection(animate) {
+      const all = getAllChapters();
+      const list = all.filter((c) => matchesSystem(c) && matchesQuery(c));
+      const live = list.filter((c) => c.live);
+      const planned = list.filter((c) => !c.live);
+      const query = state.query.trim();
+      const box = $('collection');
+
+      $('count-label').textContent = `${live.length} live, ${planned.length} planned${query ? ` for “${query}”` : ''}`;
+      $('query-clear').hidden = !query;
+      document.querySelectorAll('#filters .pill').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.system === state.system)));
+      document.querySelectorAll('[data-view]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === state.view)));
+
+      if (!list.length) {
+        const where = state.system === 'All' ? '' : ` in ${esc(systemFor(state.system).label)}`;
+        box.innerHTML = `
+          <div class="empty glass">
+            <p class="serif">${query ? `Nothing matches “${esc(query)}”${where}.` : `No volumes${where} yet.`}</p>
+            <button type="button" class="pill pill-ink" id="btn-reset">Show all volumes</button>
+          </div>`;
+      } else if (state.view === 'index') {
+        box.innerHTML = `<ol class="archive glass">${list.map(rowHtml).join('')}</ol>`;
+      } else {
+        box.innerHTML =
+          (live.length ? `<div class="grid">${live.map((c, i) => plateHtml(c, i, live.length)).join('')}</div>` : '') +
+          (planned.length ? `<section class="${live.length ? 'next' : ''}" aria-labelledby="next-title"><h3 id="next-title" class="next-title serif">Next releases</h3><div class="grid">${planned.map((c, i) => plannedHtml(c, i, planned.length)).join('')}</div></section>` : '');
+      }
+
+      watch(box);
+      box.classList.remove('enter');
+      if (animate) { void box.offsetWidth; box.classList.add('enter'); }
+      icons();
+    }
+
+    $('filters').innerHTML = SYSTEMS.map((s) =>
+      `<button type="button" class="pill pill-glass micro" data-system="${esc(s.key)}" data-tone="${s.tone}">${s.key === 'All' ? '' : '<span class="dot" aria-hidden="true"></span>'}${esc(s.key)}</button>`
+    ).join('');
+    $('filters').addEventListener('click', (e) => {
+      const pill = e.target.closest('[data-system]');
+      if (!pill || pill.dataset.system === state.system) return;
+      state.system = pill.dataset.system;
+      pill.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      renderCollection(true);
+    });
+
+    function setView(view) {
+      if (view === state.view) return;
+      state.view = view;
+      writeStore(KEY_VIEW, view);
+      renderCollection(true);
+    }
+    const goToCollection = () => $('collection-section').scrollIntoView({ behavior: reducedMotion.matches ? 'auto' : 'smooth' });
+    document.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => setView(b.dataset.view)));
+    document.querySelectorAll('[data-nav]').forEach((b) => b.addEventListener('click', () => {
+      toggleSearch(false);
+      setView(b.dataset.nav);
+      goToCollection();
+    }));
+
+    // ── Search ─────────────────────────────────────────────────────────
+    const searchBox = $('search');
+    const MAX_HITS = 5;
+
+    function renderHits() {
+      const query = state.query.trim();
+      const hits = query ? getAllChapters().filter(matchesQuery) : [];
+      $('search-clear').hidden = !state.query;
+      $('search-status').textContent = !query ? 'Try artesunate, phenytoin, SGLT-2 or DGHS.'
+        : !hits.length ? `Nothing matches “${query}”.`
+        : `${hits.length} ${hits.length === 1 ? 'volume' : 'volumes'}${hits.length > MAX_HITS ? ', press Enter to see all' : ''}`;
+      $('search-hits').innerHTML = hits.slice(0, MAX_HITS).map((c) => {
+        const inner = `<span class="dot" aria-hidden="true"></span><span class="serif">${esc(c.title)}</span><span class="mono soft">${c.live ? 'NO. ' + c.no : 'Planned'}</span>`;
+        return `<li data-tone="${c.tone}">${c.href
+          ? `<a class="hit" href="${esc(c.href)}" data-open="${esc(c.id)}">${inner}</a>`
+          : `<button type="button" class="hit" data-look="${esc(c.id)}">${inner}</button>`}</li>`;
+      }).join('');
+    }
+
+    function setQuery(value) {
+      state.query = value;
+      if (searchBox.value !== value) searchBox.value = value;
+      renderHits();
+      renderCollection(false);
+    }
+
+    function toggleSearch(open) {
+      const drawer = $('drawer');
+      if (open === !drawer.hidden) return;
+      const hadFocus = drawer.contains(document.activeElement);
+      drawer.hidden = !open;
+      $('btn-search').setAttribute('aria-expanded', String(open));
+      if (open) { renderHits(); searchBox.focus(); }
+      else if (hadFocus) $('btn-search').focus({ preventScroll: true });
+    }
+
+    $('btn-search').addEventListener('click', () => toggleSearch($('drawer').hidden));
+    $('search-close').addEventListener('click', () => toggleSearch(false));
+    $('search-clear').addEventListener('click', () => { setQuery(''); searchBox.focus(); });
+    $('query-clear').addEventListener('click', () => {
+      setQuery('');
+      document.querySelector('#filters [aria-pressed="true"]').focus({ preventScroll: true });
+    });
+    searchBox.addEventListener('input', () => setQuery(searchBox.value));
+    searchBox.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' || e.isComposing || !state.query.trim()) return;
+      // Closing moves focus to the Search button, which this same key press would otherwise reopen.
       e.preventDefault();
-      const title = document.getElementById('inp-title').value.trim();
-      const file = document.getElementById('inp-file').value.trim();
-      const system = document.getElementById('inp-system').value;
-      const ref = document.getElementById('inp-ref').value.trim() || 'Custom Chapter';
-      const desc = document.getElementById('inp-desc').value.trim() || 'Interactive USMLE Step 1 & MBBS Prof study module.';
-      if (!title || !file) return;
-      customChapters.push({
+      // Results span every system, so the collection must too.
+      state.system = 'All';
+      renderCollection(false);
+      toggleSearch(false);
+      goToCollection();
+    });
+    $('drawer').addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      e.preventDefault();
+      if (state.query) { setQuery(''); searchBox.focus(); } else toggleSearch(false);
+    });
+    document.addEventListener('pointerdown', (e) => {
+      if (!$('drawer').hidden && !e.target.closest('.top') && !e.target.closest('dialog')) toggleSearch(false);
+    });
+
+    // ── Theme ──────────────────────────────────────────────────────────
+    function applyTheme(theme) {
+      const dark = theme === 'dark';
+      root.dataset.theme = dark ? 'dark' : 'light';
+      $('btn-theme').textContent = dark ? 'Light' : 'Night';
+      $('btn-theme').setAttribute('aria-label', dark ? 'Light mode' : 'Night mode');
+      document.querySelector('meta[name="theme-color"]').content = dark ? '#0A0A0C' : '#F1F0EC';
+    }
+    $('btn-theme').addEventListener('click', () => {
+      const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      applyTheme(next);
+      if (!writeStore('pharma_theme', next)) showToast('Theme changed, but this browser would not save it.');
+    });
+
+    // ── Toast ──────────────────────────────────────────────────────────
+    let toastTimer = 0;
+    function showToast(message, actionLabel, action) {
+      const el = $('toast');
+      // An open modal makes the rest of the page inert, so the toast has to live inside it.
+      (document.querySelector('dialog[open]') || document.body).appendChild(el);
+      el.hidden = false;
+      el.textContent = '';
+      const text = document.createElement('span');
+      text.textContent = message;
+      el.appendChild(text);
+      if (actionLabel) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = actionLabel;
+        button.addEventListener('click', () => { el.hidden = true; action(); });
+        el.appendChild(button);
+      }
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.hidden = true; }, actionLabel ? 7000 : 3200);
+    }
+
+    // ── Dialogs ────────────────────────────────────────────────────────
+    function openDialog(dialog) {
+      icons();
+      if (!dialog.open) dialog.showModal();
+      dialog.scrollTop = 0;
+    }
+    document.querySelectorAll('dialog').forEach((dialog) => {
+      dialog.addEventListener('click', (e) => {
+        if (e.target.closest('[data-close]')) { dialog.close(); return; }
+        if (e.target !== dialog) return;
+        const r = dialog.getBoundingClientRect();
+        if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dialog.close();
+      });
+      dialog.addEventListener('close', () => {
+        const toast = $('toast');
+        if (dialog.contains(toast)) document.body.appendChild(toast);
+      });
+    });
+
+    function openLook(id) {
+      const c = getAllChapters().find((item) => item.id === id);
+      if (!c) return;
+      const p = progressOf(c);
+      const s = shakyOf(c);
+      $('look-body').dataset.tone = c.tone;
+      $('look-body').innerHTML = `
+        ${artHtml(c)}
+        ${codeHtml(c)}
+        <h3 id="look-title" class="serif">${titleHtml(c)}</h3>
+        <p class="prose">${esc(c.desc)}</p>
+        ${p.total ? `${railHtml(p.pct)}
+        <dl class="facts mono">
+          <div><dt>Mastery</dt><dd>${p.done}/${p.total} modules · ${p.pct}%</dd></div>
+          <div><dt>Shaky</dt><dd>${s.sbas} SBAs · ${s.cards} cards</dd></div>
+        </dl>` : ''}
+        ${c.live && !c.custom && c.tags ? `<p class="ref soft">${c.tags.map(esc).join(', ')}</p>` : ''}
+        <p class="ref mono soft">${esc(c.ref)}</p>
+        <div class="dlg-actions">
+          ${c.href ? `<a class="pill pill-ink" href="${esc(c.href)}" data-open="${esc(c.id)}">Open chapter<i data-lucide="arrow-up-right"></i></a>` : ''}
+          <button type="button" class="pill pill-glass" data-close>Close</button>
+          ${c.custom ? `<button type="button" class="pill pill-danger push" data-delete="${esc(c.id)}"><i data-lucide="trash-2"></i>Remove volume</button>` : ''}
+        </div>`;
+      watch($('look-body'));
+      openDialog($('dlg-look'));
+    }
+
+    // ── Custom volumes ─────────────────────────────────────────────────
+    function renderCustomList() {
+      $('custom-section').hidden = !customChapters.length;
+      $('custom-list').innerHTML = customChapters.map((c) => `
+        <li>
+          <div><strong>${esc(c.title)}</strong><span class="mono soft">${esc(c.file)}</span></div>
+          <button type="button" class="pill pill-icon pill-danger" data-delete="${esc(c.id)}" aria-label="Remove ${esc(c.title)}"><i data-lucide="trash-2"></i></button>
+        </li>`).join('');
+    }
+
+    function saveCustom(next) {
+      if (!writeStore(KEY_CUSTOM, JSON.stringify(next))) return false;
+      customChapters = next;
+      return true;
+    }
+
+    function deleteCustom(id) {
+      const index = customChapters.findIndex((c) => String(c.id) === id);
+      if (index < 0) return;
+      const removed = customChapters[index];
+      if (!saveCustom(customChapters.filter((c) => c !== removed))) {
+        showToast('Could not remove it: browser storage is unavailable.');
+        return;
+      }
+      if ($('dlg-look').open) $('dlg-look').close();
+      refresh();
+      showToast(`Removed “${removed.title}”.`, 'Undo', () => {
+        const next = customChapters.slice();
+        next.splice(index, 0, removed);
+        if (saveCustom(next)) refresh();
+        else showToast('Could not restore it: browser storage is unavailable.');
+      });
+    }
+
+    $('inp-system').innerHTML = SYSTEMS.filter((s) => s.key !== 'All').map((s) => `<option value="${esc(s.key)}">${esc(s.label)}</option>`).join('');
+
+    $('add-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const title = $('inp-title').value.trim();
+      const file = $('inp-file').value.trim();
+      const error = $('form-error');
+      const fail = (message, field) => { error.textContent = message; error.hidden = false; $(field).focus(); };
+      if (!title) return fail('Enter a chapter title.', 'inp-title');
+      if (!file) return fail('Enter the HTML filename or an https link.', 'inp-file');
+      if (!safeHref(file)) return fail('That link type is not allowed. Use a filename or an https link.', 'inp-file');
+      const added = {
         id: 'custom_' + Date.now(),
         title,
-        system,
-        ref,
+        system: $('inp-system').value,
+        ref: $('inp-ref').value.trim() || 'Custom Chapter',
         status: 'live',
         file,
         icon: 'book-open',
-        desc,
+        desc: $('inp-desc').value.trim() || 'Interactive USMLE Step 1 & MBBS Prof study module.',
         tags: ['Custom Upload']
-      });
-      try {
-        localStorage.setItem('pharma_hub_custom_chapters', JSON.stringify(customChapters));
-      } catch (err) {}
+      };
+      if (!saveCustom([...customChapters, added])) return fail('Could not save: browser storage is unavailable or full.', 'inp-title');
       e.target.reset();
-      closeModal();
-      render();
-      showToast(`Added "${title}" to your dashboard!`);
+      $('dlg-add').close();
+      refresh();
+      showToast(`Added “${title}”.`);
     });
 
-    document.getElementById('chapter-search').addEventListener('input', (e) => {
-      state.query = e.target.value;
-      render();
+    $('btn-add').addEventListener('click', () => { toggleSearch(false); $('form-error').hidden = true; renderCustomList(); openDialog($('dlg-add')); });
+    $('btn-sources').addEventListener('click', () => { toggleSearch(false); openDialog($('dlg-sources')); });
+
+    // ── Page wiring ────────────────────────────────────────────────────
+    function refresh() {
+      const all = getAllChapters();
+      renderHero(all);
+      renderLedger(all);
+      renderCustomList();
+      if (!$('drawer').hidden) renderHits();
+      renderCollection(false);
+    }
+
+    function rememberOpened(e) {
+      const link = e.target.closest && e.target.closest('a[data-open]');
+      if (link) writeStore(KEY_LAST, link.dataset.open);
+    }
+    document.addEventListener('auxclick', (e) => { if (e.button === 1) rememberOpened(e); });
+    document.addEventListener('click', (e) => {
+      rememberOpened(e);
+      const look = e.target.closest('[data-look]');
+      if (look) return openLook(look.dataset.look);
+      const del = e.target.closest('[data-delete]');
+      if (del) return deleteCustom(del.dataset.delete);
+      if (e.target.closest('#btn-reset')) {
+        state.system = 'All';
+        setQuery('');
+        renderCollection(true);
+        document.querySelector('#filters [aria-pressed="true"]').focus({ preventScroll: true });
+      }
     });
 
-    render();
-  </script>
+    // Progress changes while a chapter is open, so re-read it on return.
+    window.addEventListener('pageshow', (e) => { if (e.persisted) refresh(); });
+    window.addEventListener('storage', (e) => {
+      if (e.key === 'pharma_theme') { if (e.newValue) applyTheme(e.newValue); return; }
+      if (e.key === KEY_CUSTOM || e.key === null) customChapters = readCustom();
+      refresh();
+    });
 
-  <!-- Decorative only: card entrance and pointer spotlight -->
-  <script>
-    (() => {
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      const grid = document.getElementById('chapters-grid');
-      grid.classList.add('is-entering');
-      setTimeout(() => grid.classList.remove('is-entering'), 800);
-
-      if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-      document.querySelector('main').addEventListener('pointermove', (e) => {
-        const target = e.target.closest('#hero, #chapters-grid article');
-        if (!target) return;
-        const box = target.getBoundingClientRect();
-        target.style.setProperty('--mx', `${e.clientX - box.left}px`);
-        target.style.setProperty('--my', `${e.clientY - box.top}px`);
-      }, { passive: true });
-    })();
+    applyTheme(root.dataset.theme);
+    refresh();
+    renderCollection(true);
   </script>
 </body>
 </html>
