@@ -191,7 +191,7 @@
     .pill-icon { width: 44px; padding: 0; }
 
     .link { position: relative; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
-    .link::after, .nav button::after {
+    .link::after {
       content: '';
       position: absolute;
       left: 0; right: 0; bottom: 10px;
@@ -203,82 +203,105 @@
     }
 
     /* ── Header ────────────────────────────────────────────────────────── */
-    /* The glass is a pseudo-element so the header itself never becomes the
-       containing block for the fixed phone nav. */
+    /* One near-black pill in both themes, so it carries its own dark palette for everything inside it. */
     .top {
-      position: sticky;
-      top: 12px;
-      z-index: 30;
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      align-items: center;
-      width: min(1240px, 100% - 48px);
-      margin: 12px auto 0;
-      padding: 3px 3px 3px 18px;
-    }
-    .top::before {
-      content: '';
+      --bar: #16160F;
+      --ink-primary: #EDEAE1;
+      --ink-secondary: #A9A69C;
+      --ink-muted: #8A877D;
+      --hairline: rgba(237, 234, 225, 0.14);
+      --c-endocrine: #FB923C;
+      --c-cns: #60A5FA;
+      --c-antimicrobials: #2DD4BF;
+      --c-autacoids: #FB7185;
+      --c-ans: #818CF8;
+      --c-cvs: #F87171;
+      --c-gi: #4ADE80;
+      --c-general: #C084FC;
       position: absolute;
-      inset: 0;
-      z-index: -1;
+      top: 28px;
+      left: 50%;
+      translate: -50% 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      width: max-content;
+      min-height: 56px;
+      padding: 0 24px;
       border-radius: 999px;
-      background: var(--glass-elevated);
-      border: 1px solid var(--glass-border);
-      box-shadow: 0 0 0 1px var(--glass-outer), var(--glass-specular), var(--glass-shadow);
-      -webkit-backdrop-filter: var(--glass-blur);
-      backdrop-filter: var(--glass-blur);
+      color: var(--ink-primary);
+      background: var(--bar);
+      box-shadow: 0 0 0 1px rgba(237, 234, 225, 0.08), 0 14px 34px -16px rgba(0, 0, 0, 0.5);
+      transition: --sys 1000ms ease;
     }
-    /* Display optical size at text scale: the thin, high-contrast cut reads like a masthead. */
-    .wordmark { justify-self: start; font: 400 21px/1 var(--serif); font-variation-settings: 'opsz' 72; letter-spacing: 0.09em; }
-    .wordmark { transition: --sys 1000ms ease; }
-    .wordmark a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
-    .emblem { width: 18px; height: 18px; flex: none; fill: none; stroke: var(--sys); stroke-width: 1.5; animation: spin 8s linear infinite; }
-    .emblem path { fill: var(--sys); }
-    .nav { display: flex; gap: 34px; }
-    .nav button { position: relative; min-height: 44px; color: var(--ink-secondary); transition: color var(--silk); }
-    .nav button[aria-expanded="true"] { color: var(--ink-primary); }
-    .nav button[aria-expanded="true"]::after { transform: scaleX(1); }
-    .top-actions { justify-self: end; display: flex; gap: 6px; }
-    .top-actions .pill { padding: 0 18px; }
+    .top button, .top .hit { color: inherit; }
+    .bar-link {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-width: 24px;
+      min-height: 44px;
+      font: 500 12.5px/1 var(--mono);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      transition: color 180ms;
+    }
+    /* Icons are drawn small, but tap like full-size buttons. */
+    .bar-link.is-icon::after { content: ''; position: absolute; inset: 0 -10px; }
+    .top .bar-link[aria-expanded="true"] { color: var(--sys); }
+    .top .is-dim { color: var(--ink-muted); }
+    .bar-nav { display: flex; gap: 22px; }
+    #btn-menu { display: none; }
+    #btn-add .dot { width: 6px; height: 6px; }
+    #btn-add svg { display: none; }
+
+    /* The logo is a stack of flat copies set a pixel apart, which gives it real thickness as it turns. */
+    .wordmark { flex: none; line-height: 0; perspective: 340px; }
+    .wordmark a { display: flex; align-items: center; min-height: 44px; }
+    .logo-3d { position: relative; display: block; width: 86px; height: 30px; transform-style: preserve-3d; animation: logo-turn 6s linear infinite; }
+    .logo-3d svg { position: absolute; inset: 0; width: 100%; height: 100%; backface-visibility: hidden; }
+    @keyframes logo-turn { to { transform: rotateY(360deg); } }
 
     .drawer {
       position: absolute;
       top: calc(100% + 10px);
-      left: 0; right: 0;
-      padding: 14px 26px 18px;
-      border-radius: 26px;
-      background: var(--glass-elevated);
+      left: 50%;
+      translate: -50% 0;
+      width: min(640px, 100vw - 32px);
+      padding: 8px 22px 20px;
+      border-radius: 22px;
+      background: color-mix(in srgb, var(--bar) 95%, transparent);
+      -webkit-backdrop-filter: blur(22px);
+      backdrop-filter: blur(22px);
+      box-shadow: 0 0 0 1px rgba(237, 234, 225, 0.1), 0 24px 60px -20px rgba(0, 0, 0, 0.6);
       animation: drop var(--silk);
     }
-    .drawer-field { display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--ink-muted); transition: border-color var(--silk); }
+    .drawer-field { display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--hairline); transition: border-color var(--silk); }
     .drawer-field:focus-within { border-color: var(--ink-primary); }
-    .drawer-field input {
-      flex: 1;
-      min-width: 0;
-      height: 60px;
-      border: 0;
-      outline: 0;
-      background: none;
-      font: 400 26px/1.2 var(--serif);
-    }
+    .drawer-field input { flex: 1; min-width: 0; height: 52px; border: 0; outline: 0; background: none; font: 400 16px/1.2 var(--mono); }
     .drawer-field input::placeholder { color: var(--ink-secondary); opacity: 1; }
     .drawer-field input::-webkit-search-cancel-button { display: none; }
-    .drawer-status { padding: 14px 0 6px; }
-    .hit {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      width: 100%;
-      min-height: 48px;
-      padding: 8px 0;
-      text-align: left;
-      border-top: 1px solid var(--hairline);
-    }
+    .drawer-status { padding: 14px 0 10px; }
+    .hit { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 48px; padding: 8px 0; text-align: left; border-top: 1px solid var(--hairline); }
     .hit .serif { flex: 1; min-width: 0; font-size: 18px; line-height: 1.3; }
     .hit .mono { white-space: nowrap; }
+    .thumbs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(108px, 1fr); gap: 8px; margin: 0 -22px; padding: 2px 22px; overflow-x: auto; scrollbar-width: none; }
+    .thumbs::-webkit-scrollbar { display: none; }
+    .thumb { display: block; }
+    .thumb .art { height: 92px; padding: 8px; border-radius: 10px; background: rgba(237, 234, 225, 0.07); -webkit-mask-image: none; mask-image: none; transition: background-color var(--silk); }
+    .thumb span { display: block; margin-top: 8px; font: 500 11px/1.35 var(--mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .menu .drawer-status { padding-top: 12px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; padding-bottom: 16px; }
+    .chips button { min-height: 44px; padding: 0 16px; border-radius: 999px; background: rgba(237, 234, 225, 0.07); box-shadow: inset 0 0 0 1px var(--hairline); }
+    .menu-row { width: 100%; justify-content: flex-start; min-height: 52px; font-size: 14px; border-top: 1px solid var(--hairline); }
 
     /* ── Hero ──────────────────────────────────────────────────────────── */
-    .stage { position: relative; margin-top: 32px; transition: --sys 1000ms ease; }
+    .stage { position: relative; margin-top: 10px; transition: --sys 1000ms ease; }
     .stage::before {
       content: '';
       position: absolute;
@@ -291,7 +314,7 @@
       animation: drift 16s ease-in-out infinite alternate;
     }
     .hero { position: relative; display: grid; border-radius: 26px; overflow: hidden; }
-    .slide { display: grid; grid-template-columns: minmax(0, 1fr) 328px; gap: 64px; min-height: 580px; padding: 48px; }
+    .slide { display: grid; grid-template-columns: minmax(0, 1fr) 328px; gap: 64px; min-height: 640px; padding: 112px 48px 48px; }
     .hero-copy { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; }
     .hero-eyebrow { display: flex; align-items: center; gap: 12px; }
     .hero h2 { margin-block: auto 0; padding-top: 48px; font-size: clamp(56px, 7.6vw, 104px); line-height: 0.96; letter-spacing: -0.035em; }
@@ -349,7 +372,7 @@
     @keyframes bob { 50% { transform: translate(4px, -3px); } }
     @keyframes cross { 0% { opacity: 0; } 20%, 70% { opacity: 1; } 100% { transform: translateX(28px); opacity: 0; } }
 
-    .hero .art { position: absolute; top: 28px; right: 28px; width: 620px; }
+    .hero .art { position: absolute; top: 92px; right: 28px; width: 620px; }
     .plate .art { width: 100%; max-width: 380px; height: 160px; margin: 14px 0 0 auto; }
     .is-planned .art { opacity: 0.62; }
     #look-body .art { margin: 0 0 28px; max-height: 190px; }
@@ -371,7 +394,7 @@
     .is-paused .mark i,
     .stage:has(:focus-visible) .mark i,
     html:has(dialog[open]) .mark i,
-    .top:has(#drawer:not([hidden])) ~ main .mark i { animation-play-state: paused; }
+    .top:has(.drawer:not([hidden])) ~ main .mark i { animation-play-state: paused; }
     @media (hover: hover) {
       .hero:hover ~ .reel .mark i { animation-play-state: paused; }
       .reel-keys .pill:hover { background: var(--glass-pill-hover); }
@@ -539,8 +562,11 @@
     @media (hover: hover) {
       .pill-glass:hover { background: var(--glass-pill-hover); }
       .pill-ink:hover { opacity: 0.84; }
-      .segmented .pill:hover, .filters .pill:not([aria-pressed="true"]):hover, .nav button:hover { color: var(--ink-primary); }
-      .link:hover::after, .nav button:hover::after { transform: scaleX(1); }
+      .segmented .pill:hover, .filters .pill:not([aria-pressed="true"]):hover { color: var(--ink-primary); }
+      .link:hover::after { transform: scaleX(1); }
+      .top .bar-link:hover { color: rgba(237, 234, 225, 0.62); }
+      .top .is-dim:hover { color: var(--sys); }
+      .thumb:hover .art { background: rgba(237, 234, 225, 0.13); }
       .plate:hover { background-color: var(--glass-elevated); transform: translateY(-3px); }
       .row:hover h3, .hit:hover .serif { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
     }
@@ -548,10 +574,8 @@
 
     /* ── iPad ──────────────────────────────────────────────────────────── */
     @media (max-width: 1080px) {
-      .slide { grid-template-columns: minmax(0, 1fr) 280px; gap: 32px; padding: 36px; }
+      .slide { grid-template-columns: minmax(0, 1fr) 280px; gap: 32px; padding: 108px 36px 36px; }
       .hero .art { width: 500px; right: 20px; }
-      .nav { gap: 20px; }
-      .nav button { letter-spacing: 0.12em; }
       .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .plate.is-wide { grid-column: auto; }
       .is-wide h3 { font-size: 32px; line-height: 1.08; }
@@ -568,35 +592,20 @@
 
     /* ── Phone ─────────────────────────────────────────────────────────── */
     @media (max-width: 760px) {
-      body { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
-      .wrap, .top { width: calc(100% - 32px); }
-      .top { grid-template-columns: 1fr auto; padding-left: 12px; }
-      .wordmark { font-size: 20px; }
-      .wordmark a { gap: 9px; }
-      .top-actions .pill { padding: 0 14px; letter-spacing: 0.1em; }
-      .nav {
-        position: fixed;
-        left: 16px; right: 16px;
-        bottom: calc(12px + env(safe-area-inset-bottom));
-        justify-content: space-between;
-        gap: 0;
-        padding: 4px 8px;
-        border-radius: 999px;
-        background: var(--glass-elevated);
-        border: 1px solid var(--glass-border);
-        box-shadow: 0 0 0 1px var(--glass-outer), var(--glass-specular), var(--glass-shadow);
-        -webkit-backdrop-filter: var(--glass-blur);
-        backdrop-filter: var(--glass-blur);
-      }
-      .nav button { flex: 1; letter-spacing: 0.1em; color: var(--ink-primary); }
-      .nav button::after { left: 14px; right: 14px; }
-      .drawer { padding: 6px 20px 14px; }
-      .drawer-field input { font-size: 21px; }
+      .wrap { width: calc(100% - 20px); }
+      .collection, .ledger, footer { padding-inline: 6px; }
+      .top { top: 22px; gap: 18px; padding: 0 20px; }
+      .bar-link { font-size: 13.5px; }
+      .top .wide-only { display: none; }
+      #btn-menu { display: inline-flex; }
+      #btn-add svg { display: block; }
+      #btn-add::after { content: ''; position: absolute; inset: 0 -10px; }
+      .thumbs { grid-auto-columns: 118px; }
 
-      .stage { margin-top: 20px; }
+      .stage { margin-top: 10px; }
       .stage::before { inset: -160px -120px; }
-      .slide { grid-template-columns: minmax(0, 1fr); grid-template-rows: 1fr auto auto; gap: 0; min-height: 0; padding: 26px 20px 20px; }
-      .hero h2 { padding-top: 56px; }
+      .slide { grid-template-columns: minmax(0, 1fr); grid-template-rows: 1fr auto auto; gap: 0; min-height: 0; padding: 98px 20px 20px; }
+      .hero h2 { padding-top: 40px; }
       .hero-actions { margin-top: 32px; }
       .hero-copy, .spec { padding-inline: 6px; }
       .spec { min-height: 0; padding: 22px; }
@@ -636,7 +645,13 @@
       .dlg-body h3.serif { font-size: 31px; }
       .dlg-actions .push { margin-left: 0; }
       .field-row { grid-template-columns: 1fr; gap: 0; }
-      #toast { bottom: calc(80px + env(safe-area-inset-bottom)); }
+      #toast { bottom: calc(16px + env(safe-area-inset-bottom)); }
+    }
+
+    @media (max-width: 372px) {
+      .top { gap: 11px; padding: 0 14px; }
+      .bar-link { font-size: 12.5px; }
+      .logo-3d { width: 76px; height: 26.5px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -648,27 +663,43 @@
 </head>
 <body>
 
-  <header class="top" id="top">
-    <h1 class="wordmark" id="wordmark" data-tone="cns"><a href="#top"><svg class="emblem" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="7.5" y="2" width="9" height="20" rx="4.5"/><path d="M7.5 12h9v5.5a4.5 4.5 0 0 1-9 0Z"/></svg>PHARMA</a></h1>
-    <nav class="nav" aria-label="Main">
-      <button type="button" class="micro" data-nav="plates">Volumes</button>
-      <button type="button" class="micro" data-nav="index">Archive</button>
-      <button type="button" class="micro" id="btn-sources" aria-haspopup="dialog">Sources</button>
-      <button type="button" class="micro" id="btn-search" aria-expanded="false" aria-controls="drawer">Search</button>
-    </nav>
-    <div class="top-actions">
-      <button type="button" class="pill micro" id="btn-theme">Night</button>
-      <button type="button" class="pill pill-ink micro" id="btn-add" aria-haspopup="dialog"><span>Add (<span id="add-no">01</span>)</span></button>
-    </div>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="logo" viewBox="0 0 86 30">
+      <rect x="1" y="1" width="84" height="28" rx="14" fill="#16160F" stroke="#EDEAE1" stroke-width="2"/>
+      <path d="M43 1H15a14 14 0 0 0 0 28h28Z" fill="#EDEAE1"/>
+      <g font-family="Newsreader, Georgia, serif" font-weight="500" font-size="17.5"><text x="10" y="21" textLength="31" lengthAdjust="spacingAndGlyphs" fill="#16160F">PHA</text><text x="45.5" y="21" textLength="31.5" lengthAdjust="spacingAndGlyphs" fill="#EDEAE1">RMA</text></g>
+    </symbol>
+  </svg>
 
-    <div id="drawer" class="drawer glass" role="search" hidden>
+  <header class="top" id="top" data-tone="cns">
+    <h1 class="wordmark"><a href="#top" aria-label="PHARMA"><span class="logo-3d" id="logo-3d" aria-hidden="true"></span></a></h1>
+    <nav class="bar-nav" aria-label="Main">
+      <button type="button" class="bar-link" data-nav="plates">Volumes</button>
+      <button type="button" class="bar-link wide-only" data-nav="index">Archive</button>
+      <button type="button" class="bar-link wide-only" data-sources aria-haspopup="dialog">Sources</button>
+    </nav>
+    <button type="button" class="bar-link is-icon" id="btn-search" aria-label="Search" aria-expanded="false" aria-controls="drawer"><i data-lucide="search"></i></button>
+    <button type="button" class="bar-link" id="btn-menu" aria-expanded="false" aria-controls="menu">Menu</button>
+    <button type="button" class="bar-link" id="btn-add" aria-haspopup="dialog"><span class="dot wide-only" aria-hidden="true"></span><span class="wide-only">Add (<span id="add-no">01</span>)</span><i data-lucide="plus"></i></button>
+    <button type="button" class="bar-link is-icon is-dim wide-only" data-theme-toggle></button>
+
+    <div id="drawer" class="drawer" role="search" hidden>
       <div class="drawer-field">
-        <input id="search" type="search" aria-label="Search volumes" placeholder="Drug, chapter or guideline" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" />
-        <button type="button" class="pill pill-icon" id="search-clear" aria-label="Clear search" hidden><i data-lucide="x"></i></button>
-        <button type="button" class="link micro" id="search-close">Close</button>
+        <i data-lucide="search"></i>
+        <input id="search" type="search" aria-label="Search volumes" placeholder="Search drugs or chapters" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" />
+        <button type="button" class="bar-link" id="search-clear" hidden>Clear</button>
+        <button type="button" class="bar-link is-icon" id="search-close" aria-label="Close search"><i data-lucide="x"></i></button>
       </div>
       <p id="search-status" class="drawer-status mono soft" role="status"></p>
       <ul id="search-hits"></ul>
+    </div>
+
+    <div id="menu" class="drawer menu" hidden>
+      <p class="drawer-status mono soft">Browse by system</p>
+      <div class="chips" id="menu-systems"></div>
+      <button type="button" class="bar-link menu-row" data-nav="index">Archive</button>
+      <button type="button" class="bar-link menu-row" data-sources aria-haspopup="dialog">Sources</button>
+      <button type="button" class="bar-link menu-row is-dim" data-theme-toggle data-label></button>
     </div>
   </header>
 
@@ -1186,7 +1217,7 @@
       slides = all.filter((c) => c.href);
       current = Math.max(0, slides.findIndex((c) => c.id === (keep || spot.chapter.id)));
       const stage = $('stage');
-      stage.dataset.tone = $('wordmark').dataset.tone = slides[current].tone;
+      stage.dataset.tone = $('top').dataset.tone = slides[current].tone;
       stage.innerHTML = `
         <div class="hero glass">${slides.map((c, i) => slideHtml(c, i, spot)).join('')}</div>
         <div class="reel">
@@ -1239,7 +1270,7 @@
       const strip = marks[next].parentNode;
       strip.scrollTo({ left: marks[next].offsetLeft - strip.clientWidth / 2, behavior: reducedMotion.matches ? 'auto' : 'smooth' });
       current = next;
-      $('stage').dataset.tone = $('wordmark').dataset.tone = slides[next].tone;
+      $('stage').dataset.tone = $('top').dataset.tone = slides[next].tone;
       if (reducedMotion.matches) return;
 
       const timing = { duration: 1000, easing: 'cubic-bezier(0.65, 0, 0.2, 1)' };
@@ -1378,10 +1409,44 @@
     const goToCollection = () => $('collection-section').scrollIntoView({ behavior: reducedMotion.matches ? 'auto' : 'smooth' });
     document.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => setView(b.dataset.view)));
     document.querySelectorAll('[data-nav]').forEach((b) => b.addEventListener('click', () => {
-      toggleSearch(false);
+      closePanels();
       setView(b.dataset.nav);
       goToCollection();
     }));
+
+    $('logo-3d').innerHTML = [2.5, 1.5, 0.5, -0.5, -1.5, -2.5].map((z) => {
+      const face = (turn, light) => `<svg style="transform:translateZ(${z}px) rotateY(${turn}deg);filter:brightness(${light})"><use href="#logo"/></svg>`;
+      return face(0, 0.825 + z * 0.07) + face(180, 0.825 - z * 0.07);
+    }).join('');
+    document.querySelector('.wordmark a').addEventListener('click', (e) => {
+      e.preventDefault();
+      closePanels();
+      window.scrollTo({ top: 0, behavior: reducedMotion.matches ? 'auto' : 'smooth' });
+    });
+
+    // ── Menu (phones) ──────────────────────────────────────────────────
+    $('menu-systems').innerHTML = SYSTEMS.filter((s) => s.key !== 'All').map((s) =>
+      `<button type="button" class="bar-link" data-pick="${esc(s.key)}" data-tone="${s.tone}"><span class="dot" aria-hidden="true"></span>${esc(s.key)}</button>`).join('');
+    function toggleMenu(open) {
+      const menu = $('menu');
+      if (open === !menu.hidden) return;
+      if (open) toggleSearch(false);
+      const hadFocus = menu.contains(document.activeElement);
+      menu.hidden = !open;
+      $('btn-menu').setAttribute('aria-expanded', String(open));
+      if (!open && hadFocus) $('btn-menu').focus({ preventScroll: true });
+    }
+    const closePanels = () => { toggleSearch(false); toggleMenu(false); };
+    $('btn-menu').addEventListener('click', () => toggleMenu($('menu').hidden));
+    $('menu').addEventListener('keydown', (e) => { if (e.key === 'Escape') toggleMenu(false); });
+    $('menu-systems').addEventListener('click', (e) => {
+      const pick = e.target.closest('[data-pick]');
+      if (!pick) return;
+      state.system = pick.dataset.pick;
+      closePanels();
+      renderCollection(true);
+      goToCollection();
+    });
 
     // ── Search ─────────────────────────────────────────────────────────
     const searchBox = $('search');
@@ -1394,12 +1459,16 @@
       $('search-status').textContent = !query ? 'Try artesunate, phenytoin, SGLT-2 or DGHS.'
         : !hits.length ? `Nothing matches “${query}”.`
         : `${hits.length} ${hits.length === 1 ? 'volume' : 'volumes'}${hits.length > MAX_HITS ? ', press Enter to see all' : ''}`;
-      $('search-hits').innerHTML = hits.slice(0, MAX_HITS).map((c) => {
+      const list = $('search-hits');
+      list.className = query ? '' : 'thumbs';
+      list.innerHTML = query ? hits.slice(0, MAX_HITS).map((c) => {
         const inner = `<span class="dot" aria-hidden="true"></span><span class="serif">${esc(c.title)}</span><span class="mono soft">${c.live ? 'NO. ' + c.no : 'Planned'}</span>`;
         return `<li data-tone="${c.tone}">${c.href
           ? `<a class="hit" href="${esc(c.href)}" data-open="${esc(c.id)}">${inner}</a>`
           : `<button type="button" class="hit" data-look="${esc(c.id)}">${inner}</button>`}</li>`;
-      }).join('');
+      }).join('') : slides.slice(0, 5).map((c) =>
+        `<li data-tone="${c.tone}"><a class="thumb" href="${esc(c.href)}" data-open="${esc(c.id)}" aria-label="${esc(c.title)}">${artHtml(c)}<span>${esc(c.lead)}</span></a></li>`).join('');
+      watch(list);
     }
 
     function setQuery(value) {
@@ -1412,6 +1481,7 @@
     function toggleSearch(open) {
       const drawer = $('drawer');
       if (open === !drawer.hidden) return;
+      if (open) toggleMenu(false);
       const hadFocus = drawer.contains(document.activeElement);
       drawer.hidden = !open;
       $('btn-search').setAttribute('aria-expanded', String(open));
@@ -1443,22 +1513,26 @@
       if (state.query) { setQuery(''); searchBox.focus(); } else toggleSearch(false);
     });
     document.addEventListener('pointerdown', (e) => {
-      if (!$('drawer').hidden && !e.target.closest('.top') && !e.target.closest('dialog')) toggleSearch(false);
+      if (!e.target.closest('.top') && !e.target.closest('dialog')) closePanels();
     });
 
     // ── Theme ──────────────────────────────────────────────────────────
     function applyTheme(theme) {
       const dark = theme === 'dark';
       root.dataset.theme = dark ? 'dark' : 'light';
-      $('btn-theme').textContent = dark ? 'Light' : 'Night';
-      $('btn-theme').setAttribute('aria-label', dark ? 'Light mode' : 'Night mode');
+      const label = dark ? 'Light mode' : 'Night mode';
+      document.querySelectorAll('[data-theme-toggle]').forEach((b) => {
+        b.innerHTML = `<i data-lucide="${dark ? 'sun' : 'moon'}"></i>` + ('label' in b.dataset ? label : '');
+        b.setAttribute('aria-label', label);
+      });
+      icons();
       document.querySelector('meta[name="theme-color"]').content = dark ? '#0A0A0C' : '#F1F0EC';
     }
-    $('btn-theme').addEventListener('click', () => {
+    document.querySelectorAll('[data-theme-toggle]').forEach((b) => b.addEventListener('click', () => {
       const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
       applyTheme(next);
       if (!writeStore('pharma_theme', next)) showToast('Theme changed, but this browser would not save it.');
-    });
+    }));
 
     // ── Toast ──────────────────────────────────────────────────────────
     let toastTimer = 0;
@@ -1591,8 +1665,8 @@
       showToast(`Added “${title}”.`);
     });
 
-    $('btn-add').addEventListener('click', () => { toggleSearch(false); $('form-error').hidden = true; renderCustomList(); openDialog($('dlg-add')); });
-    $('btn-sources').addEventListener('click', () => { toggleSearch(false); openDialog($('dlg-sources')); });
+    $('btn-add').addEventListener('click', () => { closePanels(); $('form-error').hidden = true; renderCustomList(); openDialog($('dlg-add')); });
+    document.querySelectorAll('[data-sources]').forEach((b) => b.addEventListener('click', () => { closePanels(); openDialog($('dlg-sources')); }));
 
     // ── Page wiring ────────────────────────────────────────────────────
     function refresh() {
