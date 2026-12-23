@@ -265,12 +265,9 @@
     #btn-add .dot { width: 6px; height: 6px; }
     #btn-add svg { display: none; }
 
-    /* The logo is a stack of flat copies set a pixel apart, which gives it real thickness as it turns. */
-    .wordmark { flex: none; line-height: 0; perspective: 340px; }
+    .wordmark { flex: none; line-height: 0; }
     .wordmark a { display: flex; align-items: center; min-height: 44px; }
-    .logo-3d { position: relative; display: block; width: 86px; height: 30px; transform-style: preserve-3d; animation: logo-turn 6s linear infinite; }
-    .logo-3d svg { position: absolute; inset: 0; width: 100%; height: 100%; backface-visibility: hidden; }
-    @keyframes logo-turn { to { transform: rotateY(360deg); } }
+    .logo { width: 86px; height: 30px; }
 
     .drawer {
       position: absolute;
@@ -662,7 +659,7 @@
     @media (max-width: 372px) {
       .top { gap: 16px; padding: 0 16px; }
       .bar-link { font-size: 12.5px; }
-      .logo-3d { width: 76px; height: 26.5px; }
+      .logo { width: 76px; height: 26.5px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -683,7 +680,7 @@
   </svg>
 
   <header class="top" id="top" data-tone="cns">
-    <h1 class="wordmark"><a href="#top" aria-label="PHARMA"><span class="logo-3d" id="logo-3d" aria-hidden="true"></span></a></h1>
+    <h1 class="wordmark"><a href="#top" aria-label="PHARMA"><svg class="logo" aria-hidden="true" focusable="false"><use href="#logo"/></svg></a></h1>
     <nav class="bar-nav" aria-label="Main">
       <button type="button" class="bar-link" data-nav="plates">Volumes</button>
       <button type="button" class="bar-link wide-only" data-nav="index">Archive</button>
@@ -1425,10 +1422,6 @@
       goToCollection();
     }));
 
-    $('logo-3d').innerHTML = [2.5, 1.5, 0.5, -0.5, -1.5, -2.5].map((z) => {
-      const face = (turn, light) => `<svg style="transform:translateZ(${z}px) rotateY(${turn}deg);filter:brightness(${light})"><use href="#logo"/></svg>`;
-      return face(0, 0.825 + z * 0.07) + face(180, 0.825 - z * 0.07);
-    }).join('');
     document.querySelector('.wordmark a').addEventListener('click', (e) => {
       e.preventDefault();
       closePanels();
