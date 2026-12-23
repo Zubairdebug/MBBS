@@ -214,7 +214,7 @@
       align-items: center;
       width: min(1240px, 100% - 48px);
       margin: 12px auto 0;
-      padding: 6px 6px 6px 20px;
+      padding: 3px 3px 3px 18px;
     }
     .top::before {
       content: '';
@@ -229,10 +229,10 @@
       backdrop-filter: var(--glass-blur);
     }
     /* Display optical size at text scale: the thin, high-contrast cut reads like a masthead. */
-    .wordmark { justify-self: start; font: 400 23px/1 var(--serif); font-variation-settings: 'opsz' 72; letter-spacing: 0.24em; }
+    .wordmark { justify-self: start; font: 400 21px/1 var(--serif); font-variation-settings: 'opsz' 72; letter-spacing: 0.09em; }
     .wordmark { transition: --sys 1000ms ease; }
-    .wordmark a { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; }
-    .emblem { width: 20px; height: 20px; flex: none; fill: none; stroke: var(--sys); stroke-width: 1.5; animation: spin 8s linear infinite; }
+    .wordmark a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
+    .emblem { width: 18px; height: 18px; flex: none; fill: none; stroke: var(--sys); stroke-width: 1.5; animation: spin 8s linear infinite; }
     .emblem path { fill: var(--sys); }
     .nav { display: flex; gap: 34px; }
     .nav button { position: relative; min-height: 44px; color: var(--ink-secondary); transition: color var(--silk); }
@@ -571,7 +571,7 @@
       body { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
       .wrap, .top { width: calc(100% - 32px); }
       .top { grid-template-columns: 1fr auto; padding-left: 12px; }
-      .wordmark { font-size: 20px; letter-spacing: 0.16em; }
+      .wordmark { font-size: 20px; }
       .wordmark a { gap: 9px; }
       .top-actions .pill { padding: 0 14px; letter-spacing: 0.1em; }
       .nav {
