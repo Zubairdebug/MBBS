@@ -214,7 +214,7 @@
       align-items: center;
       width: min(1240px, 100% - 48px);
       margin: 12px auto 0;
-      padding: 6px 6px 6px 16px;
+      padding: 6px 6px 6px 20px;
     }
     .top::before {
       content: '';
@@ -231,16 +231,8 @@
     .wordmark { justify-self: start; font-size: 14px; font-weight: 500; letter-spacing: 0.42em; }
     .wordmark { transition: --sys 1000ms ease; }
     .wordmark a { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; }
-    .letters { display: inline-flex; align-items: center; }
-    /* A capsule turning inside a benzene ring; the letter A carries a heartbeat for its crossbar. */
-    .emblem { width: 34px; height: 34px; flex: none; fill: none; stroke: var(--ink-primary); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-    .emblem g { transform-origin: 20px 20px; animation: spin 14s linear infinite; }
-    .emblem .capsule { stroke: var(--sys); animation-duration: 5s; animation-direction: reverse; }
-    .emblem .half { fill: var(--sys); }
-    .beat-a { width: 14px; height: 11.4px; margin-right: 0.38em; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
-    .beat-a:last-child { margin-right: 0; }
-    .beat { stroke: var(--sys); stroke-dasharray: 100 100; animation: beat 2.4s ease-in-out infinite; }
-    @keyframes beat { 0% { stroke-dashoffset: 100; } 40%, 75% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -100; } }
+    .emblem { width: 20px; height: 20px; flex: none; fill: none; stroke: var(--sys); stroke-width: 1.5; animation: spin 8s linear infinite; }
+    .emblem path { fill: var(--sys); }
     .nav { display: flex; gap: 34px; }
     .nav button { position: relative; min-height: 44px; color: var(--ink-secondary); transition: color var(--silk); }
     .nav button[aria-expanded="true"] { color: var(--ink-primary); }
@@ -580,8 +572,6 @@
       .top { grid-template-columns: 1fr auto; padding-left: 12px; }
       .wordmark { letter-spacing: 0.2em; }
       .wordmark a { gap: 9px; }
-      .emblem { width: 30px; height: 30px; }
-      .beat-a { margin-right: 0.2em; }
       .top-actions .pill { padding: 0 14px; letter-spacing: 0.1em; }
       .nav {
         position: fixed;
@@ -658,12 +648,7 @@
 <body>
 
   <header class="top" id="top">
-    <h1 class="wordmark" id="wordmark" data-tone="cns"><a href="#top" aria-label="PHARMA">
-      <svg class="emblem" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
-        <g class="ring"><path d="M20 2.5 35.2 11.25v17.5L20 37.5 4.8 28.75v-17.5Z"/><path d="M20 6.6 31.6 13.3M31.6 26.7 20 33.4M8.4 26.7V13.3"/></g>
-        <g class="capsule"><rect x="14.6" y="9.5" width="10.8" height="21" rx="5.4"/><path class="half" d="M14.6 20h10.8v5.1a5.4 5.4 0 0 1-10.8 0Z"/><path d="M14.6 20h10.8"/></g>
-      </svg>
-      <span class="letters" aria-hidden="true">PH<svg class="beat-a" viewBox="0 0 16 13"><path d="M1.2 12.4 8 .8l6.8 11.6"/><path class="beat" pathLength="100" d="M3.6 8.6h2l1.3-3 2 5 1.2-2h2.3"/></svg>RM<svg class="beat-a" viewBox="0 0 16 13"><path d="M1.2 12.4 8 .8l6.8 11.6"/><path class="beat" pathLength="100" d="M3.6 8.6h2l1.3-3 2 5 1.2-2h2.3"/></svg></span></a></h1>
+    <h1 class="wordmark" id="wordmark" data-tone="cns"><a href="#top"><svg class="emblem" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="7.5" y="2" width="9" height="20" rx="4.5"/><path d="M7.5 12h9v5.5a4.5 4.5 0 0 1-9 0Z"/></svg>PHARMA</a></h1>
     <nav class="nav" aria-label="Main">
       <button type="button" class="micro" data-nav="plates">Volumes</button>
       <button type="button" class="micro" data-nav="index">Archive</button>
@@ -671,7 +656,7 @@
       <button type="button" class="micro" id="btn-search" aria-expanded="false" aria-controls="drawer">Search</button>
     </nav>
     <div class="top-actions">
-      <button type="button" class="pill pill-glass micro" id="btn-theme">Night</button>
+      <button type="button" class="pill micro" id="btn-theme">Night</button>
       <button type="button" class="pill pill-ink micro" id="btn-add" aria-haspopup="dialog"><span>Add (<span id="add-no">01</span>)</span></button>
     </div>
 
