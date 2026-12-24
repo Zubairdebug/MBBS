@@ -543,6 +543,16 @@
     .custom-list div { min-width: 0; overflow-wrap: anywhere; }
     .custom-list strong { display: block; font: 400 20px/1.25 var(--serif); }
 
+    /* Progress backup: two quiet links under the totals, and a comparison before anything is written. */
+    .backup { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 28px; margin-top: 14px; font-size: 14px; }
+    #import-title { font-size: 34px; line-height: 1.1; letter-spacing: -0.02em; }
+    .compare { width: 100%; margin: 22px 0; border-collapse: collapse; font-size: 14px; }
+    .compare th, .compare td { padding: 12px 12px 12px 0; border-top: 1px solid var(--hairline); text-align: left; vertical-align: baseline; }
+    .compare thead th { border-top: 0; color: var(--ink-secondary); font-weight: 500; }
+    .compare tbody th { font-weight: 500; }
+    .choices { display: grid; gap: 10px; }
+    .choices p { line-height: 1.6; }
+
     #toast {
       position: fixed;
       left: 50%;
@@ -600,7 +610,7 @@
     /* ── Phone ─────────────────────────────────────────────────────────── */
     @media (max-width: 760px) {
       .wrap { width: calc(100% - 20px); }
-      .collection, .ledger, footer { padding-inline: 6px; }
+      .collection, .ledger, .backup, footer { padding-inline: 6px; }
       .top { top: 16px; gap: 20px; padding: 0 22px; }
       .corner { top: auto; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); }
       .bar-link { font-size: 13.5px; }
@@ -714,6 +724,11 @@
   <main class="wrap">
     <section id="stage" class="stage" aria-roledescription="carousel" aria-label="Featured volumes"></section>
     <dl id="ledger" class="ledger" aria-label="Library totals"></dl>
+    <div class="backup" role="group" aria-label="Move progress between devices">
+      <button type="button" class="link" id="btn-export"><i data-lucide="download"></i>Export progress</button>
+      <button type="button" class="link" id="btn-import"><i data-lucide="upload"></i>Import progress</button>
+      <input type="file" id="import-file" accept="application/json,.json" aria-label="Progress file" tabindex="-1" hidden />
+    </div>
 
     <section id="collection-section" class="collection" aria-labelledby="collection-title">
       <div class="head">
@@ -824,6 +839,14 @@
     </div>
   </dialog>
 
+  <dialog id="dlg-import" class="glass" aria-labelledby="import-title">
+    <div class="dlg-head">
+      <p class="micro">Import progress</p>
+      <button type="button" class="pill pill-icon" data-close aria-label="Close"><i data-lucide="x"></i></button>
+    </div>
+    <div id="import-body" class="dlg-body"></div>
+  </dialog>
+
   <div id="toast" role="status" hidden></div>
 
   <script>
@@ -870,18 +893,18 @@
       },
       {
         id: 'abx_part1',
-        title: 'Antimicrobials Part 1: Antibacterials & Anti-TB (NTP 6th Ed.)',
+        title: 'Antimicrobials Part 1: General Principles & Antibacterial Agents',
         system: 'Antimicrobials',
-        ref: 'Blueprint Ch. 13A (pp. 910–1033) • Golan Ch. 33–35 • Katzung Ch. 43–47 • FA 2026',
+        ref: 'Katzung Ch. 43–47, 50–51 • Golan Ch. 33–35 • Lippincott Ch. 28–32 • FA 2026 • DGHS/GTFCC/NTP',
         status: 'live',
         file: 'https://zubairdebug.github.io/Pharma/antimicrobials_part1.html',
         altFile: 'antimicrobials_part1.html',
         icon: 'shield-check',
-        totalModules: 8,
-        storageKey: 'abx_app_completed',
-        shakyKeys: ['abx_shaky_sbas', 'abx_shaky_cards'],
-        desc: 'Principles, resistance, every antibacterial class and tuberculosis, taught from the molecule to the bedside. 16 interactive diagrams cover drug targets, PK/PD killing, the cell wall, the ribosome, folate, gyrase, a resistance lab and the NTP 6th edition regimens. Includes a safe drug picker, ward cases, a drug name decoder, a printable cheat sheet and Anki export.',
-        tags: ['8 Modules', '16 Animated SVGs', '101 Vignette SBAs', '199 Flashcards', '125 Prof Viva Cards', '176 Glossary Terms']
+        totalModules: 9,
+        storageKey: 'abx13a_app_completed',
+        shakyKeys: ['abx_shaky_sbas', 'abx_shaky_cards', 'abx_shaky_viva'],
+        desc: 'How antibacterial drugs work, how bacteria resist them and how to choose one, built step by step from normal biology. 28 interactive diagrams, with live dose, MIC and eGFR sliders on the PK/PD curve. Includes a spectrum table, prescription cards with hidden doses, a two-drug comparator, a viva examiner, a ward decision lab, a companion tuberculosis module, a printable cheat sheet and Anki export.',
+        tags: ['9 Modules', '28 Animated SVGs', '182 Vignette SBAs', '323 Flashcards', '134 Prof Viva Cards', '261 Glossary Terms']
       },
       {
         id: 'abx_part2',
@@ -976,7 +999,7 @@
       nsaid: { code: '12', scope: 'COX and 5-LOX pathways, aspirin and paracetamol toxicity, DMARDs and gout.' },
       ans: { code: '', scope: 'Cholinergics, sympathomimetics, α/β-blockers, glaucoma and organophosphate poisoning.' },
       cvs: { code: '', scope: 'Diuretics, RAAS blockers, CCBs, nitrates, antiarrhythmics, heart failure and lipids.' },
-      abx_part1: { code: '13A', scope: 'Cell wall, ribosome, folate and gyrase targets, resistance, and NTP anti-TB therapy.' },
+      abx_part1: { code: '13A', scope: 'Principles, resistance, wall, membrane, ribosome, folate and DNA drugs, with a companion TB module.' },
       abx_part2: { code: '13B', scope: 'Leprosy, malaria, kala-azar, amoebae and helminths, fungi, HIV and hepatitis.' },
       cns_part1: { code: '10A', scope: 'Sedative-hypnotics, opioids, antidepressants and antipsychotics.' },
       cns_part2: { code: '10B', scope: 'Antiepileptics, parkinsonism, general and local anaesthetics, muscle relaxants.' },
@@ -1073,7 +1096,8 @@
       const keys = chapter.shakyKeys || [];
       const sbas = keys[0] ? readArray(keys[0]).length : 0;
       const cards = keys[1] ? readArray(keys[1]).length : 0;
-      return { sbas, cards, total: sbas + cards };
+      const vivas = keys[2] ? readArray(keys[2]).length : 0;
+      return { sbas, cards, vivas, hasViva: Boolean(keys[2]), total: sbas + cards + vivas };
     }
 
     function matchesQuery(c) {
@@ -1094,6 +1118,8 @@
       ? `<a class="cover" href="${esc(c.href)}" data-open="${esc(c.id)}">${titleHtml(c)}</a>`
       : `<button type="button" class="cover" data-look="${esc(c.id)}" aria-haspopup="dialog">${titleHtml(c)}</button>`;
     const lookHtml = (c) => `<button type="button" class="link" data-look="${esc(c.id)}" aria-haspopup="dialog" aria-label="Quick look: ${esc(c.title)}">Quick look</button>`;
+    const plural = (n, one, many) => `${n} ${n === 1 ? one : many || one + 's'}`;
+    const shakyText = (s) => s.total ? `${s.total} · ${[[s.sbas, 'SBA'], [s.cards, 'card'], [s.vivas, 'viva']].filter(([n]) => n).map(([n, word]) => plural(n, word)).join(', ')}` : 'Clear';
     const progressText = (p) => p.total ? `${p.done}/${p.total} modules` : 'Not tracked';
 
     // ── Chapter art ────────────────────────────────────────────────────
@@ -1213,6 +1239,7 @@
                 <div><dt>Mastery</dt><dd>${progressText(p)}</dd></div>
                 <div><dt>Shaky SBAs</dt><dd>${s.sbas}</dd></div>
                 <div><dt>Shaky cards</dt><dd>${s.cards}</dd></div>
+                ${s.hasViva ? `<div><dt>Shaky viva</dt><dd>${s.vivas}</dd></div>` : ''}
               </dl>
             </aside>
           </div>`;
@@ -1319,7 +1346,7 @@
       $('ledger').innerHTML = [
         ['Library mastery', pct + '%'],
         ['Modules complete', `${sum(progress, 'done')}/${sum(progress, 'total')}`],
-        ['Shaky', `${sum(shaky, 'sbas')} SBAs · ${sum(shaky, 'cards')} cards`]
+        ['Shaky queue', shakyText({ sbas: sum(shaky, 'sbas'), cards: sum(shaky, 'cards'), vivas: sum(shaky, 'vivas'), total: sum(shaky, 'total') })]
       ].map(([term, value]) => `<div><dt class="soft">${term}</dt><dd class="mono">${value}</dd></div>`).join('');
       // The counter is the number the next added volume will take.
       $('add-no').textContent = pad(all.filter((c) => c.live).length + 1);
@@ -1593,7 +1620,7 @@
         ${p.total ? `${railHtml(p.pct)}
         <dl class="facts mono">
           <div><dt>Mastery</dt><dd>${p.done}/${p.total} modules · ${p.pct}%</dd></div>
-          <div><dt>Shaky</dt><dd>${s.sbas} SBAs · ${s.cards} cards</dd></div>
+          <div><dt>Shaky</dt><dd>${shakyText(s)}</dd></div>
         </dl>` : ''}
         ${c.live && !c.custom && c.tags ? `<p class="ref soft">${c.tags.map(esc).join(', ')}</p>` : ''}
         <p class="ref mono soft">${esc(c.ref)}</p>
@@ -1671,6 +1698,262 @@
 
     $('btn-add').addEventListener('click', () => { closePanels(); $('form-error').hidden = true; renderCustomList(); openDialog($('dlg-add')); });
     document.querySelectorAll('[data-sources]').forEach((b) => b.addEventListener('click', () => { closePanels(); openDialog($('dlg-sources')); }));
+
+    // ── Progress backup ────────────────────────────────────────────────
+    // The file holds only the keys below. Anything else in it is ignored.
+    const BACKUP_APP = 'pharma-hub';
+    const BACKUP_VERSION = 1;
+    const BACKUP_MAX_BYTES = 2 * 1024 * 1024;
+    // Chapters that keep something besides their registered keys.
+    // answers: an object holding saved SBA answers. build: a marker without which the chapter wipes its progress on opening.
+    const CHAPTER_EXTRAS = {
+      nsaid: { build: 'nsaid_build_version' },
+      diabetes_ch08: { answers: 'diabetes_ch08_state_v1' },
+      thyroid_adrenal_ch08: { answers: 'thyroid_adrenal_ch08_state_v1' }
+    };
+    const trackedChapters = () => DEFAULT_CHAPTERS.filter((c) => c.storageKey).map((c) => ({
+      chapter: c,
+      keys: [c.storageKey, ...(c.shakyKeys || [])],
+      answers: (CHAPTER_EXTRAS[c.id] || {}).answers,
+      build: (CHAPTER_EXTRAS[c.id] || {}).build
+    }));
+    const isObject = (v) => Boolean(v) && typeof v === 'object' && !Array.isArray(v);
+    const own = (o, key) => isObject(o) && Object.prototype.hasOwnProperty.call(o, key) ? o[key] : undefined;
+
+    function cleanList(value) {
+      const seen = new Set();
+      return (Array.isArray(value) ? value : []).slice(0, 5000).filter((v) => {
+        const ok = (typeof v === 'string' && v.length > 0 && v.length <= 80) || Number.isFinite(v);
+        if (!ok || seen.has(String(v))) return false;
+        seen.add(String(v));
+        return true;
+      });
+    }
+    function cleanAnswers(value) {
+      const answers = own(value, 'answers');
+      return isObject(answers) ? Object.fromEntries(Object.entries(answers).slice(0, 5000).filter(([k, v]) =>
+        /^[\w-]{1,60}$/.test(k) && k !== '__proto__' && (Number.isFinite(v) || typeof v === 'boolean' || (typeof v === 'string' && v.length <= 80)))) : {};
+    }
+    function cleanCustom(value) {
+      const text = (v, max) => typeof v === 'string' ? v.trim().slice(0, max) : '';
+      const ids = new Set(DEFAULT_CHAPTERS.map((c) => c.id));
+      return (Array.isArray(value) ? value : []).slice(0, 200).map((c) => {
+        if (!isObject(c) || !text(c.title, 200) || !safeHref(text(c.file, 500))) return null;
+        let id = /^[\w-]{1,60}$/.test(String(c.id)) ? String(c.id) : '';
+        if (!id || ids.has(id)) id = 'custom_' + Date.now() + '_' + ids.size;
+        ids.add(id);
+        return {
+          id,
+          title: text(c.title, 200),
+          system: systemFor(c.system).key,
+          ref: text(c.ref, 200) || 'Custom Chapter',
+          status: 'live',
+          file: text(c.file, 500),
+          icon: 'book-open',
+          desc: text(c.desc, 600) || 'Interactive USMLE Step 1 & MBBS Prof study module.',
+          tags: ['Custom Upload']
+        };
+      }).filter(Boolean);
+    }
+    function readObject(key) {
+      try { const v = JSON.parse(readStore(key) || '{}'); return isObject(v) ? v : {}; } catch (e) { return {}; }
+    }
+    function readTheme(value) { return value === 'dark' || value === 'light' ? value : ''; }
+
+    function collectProgress() {
+      const data = {};
+      trackedChapters().forEach(({ keys, answers, build }) => {
+        keys.forEach((key) => { data[key] = cleanList(readArray(key)); });
+        if (answers) data[answers] = { answers: cleanAnswers(readObject(answers)) };
+        if (build && readStore(build)) data[build] = readStore(build);
+      });
+      data[KEY_CUSTOM] = cleanCustom(readCustom());
+      const theme = readTheme(readStore('pharma_theme'));
+      if (theme) data.pharma_theme = theme;
+      return data;
+    }
+
+    // Totals for a set of keys, from this browser or from a file.
+    function totalsOf(data) {
+      const out = { done: 0, total: 0, sbas: 0, cards: 0, vivas: 0, custom: cleanCustom(own(data, KEY_CUSTOM)).length };
+      trackedChapters().forEach(({ chapter, keys }) => {
+        const size = (key) => key ? cleanList(own(data, key)).length : 0;
+        out.done += Math.min(chapter.totalModules || 0, size(keys[0]));
+        out.total += chapter.totalModules || 0;
+        out.sbas += size(keys[1]);
+        out.cards += size(keys[2]);
+        out.vivas += size(keys[3]);
+      });
+      out.shaky = out.sbas + out.cards + out.vivas;
+      return out;
+    }
+
+    function exportProgress() {
+      const data = collectProgress();
+      const totals = totalsOf(data);
+      const answered = trackedChapters().some(({ answers }) => answers && Object.keys(data[answers].answers).length);
+      if (!totals.done && !totals.shaky && !totals.custom && !answered) return showToast('Nothing to export yet. Finish a module or flag a question first.');
+      const now = new Date();
+      const file = JSON.stringify({ app: BACKUP_APP, version: BACKUP_VERSION, exportedAt: now.toISOString(), data }, null, 2);
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(new Blob([file], { type: 'application/json' }));
+      link.download = `pharma-progress-${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}.json`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+      showToast(`Exported ${plural(totals.done, 'module')} and ${plural(totals.shaky, 'shaky item')}. Open the file with Import on your other device.`);
+    }
+
+    // Returns { backup } or { error } with a sentence the reader can act on.
+    function parseBackup(text) {
+      let file;
+      try { file = JSON.parse(text.replace(/^\uFEFF/, '')); } catch (e) { return { error: 'This file is not readable. It may be damaged, or only part of it was downloaded.' }; }
+      if (own(file, 'app') !== BACKUP_APP || !isObject(own(file, 'data'))) return { error: 'This is not a PHARMA progress file. Choose the file named pharma-progress, followed by a date.' };
+      if (!Number.isInteger(file.version) || file.version < 1) return { error: 'This progress file has no valid version number, so it was not used.' };
+      if (file.version > BACKUP_VERSION) return { error: 'This file comes from a newer version of PHARMA. Reload this page, then try again.' };
+      const known = trackedChapters().flatMap(({ keys, answers }) => answers ? [...keys, answers] : keys).concat(KEY_CUSTOM);
+      if (!known.some((key) => own(file.data, key) !== undefined)) return { error: 'This file holds no progress for the chapters in this library.' };
+      return { backup: file };
+    }
+
+    // Works out every value to write. Nothing is saved here.
+    function planImport(data, replace) {
+      const plan = new Map();
+      const skipped = [];
+      trackedChapters().forEach(({ chapter, keys, answers, build }) => {
+        // Older question numbers must not land on a newer build of the same chapter, or the reverse.
+        const theirs = build ? Number(own(data, build)) || 0 : 0;
+        const ours = build ? Number(readStore(build)) || 0 : 0;
+        const theirsHasAny = keys.some((key) => cleanList(own(data, key)).length);
+        if (theirs < ours) { if (theirsHasAny) skipped.push(chapter.title); return; }
+        const fresh = replace || theirs > ours;
+        keys.forEach((key) => {
+          const incoming = own(data, key);
+          // A key the file does not mention is left alone, even when replacing.
+          if (incoming === undefined) return;
+          plan.set(key, JSON.stringify(cleanList(fresh ? incoming : [...readArray(key), ...cleanList(incoming)])));
+        });
+        if (answers && own(data, answers) !== undefined) {
+          const mine = readObject(answers);
+          const incoming = cleanAnswers(own(data, answers));
+          plan.set(answers, JSON.stringify({ answers: replace ? incoming : { ...incoming, ...cleanAnswers(mine) } }));
+        }
+        if (build && theirs > ours) plan.set(build, String(theirs));
+      });
+      if (own(data, KEY_CUSTOM) !== undefined) {
+        const incoming = cleanCustom(own(data, KEY_CUSTOM));
+        const mine = readCustom();
+        const have = new Set(mine.map((c) => c.file + '|' + c.title));
+        const taken = new Set(mine.map((c) => String(c.id)));
+        const added = incoming.filter((c) => !have.has(c.file + '|' + c.title)).map((c, i) => taken.has(c.id) ? { ...c, id: `custom_${Date.now()}_m${i}` } : c);
+        plan.set(KEY_CUSTOM, JSON.stringify(replace ? incoming : [...mine, ...added]));
+      }
+      const theme = readTheme(own(data, 'pharma_theme'));
+      if (replace && theme) plan.set('pharma_theme', theme);
+      return { plan, skipped };
+    }
+
+    function restoreKeys(before) {
+      before.forEach((value, key) => {
+        try { if (value === null) localStorage.removeItem(key); else localStorage.setItem(key, value); } catch (e) {}
+      });
+    }
+    function reloadProgress() {
+      customChapters = readCustom();
+      applyTheme(readTheme(readStore('pharma_theme')) || root.dataset.theme);
+      refresh();
+    }
+
+    function applyImport(data, replace) {
+      const { plan, skipped } = planImport(data, replace);
+      const theme = root.dataset.theme;
+      const before = new Map([...plan.keys()].map((key) => [key, readStore(key)]));
+      for (const [key, value] of plan) {
+        // All or nothing: a full disk half way through must not leave two devices mixed together.
+        if (!writeStore(key, value)) {
+          restoreKeys(before);
+          return showImportError('This browser would not save the progress. Storage may be full, or you may be in a private window. Nothing was changed.');
+        }
+      }
+      $('dlg-import').close();
+      reloadProgress();
+      const note = skipped.length ? ` ${skipped.join(', ')} was skipped, because the file is from an older edition.` : '';
+      showToast((replace ? 'Progress replaced.' : 'Progress combined.') + note, 'Undo', () => {
+        restoreKeys(before);
+        applyTheme(theme);
+        reloadProgress();
+        showToast('Import undone.');
+      });
+      $('btn-import').focus({ preventScroll: true });
+    }
+
+    function showImportError(message) {
+      $('import-body').innerHTML = `
+        <h3 id="import-title" class="serif">That file could not be used</h3>
+        <p class="form-error" role="alert">${esc(message)}</p>
+        <div class="dlg-actions">
+          <button type="button" class="pill pill-ink" data-import="pick">Choose another file</button>
+          <button type="button" class="pill pill-glass" data-close>Cancel</button>
+        </div>`;
+      openDialog($('dlg-import'));
+    }
+
+    let pendingImport = null;
+    function showImportChoice(backup) {
+      pendingImport = backup.data;
+      const here = totalsOf(collectProgress());
+      const file = totalsOf(backup.data);
+      const when = new Date(backup.exportedAt);
+      const date = Number.isNaN(when.getTime()) ? '' : when.toLocaleString(undefined, { dateStyle: 'long', timeStyle: 'short' });
+      const row = (label, a, b) => `<tr><th scope="row">${label}</th><td class="mono">${a}</td><td class="mono">${b}</td></tr>`;
+      $('import-body').innerHTML = `
+        <h3 id="import-title" class="serif">Bring this progress in?</h3>
+        ${date ? `<p class="ref soft">Exported ${esc(date)}</p>` : ''}
+        <table class="compare">
+          <thead><tr><th scope="col"><span class="vh">Item</span></th><th scope="col">This device</th><th scope="col">The file</th></tr></thead>
+          <tbody>
+            ${row('Modules complete', `${here.done}/${here.total}`, `${file.done}/${file.total}`)}
+            ${row('Shaky queue', shakyText({ ...here, total: here.shaky }), shakyText({ ...file, total: file.shaky }))}
+            ${row('Your own volumes', here.custom, file.custom)}
+          </tbody>
+        </table>
+        <div class="choices soft">
+          <p><strong>Combine</strong> keeps everything finished or flagged on either device.</p>
+          <p><strong>Replace</strong> makes this device match the file, so work done only here is dropped.</p>
+          <p>Close any chapter open in another tab first, or it may save over the result.</p>
+        </div>
+        <div class="dlg-actions">
+          <button type="button" class="pill pill-ink" data-import="combine">Combine</button>
+          <button type="button" class="pill pill-glass" data-import="replace">Replace</button>
+          <button type="button" class="pill pill-glass" data-close>Cancel</button>
+        </div>`;
+      openDialog($('dlg-import'));
+    }
+
+    const pickFile = () => { closePanels(); $('import-file').value = ''; $('import-file').click(); };
+    $('btn-export').addEventListener('click', exportProgress);
+    $('btn-import').addEventListener('click', pickFile);
+    $('import-file').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      if (!file.size) return showImportError('This file is empty.');
+      if (file.size > BACKUP_MAX_BYTES) return showImportError('This file is too large to be a progress file.');
+      const reader = new FileReader();
+      reader.onerror = () => showImportError('The browser could not open this file. Move it to this device and try again.');
+      reader.onload = () => {
+        const result = parseBackup(String(reader.result));
+        if (result.error) showImportError(result.error); else showImportChoice(result.backup);
+      };
+      reader.readAsText(file);
+    });
+    $('import-body').addEventListener('click', (e) => {
+      const button = e.target.closest('[data-import]');
+      if (!button) return;
+      if (button.dataset.import === 'pick') return pickFile();
+      if (pendingImport) applyImport(pendingImport, button.dataset.import === 'replace');
+    });
+    $('dlg-import').addEventListener('close', () => { pendingImport = null; });
 
     // ── Page wiring ────────────────────────────────────────────────────
     function refresh() {
