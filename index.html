@@ -143,7 +143,7 @@
         radial-gradient(70vw 60vh at 30% 100%, var(--wash-3), transparent 70%),
         var(--canvas-bg);
     }
-    h1, h2, h3 { font-weight: 400; text-wrap: balance; }
+    h1, h2, h3, h4 { font-weight: 400; text-wrap: balance; }
     ul, ol, dl, dd { padding: 0; margin: 0; list-style: none; }
     a { color: inherit; text-decoration: none; }
     button, input, select { font: inherit; color: inherit; }
@@ -424,7 +424,11 @@
     .filters .pill[aria-pressed="true"] { background: var(--cta-bg); border-color: var(--cta-bg); color: var(--cta-ink); }
     .count { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; min-height: 44px; margin: 16px 0 12px; }
 
-    .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+    #collection { --gap: 24px; overflow-anchor: none; }
+    /* Dense flow lets a branch sit right after its parent in the page order, yet below the parent's whole row.
+       Items carry the row gap themselves, so a closing branch can shrink to nothing. */
+    .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-flow: row dense; column-gap: var(--gap); margin-bottom: calc(var(--gap) * -1); }
+    .grid > * { margin-bottom: var(--gap); }
     .plate {
       position: relative;
       display: flex;
@@ -447,6 +451,89 @@
     .plate-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 4px; }
     .plate-foot .link { z-index: 1; }
 
+    /* ── Parents and branches ──────────────────────────────────────────── */
+    button.cover { text-align: left; letter-spacing: inherit; }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      min-height: 24px;
+      padding: 0 10px;
+      border-radius: 999px;
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink-muted) 45%, transparent);
+      color: var(--ink-secondary);
+      font-size: 11px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .tag.is-live { color: var(--ink-primary); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sys) 60%, transparent); }
+    .tag.is-soon { box-shadow: none; outline: 1px dashed color-mix(in srgb, var(--ink-muted) 70%, transparent); outline-offset: -1px; }
+    .tag.is-shaky { color: var(--signal-danger); background: var(--signal-danger-soft); box-shadow: none; }
+    .tags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+    .chev { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; color: var(--ink-secondary); transition: color var(--silk), background-color var(--silk); }
+    .chev svg.lucide { transition: transform var(--silk); }
+    .is-open .chev { color: var(--ink-primary); background: color-mix(in srgb, var(--sys) 14%, transparent); }
+    .is-open .chev svg.lucide { transform: rotate(180deg); }
+    .group .chev { margin-left: 1px; }
+    .group .chev svg.lucide { transform: rotate(-90deg); }
+    .group.is-open .chev svg.lucide { transform: none; }
+
+    .is-group .plate-foot { min-height: 44px; }
+    .plate.is-group { scroll-margin-top: 96px; }
+    .group { scroll-margin-top: 80px; }
+    .plate.is-open {
+      transform: none;
+      border-color: color-mix(in srgb, var(--sys) 55%, transparent);
+      box-shadow: 0 0 0 1px color-mix(in srgb, var(--sys) 38%, transparent), var(--glass-specular), var(--glass-shadow);
+    }
+
+    .branch { position: relative; }
+    .grid > .branch { grid-column: 1 / -1; }
+    .branch.is-moving { clip-path: inset(-60px -60px 0 -60px); }
+    .branch-body { position: relative; }
+    .branch-body.glass {
+      padding: 56px 24px 24px;
+      border-radius: 22px;
+      background: radial-gradient(90% 120% at 50% 0%, color-mix(in srgb, var(--sys) 7%, transparent), transparent 75%), var(--glass-surface);
+    }
+    .tree { position: absolute; left: 0; width: 100%; height: 1px; overflow: visible; pointer-events: none; }
+    .tree path { fill: none; stroke: color-mix(in srgb, var(--sys) 62%, transparent); stroke-width: 1; }
+    .tree circle { fill: var(--sys); }
+    .is-opening .tree path { stroke-dasharray: 1; animation: grow 360ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--s) * 130ms) backwards; }
+    .is-opening .tree circle { animation: appear 260ms ease calc(var(--s) * 130ms + 80ms) backwards; }
+    .is-opening .leaves > li { animation: rise 520ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i) * 70ms + 120ms) backwards; }
+    @keyframes grow { from { stroke-dashoffset: 1; } }
+    @keyframes appear { from { opacity: 0; } }
+
+    .glass > .leaves { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 20px; }
+    @media (min-width: 761px) {
+      .glass > .leaves:has(> :only-child) { width: min(560px, 100%); }
+      .is-split .glass > .leaves:has(> :only-child) { margin-inline: auto; }
+    }
+    .leaf {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      min-height: 252px;
+      padding: 18px 20px 6px;
+      border-radius: 16px;
+      background-color: var(--glass-elevated);
+      box-shadow: 0 0 0 1px var(--glass-outer), var(--glass-specular);
+      transition: background-color var(--silk), box-shadow var(--silk);
+    }
+    .leaf h4 { margin: 26px 0 14px; font-size: 26px; line-height: 1.12; letter-spacing: -0.018em; }
+    .leaf .rest { max-width: 38ch; margin-top: 6px; font-size: 0.66em; }
+    .leaf-ref { font-size: 11px; line-height: 1.65; }
+    .leaf .leaf-ref { margin-bottom: 22px; }
+    .leaf .rail { margin-top: auto; }
+    .leaf .cover::after { border-radius: 16px; }
+    .leaf.is-soon { padding-bottom: 18px; background-color: transparent; box-shadow: none; outline: 1px dashed color-mix(in srgb, var(--ink-muted) 75%, transparent); outline-offset: -1px; }
+
+    /* Several matches at once: each parent becomes a low, full-width card above its own branch. */
+    .is-split > .is-group { grid-column: 1 / -1; min-height: 0; }
+    .is-split > .is-group .art { position: absolute; right: 26px; bottom: 84px; width: 260px; height: 112px; margin: 0; }
+    .is-split > .is-group h3 { margin: 26px 0 24px; padding-top: 0; }
+
     .next { margin-top: 88px; }
     .next-title { margin-bottom: 24px; font-size: 32px; line-height: 1.1; letter-spacing: -0.02em; }
     .plate.is-planned {
@@ -457,32 +544,37 @@
       background: color-mix(in srgb, var(--glass-surface) 55%, transparent);
     }
     .is-planned h3 { margin-bottom: 0; font-size: 27px; }
-    .is-planned .cover { text-align: left; font: inherit; letter-spacing: inherit; }
 
     .archive { border-radius: 22px; padding: 6px 28px; }
     .row {
       position: relative;
       display: grid;
-      grid-template-columns: 34px minmax(0, 1fr) 132px 150px 92px;
+      grid-template-columns: var(--lead, 34px) minmax(0, 1fr) 132px 150px 92px;
       align-items: center;
       gap: 28px;
       padding: 22px 0;
-      border-top: 1px solid var(--hairline);
     }
-    .row:first-child { border-top: 0; }
-    .row h3 { text-wrap: wrap; font-size: 23px; line-height: 1.2; letter-spacing: -0.012em; }
-    .row h3 .rest { display: inline; font-size: 1em; }
+    .archive > li + li { border-top: 1px solid var(--hairline); }
+    /* Starts where the text does, clear of the branch line. */
+    .row.is-part + .row.is-part::before { content: ''; position: absolute; top: 0; left: calc(var(--reach) + 12px); right: 0; height: 1px; background: var(--hairline); }
+    .row :is(h3, h4) { text-wrap: wrap; font-size: 23px; line-height: 1.2; letter-spacing: -0.012em; }
+    .row .rest { display: inline; font-size: 1em; }
     .row .cover::after { inset: 0 -14px; border-radius: 12px; }
-    .row .cover { text-align: left; font: inherit; letter-spacing: inherit; }
     .row p { margin-top: 5px; max-width: 62ch; font-size: 14px; line-height: 1.55; }
     .row .rail { margin-top: 8px; }
     .row .link { z-index: 1; justify-self: end; }
+    .row .tags { margin-top: 12px; max-width: none; }
+    .row .tags .leaf-ref { flex: 1 1 260px; }
+    .row.is-part { --lead: 62px; }
+    .row.is-part h4 { font-size: 21px; }
+    .archive .branch { --rail: 17px; --reach: 78px; --knot: 34px; }
+    .archive .branch-body { padding-bottom: 12px; }
 
     .empty { display: flex; flex-direction: column; align-items: flex-start; gap: 24px; padding: 48px; border-radius: 22px; }
     .empty p { max-width: 26ch; font-size: 32px; line-height: 1.15; letter-spacing: -0.02em; overflow-wrap: anywhere; }
 
-    .enter .plate, .enter .row { animation: rise 560ms cubic-bezier(0.22, 1, 0.36, 1) backwards; animation-delay: calc(mod(var(--i), 3) * 90ms); }
-    .enter .plate:not(.seen), .enter .row:not(.seen) { animation-play-state: paused; }
+    .enter .plate, .enter .row:not(.is-part) { animation: rise 560ms cubic-bezier(0.22, 1, 0.36, 1) backwards; animation-delay: calc(mod(var(--i), 3) * 90ms); }
+    .enter .plate:not(.seen), .enter .row:not(.is-part, .seen) { animation-play-state: paused; }
     @keyframes rise { from { opacity: 0; transform: translateY(12px); } }
     @keyframes drop { from { opacity: 0; transform: translateY(-8px); } }
 
@@ -584,8 +676,10 @@
       .top .bar-link:hover { color: rgba(237, 234, 225, 0.62); }
       .top .is-dim:hover { color: var(--sys); }
       .thumb:hover .art { background: rgba(237, 234, 225, 0.13); }
-      .plate:hover { background-color: var(--glass-elevated); transform: translateY(-3px); }
-      .row:hover h3, .hit:hover .serif { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
+      .plate:hover { background-color: var(--glass-elevated); }
+      .plate:not(.is-open):hover { transform: translateY(-3px); }
+      .leaf:hover { background-color: var(--glass-pill-hover); box-shadow: 0 0 0 1px color-mix(in srgb, var(--sys) 45%, transparent), var(--glass-specular); }
+      .row:hover :is(h3, h4), .hit:hover .serif { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
     }
     :active.pill { opacity: 0.7; }
 
@@ -596,8 +690,13 @@
       .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .plate.is-wide { grid-column: auto; }
       .is-wide h3 { font-size: 32px; line-height: 1.08; }
-      .plate:last-child:nth-child(odd) { grid-column: 1 / -1; }
-      .row { grid-template-columns: 34px minmax(0, 1fr) 120px 92px; gap: 20px; }
+      .plate.is-tail { grid-column: 1 / -1; }
+      .glass > .leaves { gap: 14px; }
+      .leaf { padding-inline: 16px; }
+      .leaf h4 { font-size: 23px; }
+      .row { grid-template-columns: var(--lead, 34px) minmax(0, 1fr) 120px 92px; gap: 20px; }
+      .row.is-part { --lead: 56px; }
+      .archive .branch { --reach: 66px; }
       .row .where { grid-column: 3; }
       .row .state { grid-column: 3; }
       .row .where { align-self: end; }
@@ -641,12 +740,21 @@
       .segmented .pill { flex: 1; }
       .filters { flex-wrap: nowrap; margin-inline: -16px; padding: 2px 16px; overflow-x: auto; scrollbar-width: none; }
       .filters::-webkit-scrollbar { display: none; }
-      .grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+      #collection { --gap: 16px; }
+      .grid { grid-template-columns: minmax(0, 1fr); }
       .plate { min-height: 372px; padding: 22px 22px 10px; }
       .plate.is-planned { min-height: 292px; }
       /* One blur per screenful is enough on a phone. */
-      .plate, .archive, .empty { -webkit-backdrop-filter: none; backdrop-filter: none; }
+      .plate, .archive, .empty, .branch-body.glass { -webkit-backdrop-filter: none; backdrop-filter: none; }
       .next { margin-top: 64px; }
+
+      /* Branches hang from a left rail instead of a spine. */
+      .grid > .branch { --rail: 24px; --reach: 44px; --knot: 30px; }
+      .branch-body.glass { padding: 16px 14px 16px 44px; }
+      .glass > .leaves { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+      .leaf { min-height: 0; padding: 18px 18px 6px; }
+      .leaf h4 { margin-top: 18px; }
+      .is-split > .is-group .art { display: none; }
 
       .archive { padding: 4px 20px; }
       .row { grid-template-columns: minmax(0, 1fr) auto; gap: 12px 16px; padding: 22px 0 12px; }
@@ -655,6 +763,10 @@
       .row > .main { grid-area: 2 / 1 / auto / -1; }
       .row > .state { grid-area: 3 / 1; align-self: center; width: 130px; }
       .row > .link { grid-area: 3 / 2; }
+      .row.is-part { padding-left: 32px; }
+      .row.is-part > .no { display: none; }
+      .archive .branch { --rail: 8px; --reach: 24px; --knot: 34px; }
+      .group .chev { margin: -6px -8px -6px 0; }
 
       footer { margin-top: 88px; }
       .empty { padding: 32px 24px; }
@@ -852,23 +964,11 @@
   <script>
     // =========================================================================
     // REUSABLE CHAPTER REGISTRY — Add new .html files here as you upload them!
+    // A chapter is either one entry on its own, or a part inside a parent's
+    // `children` (two or three parts). Parents hold no file or progress of their
+    // own: status, totals and shaky counts are worked out from their children.
     // =========================================================================
     const DEFAULT_CHAPTERS = [
-      {
-        id: 'nsaid',
-        title: 'NSAIDs, Rheumatoid Arthritis (DMARDs) & Gout',
-        system: 'Autacoids',
-        ref: 'Blueprint Ch. 12 (pp. 882–907) • Golan Ch. 43/46/49 • Katzung Ch. 18/36',
-        status: 'live',
-        file: 'https://zubairdebug.github.io/Pharma/Nsaid.html',
-        altFile: 'Nsaid.html',
-        icon: 'flame',
-        totalModules: 7,
-        storageKey: 'nsaid_app_completed',
-        shakyKeys: ['nsaid_shaky_sbas', 'nsaid_shaky_cards'],
-        desc: '17 animated step-through SVGs from the COX cascade to the gout flare, 15 "Ask Why?" steppers with viva traps, name decoder with 31 stems and 16 mnemonics, ward lab with 12 conditions, 11 current medicines, lethal-interaction alerts and 14 cases (Dengue, Triple Whammy, Pregnancy, AERD, Post-MI, Reye), 97 SBAs, 168 flashcards including 57 Prof Viva, 15 true/false sets, 182-term glossary, Anki export and a two-page printable cheat sheet.',
-        tags: ['7 Modules', '17 Animated SVGs', '97 Vignette SBAs', '168 Viva Cards', '182 Glossary Terms']
-      },
       {
         id: 'ans',
         title: 'Autonomic Nervous System (ANS)',
@@ -881,147 +981,239 @@
         tags: ['Planned Next']
       },
       {
-        id: 'cvs_part1',
-        title: 'CVS Part 1: Physiology, Diuretics, Antihypertensives & Heart Failure',
+        id: 'grp_cvs',
+        code: '03',
+        title: 'Cardiovascular & Renal',
         system: 'CVS',
-        ref: 'Boron • Costanzo • Lilly • Katzung Ch. 11–13, 15 • Golan Ch. 21–26 • Lippincott Ch. 8–10 • FA 2026 • DGHS PHC protocol',
-        status: 'live',
-        file: 'https://zubairdebug.github.io/Pharma/cvs_part1.html',
-        altFile: 'cvs_part1.html',
-        icon: 'heart-pulse',
-        totalModules: 14,
-        storageKey: 'cvs03a_app_completed',
-        shakyKeys: ['cvs03a_shaky_sbas', 'cvs03a_shaky_cards', 'cvs03a_shaky_viva'],
-        desc: 'Cardiovascular physiology from zero, then the drugs. Seven physiology modules lead into diuretics, antihypertensives, heart failure, digoxin and inotropes. 36 interactive diagrams, including pressure-volume, Guyton and cardiac cycle simulators with live sliders. Includes a 57-drug table, prescription cards with hidden doses, a two-drug comparator, a viva examiner, a ward decision lab, a printable cheat sheet and Anki export.',
-        tags: ['14 Modules', '36 Interactive Diagrams', '113 SBAs', '105 Flashcards', '65 Prof Viva Cards', '226 Glossary Terms']
+        art: 'cvs',
+        overview: 'Heart, vessels and kidney, from pressure and pump to rhythm and lipids.',
+        children: [
+          {
+            id: 'cvs_part1',
+            title: 'CVS Part 1: Physiology, Diuretics, Antihypertensives & Heart Failure',
+            system: 'CVS',
+            ref: 'Boron • Costanzo • Lilly • Katzung Ch. 11–13, 15 • Golan Ch. 21–26 • Lippincott Ch. 8–10 • FA 2026 • DGHS PHC protocol',
+            status: 'live',
+            file: 'https://zubairdebug.github.io/Pharma/cvs_part1.html',
+            altFile: 'cvs_part1.html',
+            icon: 'heart-pulse',
+            totalModules: 14,
+            storageKey: 'cvs03a_app_completed',
+            shakyKeys: ['cvs03a_shaky_sbas', 'cvs03a_shaky_cards', 'cvs03a_shaky_viva'],
+            desc: 'Cardiovascular physiology from zero, then the drugs. Seven physiology modules lead into diuretics, antihypertensives, heart failure, digoxin and inotropes. 36 interactive diagrams, including pressure-volume, Guyton and cardiac cycle simulators with live sliders. Includes a 57-drug table, prescription cards with hidden doses, a two-drug comparator, a viva examiner, a ward decision lab, a printable cheat sheet and Anki export.',
+            tags: ['14 Modules', '36 Interactive Diagrams', '113 SBAs', '105 Flashcards', '65 Prof Viva Cards', '226 Glossary Terms']
+          },
+          {
+            id: 'cvs',
+            title: 'CVS Part 2: Electrophysiology, ECG, Antiarrhythmics, IHD & Lipids',
+            system: 'CVS',
+            ref: 'Katzung Ch. 12, 14, 34, 35 • Blueprint Vol-1',
+            status: 'planned',
+            file: '',
+            icon: 'heart-pulse',
+            desc: 'Nitrates and angina, antiarrhythmics, lipid-lowering drugs, anticoagulants, antiplatelets and fibrinolytics.',
+            tags: ['Planned']
+          }
+        ]
       },
       {
-        id: 'cvs',
-        title: 'CVS Part 2: Angina, Arrhythmia, Lipids & Blood',
-        system: 'CVS',
-        ref: 'Katzung Ch. 12, 14, 34, 35 • Blueprint Vol-1',
-        status: 'planned',
-        file: '',
-        icon: 'heart-pulse',
-        desc: 'Nitrates and angina, antiarrhythmics, lipid-lowering drugs, anticoagulants, antiplatelets and fibrinolytics.',
-        tags: ['Planned']
-      },
-      {
-        id: 'abx_part1',
-        title: 'Antimicrobials Part 1: General Principles & Antibacterial Agents',
-        system: 'Antimicrobials',
-        ref: 'Katzung Ch. 43–47, 50–51 • Golan Ch. 33–35 • Lippincott Ch. 28–32 • FA 2026 • DGHS/GTFCC/NTP',
-        status: 'live',
-        file: 'https://zubairdebug.github.io/Pharma/antimicrobials_part1.html',
-        altFile: 'antimicrobials_part1.html',
-        icon: 'shield-check',
-        totalModules: 9,
-        storageKey: 'abx13a_app_completed',
-        shakyKeys: ['abx_shaky_sbas', 'abx_shaky_cards', 'abx_shaky_viva'],
-        desc: 'How antibacterial drugs work, how bacteria resist them and how to choose one, built step by step from normal biology. 28 interactive diagrams, with live dose, MIC and eGFR sliders on the PK/PD curve. Includes a spectrum table, prescription cards with hidden doses, a two-drug comparator, a viva examiner, a ward decision lab, a companion tuberculosis module, a printable cheat sheet and Anki export.',
-        tags: ['9 Modules', '28 Animated SVGs', '182 Vignette SBAs', '323 Flashcards', '134 Prof Viva Cards', '261 Glossary Terms']
-      },
-      {
-        id: 'abx_part2',
-        title: 'Antimicrobials Part 2: TB, Leprosy, Fungi, Viruses, HIV & Parasites',
-        system: 'Antimicrobials',
-        ref: 'Katzung Ch. 47–49, 52–53 • Golan Ch. 35–38 • Lippincott Ch. 32–36 • FA 2026 • NTP 6e • BDNF 2019 national schedules • NASP',
-        status: 'live',
-        file: 'https://zubairdebug.github.io/Pharma/antimicrobials_part2.html',
-        altFile: 'antimicrobials_part2.html',
-        icon: 'microscope',
-        totalModules: 10,
-        storageKey: 'abx13b_app_completed',
-        shakyKeys: ['abx13b_shaky_sbas', 'abx13b_shaky_cards', 'abx13b_shaky_viva'],
-        desc: 'Tuberculosis, leprosy and MAC, antifungals, antivirals, HIV, malaria, kala-azar, amoebae and worms, each built from the organism to the bedside. 27 interactive diagrams, with live sliders for rifampicin induction, HIV load and adherence, artesunate dose and more. Includes a 65-drug table, prescription cards with hidden doses, a two-drug comparator, a viva examiner, a ward decision lab, a printable cheat sheet and Anki export.',
-        tags: ['10 Modules', '27 Animated SVGs', '160 Vignette SBAs', '187 Flashcards', '57 Prof Viva Cards', '210 Glossary Terms']
-      },
-      {
-        id: 'cns_part1',
-        title: 'CNS Part 1: Sedative-Hypnotics, Opioids, Antidepressants & Antipsychotics',
-        system: 'CNS',
-        ref: 'Blueprint Ch. 10A (pp. 695–771) • Stahl 5e • Golan 4e • Katzung 16e • FA 2026 • DGHS STG',
-        status: 'live',
-        file: 'https://zubairdebug.github.io/Pharma/cns_part1.html',
-        altFile: 'cns_part1.html',
-        icon: 'brain',
-        totalModules: 8,
-        storageKey: 'cns1_app_completed',
-        shakyKeys: ['cns1_shaky_sbas', 'cns1_shaky_cards'],
-        desc: 'Start-from-zero CNS rebuild with 7 animated SVGs: 10-Site Tripartite Synapse & BBB Map, GABA_A Frequency vs Duration & Ceiling Curve, Opioid Gi Dorsal Horn Hyperpolarization, 2–4 Wk SSRI 5-HT1A/BDNF Timeline, TCA NaV1.5 & NaHCO3 Rescue, Stahl’s 4 Dopamine Pathways, and 5-HT2A Nigrostriatal Brake. Includes 32-item Name Decoder, 8 Ask Why Labs, Safe CNS Picker, 20 SBAs, 18 Viva Cards & 44 Glossary terms.',
-        tags: ['8 Modules', '7 Animated SVGs', '20 Vignette SBAs', '18 Viva Cards', '44 Glossary Terms']
-      },
-      {
-        id: 'cns_part2',
-        title: 'CNS Part 2: Antiepileptics, Parkinsonism, Anesthesia & Muscle Relaxants',
-        system: 'CNS',
-        ref: 'Blueprint Ch. 10B (pp. 772–840) • Golan 4e • Katzung 16e • Lippincott 8e • Stahl 5e • FA 2026 • DGHS STG',
-        status: 'live',
-        file: 'https://zubairdebug.github.io/Pharma/cns_part2.html',
-        altFile: 'cns_part2.html',
-        icon: 'zap',
-        totalModules: 8,
-        storageKey: 'cns2_app_completed',
-        shakyKeys: ['cns2_shaky_sbas', 'cns2_shaky_cards'],
-        desc: 'Start-from-zero CNS companion with 6 animated SVGs: NaV State-Dependent & 3-Hz Thalamic T-Type Ca2+ Seizure Simulator, Phenytoin Zero-Order Saturation Curve, BBB L-DOPA/Carbidopa & Nigrostriatal DA/ACh Seesaw (PD vs DIP), Blood:Gas Partition Race + Thiopental Redistribution, Local Anesthetic pH/Abscess Ion-Trapping + Intralipid, and Spinal Reflex/RyR1 Spasmolytic Map. Includes 32-item Name Decoder, 8 Ask Why Labs, Safe Prescriber, 20 SBAs, 18 Viva Cards & 44 Glossary terms.',
-        tags: ['8 Modules', '6 Animated SVGs', '20 Vignette SBAs', '18 Viva Cards', '44 Glossary Terms']
-      },
-      {
-        id: 'endo',
+        id: 'grp_endocrine',
+        code: '08',
         title: 'Endocrine Pharmacology',
         system: 'Endocrine',
-        ref: 'Blueprint Vol-2 • First Aid Endo',
+        art: 'endo',
+        overview: 'Glucose, thyroid, adrenal, gonad and bone, each read as a feedback loop.',
+        children: [
+          {
+            id: 'diabetes_ch08',
+            title: 'Diabetes Mellitus',
+            system: 'Endocrine',
+            ref: 'Blueprint Vol. 2 Ch. 08 (pp. 565–605) • Golan 4e • Katzung 16e • Lippincott 8e • First Aid 2026',
+            status: 'live',
+            file: 'https://zubairdebug.github.io/Pharma/diabetes_pharmacology.html',
+            altFile: 'diabetes_pharmacology.html',
+            icon: 'droplet',
+            totalModules: 5,
+            storageKey: 'diabetes_ch08_v1',
+            shakyKeys: ['diabetes_ch08_shaky_sbas', 'diabetes_ch08_shaky_cards'],
+            desc: 'Five-module diabetes chapter: β-cell/insulin signaling and engineered insulin curves, oral agents, incretins/SGLT-2/GDM, seven interactive mechanism diagrams and safe-prescriber lab, plus 20 SBAs, 18 viva cards and 40+ glossary terms.',
+            tags: ['5 Modules', '7 Interactive SVGs', '20 Vignette SBAs', '18 Viva Cards', '40+ Glossary Terms']
+          },
+          {
+            id: 'thyroid_adrenal_ch08',
+            title: 'Thyroid & Adrenal Steroids',
+            system: 'Endocrine',
+            ref: 'Blueprint Vol. 2 Ch. 08 (pp. 606–644) • Golan 4e • Katzung 16e • Lippincott 8e • First Aid 2026',
+            status: 'live',
+            file: 'https://zubairdebug.github.io/Pharma/thyroid_adrenal_pharmacology.html',
+            altFile: 'thyroid_adrenal_pharmacology.html',
+            icon: 'activity',
+            totalModules: 5,
+            storageKey: 'thyroid_adrenal_ch08_v1',
+            shakyKeys: ['thyroid_adrenal_ch08_shaky_sbas', 'thyroid_adrenal_ch08_shaky_cards'],
+            desc: 'Five-module thyroid/adrenal chapter: follicular biosynthesis, hypothyroidism and myxedema coma, six antithyroid classes and storm sequence, adrenal steroid receptor biology and pituitary bridge, six interactive SVGs, safe prescriber lab, 20 SBAs, 18 viva cards and 40+ glossary terms.',
+            tags: ['5 Modules', '6 Interactive SVGs', '20 Vignette SBAs', '18 Viva Cards', '40+ Glossary Terms']
+          },
+          {
+            id: 'endo_ch08c',
+            title: 'Gonadal Hormones, OCPs & Bone',
+            system: 'Endocrine',
+            ref: 'Blueprint Vol. 2 Ch. 08 • Katzung 16e • Golan 4e • Lippincott 8e • First Aid 2026',
+            status: 'planned',
+            file: '',
+            icon: 'sparkles',
+            desc: 'Oestrogens, progestins, androgens and their inhibitors, hormonal contraceptives, hormone replacement and drugs for bone.',
+            tags: ['Planned']
+          }
+        ]
+      },
+      {
+        id: 'gi_resp',
+        title: 'Gastrointestinal & Respiratory Pharmacology',
+        system: 'GI & Resp',
+        ref: 'Blueprint Vol. 1 Ch. 04 • Blueprint Vol. 2 Ch. 09 • Katzung 16e • Golan 4e • First Aid 2026',
         status: 'planned',
         file: '',
-        icon: 'sparkles',
-        desc: 'Insulin & oral hypoglycemics, corticosteroids, thyroid drugs, bone & reproductive hormones.',
+        icon: 'wind',
+        desc: 'Peptic ulcer drugs, antiemetics, laxatives and antidiarrhoeals, then bronchodilators, inhaled steroids and the rest of asthma and COPD treatment.',
         tags: ['Planned']
       },
       {
-        id: 'diabetes_ch08',
-        title: 'Diabetes Pharmacology',
-        system: 'Endocrine',
-        ref: 'Blueprint Vol. 2 Ch. 08 (pp. 565–605) • Golan 4e • Katzung 16e • Lippincott 8e • First Aid 2026',
-        status: 'live',
-        file: 'https://zubairdebug.github.io/Pharma/diabetes_pharmacology.html',
-        altFile: 'diabetes_pharmacology.html',
-        icon: 'droplet',
-        totalModules: 5,
-        storageKey: 'diabetes_ch08_v1',
-        shakyKeys: ['diabetes_ch08_shaky_sbas', 'diabetes_ch08_shaky_cards'],
-        desc: 'Five-module diabetes chapter: β-cell/insulin signaling and engineered insulin curves, oral agents, incretins/SGLT-2/GDM, seven interactive mechanism diagrams and safe-prescriber lab, plus 20 SBAs, 18 viva cards and 40+ glossary terms.',
-        tags: ['5 Modules', '7 Interactive SVGs', '20 Vignette SBAs', '18 Viva Cards', '40+ Glossary Terms']
+        id: 'grp_cns',
+        code: '10',
+        title: 'Central Nervous System',
+        system: 'CNS',
+        art: 'cns_part1',
+        overview: 'From the synapse to sleep, pain, mood, seizures, movement and anaesthesia.',
+        children: [
+          {
+            id: 'cns_part1',
+            title: 'CNS Part 1: Sedative-Hypnotics, Opioids, Antidepressants & Antipsychotics',
+            system: 'CNS',
+            ref: 'Blueprint Ch. 10A (pp. 695–771) • Stahl 5e • Golan 4e • Katzung 16e • FA 2026 • DGHS STG',
+            status: 'live',
+            file: 'https://zubairdebug.github.io/Pharma/cns_part1.html',
+            altFile: 'cns_part1.html',
+            icon: 'brain',
+            totalModules: 8,
+            storageKey: 'cns1_app_completed',
+            shakyKeys: ['cns1_shaky_sbas', 'cns1_shaky_cards'],
+            desc: 'Start-from-zero CNS rebuild with 7 animated SVGs: 10-Site Tripartite Synapse & BBB Map, GABA_A Frequency vs Duration & Ceiling Curve, Opioid Gi Dorsal Horn Hyperpolarization, 2–4 Wk SSRI 5-HT1A/BDNF Timeline, TCA NaV1.5 & NaHCO3 Rescue, Stahl’s 4 Dopamine Pathways, and 5-HT2A Nigrostriatal Brake. Includes 32-item Name Decoder, 8 Ask Why Labs, Safe CNS Picker, 20 SBAs, 18 Viva Cards & 44 Glossary terms.',
+            tags: ['8 Modules', '7 Animated SVGs', '20 Vignette SBAs', '18 Viva Cards', '44 Glossary Terms']
+          },
+          {
+            id: 'cns_part2',
+            title: 'CNS Part 2: Antiepileptics, Parkinsonism, Anesthesia & Muscle Relaxants',
+            system: 'CNS',
+            ref: 'Blueprint Ch. 10B (pp. 772–840) • Golan 4e • Katzung 16e • Lippincott 8e • Stahl 5e • FA 2026 • DGHS STG',
+            status: 'live',
+            file: 'https://zubairdebug.github.io/Pharma/cns_part2.html',
+            altFile: 'cns_part2.html',
+            icon: 'zap',
+            totalModules: 8,
+            storageKey: 'cns2_app_completed',
+            shakyKeys: ['cns2_shaky_sbas', 'cns2_shaky_cards'],
+            desc: 'Start-from-zero CNS companion with 6 animated SVGs: NaV State-Dependent & 3-Hz Thalamic T-Type Ca2+ Seizure Simulator, Phenytoin Zero-Order Saturation Curve, BBB L-DOPA/Carbidopa & Nigrostriatal DA/ACh Seesaw (PD vs DIP), Blood:Gas Partition Race + Thiopental Redistribution, Local Anesthetic pH/Abscess Ion-Trapping + Intralipid, and Spinal Reflex/RyR1 Spasmolytic Map. Includes 32-item Name Decoder, 8 Ask Why Labs, Safe Prescriber, 20 SBAs, 18 Viva Cards & 44 Glossary terms.',
+            tags: ['8 Modules', '6 Animated SVGs', '20 Vignette SBAs', '18 Viva Cards', '44 Glossary Terms']
+          }
+        ]
       },
       {
-        id: 'thyroid_adrenal_ch08',
-        title: 'Thyroid & Adrenal Pharmacology',
-        system: 'Endocrine',
-        ref: 'Blueprint Vol. 2 Ch. 08 (pp. 606–644) • Golan 4e • Katzung 16e • Lippincott 8e • First Aid 2026',
-        status: 'live',
-        file: 'https://zubairdebug.github.io/Pharma/thyroid_adrenal_pharmacology.html',
-        altFile: 'thyroid_adrenal_pharmacology.html',
-        icon: 'activity',
-        totalModules: 5,
-        storageKey: 'thyroid_adrenal_ch08_v1',
-        shakyKeys: ['thyroid_adrenal_ch08_shaky_sbas', 'thyroid_adrenal_ch08_shaky_cards'],
-        desc: 'Five-module thyroid/adrenal chapter: follicular biosynthesis, hypothyroidism and myxedema coma, six antithyroid classes and storm sequence, adrenal steroid receptor biology and pituitary bridge, six interactive SVGs, safe prescriber lab, 20 SBAs, 18 viva cards and 40+ glossary terms.',
-        tags: ['5 Modules', '6 Interactive SVGs', '20 Vignette SBAs', '18 Viva Cards', '40+ Glossary Terms']
+        id: 'grp_autacoids',
+        code: '11–12',
+        title: 'Autacoids & Inflammation',
+        system: 'Autacoids',
+        art: 'nsaid',
+        overview: 'Local mediators, and the drugs that quiet pain, fever, joints and gout.',
+        children: [
+          {
+            id: 'autacoids_ch11',
+            title: 'Autacoids: Histamine, 5-HT & Eicosanoids',
+            system: 'Autacoids',
+            ref: 'Blueprint Vol. 2 Ch. 11 • Katzung 16e • Golan 4e • Lippincott 8e • First Aid 2026',
+            status: 'planned',
+            file: '',
+            icon: 'flame',
+            desc: 'Histamine and antihistamines, serotonin agonists and antagonists, migraine drugs, prostaglandins, thromboxane and leukotrienes.',
+            tags: ['Planned']
+          },
+          {
+            id: 'nsaid',
+            title: 'NSAIDs, Rheumatoid Arthritis (DMARDs) & Gout',
+            system: 'Autacoids',
+            ref: 'Blueprint Ch. 12 (pp. 882–907) • Golan Ch. 43/46/49 • Katzung Ch. 18/36',
+            status: 'live',
+            file: 'https://zubairdebug.github.io/Pharma/Nsaid.html',
+            altFile: 'Nsaid.html',
+            icon: 'flame',
+            totalModules: 7,
+            storageKey: 'nsaid_app_completed',
+            shakyKeys: ['nsaid_shaky_sbas', 'nsaid_shaky_cards'],
+            desc: '17 animated step-through SVGs from the COX cascade to the gout flare, 15 "Ask Why?" steppers with viva traps, name decoder with 31 stems and 16 mnemonics, ward lab with 12 conditions, 11 current medicines, lethal-interaction alerts and 14 cases (Dengue, Triple Whammy, Pregnancy, AERD, Post-MI, Reye), 97 SBAs, 168 flashcards including 57 Prof Viva, 15 true/false sets, 182-term glossary, Anki export and a two-page printable cheat sheet.',
+            tags: ['7 Modules', '17 Animated SVGs', '97 Vignette SBAs', '168 Viva Cards', '182 Glossary Terms']
+          }
+        ]
+      },
+      {
+        id: 'grp_antimicrobials',
+        code: '13',
+        title: 'Antimicrobials',
+        system: 'Antimicrobials',
+        art: 'abx_part1',
+        overview: 'Bacteria, mycobacteria, fungi, viruses and parasites, organism to bedside.',
+        children: [
+          {
+            id: 'abx_part1',
+            title: 'Antimicrobials Part 1: General Principles & Antibacterial Agents',
+            system: 'Antimicrobials',
+            ref: 'Katzung Ch. 43–47, 50–51 • Golan Ch. 33–35 • Lippincott Ch. 28–32 • FA 2026 • DGHS/GTFCC/NTP',
+            status: 'live',
+            file: 'https://zubairdebug.github.io/Pharma/antimicrobials_part1.html',
+            altFile: 'antimicrobials_part1.html',
+            icon: 'shield-check',
+            totalModules: 9,
+            storageKey: 'abx13a_app_completed',
+            shakyKeys: ['abx_shaky_sbas', 'abx_shaky_cards', 'abx_shaky_viva'],
+            desc: 'How antibacterial drugs work, how bacteria resist them and how to choose one, built step by step from normal biology. 28 interactive diagrams, with live dose, MIC and eGFR sliders on the PK/PD curve. Includes a spectrum table, prescription cards with hidden doses, a two-drug comparator, a viva examiner, a ward decision lab, a companion tuberculosis module, a printable cheat sheet and Anki export.',
+            tags: ['9 Modules', '28 Animated SVGs', '182 Vignette SBAs', '323 Flashcards', '134 Prof Viva Cards', '261 Glossary Terms']
+          },
+          {
+            id: 'abx_part2',
+            title: 'Antimicrobials Part 2: TB, Leprosy, Fungi, Viruses, HIV & Parasites',
+            system: 'Antimicrobials',
+            ref: 'Katzung Ch. 47–49, 52–53 • Golan Ch. 35–38 • Lippincott Ch. 32–36 • FA 2026 • NTP 6e • BDNF 2019 national schedules • NASP',
+            status: 'live',
+            file: 'https://zubairdebug.github.io/Pharma/antimicrobials_part2.html',
+            altFile: 'antimicrobials_part2.html',
+            icon: 'microscope',
+            totalModules: 10,
+            storageKey: 'abx13b_app_completed',
+            shakyKeys: ['abx13b_shaky_sbas', 'abx13b_shaky_cards', 'abx13b_shaky_viva'],
+            desc: 'Tuberculosis, leprosy and MAC, antifungals, antivirals, HIV, malaria, kala-azar, amoebae and worms, each built from the organism to the bedside. 27 interactive diagrams, with live sliders for rifampicin induction, HIV load and adherence, artesunate dose and more. Includes a 65-drug table, prescription cards with hidden doses, a two-drug comparator, a viva examiner, a ward decision lab, a printable cheat sheet and Anki export.',
+            tags: ['10 Modules', '27 Animated SVGs', '160 Vignette SBAs', '187 Flashcards', '57 Prof Viva Cards', '210 Glossary Terms']
+          }
+        ]
       }
     ];
+    const GROUPS = DEFAULT_CHAPTERS.filter((c) => c.children);
+    // Every real chapter in one flat list. Totals, spotlight, search and backup all read this.
+    const REGISTRY = DEFAULT_CHAPTERS.flatMap((c) => c.children ? c.children.map((part) => ({ ...part, parent: c.id })) : c);
 
     // Card code + two-line scope for the dashboard. Chapters without an entry fall back to `desc`.
     const CARD_META = {
       nsaid: { code: '12', scope: 'COX and 5-LOX pathways, aspirin and paracetamol toxicity, DMARDs and gout.' },
-      ans: { code: '', scope: 'Cholinergics, sympathomimetics, α/β-blockers, glaucoma and organophosphate poisoning.' },
+      ans: { code: '02', scope: 'Cholinergics, sympathomimetics, α/β-blockers, glaucoma and organophosphate poisoning.' },
       cvs_part1: { code: '03A', scope: 'Cardiac and vascular physiology, diuretics, antihypertensives, heart failure and digoxin.' },
-      cvs: { code: '', scope: 'Angina, antiarrhythmics, lipids, anticoagulants, antiplatelets and fibrinolytics.' },
+      cvs: { code: '03B', scope: 'Angina, antiarrhythmics, lipids, anticoagulants, antiplatelets and fibrinolytics.' },
       abx_part1: { code: '13A', scope: 'Principles, resistance, wall, membrane, ribosome, folate and DNA drugs, with a companion TB module.' },
       abx_part2: { code: '13B', scope: 'TB, leprosy, fungi, herpes to hepatitis, HIV, malaria, kala-azar, amoebae and worms.' },
       cns_part1: { code: '10A', scope: 'Sedative-hypnotics, opioids, antidepressants and antipsychotics.' },
       cns_part2: { code: '10B', scope: 'Antiepileptics, parkinsonism, general and local anaesthetics, muscle relaxants.' },
-      endo: { code: '', scope: 'Insulin and oral hypoglycemics, corticosteroids, thyroid, bone and reproductive hormones.' },
       diabetes_ch08: { code: '08A', scope: 'β-cell signalling, insulin curves, oral agents, incretins, SGLT-2 and GDM.' },
-      thyroid_adrenal_ch08: { code: '08B', scope: 'Thyroid synthesis, antithyroid drugs, thyroid storm and adrenal steroids.' }
+      thyroid_adrenal_ch08: { code: '08B', scope: 'Thyroid synthesis, antithyroid drugs, thyroid storm and adrenal steroids.' },
+      endo_ch08c: { code: '08C', scope: 'Oestrogens, progestins, androgens, contraceptives, hormone replacement and bone drugs.' },
+      autacoids_ch11: { code: '11', scope: 'Antihistamines, serotonin and migraine drugs, prostaglandins and leukotrienes.' },
+      gi_resp: { code: '09', scope: 'Ulcer drugs, antiemetics, laxatives, asthma and COPD.' }
     };
 
     const SYSTEMS = [
@@ -1063,7 +1255,8 @@
     const readCustom = () => readArray(KEY_CUSTOM).filter((c) => c && c.id && c.title);
 
     let customChapters = readCustom();
-    const state = { system: 'All', query: '', view: readStore(KEY_VIEW) === 'index' ? 'index' : 'plates' };
+    // open: ids of the parents whose branches are showing.
+    const state = { system: 'All', query: '', view: readStore(KEY_VIEW) === 'index' ? 'index' : 'plates', open: new Set() };
 
     const systemFor = (name) => SYSTEMS.find((s) => s.key === name) || SYSTEMS.find((s) => s.key === 'General');
 
@@ -1080,9 +1273,9 @@
     function getAllChapters() {
       const custom = customChapters.map((c) => Object.assign({}, c, { status: 'live', custom: true }));
       return [
-        ...DEFAULT_CHAPTERS.filter((c) => c.status === 'live'),
+        ...REGISTRY.filter((c) => c.status === 'live'),
         ...custom,
-        ...DEFAULT_CHAPTERS.filter((c) => c.status !== 'live')
+        ...REGISTRY.filter((c) => c.status !== 'live')
       ].map((c, i) => {
         const sys = systemFor(c.system);
         const meta = CARD_META[c.id] || {};
@@ -1093,7 +1286,7 @@
           tone: sys.tone,
           systemLabel: sys.label,
           mark: meta.code || pad(i + 1),
-          code: c.custom ? sys.prefix + ' · Custom' : sys.prefix + (meta.code ? ' · ' + meta.code : ''),
+          code: c.custom ? sys.prefix + ' · Custom' : meta.code ? 'CH. ' + meta.code : sys.prefix,
           lead: cut > 0 ? c.title.slice(0, cut) : c.title,
           rest: cut > 0 ? c.title.slice(cut + 2) : '',
           scope: meta.scope || c.desc || '',
@@ -1116,10 +1309,55 @@
       return { sbas, cards, vivas, hasViva: Boolean(keys[2]), total: sbas + cards + vivas };
     }
 
+    // A parent card, with everything it shows added up from its parts.
+    function groupInfo(g, all) {
+      const sys = systemFor(g.system);
+      const parts = g.children.map((part) => all.find((c) => c.id === part.id));
+      const live = parts.filter((c) => c.live);
+      const tracked = live.filter((c) => c.storageKey);
+      const sum = (list, key) => list.reduce((n, item) => n + item[key], 0);
+      const progress = tracked.map(progressOf);
+      const done = sum(progress, 'done');
+      const total = sum(progress, 'total');
+      return Object.assign({}, g, {
+        parts,
+        shown: parts,
+        liveCount: live.length,
+        live: live.length > 0,
+        tone: sys.tone,
+        code: 'CH. ' + g.code,
+        lead: g.title,
+        rest: g.overview,
+        progress: { done, total, pct: total ? Math.round((done / total) * 100) : 0 },
+        shaky: sum(tracked.map(shakyOf), 'total')
+      });
+    }
+
+    const plain = (text) => text.toLowerCase().replace(/[–—]/g, '-');
+    const textOf = (c) => plain([c.title, c.desc, c.overview, c.ref, c.system, systemFor(c.system).label, c.code, c.scope, (c.tags || []).join(' ')].join(' '));
+    const GROUP_TEXT = Object.fromEntries(GROUPS.map((g) => [g.id, textOf({ ...g, code: 'CH. ' + g.code })]));
+    // A part may borrow words from its parent ("endocrine gout" finds nothing, "inflammation gout" finds
+    // chapter 12), but at least one word has to be its own.
     function matchesQuery(c) {
-      const words = state.query.trim().toLowerCase().split(/\s+/);
-      const text = [c.title, c.desc, c.ref, c.system, c.systemLabel, c.code, c.scope, (c.tags || []).join(' ')].join(' ').toLowerCase();
-      return words.every((word) => text.includes(word));
+      const words = plain(state.query.trim()).split(/\s+/);
+      const text = textOf(c);
+      const family = GROUP_TEXT[c.parent] || '';
+      return words.every((word) => text.includes(word) || family.includes(word)) && words.some((word) => text.includes(word));
+    }
+
+    // What the shelf shows: parents and single chapters, each cut down to the parts that match.
+    function findEntries(all, anySystem) {
+      const query = state.query.trim();
+      return [
+        ...DEFAULT_CHAPTERS.map((c) => c.children ? groupInfo(c, all) : all.find((item) => item.id === c.id)),
+        ...all.filter((c) => c.custom)
+      ].map((entry) => {
+        if (!anySystem && !matchesSystem(entry)) return null;
+        if (!entry.parts || !query) return matchesQuery(entry) ? entry : null;
+        const shown = entry.parts.filter(matchesQuery);
+        if (shown.length) return { ...entry, shown, hit: true };
+        return matchesQuery(entry) ? entry : null;
+      }).filter(Boolean);
     }
     const matchesSystem = (c) => state.system === 'All' || systemFor(c.system).key === state.system;
 
@@ -1136,6 +1374,8 @@
     const lookHtml = (c) => `<button type="button" class="link" data-look="${esc(c.id)}" aria-haspopup="dialog" aria-label="Quick look: ${esc(c.title)}">Quick look</button>`;
     const plural = (n, one, many) => `${n} ${n === 1 ? one : many || one + 's'}`;
     const shakyText = (s) => s.total ? `${s.total} · ${[[s.sbas, 'SBA'], [s.cards, 'card'], [s.vivas, 'viva']].filter(([n]) => n).map(([n, word]) => plural(n, word)).join(', ')}` : 'Clear';
+    const tagHtml = (text, cls) => `<span class="tag mono ${cls || ''}">${esc(text)}</span>`;
+    const statusTag = (c) => c.live ? tagHtml('Live', 'is-live') : tagHtml('Planned', 'is-soon');
     const progressText = (p) => p.total ? `${p.done}/${p.total} modules` : 'Not tracked';
 
     // ── Chapter art ────────────────────────────────────────────────────
@@ -1204,11 +1444,25 @@
       endo: () => flow('M88 72H188') + flow('M244 72H338') + `<path class="ln" d="M366 102C366 196 60 196 60 104" stroke-dasharray="3 6"/><path class="ac" d="M50 114l10-12 10 12"/>`
         + [60, 216, 366].map((x, i) => `<circle class="ln fl" cx="${x}" cy="72" r="28"/>` + dot(x, 72, 9, 'ac') + dot(x, 72, 3.5, 'fa pulse', i)).join(''),
 
+      // Mast cell letting histamine go towards a vessel wall
+      autacoids_ch11: () => `<circle class="ln fl" cx="120" cy="100" r="78"/><circle class="ln" cx="104" cy="108" r="26"/>`
+        + times(11, (i) => { const [x, y] = polar(120, 100, i % 2 ? 58 : 48, i * 32 - 80); return dot(x, y, 6.5, 'ac') + dot(x, y, 2.4, 'fa pulse', i); })
+        + times(5, (i) => dot(216 + (i % 2) * 14, 60 + i * 20, 3.4, 'fa cross', i * 2 % 5))
+        + `<path class="ln" d="M300 8c16 30-12 60 0 92s-12 60 0 92M312 8c16 30-12 60 0 92s-12 60 0 92"/>` + flow('M372 0c14 34-12 66 0 100s-12 66 0 100'),
+
+      // Airway ringed by smooth muscle, beside a parietal cell pumping acid into its canaliculus
+      gi_resp: () => {
+        const lumen = times(72, (i) => polar(112, 100, 36 + 8 * Math.sin(i * Math.PI / 6), i * 5).join(',') + ' ');
+        return `<circle class="ln fl" cx="112" cy="100" r="82"/><circle class="ac" cx="112" cy="100" r="66" stroke-dasharray="16 7"/><polygon class="ln pulse" points="${lumen}"/>`
+          + `<path class="ln fl" d="M236 22h164c14 0 20 10 18 24l-14 122c-2 12-8 18-18 18H262c-10 0-16-6-18-18L228 46c-2-14 2-24 8-24Z"/><path class="ln" d="M290 22c0 40-10 58 6 84 10 16 40 16 50 0 16-26 6-44 6-84"/>`
+          + times(5, (i) => { const [x, y] = polar(321, 84, 38, 10 + i * 40); return dot(x, y, 5, 'ac') + dot(x, y, 2, 'fa pulse', i); }) + flow('M321 100V0');
+      },
+
       // Any custom volume: a fused-ring skeleton
       custom: () => [[120, 118], [171.96, 118], [197.94, 73], [249.9, 73]].map(([x, y]) => polygon(x, y, 30, 6, -90, 'ac')).join('')
         + `<path class="ln" d="M94 133l-26 15M275.9 58l26-15 26 15 26-15 26 15"/>` + [[68, 148], [302, 43], [354, 43], [120, 88], [249.9, 103]].map(([x, y], i) => dot(x, y, 4, 'fa pulse', i)).join('')
     };
-    const artHtml = (c) => `<svg class="art" viewBox="0 0 440 200" aria-hidden="true" focusable="false">${(ART[c.id] || ART.custom)()}</svg>`;
+    const artHtml = (c) => `<svg class="art" viewBox="0 0 440 200" aria-hidden="true" focusable="false">${(ART[c.art || c.id] || ART.custom)()}</svg>`;
 
     // Drawings move, and plates arrive, only while on screen.
     const watcher = new IntersectionObserver((entries) => entries.forEach((e) => {
@@ -1376,10 +1630,12 @@
       return i === 0 || (n % 3 === 1 && i === n - 1);
     }
 
+    const spanCls = (i, n) => (isWide(i, n) ? 'is-wide ' : '') + (n % 2 && i === n - 1 ? 'is-tail' : '');
+
     function plateHtml(c, i, n) {
       const p = progressOf(c);
       return `
-        <article class="plate glass ${isWide(i, n) ? 'is-wide' : ''}" data-tone="${c.tone}" style="--i:${i}">
+        <article class="plate glass ${spanCls(i, n)}" data-tone="${c.tone}" style="--i:${i}">
           <p class="plate-top">${codeHtml(c)}<span class="mono soft">NO. ${c.no}</span></p>
           ${artHtml(c)}
           <h3 class="serif">${coverHtml(c)}</h3>
@@ -1389,33 +1645,189 @@
     }
 
     const plannedHtml = (c, i, n) => `
-        <article class="plate glass is-planned ${isWide(i, n) ? 'is-wide' : ''}" data-tone="${c.tone}" style="--i:${i}">
+        <article class="plate glass is-planned ${spanCls(i, n)}" data-tone="${c.tone}" style="--i:${i}">
           <p class="plate-top">${codeHtml(c)}<span class="mono soft">Planned</span></p>
           ${artHtml(c)}
           <h3 class="serif">${coverHtml(c)}</h3>
         </article>`;
 
-    function rowHtml(c, i) {
+    const inlineTitle = (html) => html.replace('<span class="vh">: </span>', ': ');
+
+    function rowHtml(c, i, isPart) {
       const p = progressOf(c);
+      const h = isPart ? 'h4' : 'h3';
       return `
-        <li class="row" data-tone="${c.tone}" style="--i:${i}">
-          <span class="no mono soft">${c.no}</span>
-          <div class="main"><h3 class="serif">${c.rest ? coverHtml(c).replace('<span class="vh">: </span>', ': ') : coverHtml(c)}</h3><p class="soft">${esc(c.scope)}</p></div>
+        <li class="row ${isPart ? 'is-part' : ''}" data-tone="${c.tone}" style="--i:${i}">
+          <span class="no mono soft">${c.live && !isPart ? c.no : ''}</span>
+          <div class="main"><${h} class="serif">${inlineTitle(coverHtml(c))}</${h}><p class="soft">${esc(c.scope)}</p>${isPart ? `<p class="tags">${statusTag(c)}<span class="leaf-ref mono soft">${esc(c.ref)}</span></p>` : ''}</div>
           <span class="where">${codeHtml(c)}</span>
-          <div class="state mono soft">${c.live ? progressText(p) + (p.total ? railHtml(p.pct) : '') : 'Planned'}</div>
+          <div class="state mono soft">${c.live ? progressText(p) + (p.total ? railHtml(p.pct) : '') : isPart ? '' : 'Planned'}</div>
           ${lookHtml(c)}
         </li>`;
     }
 
+    // ── Parents and their branches ─────────────────────────────────────
+    const isOpen = (g) => state.open.has(g.id);
+    const partsTag = (g) => tagHtml(g.shown.length < g.parts.length ? `${g.shown.length} of ${g.parts.length} parts match` : `${plural(g.parts.length, 'part')} · ${g.liveCount} live`);
+    const shakyTag = (g) => g.shaky ? tagHtml(`${g.shaky} shaky`, 'is-shaky') : '';
+    const branchButton = (g, inner) => `<button type="button" class="cover" data-branch="${g.id}" aria-expanded="${isOpen(g)}" aria-controls="branch-${g.id}">${inner}</button>`;
+
+    function leafHtml(c, i) {
+      const p = progressOf(c);
+      const s = shakyOf(c).total;
+      return `
+            <li class="leaf ${c.live ? '' : 'is-soon'}" data-tone="${c.tone}" style="--i:${i}">
+              <p class="plate-top">${codeHtml(c)}${statusTag(c)}</p>
+              <h4 class="serif">${coverHtml(c)}</h4>
+              <p class="leaf-ref mono soft">${esc(c.ref)}</p>
+              ${c.live ? `${railHtml(p.pct)}
+              <div class="plate-foot"><span class="mono soft">${progressText(p)}${s ? ` · ${s} shaky` : ''}</span>${lookHtml(c)}</div>` : ''}
+            </li>`;
+    }
+
+    const branchHtml = (g, item, glass) => `
+        <div class="branch" id="branch-${g.id}" data-tone="${g.tone}" role="group" aria-label="Parts of ${esc(g.title)}" ${isOpen(g) ? '' : 'hidden'}>
+          <div class="branch-body ${glass ? 'glass' : ''}"><ul class="leaves" style="--n:${g.shown.length}">${g.shown.map((c, i) => item(c, i, true)).join('')}</ul></div>
+          <svg class="tree" aria-hidden="true" focusable="false"></svg>
+        </div>`;
+
+    const groupHtml = (g, i, n) => `
+        <article class="plate glass is-group ${spanCls(i, n)} ${isOpen(g) ? 'is-open' : ''} ${g.live ? '' : 'is-planned'}" id="card-${g.id}" data-tone="${g.tone}" style="--i:${Math.max(0, i)}">
+          <p class="plate-top">${codeHtml(g)}${partsTag(g)}</p>
+          ${artHtml(g)}
+          <h3 class="serif">${branchButton(g, titleHtml(g))}</h3>
+          ${g.live ? railHtml(g.progress.pct) : ''}
+          <div class="plate-foot"><span class="tags"><span class="mono soft">${g.live ? progressText(g.progress) : 'Planned'}</span>${shakyTag(g)}</span><span class="chev" aria-hidden="true"><i data-lucide="chevron-down"></i></span></div>
+        </article>${branchHtml(g, leafHtml, true)}`;
+
+    const groupRowHtml = (g, i) => `
+        <li class="group ${isOpen(g) ? 'is-open' : ''}" id="card-${g.id}" data-tone="${g.tone}">
+          <div class="row" style="--i:${i}">
+            <span class="no"><span class="chev" aria-hidden="true"><i data-lucide="chevron-down"></i></span></span>
+            <div class="main"><h3 class="serif">${branchButton(g, esc(g.title))}</h3><p class="soft">${esc(g.overview)}</p><p class="tags">${partsTag(g)}${shakyTag(g)}</p></div>
+            <span class="where">${codeHtml(g)}</span>
+            <div class="state mono soft">${g.live ? progressText(g.progress) + railHtml(g.progress.pct) : 'Planned'}</div>
+          </div>${branchHtml(g, rowHtml, false)}
+        </li>`;
+
+    // Draws the lines from a parent to its parts, measured from the layout so they meet at any width.
+    // CSS picks the shape: with --rail set it is a left rail with side arms, otherwise a trunk, spine and drops.
+    // offsetTop and offsetLeft ignore transforms, so a card that is still sliding in measures correctly.
+    function drawTree(branch) {
+      const items = [...branch.querySelectorAll('.leaves > li')];
+      if (branch.hidden || !items.length) return;
+      const css = getComputedStyle(branch);
+      const cssPx = (name) => parseFloat(css.getPropertyValue(name));
+      const card = $(branch.id.replace('branch-', 'card-'));
+      const body = branch.firstElementChild;
+      const svg = branch.lastElementChild;
+      const snap = (v) => Math.round(v) + 0.5;
+      const line = (d, step) => `<path pathLength="1" style="--s:${step}" d="${d}"/>`;
+      const knot = (x, y, step) => `<circle style="--s:${step}" cx="${x}" cy="${y}" r="3"/>`;
+      const topOf = (el) => el.offsetTop + body.clientTop;
+      let lift = branch.offsetTop - card.offsetTop - card.offsetHeight;
+      let html;
+
+      if (cssPx('--rail')) {
+        const x = snap(cssPx('--rail'));
+        if (card.contains(branch)) {
+          // List: start under the chevron when it sits above the rail.
+          const chev = card.querySelector('.chev');
+          const under = Math.abs(chev.offsetLeft + chev.offsetWidth / 2 - x) < 12;
+          lift = under ? branch.offsetTop - card.firstElementChild.offsetTop - chev.offsetTop - chev.offsetHeight - 2 : 0;
+        }
+        const ys = items.map((el) => snap(topOf(el) + lift + cssPx('--knot')));
+        html = line(`M${x} 0V${ys[ys.length - 1]}`, 0) + ys.map((y, i) => line(`M${x} ${y}H${cssPx('--reach')}`, i + 1) + knot(x, y, i + 1)).join('');
+      } else {
+        const trunk = snap(card.offsetLeft - branch.offsetLeft + card.offsetWidth / 2);
+        // A part almost under the trunk hangs straight from it, rather than from a tiny side step.
+        const xs = items.map((el) => {
+          const x = snap(el.offsetLeft + body.clientLeft + el.offsetWidth / 2);
+          return Math.abs(x - trunk) < (items.length > 1 ? 40 : el.offsetWidth / 2 - 24) ? trunk : x;
+        });
+        const top = topOf(items[0]) + lift;
+        const spine = snap(lift + topOf(items[0]) / 2);
+        html = line(`M${trunk} 0V${spine}`, 0)
+          + line(`M${trunk} ${spine}H${Math.min(trunk, ...xs)}`, 1) + line(`M${trunk} ${spine}H${Math.max(trunk, ...xs)}`, 1)
+          + xs.map((x) => line(`M${x} ${spine}V${top}`, 2) + knot(x, spine, 2)).join('')
+          + (xs.includes(trunk) ? '' : knot(trunk, spine, 1));
+      }
+      // Rewriting the same lines would restart their drawing animation.
+      if (svg.dataset.drawn === lift + html) return;
+      svg.dataset.drawn = lift + html;
+      svg.style.top = -lift + 'px';
+      svg.innerHTML = html;
+    }
+    // The body keeps its full size while the branch around it opens, so this fires on real layout changes only.
+    const treeWatcher = new ResizeObserver((entries) => entries.forEach((e) => { if (e.target.isConnected) drawTree(e.target.parentNode); }));
+
+    // Bring a branch on screen without pushing its parent off the top.
+    function fitBranch(card, branch) {
+      const over = Math.min(branch.getBoundingClientRect().bottom + 24 - window.innerHeight, card.getBoundingClientRect().top - 96);
+      if (over > 1) window.scrollBy({ top: over, behavior: reducedMotion.matches ? 'auto' : 'smooth' });
+    }
+
+    function setBranch(id, open, animate) {
+      if (open) state.open.add(id); else state.open.delete(id);
+      const card = $('card-' + id);
+      const branch = $('branch-' + id);
+      if (!card) return;
+      card.classList.toggle('is-open', open);
+      card.querySelector('[data-branch]').setAttribute('aria-expanded', String(open));
+
+      const css = getComputedStyle(branch);
+      const shut = { height: '0px', marginBottom: '0px', opacity: 0 };
+      const now = () => ({ height: branch.offsetHeight + 'px', marginBottom: css.marginBottom, opacity: css.opacity });
+      const from = branch.hidden ? shut : now();
+      branch.getAnimations().forEach((a) => a.cancel());
+      branch.inert = !open;
+      branch.classList.remove('is-moving', 'is-opening');
+      if (!animate || reducedMotion.matches) {
+        branch.hidden = !open;
+        if (open) { drawTree(branch); fitBranch(card, branch); }
+        return;
+      }
+      branch.hidden = false;
+      if (open) {
+        branch.classList.add('is-opening');
+        setTimeout(() => branch.classList.remove('is-opening'), 1400);
+        drawTree(branch);
+        fitBranch(card, branch);
+      }
+      const to = open ? now() : shut;
+      branch.classList.add('is-moving');
+      branch.animate([from, to], { duration: open ? 460 : 300, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }).onfinish = () => {
+        branch.classList.remove('is-moving');
+        if (open) fitBranch(card, branch); else branch.hidden = true;
+      };
+    }
+
+    function toggleBranch(id) {
+      const open = !state.open.has(id);
+      if (open && !state.query.trim()) {
+        // One branch at a time while browsing. The clicked card holds its place as the other one shuts.
+        const card = $('card-' + id);
+        const before = card.getBoundingClientRect().top;
+        [...state.open].forEach((other) => setBranch(other, false, false));
+        window.scrollBy({ top: card.getBoundingClientRect().top - before, behavior: 'instant' });
+      }
+      setBranch(id, open, true);
+    }
+
+    function closeBranches() {
+      const inside = document.activeElement && document.activeElement.closest('.branch');
+      [...state.open].forEach((id) => setBranch(id, false, true));
+      if (inside) $(inside.id.replace('branch-', 'card-')).querySelector('[data-branch]').focus();
+    }
+
     function renderCollection(animate) {
-      const all = getAllChapters();
-      const list = all.filter((c) => matchesSystem(c) && matchesQuery(c));
-      const live = list.filter((c) => c.live);
-      const planned = list.filter((c) => !c.live);
+      const list = findEntries(getAllChapters());
+      const chapters = list.flatMap((e) => e.parts ? e.shown : e);
+      const liveCount = chapters.filter((c) => c.live).length;
       const query = state.query.trim();
       const box = $('collection');
 
-      $('count-label').textContent = `${live.length} live, ${planned.length} planned${query ? ` for “${query}”` : ''}`;
+      $('count-label').textContent = `${liveCount} live, ${chapters.length - liveCount} planned${query ? ` for “${query}”` : ''}`;
       $('query-clear').hidden = !query;
       document.querySelectorAll('#filters .pill').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.system === state.system)));
       document.querySelectorAll('[data-view]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === state.view)));
@@ -1427,15 +1839,28 @@
             <p class="serif">${query ? `Nothing matches “${esc(query)}”${where}.` : `No volumes${where} yet.`}</p>
             <button type="button" class="pill pill-ink" id="btn-reset">Show all volumes</button>
           </div>`;
-      } else if (state.view === 'index') {
-        box.innerHTML = `<ol class="archive glass">${list.map(rowHtml).join('')}</ol>`;
       } else {
-        box.innerHTML =
-          (live.length ? `<div class="grid">${live.map((c, i) => plateHtml(c, i, live.length)).join('')}</div>` : '') +
-          (planned.length ? `<section class="${live.length ? 'next' : ''}" aria-labelledby="next-title"><h3 id="next-title" class="next-title serif">Next releases</h3><div class="grid">${planned.map((c, i) => plannedHtml(c, i, planned.length)).join('')}</div></section>` : '');
+        const live = list.filter((e) => e.live);
+        const planned = list.filter((e) => !e.live);
+        if (state.view === 'index') {
+          box.innerHTML = `<ol class="archive glass">${[...live, ...planned].map((e, i) => e.parts ? groupRowHtml(e, i) : rowHtml(e, i)).join('')}</ol>`;
+        } else {
+          // A search can open several branches at once. Each parent then takes a row of its own, so no
+          // branch has to reach past another one.
+          const split = Boolean(query) && list.filter((e) => e.parts).length > 1;
+          const gridHtml = (entries) => {
+            const placed = split ? entries.filter((e) => !e.parts) : entries;
+            return `<div class="grid ${split ? 'is-split' : ''}">${entries.map((e) => (e.parts ? groupHtml : e.live ? plateHtml : plannedHtml)(e, placed.indexOf(e), placed.length)).join('')}</div>`;
+          };
+          box.innerHTML =
+            (live.length ? gridHtml(live) : '') +
+            (planned.length ? `<section class="${live.length ? 'next' : ''}" aria-labelledby="next-title"><h3 id="next-title" class="next-title serif">Next releases</h3>${gridHtml(planned)}</section>` : '');
+        }
       }
 
       watch(box);
+      treeWatcher.disconnect();
+      box.querySelectorAll('.branch-body').forEach((el) => treeWatcher.observe(el));
       box.classList.remove('enter');
       if (animate) { void box.offsetWidth; box.classList.add('enter'); }
       icons();
@@ -1486,7 +1911,7 @@
     }
     const closePanels = () => { toggleSearch(false); toggleMenu(false); };
     $('btn-menu').addEventListener('click', () => toggleMenu($('menu').hidden));
-    $('menu').addEventListener('keydown', (e) => { if (e.key === 'Escape') toggleMenu(false); });
+    $('menu').addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); toggleMenu(false); } });
     $('menu-systems').addEventListener('click', (e) => {
       const pick = e.target.closest('[data-pick]');
       if (!pick) return;
@@ -1502,16 +1927,21 @@
 
     function renderHits() {
       const query = state.query.trim();
-      const hits = query ? getAllChapters().filter(matchesQuery) : [];
+      const all = getAllChapters();
+      const chapters = query ? all.filter(matchesQuery) : [];
+      // Parents only appear when the words are theirs alone; otherwise their matching parts are listed.
+      const hits = query ? [...chapters, ...findEntries(all, true).filter((e) => e.parts && !e.hit)] : [];
       $('search-clear').hidden = !state.query;
       $('search-status').textContent = !query ? 'Try artesunate, phenytoin, SGLT-2 or DGHS.'
         : !hits.length ? `Nothing matches “${query}”.`
-        : `${hits.length} ${hits.length === 1 ? 'volume' : 'volumes'}${hits.length > MAX_HITS ? ', press Enter to see all' : ''}`;
+        : `${hits.length} ${hits.length === 1 ? 'result' : 'results'}${hits.length > MAX_HITS ? ', press Enter to see all' : ''}`;
       const list = $('search-hits');
       list.className = query ? '' : 'thumbs';
       list.innerHTML = query ? hits.slice(0, MAX_HITS).map((c) => {
-        const inner = `<span class="dot" aria-hidden="true"></span><span class="serif">${esc(c.title)}</span><span class="mono soft">${c.live ? 'NO. ' + c.no : 'Planned'}</span>`;
-        return `<li data-tone="${c.tone}">${c.href
+        const inner = `<span class="dot" aria-hidden="true"></span><span class="serif">${esc(c.title)}</span><span class="mono soft">${c.parts ? plural(c.parts.length, 'part') : !c.live ? 'Planned' : c.custom ? 'NO. ' + c.no : esc(c.code)}</span>`;
+        return `<li data-tone="${c.tone}">${c.parts
+          ? `<button type="button" class="hit" data-jump="${c.id}">${inner}</button>`
+          : c.href
           ? `<a class="hit" href="${esc(c.href)}" data-open="${esc(c.id)}">${inner}</a>`
           : `<button type="button" class="hit" data-look="${esc(c.id)}">${inner}</button>`}</li>`;
       }).join('') : slides.slice(0, 5).map((c) =>
@@ -1519,8 +1949,15 @@
       watch(list);
     }
 
+    // Matching parents open by themselves. Clearing the search brings back whatever was open before it.
+    let openBefore = new Set();
     function setQuery(value) {
+      const had = Boolean(state.query.trim());
+      const has = Boolean(value.trim());
       state.query = value;
+      if (has && !had) openBefore = state.open;
+      if (has) state.open = new Set(findEntries(getAllChapters(), true).filter((e) => e.hit).map((e) => e.id));
+      else if (had) state.open = openBefore;
       if (searchBox.value !== value) searchBox.value = value;
       renderHits();
       renderCollection(false);
@@ -1728,7 +2165,7 @@
       diabetes_ch08: { answers: 'diabetes_ch08_state_v1' },
       thyroid_adrenal_ch08: { answers: 'thyroid_adrenal_ch08_state_v1' }
     };
-    const trackedChapters = () => DEFAULT_CHAPTERS.filter((c) => c.storageKey).map((c) => ({
+    const trackedChapters = () => REGISTRY.filter((c) => c.storageKey).map((c) => ({
       chapter: c,
       keys: [c.storageKey, ...(c.shakyKeys || [])],
       answers: (CHAPTER_EXTRAS[c.id] || {}).answers,
@@ -1753,7 +2190,7 @@
     }
     function cleanCustom(value) {
       const text = (v, max) => typeof v === 'string' ? v.trim().slice(0, max) : '';
-      const ids = new Set(DEFAULT_CHAPTERS.map((c) => c.id));
+      const ids = new Set([...REGISTRY, ...GROUPS].map((c) => c.id));
       return (Array.isArray(value) ? value : []).slice(0, 200).map((c) => {
         if (!isObject(c) || !text(c.title, 200) || !safeHref(text(c.file, 500))) return null;
         let id = /^[\w-]{1,60}$/.test(String(c.id)) ? String(c.id) : '';
@@ -1991,6 +2428,19 @@
       rememberOpened(e);
       const look = e.target.closest('[data-look]');
       if (look) return openLook(look.dataset.look);
+      const branch = e.target.closest('[data-branch]');
+      if (branch) return toggleBranch(branch.dataset.branch);
+      const jump = e.target.closest('[data-jump]');
+      if (jump) {
+        state.system = 'All';
+        state.open.add(jump.dataset.jump);
+        renderCollection(false);
+        closePanels();
+        const card = $('card-' + jump.dataset.jump);
+        card.scrollIntoView({ behavior: reducedMotion.matches ? 'auto' : 'smooth' });
+        card.querySelector('[data-branch]').focus({ preventScroll: true });
+        return;
+      }
       const del = e.target.closest('[data-delete]');
       if (del) return deleteCustom(del.dataset.delete);
       if (e.target.closest('#btn-reset')) {
@@ -1999,6 +2449,12 @@
         renderCollection(true);
         document.querySelector('#filters [aria-pressed="true"]').focus({ preventScroll: true });
       }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || e.defaultPrevented || !state.open.size) return;
+      if (document.querySelector('dialog[open]') || !$('drawer').hidden || !$('menu').hidden) return;
+      closeBranches();
     });
 
     // Progress changes while a chapter is open, so re-read it on return.
