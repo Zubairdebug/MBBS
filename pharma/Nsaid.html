@@ -8,11 +8,13 @@
 <meta name="theme-color" content="#F1F0EC" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%23121211'/%3E%3Cpath d='M12 24V8h5a4.5 4.5 0 0 1 0 9h-5' stroke='%23F8F8F5' stroke-width='2' fill='none'/%3E%3C/svg%3E" />
 <script>
-(function () {
-  var saved = null;
-  try { saved = localStorage.getItem('pharma_theme'); } catch (e) {}
-  var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
-  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+/* Theme boot, shared by every MBBS Hub page: pharma_theme is the source, mbbs_theme its mirror. Runs before first paint. */
+(function(){
+var t=null,get=function(){try{return localStorage.getItem('pharma_theme')||localStorage.getItem('mbbs_theme')}catch(e){return null}};
+t=get();if(t!=='dark'&&t!=='light')t=null;
+document.documentElement.dataset.theme=t||(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+try{if(t){localStorage.setItem('pharma_theme',t);localStorage.setItem('mbbs_theme',t)}localStorage.setItem('pharma_hub_last_opened','nsaid')}catch(e){}
+addEventListener('pageshow',function(e){var n=e.persisted&&get();if(n)dispatchEvent(new StorageEvent('storage',{key:'pharma_theme',newValue:n}))});
 })();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -125,7 +127,13 @@ svg.lucide { width: 16px; height: 16px; stroke-width: 1.5; flex: none; }
 .top .pill { box-shadow: none; border-color: transparent; background: transparent; }
 .top .pill:hover { background: var(--glass-pill-hover); }
 .top .pill[aria-pressed="true"] { background: var(--cta-bg); color: var(--cta-ink); }
-.top .back { background: var(--glass-pill); box-shadow: 0 0 0 1px var(--glass-outer); }
+.crumbs { display: flex; align-items: center; padding-left: 10px; white-space: nowrap; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; }
+.crumbs a { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 0 6px; border-radius: 999px; text-decoration: none; transition: color var(--silk); }
+.crumbs .hub { color: var(--ink-secondary); font-weight: 500; }
+.crumbs .hub svg { margin-right: 8px; }
+.crumbs .hub:hover { color: var(--ink-primary); }
+.crumbs .back { font-weight: 600; }
+.crumb-s { color: var(--ink-muted); }
 .top .word { letter-spacing: 0.34em; font-weight: 500; font-size: 13px; }
 .top nav { display: flex; gap: 2px; }
 
@@ -410,7 +418,12 @@ footer { width: min(1240px, 100% - 48px); margin: 40px auto 0; padding: 24px 0 4
   .top { top: 10px; width: calc(100% - 20px); }
   .top .word, .top .lbl { display: none; }
   .top nav .pill { width: 44px; padding: 0; }
-  .top nav .pill.txt { width: auto; padding: 0 12px; }
+  .top nav .pill.txt { width: auto; padding: 0 9px; }
+  .crumbs { padding-left: 0; font-size: 11px; letter-spacing: 0.04em; }
+  .crumbs a { padding: 0 1px; }
+  .top { gap: 0; }
+  .top nav { gap: 0; }
+  .crumbs .hub svg, .crumbs .crumb-s { display: none; }
   .hero { grid-template-columns: 1fr; padding: 28px 24px; gap: 36px; }
   .hero h1 { margin-top: 36px; }
   .stage { padding: 18px 14px; border-radius: 22px; margin-inline: -6px; }
@@ -424,6 +437,7 @@ footer { width: min(1240px, 100% - 48px); margin: 40px auto 0; padding: 24px 0 4
   .cardx { height: 520px; } .face { padding: 22px; }
   .body h2 { margin-top: 60px; }
 }
+@media (max-width: 350px) { .crumbs .hub { display: none; } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; }
 }
@@ -454,7 +468,7 @@ footer { width: min(1240px, 100% - 48px); margin: 40px auto 0; padding: 24px 0 4
 <marker id="ay" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0.6 7.4 4 0 7.4z" fill="var(--signal-caution)"/></marker>
 </defs></svg>
 <header class="top glass frost">
-  <a class="pill back" href="https://zubairdebug.github.io/Pharma/" aria-label="Back to all volumes"><i data-lucide="arrow-left"></i><span class="lbl">Volumes</span></a>
+  <div class="crumbs"><a class="hub" href="../index.html"><i data-lucide="arrow-left"></i>MBBS<span class="lbl wide">&nbsp;Hub</span></a><span class="crumb-s" aria-hidden="true">/</span><a class="back" href="./index.html" aria-label="Pharma library">Pharma</a></div>
   <span class="word" aria-hidden="true">PHARMA</span>
   <nav aria-label="Study tools">
     <div class="seg" role="group" aria-label="Study depth"><button type="button" class="pill txt" data-depth="core" aria-pressed="false">Core<span class="lbl">&nbsp;review</span></button><button type="button" class="pill txt" data-depth="deep" aria-pressed="true">Full<span class="lbl wide">&nbsp;textbook</span><span class="lbl">&nbsp;depth</span></button></div>
@@ -1685,7 +1699,7 @@ function paintTheme() {
   document.querySelector('meta[name="theme-color"]').content = dark ? '#0A0A0C' : '#F1F0EC';
   icons();
 }
-$('b-theme').onclick = () => { const d = document.documentElement; d.dataset.theme = d.dataset.theme === 'dark' ? 'light' : 'dark'; put('pharma_theme', d.dataset.theme); paintTheme(); };
+$('b-theme').onclick = () => { const d = document.documentElement; d.dataset.theme = d.dataset.theme === 'dark' ? 'light' : 'dark'; put('pharma_theme', d.dataset.theme); put('mbbs_theme', d.dataset.theme); paintTheme(); };
 window.addEventListener('storage', (e) => { if (e.key === 'pharma_theme' && e.newValue) { document.documentElement.dataset.theme = e.newValue === 'dark' ? 'dark' : 'light'; paintTheme(); } });
 let depthMode = get(KEYS.depth) === 'core' ? 'core' : 'deep';
 function paintDepth() { const deep = depthMode === 'deep'; document.body.classList.toggle('core', !deep); $$('.seg [data-depth]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.depth === depthMode)); }

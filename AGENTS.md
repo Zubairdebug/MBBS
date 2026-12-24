@@ -1,8 +1,37 @@
-# Pharma Mastery Hub — Project Rules (`AGENTS.md`)
+# MBBS Study Hub — Project Rules (`AGENTS.md`)
 
-Single source of truth for **Claude Code** and **Google Antigravity** in `Zubairdebug/Pharma` (`https://zubairdebug.github.io/Pharma/`), an interactive MBBS 2nd Prof (Bangladesh) + USMLE Step 1 pharmacology study system. Follow every rule below on `index.html`, all new chapters, and edits.
+Single source of truth for **Claude Code** and **Google Antigravity** in `zubairdebug/MBBS` (`https://zubairdebug.github.io/MBBS/`), an interactive multi-subject study system for Bangladesh MBBS + USMLE Step 1. **Pharmacology** is live and **Pathology** is next. Follow every rule below on the root hub, every subject hub, all new chapters, and edits. Rules apply to every subject unless a line names one.
+
+## 0. Repository Layout, Links & Shared State
+
+```
+MBBS/
+  index.html                  Root hub: all subjects, continue studying, quick jump
+  AGENTS.md
+  pharma/
+    index.html                Pharmacology hub: chapter registry, progress export/import
+    cvs_part1.html ...        Pharmacology chapters (filenames are permanent)
+  pathology/
+    index.html                Pathology hub: General Pathology roadmap
+    <chapter>.html            Pathology chapters as they ship
+  references/                 Textbook PDFs. Local only, never committed
+```
+
+1. **One folder per subject.** A new subject gets `<subject>/index.html` plus its chapters beside it. Never put a chapter in the repo root. Never rename a shipped chapter file: bookmarks and saved progress depend on it.
+
+2. **Relative links only.** Same subject: `./cvs_part1.html`. Another subject: `../pathology/index.html#ch-03`. Subject hub to root: `../index.html`. Always name `index.html` in full, so links also work when files are opened from disk. Never hardcode `https://zubairdebug.github.io/...` inside a page.
+
+3. **Breadcrumb in every navbar:** `← MBBS Hub / <Subject>` on chapters, `← MBBS Hub` on subject hubs. It must not make the sticky header taller or overflow at `375px`, `820px` or `1280px`.
+
+4. **Theme is shared by all pages.** `pharma_theme` (`light` | `dark`) is the source and `mbbs_theme` is its mirror. Every page copies the inline **theme boot** script from the `<head>` of `index.html` (it must run before any stylesheet, so nothing flashes), writes **both** keys on toggle, and listens for `storage` events on `pharma_theme`. With nothing saved, follow the system setting.
+
+5. **Progress keys never change once shipped.** `localStorage` is shared by the whole origin, so give every new key a subject prefix (`path01_app_completed`, `path01_shaky_sbas`, `path01_shaky_cards`, `path01_shaky_viva`). Existing pharmacology keys stay as they are.
+
+6. **Last opened:** each pharmacology chapter writes its registry id to `pharma_hub_last_opened` in the theme boot script. The root hub reads it for "Resume chapter". When the first Pathology chapter ships, extend `CHAPTERS` and `pickChapter` in the root `index.html` to cover it.
 
 ## 1. Textbook, Viva & Clinical Authority Hierarchy (Non-Negotiable)
+
+> Items 1, 2 and 4 below are the **Pharmacology** sources. **Pathology** uses the hierarchy in §8. Items 3, 5 and 6 apply to every subject.
 
 1. **Primary Textbooks (Molecular & Clinical Depth — Build Foundations From Here First):**
 
@@ -159,7 +188,20 @@ html[data-theme="dark"] {
 
 ```
 
-### System-Adaptive Multicolor Accent Table
+### Subject Accent Table (Root Hub, Subject Hubs & Non-Pharmacology Chapters)
+
+| Subject | Hue | Light Accent | Dark Accent | CSS token |
+| ----- | ----- | ----- | ----- | ----- |
+| **Pharmacology** | Clinical Teal | `#0F766E` | `#2DD4BF` | `--s-pharma` |
+| **Pathology** | Burgundy | `#9F1239` | `#FB7185` | `--s-path` |
+| **Microbiology** | Royal Violet | `#6D28D9` | `#A78BFA` | `--s-micro` |
+| **Forensic Medicine & Toxicology** | Slate Amber | `#B45309` | `#FBBF24` | `--s-forensic` |
+| **Community Medicine** | Forest Olive | `#3F6212` | `#A3E635` | `--s-community` |
+| **Physiology** | Cobalt Blue | `#0369A1` | `#38BDF8` | `--s-physio` |
+
+Accents draw marks, lines and progress. Text stays in ink tokens, because several light accents fall below 4.5:1 on the canvas.
+
+### System-Adaptive Multicolor Accent Table (Pharmacology Chapters)
 
 Use each organ system's signature accent subtly (status dots, progress hairlines, subtle glass wash glows, active accents) while keeping primary typography and CTAs crisp monochrome ink:
 
@@ -176,7 +218,7 @@ Use each organ system's signature accent subtly (status dots, progress hairlines
 
 ### Editorial Lookbook Layout, Ergonomics & High-Craft UX Rules
 
-* **Floating Minimal Header + Reading Progress Hairline:** Full-pill frosted glass bar (`backdrop-filter: var(--glass-blur)`), wide-tracked uppercase wordmark (`PHARMA`), sparse centered uppercase micro-nav (`11px`, `tracking-[0.16em]`), expandable frosted search/glossary drawer (`/` or `Ctrl/Cmd+K`), `NIGHT` theme pill, and clean back-pill linking to `https://zubairdebug.github.io/Pharma/`. Pair with a subtle `2px` top scroll-progress hairline in the chapter's signature accent.
+* **Floating Minimal Header + Reading Progress Hairline:** Full-pill frosted glass bar (`backdrop-filter: var(--glass-blur)`), wide-tracked uppercase wordmark (`PHARMA`), sparse centered uppercase micro-nav (`11px`, `tracking-[0.16em]`), expandable frosted search/glossary drawer (`/` or `Ctrl/Cmd+K`), `NIGHT` theme pill, and the `← MBBS Hub / <Subject>` breadcrumb from §0.3. Pair with a subtle `2px` top scroll-progress hairline in the chapter's signature accent.
 
 * **Sticky Chapter Outline & Effortless Orientation:** Provide a clean, quiet sticky section rail on desktop (and a single-tap frosted bottom/top sheet on iPad/mobile) showing current module + step progress so readers never feel lost in deep chapters.
 
@@ -220,7 +262,7 @@ Build each chapter as a **single self-contained `.html` file** (Tailwind CDN `ht
 
  8. **OSPE P-Drug & Prescription Cards (Blur-to-Test):** For major clinical syndromes, include a compact frosted prescription card (P-drug, dose, route, frequency, duration, monitoring lab, patient counseling pearl) with a 1-tap toggle to blur doses/durations for OSPE self-testing.
 
- 9. **Cross-Chapter Clinical & DDI Bridges:** Add subtle mono cross-links (`↔ Connects to CVS / Endocrine / CNS`) on major DDI and shared-mechanism callouts linking to sibling live chapters on `https://zubairdebug.github.io/Pharma/` to reinforce Step 1 systems integration.
+ 9. **Cross-Chapter Clinical & DDI Bridges:** Add subtle mono cross-links (`↔ Connects to CVS / Endocrine / CNS`) on major DDI and shared-mechanism callouts linking to live chapters with relative paths (`./cvs_part1.html`, `../pharma/Nsaid.html`) to reinforce Step 1 systems integration.
 
 10. **Recall Mode (SVG Label Occlusion):** Header toggle dimming SVG `<text>` labels (`opacity: 0.04`) with tap-to-reveal and a `Reveal All / Hide All` reset.
 
@@ -252,12 +294,52 @@ Build each chapter as a **single self-contained `.html` file** (Tailwind CDN `ht
 
 ## 7. `index.html` Sync, Cross-Device Portability, Restyling Safety & Pre-Push QA
 
-1. **Auto-Register Chapters in `index.html`:** Update `DEFAULT_CHAPTERS` with `status: 'live'`, `file: 'https://zubairdebug.github.io/Pharma/<filename>.html'`, exact `totalModules`, and matching `storageKey` / `shakyKeys`.
+1. **Register every chapter in two places:**
 
-2. **Cross-Device Progress Sync (`index.html`):** Maintain a clean 1-click **Export / Import Study Progress (`.json`)** backup utility and unified **Shaky Queue** count in `index.html` so `localStorage` progress (completed modules, SBA scores, shaky flags) transfers seamlessly between Windows laptop and iPad Air.
+   * **Subject hub:** in `pharma/index.html`, update `DEFAULT_CHAPTERS` with `status: 'live'`, `file: './<filename>.html'`, exact `totalModules`, and matching `storageKey` / `shakyKeys`.
+
+   * **Root hub:** in `index.html`, update `CHAPTERS` with the same id, file, module count and storage keys, plus the real lengths of the chapter's SBA and flashcard arrays (`sba`, `cards`) and its drug or disease search words. Totals on the root hub are summed from these numbers, so never estimate them.
+
+2. **Cross-Device Progress Sync (`pharma/index.html`):** Maintain a clean 1-click **Export / Import Study Progress (`.json`)** backup utility and unified **Shaky Queue** count so `localStorage` progress (completed modules, SBA scores, shaky flags) transfers seamlessly between Windows laptop and iPad Air.
 
 3. **Restyle-Only Guardrail:** When restyling existing chapters, **never** delete, summarize, or alter medical prose, SBAs, Viva flashcards, glossary entries, or SVG pathway data—change layout/CSS/DOM framing only.
 
-4. **Git & Large-File Guardrails:** Never stage, commit, or push `references/`, `*.pdf`, or any file >25 MB. Always verify `git status` before pushing to `main`.
+4. **Git & Large-File Guardrails:** Never stage, commit, or push `references/`, `*.pdf`, `*_audit.md`, temporary build or verify scripts, or any file >25 MB. Always verify `git status` before pushing to `main`.
 
-5. **Pre-Push QA:** Open the `.html` file in a browser, confirm **zero JS console errors**, verify clean responsive layout on phone (`375px`), iPad Air (`768–1024px`), and desktop (`1280px+`), test Light & Night contrast (WCAG ≥4.5:1), focus rings, keyboard shortcuts, SVGs, Safe Drug Picker, and Exam grading before pushing.
+5. **Pre-Push QA:** Check that every relative `href` resolves to a real file, then open the `.html` file in a browser, confirm **zero JS console errors**, verify clean responsive layout on phone (`375px`), iPad Air (`768–1024px`), and desktop (`1280px+`), test Light & Night contrast (WCAG ≥4.5:1), focus rings, keyboard shortcuts, SVGs, Safe Drug Picker, and Exam grading before pushing.
+
+## 8. Pathology Chapter Rules (`pathology/`)
+
+Sections 0, 2, 4, 5, 6 and 7 apply in full. Where §5 names a drug feature, use the pathology equivalent below.
+
+1. **Source hierarchy:**
+
+   1. **Robbins & Cotran** — *Pathologic Basis of Disease* (10th ed.). Mechanism and morphology. Build foundations from here first.
+
+   2. **Pathoma** — sequence and simplification.
+
+   3. **First Aid for the USMLE Step 1** (2026 / 36th ed.) — associations, buzzwords, exam framing.
+
+   4. **Prof Viva questions** — post-foundation cross-check only, exactly as in §1.4. Tag matching cards `Prof Viva`.
+
+   Read the chapter from the PDFs in `references/`. If a source is missing there, stop and ask for it. Never cite a book that was not opened.
+
+2. **General Pathology roadmap (build in this order):** Ch. 01 Cell Injury, Cell Death & Adaptations · Ch. 02 Acute & Chronic Inflammation & Tissue Repair · Ch. 03 Hemodynamic Disorders, Thrombosis & Shock · Ch. 04 Immunopathology & Amyloidosis · Ch. 05 Neoplasia · Ch. 06 Genetic & Environmental Pathology. Systemic Pathology starts only after these six.
+
+3. **Teaching ladder for a lesion (replaces the drug wording of §2.1):** normal structure and function → cause → molecular mechanism → **gross morphology** → **microscopic morphology** → clinical signs explained by the morphology → investigations → complications and outcome.
+
+4. **Gross vs. Microscopic Morphology toggle:** every major lesion has a two-state control (`Gross` / `Microscopic`) over the same figure stage. Mark the same feature in both states so the student links organ to slide. Name the stain (H&E, Congo red, ZN, PAS) on every microscopic view.
+
+5. **SVG histological schematics:** draw original schematics that show the diagnostic features and label them as schematic. Never trace or embed textbook or web photomicrographs. All figures support Recall Mode label hiding.
+
+6. **OSPE Spotter cards (replace OSPE P-Drug cards):** specimen or slide → identification → two points in favor → one cause or complication → one likely viva follow-up. The answer stays blurred until tapped.
+
+7. **CD & Tumor Marker decoder (replaces the Drug Name Decoder):** for each marker, the cell or tumor it marks, what it proves, its common confusable, and a memory hook. State where a marker is for monitoring rather than diagnosis.
+
+8. **Comparator pairs:** use lesion pairs, such as necrosis vs. apoptosis, exudate vs. transudate, red vs. white infarct, dysplasia vs. carcinoma in situ, benign vs. malignant.
+
+9. **Ward Decision Lab equivalent:** a **Biopsy & Lab Reasoning Lab**, where the student picks findings and the page narrows the diagnosis and explains why.
+
+10. **Cross-subject bridges:** link each mechanism to the drug that acts on it with a relative path (inflammation → `../pharma/Nsaid.html`, thrombosis → `../pharma/cvs_part2.html`).
+
+11. **When a chapter ships:** update its row in `pathology/index.html` (status, link, live count), then the root `index.html` (Pathology card count and progress, `CHAPTERS`, search entry).
