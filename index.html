@@ -1037,11 +1037,11 @@
             file: 'https://zubairdebug.github.io/Pharma/diabetes_pharmacology.html',
             altFile: 'diabetes_pharmacology.html',
             icon: 'droplet',
-            totalModules: 5,
+            totalModules: 20,
             storageKey: 'diabetes_ch08_v1',
-            shakyKeys: ['diabetes_ch08_shaky_sbas', 'diabetes_ch08_shaky_cards'],
-            desc: 'Five-module diabetes chapter: β-cell/insulin signaling and engineered insulin curves, oral agents, incretins/SGLT-2/GDM, seven interactive mechanism diagrams and safe-prescriber lab, plus 20 SBAs, 18 viva cards and 40+ glossary terms.',
-            tags: ['5 Modules', '7 Interactive SVGs', '20 Vignette SBAs', '18 Viva Cards', '40+ Glossary Terms']
+            shakyKeys: ['diabetes_ch08_shaky_sbas', 'diabetes_ch08_shaky_cards', 'diabetes_ch08_shaky_viva'],
+            desc: 'The endocrine pancreas from zero, then the disease, then every drug. Eight physiology and pathology modules lead into insulins, oral agents, incretins, SGLT2 inhibitors, ketoacidosis and HHS. Panels set the textbook beside ADA 2026 and the Bangladesh guideline (DGHS 2023, from BADAS). Five simulators with live sliders, eight branching patients, prescription cards with hidden doses, a two-drug comparator, a viva examiner, a ward decision lab, a printable cheat sheet and Anki export.',
+            tags: ['20 Modules', '5 Simulators', '28 Interactive Diagrams', '126 SBAs', '97 Flashcards', '42 Prof Viva Cards', '192 Glossary Terms']
           },
           {
             id: 'thyroid_adrenal_ch08',
@@ -1213,7 +1213,7 @@
       abx_part2: { code: '13B', scope: 'TB, leprosy, fungi, herpes to hepatitis, HIV, malaria, kala-azar, amoebae and worms.' },
       cns_part1: { code: '10A', scope: 'Sedative-hypnotics, opioids, antidepressants and antipsychotics.' },
       cns_part2: { code: '10B', scope: 'Antiepileptics, parkinsonism, general and local anaesthetics, muscle relaxants.' },
-      diabetes_ch08: { code: '08A', scope: 'β-cell signalling, insulin curves, oral agents, incretins, SGLT-2 and GDM.' },
+      diabetes_ch08: { code: '08A', scope: 'Islet physiology, insulins, every glucose-lowering drug, ketoacidosis, HHS and GDM.' },
       thyroid_adrenal_ch08: { code: '08B', scope: 'Thyroid synthesis, antithyroid drugs, thyroid storm and adrenal steroids.' },
       endo_ch08c: { code: '08C', scope: 'Oestrogens, progestins, androgens, contraceptives, hormone replacement and bone drugs.' },
       autacoids_ch11: { code: '11', scope: 'Antihistamines, serotonin and migraine drugs, prostaglandins and leukotrienes.' },
@@ -2167,7 +2167,7 @@
     // answers: an object holding saved SBA answers. build: a marker without which the chapter wipes its progress on opening.
     const CHAPTER_EXTRAS = {
       nsaid: { build: 'nsaid_build_version' },
-      diabetes_ch08: { answers: 'diabetes_ch08_state_v1' },
+      diabetes_ch08: { build: 'diabetes_ch08_build' },
       thyroid_adrenal_ch08: { answers: 'thyroid_adrenal_ch08_state_v1' }
     };
     const trackedChapters = () => REGISTRY.filter((c) => c.storageKey).map((c) => ({
