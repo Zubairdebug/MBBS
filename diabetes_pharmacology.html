@@ -5,11 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#FFF8F8" />
   <title>Ch. 08: Diabetes Pharmacology — Pharma Mastery Hub</title>
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    (() => {
+      try {
+        const savedTheme = localStorage.getItem('pharma_theme');
+        if (savedTheme === 'light' || savedTheme === 'dark') document.documentElement.dataset.theme = savedTheme;
+      } catch (e) {}
+    })();
+  </script>
+  <script src="https://cdn.tailwindcss.com/3.4.17">
+</script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js">
+</script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600;6..72,700;6..72,800&display=swap" rel="stylesheet" />
   <style>
     :root {
       --m3-bg:#FFF8F8; --m3-surface:#FFFFFF; --m3-surface-low:#FCF1F3;
@@ -81,26 +91,95 @@
       .card,.panel{box-shadow:none;border:1px solid #bbb;border-radius:10px;padding:.12in!important}
       h1,h2,h3{margin:.05in 0}
     }
+    body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Inter',sans-serif;font-variant-numeric:tabular-nums}
+    h1,h2,.hero-title{font-family:'Newsreader',-apple-system,BlinkMacSystemFont,'SF Pro Display','Inter',sans-serif}
+    .card{box-shadow:0 1px 2px rgba(62,0,29,.04),0 8px 24px -12px rgba(140,29,64,.10)}
+    .pill{min-height:44px;transition:all 220ms cubic-bezier(.22,1,.36,1)}
+    button.pill:active,a.pill:active{transform:scale(.98)}
+    summary{min-height:44px;transition:all 220ms cubic-bezier(.22,1,.36,1)}
+    main p,.why-step{max-width:68ch;line-height:1.7}
+    .why-step{background:#FCF1F3;border-left-color:#B45309}
+    .table-wrap{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+    table{max-width:100%}
+    th:first-child,td:first-child{position:sticky;left:0;z-index:2;background:var(--m3-surface-low);min-width:130px}
+    th:first-child{z-index:3}
+    @media(min-width:1024px){#module-m1>.card>div>.grid[class~="lg:grid-cols-3"]>article.card{grid-column:1/-1}}
+    .studio-stage{display:block;grid-column:1/-1;width:100%;margin:14px 0;padding:16px;overflow:visible;background-color:#FFFDFE;background-image:radial-gradient(rgba(140,29,64,.11) .7px,transparent .7px);background-size:16px 16px;border:1px solid rgba(140,29,64,.11);border-radius:24px;box-shadow:0 1px 2px rgba(62,0,29,.04),0 8px 24px -12px rgba(140,29,64,.10)}
+    .studio-stage-legend,.studio-stage-controls{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;color:#3E001D;font-size:11px;font-weight:700}
+    .studio-stage-legend{padding:0 2px 10px}
+    .studio-stage-legend-key{display:flex;align-items:center;flex-wrap:wrap;gap:10px;color:#534346;font-size:10px}
+    .studio-stage-key{display:inline-flex;align-items:center;gap:4px}
+    .studio-stage-key:before{width:8px;height:8px;border-radius:50%;background:var(--stage-key-color,#8C1D40);content:""}
+    .studio-stage-controls{justify-content:flex-end;padding-top:10px;border-top:1px solid rgba(140,29,64,.13)}
+    .studio-stage-controls button{min-height:44px;padding:8px 12px;border:1px solid #E5CFD4;border-radius:9999px;background:#fff;color:#3E001D;cursor:pointer}
+    .studio-stage svg.recall-svg{display:block;width:100%;max-width:100%;height:auto;margin:0 auto;overflow:visible;background:#fff;border-radius:16px}
+    body.svg-paused .flow{animation-play-state:paused!important}
+    html[data-theme="dark"]{color-scheme:dark;--m3-bg:#181114;--m3-surface:#23191D;--m3-surface-low:#2C2025;--m3-surface-container:#33252B;--m3-primary:#FFB1C8;--m3-primary-dark:#F28FAA;--m3-primary-container:#512333;--m3-on-primary-container:#FFE5EC;--m3-outline:#57434A;--ink:#F5E6EA;--muted:#D7C3C9}
+    html[data-theme="dark"] body,html[data-theme="dark"] header,html[data-theme="dark"] #mobile-bottom-nav{background-color:#181114!important;color:#F5E6EA}
+    html[data-theme="dark"] .card,html[data-theme="dark"] .panel,html[data-theme="dark"] .why-step,html[data-theme="dark"] .flash-face,html[data-theme="dark"] .modal-box,html[data-theme="dark"] .table-wrap{background-color:#23191D!important;color:#F5E6EA;border-color:rgba(229,207,212,.2)}
+    html[data-theme="dark"] .panel,html[data-theme="dark"] .why-step,html[data-theme="dark"] .flash-face,html[data-theme="dark"] [class*="bg-[#FCF1F3]"]{background-color:#2C2025!important}
+    html[data-theme="dark"] [class*="bg-[#F6E6E9]"]{background-color:#33252B!important}
+    html[data-theme="dark"] [class*="bg-[#FFD9E2]"]{background-color:#512333!important;color:#FFE5EC!important}
+    html[data-theme="dark"] [class*="bg-white"]{background-color:#23191D!important;color:#F5E6EA}
+    html[data-theme="dark"] [class*="text-[#201A1B]"],html[data-theme="dark"] [class*="text-[#3E001D]"],html[data-theme="dark"] [class*="text-[#534346]"],html[data-theme="dark"] [class*="text-[#5C494E]"]{color:#F5E6EA!important}
+    html[data-theme="dark"] [class*="text-[#8C1D40]"],html[data-theme="dark"] [class*="text-[#6D1430]"]{color:#FFB1C8!important}
+    html[data-theme="dark"] [class*="border-[#E5CFD4]"]{border-color:rgba(229,207,212,.2)!important}
+    html[data-theme="dark"] .module-tab[aria-current="page"]{background:#512333;color:#FFE5EC}
+    html[data-theme="dark"] .wavy-track{background:rgba(255,177,200,.18)}
+    html[data-theme="dark"] .wavy-fill{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='12' viewBox='0 0 20 12'%3E%3Cpath d='M0 6 Q5 1 10 6 T20 6' fill='none' stroke='%23FFB1C8' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E")}
+    html[data-theme="dark"] .studio-stage{background-color:#FFFDFE!important;color:#3E001D!important}
+    html[data-theme="dark"] .studio-stage-legend,html[data-theme="dark"] .studio-stage-legend-key,html[data-theme="dark"] .studio-stage-controls{color:#3E001D!important}
+    @media(max-width:640px){.studio-stage{padding:10px;border-radius:20px}.studio-stage svg.recall-svg{border-radius:12px}}
+    @media print{
+      html,html[data-theme="dark"],html[data-theme="dark"] body{background:#fff!important;color:#111!important}
+      .card,.panel,.why-step{background:#fff!important;color:#111!important}
+      .studio-stage{display:none!important}
+    }
   </style>
 </head>
 <body data-depth="deep">
   <header class="sticky top-0 z-40 bg-[#FFF8F8]/90 backdrop-blur-xl border-b border-[#E5CFD4]">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
-        <a href="https://zubairdebug.github.io/Pharma/" aria-label="Back to Pharma Mastery Hub" class="pill w-11 h-11 flex shrink-0 items-center justify-center bg-[#8C1D40] text-white"><i data-lucide="arrow-left"></i></a>
-        <div class="min-w-0"><p class="eyebrow">Blueprint™ Vol. 2 · Chapter 08</p><h1 class="font-extrabold text-base sm:text-lg truncate">Diabetes Pharmacology</h1></div>
+        <a href="https://zubairdebug.github.io/Pharma/" aria-label="Back to Pharma Mastery Hub" class="pill w-11 h-11 flex shrink-0 items-center justify-center bg-[#8C1D40] text-white">
+<i data-lucide="arrow-left">
+</i>
+</a>
+        <div class="min-w-0">
+<p class="eyebrow">Blueprint™ Vol. 2 · Chapter 08</p>
+<h1 class="font-extrabold text-base sm:text-lg truncate">Diabetes Pharmacology</h1>
+</div>
       </div>
       <div class="flex items-center gap-2 flex-wrap no-print">
         <div class="inline-flex p-1 rounded-full bg-[#F6E6E9]" role="group" aria-label="Depth">
-          <button id="depth-core" class="pill px-3 text-xs font-bold">Core Review</button><button id="depth-deep" class="pill px-3 text-xs font-bold bg-[#8C1D40] text-white">Full Textbook Depth</button>
+          <button id="depth-core" class="pill px-3 text-xs font-bold">Core Review</button>
+<button id="depth-deep" class="pill px-3 text-xs font-bold bg-[#8C1D40] text-white">Full Textbook Depth</button>
         </div>
-        <button id="recall-toggle" class="pill px-3 bg-white border border-[#E5CFD4] text-xs font-bold" aria-pressed="false"><i data-lucide="eye-off" class="inline w-4 h-4"></i> Recall</button>
-        <button id="open-glossary" class="pill px-3 bg-[#FFD9E2] text-xs font-bold"><i data-lucide="book-open" class="inline w-4 h-4"></i> Glossary</button>
-        <button id="print-sheet" class="pill px-3 bg-white border border-[#E5CFD4] text-xs font-bold"><i data-lucide="printer" class="inline w-4 h-4"></i> Cheat Sheet</button>
-        <div class="flex items-center gap-2 rounded-full bg-[#FCF1F3] px-3 py-2"><span class="hidden sm:inline text-xs font-bold">Mastery</span><div class="w-20 wavy-track"><div id="mastery-fill" class="wavy-fill" style="width:0%"></div></div><b id="mastery-label" class="text-xs text-[#8C1D40]">0%</b></div>
+        <button id="recall-toggle" class="pill px-3 bg-white border border-[#E5CFD4] text-xs font-bold" aria-pressed="false">
+<i data-lucide="eye-off" class="inline w-4 h-4">
+</i> Recall</button>
+        <button id="open-glossary" class="pill px-3 bg-[#FFD9E2] text-xs font-bold">
+<i data-lucide="book-open" class="inline w-4 h-4">
+</i> Glossary</button>
+        <button id="print-sheet" class="pill px-3 bg-white border border-[#E5CFD4] text-xs font-bold">
+<i data-lucide="printer" class="inline w-4 h-4">
+</i> Cheat Sheet</button>
+        <button id="theme-toggle" type="button" class="pill w-11 px-2 bg-white border border-[#E5CFD4] text-xs font-bold" title="Switch to warm night study mode" aria-label="Switch to warm night study mode">
+<i data-lucide="moon" class="inline w-4 h-4">
+</i>
+</button>
+        <div class="flex items-center gap-2 rounded-full bg-[#FCF1F3] px-3 py-2">
+<span class="hidden sm:inline text-xs font-bold">Mastery</span>
+<div class="w-20 wavy-track">
+<div id="mastery-fill" class="wavy-fill" style="width:0%">
+</div>
+</div>
+<b id="mastery-label" class="text-xs text-[#8C1D40]">0%</b>
+</div>
       </div>
     </div>
-    <nav id="module-nav" class="rail overflow-x-auto border-t border-[#E5CFD4] bg-[#FCF1F3]/80 px-3 py-2 flex gap-2 max-w-7xl mx-auto no-print" aria-label="Chapter modules"></nav>
+    <nav id="module-nav" class="rail overflow-x-auto border-t border-[#E5CFD4] bg-[#FCF1F3]/80 px-3 py-2 flex gap-2 max-w-7xl mx-auto no-print" aria-label="Chapter modules">
+</nav>
   </header>
 
   <main class="max-w-7xl mx-auto w-full px-3 sm:px-6 py-5 sm:py-7 space-y-6">
@@ -117,50 +196,161 @@
             <p class="mt-3 leading-relaxed">After a meal, rising blood glucose enters pancreatic β-cells through glucose transporters. The cell converts glucose into energy; when ATP rises, an ATP-sensitive potassium channel closes, the cell’s electrical voltage changes, calcium enters, and stored insulin vesicles fuse with the membrane. Insulin then tells muscle and fat to take up glucose and tells the liver to stop releasing so much. Diabetes occurs when insulin is absent, resisted, or both—so treatment either supplies insulin or changes the signals that raise, waste, or produce glucose.</p>
           </details>
           <div class="grid lg:grid-cols-3 gap-4">
-            <article class="panel p-4"><h3 class="font-extrabold">Type 1 diabetes mellitus</h3><p class="mt-2 text-sm leading-relaxed">Autoimmune destruction of pancreatic β-cells causes <span data-term="absolute insulin deficiency">absolute insulin deficiency</span>. Without insulin’s restraint, hormone-sensitive lipase releases fatty acids; the liver converts them to acidic ketones. The result can be diabetic ketoacidosis (DKA), not simply a high glucose number. Lifelong insulin is required.</p></article>
-            <article class="panel p-4"><h3 class="font-extrabold">Type 2 diabetes mellitus</h3><p class="mt-2 text-sm leading-relaxed"><span data-term="insulin resistance">Insulin resistance</span> means target tissues respond weakly to insulin, so β-cells initially compensate by secreting more. Over years, genetic and metabolic stress impairs β-cell reserve; glucose rises despite compensation. Therapy addresses cardiovascular and kidney risk as well as glycemia, and insulin may eventually be needed.</p></article>
-            <article class="panel p-4"><h3 class="font-extrabold">Therapeutic logic</h3><p class="mt-2 text-sm leading-relaxed">A medicine can replace missing insulin, stimulate secretion, improve insulin sensitivity, slow nutrient absorption, increase incretin signals, or make the kidney excrete glucose. The same drug can be useful or unsafe depending on renal function, pregnancy, heart failure, volume status, and hypoglycemia risk.</p></article>
+            <article class="panel p-4">
+<h3 class="font-extrabold">Type 1 diabetes mellitus</h3>
+<p class="mt-2 text-sm leading-relaxed">Autoimmune destruction of pancreatic β-cells causes <span data-term="absolute insulin deficiency">absolute insulin deficiency</span>. Without insulin’s restraint, hormone-sensitive lipase releases fatty acids; the liver converts them to acidic ketones. The result can be diabetic ketoacidosis (DKA), not simply a high glucose number. Lifelong insulin is required.</p>
+</article>
+<article class="card p-5 sm:p-6 mt-5">
+  <p class="eyebrow">Final 15-second viva deck</p>
+  <h3 class="text-xl font-extrabold mt-1">Say the mechanism before naming the drug</h3>
+  <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 mt-4">
+    <div class="panel p-3"><b>β-cell</b><br/>GLUT2 + glucokinase → ATP/ADP → KATP closure → calcium entry.</div>
+    <div class="panel p-3"><b>Secretagogue</b><br/>SUR1 closure produces glucose-independent insulin release.</div>
+    <div class="panel p-3"><b>Metabolic insulin</b><br/>PI3K/Akt produces GLUT4, glycogen and less lipolysis.</div>
+    <div class="panel p-3"><b>Mitogenic insulin</b><br/>Ras/MAPK supports growth-related gene signalling.</div>
+    <div class="panel p-3"><b>Rapid insulin</b><br/>Analogs reduce hexamer association and speed absorption.</div>
+    <div class="panel p-3"><b>Glargine</b><br/>Neutral-pH precipitation creates a basal depot.</div>
+    <div class="panel p-3"><b>Metformin</b><br/>Mitochondrial/AMPK changes reduce hepatic glucose output.</div>
+    <div class="panel p-3"><b>TZD</b><br/>PPAR-γ changes adipocyte genes and can retain sodium.</div>
+    <div class="panel p-3"><b>Acarbose</b><br/>Brush-border blockade slows carbohydrate absorption.</div>
+    <div class="panel p-3"><b>GLP-1</b><br/>Glucose-dependent insulin, glucagon suppression, emptying and satiety.</div>
+    <div class="panel p-3"><b>DPP-4</b><br/>Preserves endogenous GLP-1/GIP and is weight-neutral.</div>
+    <div class="panel p-3"><b>SGLT-2</b><br/>Glycosuria/natriuresis restore tubuloglomerular feedback.</div>
+    <div class="panel p-3"><b>DKA</b><br/>Insulin deficiency creates ketones and acid; potassium needs replacement.</div>
+    <div class="panel p-3"><b>GDM</b><br/>Maternal glucose crosses; maternal insulin does not; fetal insulin grows the fetus.</div>
+    <div class="panel p-3"><b>Hypoglycemia</b><br/>Glucose is oral rescue if alert; glucagon/IV dextrose if not safe to swallow.</div>
+  </div>
+</article>
+<article class="card p-5 sm:p-6 mt-5">
+  <p class="eyebrow">Clinical decision traps · 10 mechanism anchors</p>
+  <h3 class="text-xl font-extrabold mt-1">The “why” behind the common prescribing answer</h3>
+  <div class="grid md:grid-cols-2 gap-4 mt-4">
+    <div class="panel p-4">
+<b>1 · Insulin and hyperkalemia</b>
+<p class="text-sm mt-2">Regular insulin is paired with glucose to shift K into cells by Na/K-ATPase. It treats extracellular hyperkalemia temporarily; it does not remove total body potassium.</p>
+</div>
+    <div class="panel p-4">
+<b>2 · DKA insulin and hypokalemia</b>
+<p class="text-sm mt-2">The initial K can be normal/high despite depletion. Insulin worsens the serum deficit by moving K inward, so replacement precedes or accompanies insulin.</p>
+</div>
+    <div class="panel p-4">
+<b>3 · HHS corrected sodium</b>
+<p class="text-sm mt-2">Hyperglycemia draws water out of cells and lowers measured sodium. Osmolality and corrected sodium guide fluid decisions rather than an isolated sodium number.</p>
+</div>
+    <div class="panel p-4">
+<b>4 · Metformin and contrast</b>
+<p class="text-sm mt-2">Hold/restart depends on renal risk and product/local policy. Contrast is a context for AKI, not a direct metformin–iodine drug reaction.</p>
+</div>
+    <div class="panel p-4">
+<b>5 · Glyburide in CKD</b>
+<p class="text-sm mt-2">Renal clearance of parent/metabolites can prolong exposure and hypoglycemia. Glipizide or short meal-linked therapy may be safer options when a secretagogue is unavoidable.</p>
+</div>
+    <div class="panel p-4">
+<b>6 · Pioglitazone and HF</b>
+<p class="text-sm mt-2">PPAR-γ-dependent renal sodium retention expands volume and can precipitate pulmonary/peripheral congestion.</p>
+</div>
+    <div class="panel p-4">
+<b>7 · Acarbose and sucrose</b>
+<p class="text-sm mt-2">The rescue sugar must bypass brush-border hydrolysis. Dextrose/glucose works; sucrose and starch need the inhibited enzyme.</p>
+</div>
+    <div class="panel p-4">
+<b>8 · GLP-1 and hypoglycemia</b>
+<p class="text-sm mt-2">GLP-1 amplifies the glucose-dependent insulin response. Its intrinsic low risk rises when combined with a long-acting insulin or secretagogue.</p>
+</div>
+    <div class="panel p-4">
+<b>9 · SGLT-2 and euglycemic DKA</b>
+<p class="text-sm mt-2">Glycosuria masks glucose elevation, while glucagon and relative insulin deficiency maintain ketogenesis during fasting or illness.</p>
+</div>
+    <div class="panel p-4">
+<b>10 · GDM and placental transfer</b>
+<p class="text-sm mt-2">Glucose crosses; insulin does not. Fetal hyperglycemia stimulates fetal insulin, causing macrosomia and postnatal hypoglycemia.</p>
+</div>
+  </div>
+</article>
+            <article class="panel p-4">
+<h3 class="font-extrabold">Type 2 diabetes mellitus</h3>
+<p class="mt-2 text-sm leading-relaxed">
+<span data-term="insulin resistance">Insulin resistance</span> means target tissues respond weakly to insulin, so β-cells initially compensate by secreting more. Over years, genetic and metabolic stress impairs β-cell reserve; glucose rises despite compensation. Therapy addresses cardiovascular and kidney risk as well as glycemia, and insulin may eventually be needed.</p>
+</article>
+            <article class="panel p-4">
+<h3 class="font-extrabold">Therapeutic logic</h3>
+<p class="mt-2 text-sm leading-relaxed">A medicine can replace missing insulin, stimulate secretion, improve insulin sensitivity, slow nutrient absorption, increase incretin signals, or make the kidney excrete glucose. The same drug can be useful or unsafe depending on renal function, pregnancy, heart failure, volume status, and hypoglycemia risk.</p>
+</article>
           </div>
         </div>
       </div>
 
       <div class="grid lg:grid-cols-2 gap-5">
         <article class="card p-5 sm:p-6">
-          <p class="eyebrow">Micro-to-macro · pancreatic β-cell</p><h3 class="text-xl font-extrabold mt-1">Glucose becomes an electrical trigger</h3>
-          <p class="mt-3 leading-relaxed">In the classic teaching sequence, glucose enters the β-cell through GLUT2, then <span data-term="glucokinase">glucokinase</span> phosphorylates it and acts as a glucose sensor. Oxidative metabolism raises the ATP/ADP ratio. ATP closes the ATP-sensitive potassium (<span data-term="KATP channel">K<sub>ATP</sub></span>) channel made from Kir6.2 and the SUR1 regulatory subunit; reduced K<sup>+</sup> efflux depolarizes the membrane. Voltage-gated Ca<sup>2+</sup> channels open, intracellular calcium rises, and insulin granules undergo exocytosis. Sulfonylureas act at SUR1 to close the same channel even when glucose is not high, explaining why they can cause hypoglycemia.</p>
+          <p class="eyebrow">Micro-to-macro · pancreatic β-cell</p>
+<h3 class="text-xl font-extrabold mt-1">Glucose becomes an electrical trigger</h3>
+          <p class="mt-3 leading-relaxed">In the classic teaching sequence, glucose enters the β-cell through GLUT2, then <span data-term="glucokinase">glucokinase</span> phosphorylates it and acts as a glucose sensor. Oxidative metabolism raises the ATP/ADP ratio. ATP closes the ATP-sensitive potassium (<span data-term="KATP channel">K<sub>ATP</sub>
+</span>) channel made from Kir6.2 and the SUR1 regulatory subunit; reduced K<sup>+</sup> efflux depolarizes the membrane. Voltage-gated Ca<sup>2+</sup> channels open, intracellular calcium rises, and insulin granules undergo exocytosis. Sulfonylureas act at SUR1 to close the same channel even when glucose is not high, explaining why they can cause hypoglycemia.</p>
           <div class="panel p-3 mt-4">
             <svg class="diagram recall-svg" viewBox="0 0 760 250" role="img" aria-label="Glucose sensing, potassium channel closure, calcium influx and insulin exocytosis">
-              <defs><marker id="arrow-beta" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="none" stroke="#8C1D40" stroke-width="1.5"/></marker></defs>
-              <rect x="15" y="85" width="100" height="55" rx="14" fill="#FFD9E2"/><text x="65" y="108" text-anchor="middle" font-size="13">Glucose</text><text x="65" y="126" text-anchor="middle" font-size="11">GLUT2 entry</text>
+              <defs>
+<marker id="arrow-beta" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+<path d="M0 0 L6 3 L0 6" fill="none" stroke="#8C1D40" stroke-width="1.5"/>
+</marker>
+</defs>
+              <rect x="15" y="85" width="100" height="55" rx="14" fill="#FFD9E2"/>
+<text x="65" y="108" text-anchor="middle" font-size="13">Glucose</text>
+<text x="65" y="126" text-anchor="middle" font-size="11">GLUT2 entry</text>
               <path class="flow" d="M118 112 H153" stroke="#8C1D40" stroke-width="3" marker-end="url(#arrow-beta)"/>
-              <rect x="160" y="85" width="115" height="55" rx="14" fill="#FCF1F3"/><text x="218" y="108" text-anchor="middle" font-size="13">Glucokinase</text><text x="218" y="126" text-anchor="middle" font-size="11">ATP/ADP rises</text>
+              <rect x="160" y="85" width="115" height="55" rx="14" fill="#FCF1F3"/>
+<text x="218" y="108" text-anchor="middle" font-size="13">Glucokinase</text>
+<text x="218" y="126" text-anchor="middle" font-size="11">ATP/ADP rises</text>
               <path class="flow" d="M279 112 H315" stroke="#8C1D40" stroke-width="3" marker-end="url(#arrow-beta)"/>
-              <rect id="beta-katp" x="322" y="75" width="130" height="74" rx="16" fill="#F6E6E9" stroke="#8C1D40"/><text x="387" y="102" text-anchor="middle" font-size="13">KATP (Kir6.2/SUR1)</text><text id="beta-channel-label" x="387" y="125" text-anchor="middle" font-size="11">closes → depolarizes</text>
+              <rect id="beta-katp" x="322" y="75" width="130" height="74" rx="16" fill="#F6E6E9" stroke="#8C1D40"/>
+<text x="387" y="102" text-anchor="middle" font-size="13">KATP (Kir6.2/SUR1)</text>
+<text id="beta-channel-label" x="387" y="125" text-anchor="middle" font-size="11">closes → depolarizes</text>
               <path class="flow" d="M456 112 H492" stroke="#8C1D40" stroke-width="3" marker-end="url(#arrow-beta)"/>
-              <rect x="498" y="85" width="105" height="55" rx="14" fill="#FCF1F3"/><text x="550" y="108" text-anchor="middle" font-size="13">Ca²⁺ influx</text><text x="550" y="126" text-anchor="middle" font-size="11">voltage-gated</text>
+              <rect x="498" y="85" width="105" height="55" rx="14" fill="#FCF1F3"/>
+<text x="550" y="108" text-anchor="middle" font-size="13">Ca²⁺ influx</text>
+<text x="550" y="126" text-anchor="middle" font-size="11">voltage-gated</text>
               <path class="flow" d="M607 112 H638" stroke="#8C1D40" stroke-width="3" marker-end="url(#arrow-beta)"/>
-              <rect x="644" y="85" width="102" height="55" rx="14" fill="#FFD9E2"/><text x="695" y="108" text-anchor="middle" font-size="13">Insulin</text><text x="695" y="126" text-anchor="middle" font-size="11">granule release</text>
+              <rect x="644" y="85" width="102" height="55" rx="14" fill="#FFD9E2"/>
+<text x="695" y="108" text-anchor="middle" font-size="13">Insulin</text>
+<text x="695" y="126" text-anchor="middle" font-size="11">granule release</text>
               <text x="380" y="205" text-anchor="middle" font-size="12" fill="#6D1430">Glucose raises ATP; sulfonylurea closes SUR1 directly; both converge on depolarization.</text>
             </svg>
-            <div class="stepper-controls mt-2 no-print"><button class="pill px-3 bg-[#8C1D40] text-white text-xs font-bold" data-action="sulfonylurea">Toggle sulfonylurea at SUR1</button><span id="beta-readout" class="drug-state self-center">Glucose signal: channel closure is energy-linked.</span></div>
+            <div class="stepper-controls mt-2 no-print">
+              <button class="pill px-3 bg-[#8C1D40] text-white text-xs font-bold" data-action="beta-low">Low glucose</button>
+              <button class="pill px-3 bg-[#F6E6E9] text-xs font-bold" data-action="beta-high">High glucose</button>
+              <button class="pill px-3 bg-[#FFD9E2] text-xs font-bold" data-action="sulfonylurea">Sulfonylurea at SUR1</button>
+              <button class="pill px-3 bg-[#F6E6E9] text-xs font-bold" data-action="diazoxide">Diazoxide</button>
+              <span id="beta-readout" class="drug-state self-center">Glucose signal: channel closure is energy-linked.</span>
+            </div>
           </div>
           <p class="deep-only mt-3 text-sm leading-relaxed">Physiologic glucose-dependent release is self-limiting as glucose falls because ATP production subsides and the channel can reopen. Secretagogues uncouple channel closure from that glucose signal: the β-cell is pushed to release insulin even during fasting or a missed meal.</p>
         </article>
         <article class="card p-5 sm:p-6">
-          <p class="eyebrow">Insulin receptor signaling</p><h3 class="text-xl font-extrabold mt-1">One receptor, two useful branches</h3>
+          <p class="eyebrow">Insulin receptor signaling</p>
+<h3 class="text-xl font-extrabold mt-1">One receptor, two useful branches</h3>
           <p class="mt-3 leading-relaxed">Insulin binds a pre-formed receptor tyrosine kinase (RTK), triggering receptor autophosphorylation and phosphorylation of insulin-receptor substrate-1 (IRS-1). IRS-1 recruits PI3K, which generates PIP<sub>3</sub> and activates Akt. Akt moves GLUT4 vesicles to muscle and adipocyte membranes, promotes glycogen and lipid synthesis, and suppresses lipolysis. A parallel Ras–MAPK route changes gene expression and supports growth-related/mitogenic effects. Resistance can weaken metabolic signaling, while pharmacologic insulin restores receptor input.</p>
           <div class="panel p-3 mt-4">
             <svg class="diagram recall-svg" viewBox="0 0 720 270" role="img" aria-label="Insulin receptor branch to PI3K Akt and Ras MAPK">
-              <rect x="24" y="101" width="100" height="52" rx="15" fill="#FFD9E2"/><text x="74" y="132" text-anchor="middle" font-size="14">Insulin</text>
+              <rect x="24" y="101" width="100" height="52" rx="15" fill="#FFD9E2"/>
+<text x="74" y="132" text-anchor="middle" font-size="14">Insulin</text>
               <path class="flow" d="M127 127 H170" stroke="#8C1D40" stroke-width="3"/>
-              <rect x="176" y="100" width="125" height="55" rx="15" fill="#FCF1F3" stroke="#8C1D40"/><text x="238" y="123" text-anchor="middle" font-size="13">RTK → IRS-1</text><text x="238" y="141" text-anchor="middle" font-size="10">autophosphorylation</text>
+              <rect x="176" y="100" width="125" height="55" rx="15" fill="#FCF1F3" stroke="#8C1D40"/>
+<text x="238" y="123" text-anchor="middle" font-size="13">RTK → IRS-1</text>
+<text x="238" y="141" text-anchor="middle" font-size="10">autophosphorylation</text>
               <path class="flow" d="M303 127 C350 127 345 68 390 68" fill="none" stroke="#8C1D40" stroke-width="3"/>
               <path class="flow" d="M303 127 C350 127 345 198 390 198" fill="none" stroke="#6D1430" stroke-width="3"/>
-              <rect x="397" y="42" width="120" height="54" rx="15" fill="#F6E6E9"/><text x="457" y="65" text-anchor="middle" font-size="13">PI3K → Akt</text><text x="457" y="82" text-anchor="middle" font-size="10">metabolic branch</text>
-              <rect x="397" y="171" width="120" height="54" rx="15" fill="#F6E6E9"/><text x="457" y="194" text-anchor="middle" font-size="13">Ras → MAPK</text><text x="457" y="211" text-anchor="middle" font-size="10">gene expression</text>
-              <path d="M521 69 H558" stroke="#8C1D40" stroke-width="2"/><path d="M521 198 H558" stroke="#6D1430" stroke-width="2"/>
-              <text x="565" y="58" font-size="11">GLUT4, glycogen,</text><text x="565" y="75" font-size="11">lipid synthesis;</text><text x="565" y="92" font-size="11">less lipolysis</text>
-              <text x="565" y="193" font-size="11">Growth / mitogenic</text><text x="565" y="210" font-size="11">transcription signals</text>
+              <rect x="397" y="42" width="120" height="54" rx="15" fill="#F6E6E9"/>
+<text x="457" y="65" text-anchor="middle" font-size="13">PI3K → Akt</text>
+<text x="457" y="82" text-anchor="middle" font-size="10">metabolic branch</text>
+              <rect x="397" y="171" width="120" height="54" rx="15" fill="#F6E6E9"/>
+<text x="457" y="194" text-anchor="middle" font-size="13">Ras → MAPK</text>
+<text x="457" y="211" text-anchor="middle" font-size="10">gene expression</text>
+              <path d="M521 69 H558" stroke="#8C1D40" stroke-width="2"/>
+<path d="M521 198 H558" stroke="#6D1430" stroke-width="2"/>
+              <text x="565" y="58" font-size="11">GLUT4, glycogen,</text>
+<text x="565" y="75" font-size="11">lipid synthesis;</text>
+<text x="565" y="92" font-size="11">less lipolysis</text>
+              <text x="565" y="193" font-size="11">Growth / mitogenic</text>
+<text x="565" y="210" font-size="11">transcription signals</text>
             </svg>
           </div>
           <p class="deep-only mt-3 text-sm leading-relaxed">GLUT4 is the insulin-responsive transporter in skeletal muscle and adipose tissue; the liver uses other transporters, so insulin mainly changes hepatic glucose output through enzyme and gene regulation rather than GLUT4 recruitment.</p>
@@ -168,143 +358,1225 @@
       </div>
 
       <article class="card p-5 sm:p-6 mt-5">
-        <p class="eyebrow">Insulin preparations · molecular engineering explains the curve</p><h3 class="text-xl font-extrabold mt-1">Master comparison: onset, peak, duration, and design</h3>
+        <p class="eyebrow">Insulin preparations · molecular engineering explains the curve</p>
+<h3 class="text-xl font-extrabold mt-1">Master comparison: onset, peak, duration, and design</h3>
         <p class="mt-3 leading-relaxed">Native insulin tends to self-associate into hexamers in the vial; after subcutaneous injection, these must dissociate before insulin monomers are absorbed. Each analog changes aggregation, solubility, or albumin binding to shape that absorption curve. Times below are approximate and vary by dose, injection site, temperature, activity, and individual response; they are not a substitute for an individualized prescription.</p>
-        <div class="table-wrap mt-4"><table><thead><tr><th>Class / examples</th><th>Approx. action</th><th>Molecular design → clinical consequence</th><th>Practical use / cautions</th></tr></thead><tbody>
-          <tr><td><strong>Rapid-acting analogs</strong><br>Lispro, Aspart, Glulisine<br><span class="etym">lispro: Pro↔Lys swap</span></td><td>Onset ~10–20 min; peak ~1–3 h; duration ~3–5 h</td><td>Lispro swaps the B-chain residues Pro<sup>B28</sup> and Lys<sup>B29</sup>; Aspart substitutes Asp for Pro<sup>B28</sup>; Glulisine uses two B-chain substitutions. These changes weaken self-association/hexamer formation, so monomers are absorbed faster.</td><td>Meal-time bolus close to eating; coordinate with actual meal availability to avoid hypoglycemia. Useful in pumps depending on product labeling.</td></tr>
-          <tr><td><strong>Short-acting</strong><br>Regular human insulin</td><td>Onset ~30–60 min; peak ~2–4 h; duration ~5–8 h</td><td>Unmodified human insulin forms hexamers; dissociation after injection delays absorption relative to rapid analogs.</td><td>Give sufficiently before meals when feasible. The standard insulin used IV in DKA/HHS protocols because it can be titrated rapidly.</td></tr>
-          <tr><td><strong>Intermediate</strong><br>NPH (isophane)</td><td>Onset ~1–2 h; peak ~4–12 h; duration ~12–18 h</td><td>Insulin is complexed with protamine and zinc. Enzymatic breakdown of protamine after injection releases insulin gradually; the intermediate peak is less predictable.</td><td>Cloudy suspension; gently resuspend as directed. Peak-associated nocturnal hypoglycemia can occur. Can be mixed with compatible short/rapid insulin following product instructions.</td></tr>
-          <tr><td><strong>Long-acting</strong><br>Glargine U-100/U-300</td><td>U-100 ~24 h; U-300 often longer, flatter</td><td>Glargine is soluble in acidic vial solution. At physiologic subcutaneous pH it precipitates into micro-deposits that slowly dissolve, creating a relatively peakless depot.</td><td>Basal coverage; do not mix with other insulin in the same syringe. U-300 has a more prolonged profile and is not unit-for-unit interchangeable without clinical direction.</td></tr>
-          <tr><td><strong>Long-acting</strong><br>Detemir</td><td>~12–24 h, dose dependent</td><td>A fatty-acid side chain promotes reversible albumin binding in subcutaneous tissue and circulation, buffering free insulin release.</td><td>Basal coverage; may need twice-daily dosing in some patients. Weight gain may be less than with some alternatives, but individual results vary.</td></tr>
-          <tr><td><strong>Ultra-long</strong><br>Degludec</td><td>&gt;42 h; flat profile</td><td>A fatty di-acid promotes multi-hexamer chains in the subcutaneous depot and albumin binding. Slow monomer release smooths exposure.</td><td>Basal coverage with flexible timing within product guidance; lower day-to-day variability does not remove hypoglycemia risk.</td></tr>
-        </tbody></table></div>
-        <div class="panel p-4 mt-4"><strong>Basal–bolus logic:</strong> long/ultra-long basal insulin restrains fasting hepatic glucose output; a rapid meal bolus covers nutrient absorption. If a person with T1DM omits basal insulin during illness, lipolysis and ketogenesis can resume even when they are not eating. Sick-day plans therefore preserve basal insulin, monitor glucose/ketones, hydrate, and seek urgent care for DKA warning signs.</div>
+        <div class="table-wrap mt-4">
+<table>
+<thead>
+<tr>
+<th>Class / examples</th>
+<th>Approx. action</th>
+<th>Molecular design → clinical consequence</th>
+<th>Practical use / cautions</th>
+</tr>
+</thead>
+<tbody>
+          <tr>
+<td>
+<strong>Rapid-acting analogs</strong>
+<br>Lispro, Aspart, Glulisine<br>
+<span class="etym">lispro: Pro↔Lys swap</span>
+</td>
+<td>Onset ~10–20 min; peak ~1–3 h; duration ~3–5 h</td>
+<td>Lispro swaps the B-chain residues Pro<sup>B28</sup> and Lys<sup>B29</sup>; Aspart substitutes Asp for Pro<sup>B28</sup>; Glulisine uses two B-chain substitutions. These changes weaken self-association/hexamer formation, so monomers are absorbed faster.</td>
+<td>Meal-time bolus close to eating; coordinate with actual meal availability to avoid hypoglycemia. Useful in pumps depending on product labeling.</td>
+</tr>
+          <tr>
+<td>
+<strong>Short-acting</strong>
+<br>Regular human insulin</td>
+<td>Onset ~30–60 min; peak ~2–4 h; duration ~5–8 h</td>
+<td>Unmodified human insulin forms hexamers; dissociation after injection delays absorption relative to rapid analogs.</td>
+<td>Give sufficiently before meals when feasible. The standard insulin used IV in DKA/HHS protocols because it can be titrated rapidly.</td>
+</tr>
+          <tr>
+<td>
+<strong>Intermediate</strong>
+<br>NPH (isophane)</td>
+<td>Onset ~1–2 h; peak ~4–12 h; duration ~12–18 h</td>
+<td>Insulin is complexed with protamine and zinc. Enzymatic breakdown of protamine after injection releases insulin gradually; the intermediate peak is less predictable.</td>
+<td>Cloudy suspension; gently resuspend as directed. Peak-associated nocturnal hypoglycemia can occur. Can be mixed with compatible short/rapid insulin following product instructions.</td>
+</tr>
+          <tr>
+<td>
+<strong>Long-acting</strong>
+<br>Glargine U-100/U-300</td>
+<td>U-100 ~24 h; U-300 often longer, flatter</td>
+<td>Glargine is soluble in acidic vial solution. At physiologic subcutaneous pH it precipitates into micro-deposits that slowly dissolve, creating a relatively peakless depot.</td>
+<td>Basal coverage; do not mix with other insulin in the same syringe. U-300 has a more prolonged profile and is not unit-for-unit interchangeable without clinical direction.</td>
+</tr>
+          <tr>
+<td>
+<strong>Long-acting</strong>
+<br>Detemir</td>
+<td>~12–24 h, dose dependent</td>
+<td>A fatty-acid side chain promotes reversible albumin binding in subcutaneous tissue and circulation, buffering free insulin release.</td>
+<td>Basal coverage; may need twice-daily dosing in some patients. Weight gain may be less than with some alternatives, but individual results vary.</td>
+</tr>
+          <tr>
+<td>
+<strong>Ultra-long</strong>
+<br>Degludec</td>
+<td>&gt;42 h; flat profile</td>
+<td>A fatty di-acid promotes multi-hexamer chains in the subcutaneous depot and albumin binding. Slow monomer release smooths exposure.</td>
+<td>Basal coverage with flexible timing within product guidance; lower day-to-day variability does not remove hypoglycemia risk.</td>
+</tr>
+        </tbody>
+</table>
+</div>
+        <div class="panel p-4 mt-4">
+<strong>Basal–bolus logic:</strong> long/ultra-long basal insulin restrains fasting hepatic glucose output; a rapid meal bolus covers nutrient absorption. If a person with T1DM omits basal insulin during illness, lipolysis and ketogenesis can resume even when they are not eating. Sick-day plans therefore preserve basal insulin, monitor glucose/ketones, hydrate, and seek urgent care for DKA warning signs.</div>
       </article>
 
       <div class="grid lg:grid-cols-2 gap-5 mt-5">
-        <article class="card p-5 sm:p-6"><p class="eyebrow">DKA vs. HHS · emergency sequence</p><h3 class="text-xl font-extrabold mt-1">Fluids first, potassium-aware insulin</h3>
-          <p class="mt-3 leading-relaxed"><span data-term="DKA">DKA</span> combines insulin deficiency, ketones and high-anion-gap acidosis; <span data-term="HHS">HHS</span> usually reflects enough residual insulin to limit major ketogenesis but not enough to prevent profound hyperglycemia, osmotic diuresis, dehydration and hyperosmolality. Both are emergencies requiring monitored, protocol-led care, precipitant evaluation and frequent reassessment.</p>
+        <article class="card p-5 sm:p-6">
+<p class="eyebrow">DKA vs. HHS · emergency sequence</p>
+<h3 class="text-xl font-extrabold mt-1">Fluids first, potassium-aware insulin</h3>
+          <p class="mt-3 leading-relaxed">
+<span data-term="DKA">DKA</span> combines insulin deficiency, ketones and high-anion-gap acidosis; <span data-term="HHS">HHS</span> usually reflects enough residual insulin to limit major ketogenesis but not enough to prevent profound hyperglycemia, osmotic diuresis, dehydration and hyperosmolality. Both are emergencies requiring monitored, protocol-led care, precipitant evaluation and frequent reassessment.</p>
           <ol class="mt-3 space-y-2 list-decimal pl-5 text-sm leading-relaxed">
-            <li><strong>Begin isotonic crystalloid (often 0.9% saline) and assess circulation.</strong> Restoring intravascular volume improves renal perfusion and glucose clearance. Fluid choice/rate must account for corrected sodium, cardiac/renal status and local protocol.</li>
-            <li><strong>Check serum potassium before insulin.</strong> Total-body potassium is depleted by osmotic diuresis even when the initial serum value is normal or high, because acidosis and insulin deficiency shift K<sup>+</sup> out of cells.</li>
-            <li><strong>Replace potassium as indicated and start IV regular insulin only when safe.</strong> Insulin activates Na<sup>+</sup>/K<sup>+</sup>-ATPase, moving potassium into cells; serum K<sup>+</sup> can fall rapidly and trigger arrhythmia or respiratory muscle weakness. In common adult protocols, if K<sup>+</sup> is &lt;3.3 mmol/L, hold insulin and replace K first; at 3.3–5.2, add K to fluids; above 5.2, initially withhold K but recheck frequently. Follow the treating institution’s current thresholds.</li>
-            <li><strong>Track glucose, electrolytes, acid-base status, osmolality, urine output and mental state.</strong> Avoid overly rapid correction; add dextrose to IV fluid as glucose falls so insulin can continue clearing ketones in DKA without causing hypoglycemia.</li>
+            <li>
+<strong>Begin isotonic crystalloid (often 0.9% saline) and assess circulation.</strong> Restoring intravascular volume improves renal perfusion and glucose clearance. Fluid choice/rate must account for corrected sodium, cardiac/renal status and local protocol.</li>
+            <li>
+<strong>Check serum potassium before insulin.</strong> Total-body potassium is depleted by osmotic diuresis even when the initial serum value is normal or high, because acidosis and insulin deficiency shift K<sup>+</sup> out of cells.</li>
+            <li>
+<strong>Replace potassium as indicated and start IV regular insulin only when safe.</strong> Insulin activates Na<sup>+</sup>/K<sup>+</sup>-ATPase, moving potassium into cells; serum K<sup>+</sup> can fall rapidly and trigger arrhythmia or respiratory muscle weakness. In common adult protocols, if K<sup>+</sup> is &lt;3.3 mmol/L, hold insulin and replace K first; at 3.3–5.2, add K to fluids; above 5.2, initially withhold K but recheck frequently. Follow the treating institution’s current thresholds.</li>
+            <li>
+<strong>Track glucose, electrolytes, acid-base status, osmolality, urine output and mental state.</strong> Avoid overly rapid correction; add dextrose to IV fluid as glucose falls so insulin can continue clearing ketones in DKA without causing hypoglycemia.</li>
           </ol>
-          <div class="panel p-4 mt-3 text-sm"><strong>Never infer potassium safety from the first lab alone:</strong> a high measured serum K<sup>+</sup> can coexist with a depleted whole-body store. This is why potassium is rechecked during treatment.</div>
+          <div class="panel p-4 mt-3 text-sm">
+<strong>Never infer potassium safety from the first lab alone:</strong> a high measured serum K<sup>+</sup> can coexist with a depleted whole-body store. This is why potassium is rechecked during treatment.</div>
         </article>
-        <article class="card p-5 sm:p-6"><p class="eyebrow">Bedside pattern recognition</p><h3 class="text-xl font-extrabold mt-1">Glucose overnight, injection sites, rescue</h3>
-          <p class="mt-3 leading-relaxed"><strong>Dawn phenomenon:</strong> pre-dawn growth hormone and cortisol increase hepatic glucose output and insulin resistance, producing a high morning glucose without a preceding nocturnal low. <strong>Somogyi rebound</strong> is the proposed counter-regulatory rise after overnight hypoglycemia; it is less commonly the explanation than dawn phenomenon. Overnight glucose/CGM data distinguish them—do not reduce basal insulin solely from a high fasting reading.</p>
-          <p class="mt-3 leading-relaxed"><strong>Lipohypertrophy</strong> is a fatty lump caused by repeated injections into the same site; altered absorption becomes erratic and may cause unexplained highs/lows. Rotate sites within an approved region and avoid injecting into lumps. <strong>Lipoatrophy</strong> is localized loss of subcutaneous fat, historically linked to immune reactions to insulin; modern purified preparations make it uncommon.</p>
-          <div class="panel p-4 mt-3"><strong>Hypoglycemia rescue:</strong> if awake and able to swallow, give 15–20 g fast-acting glucose, recheck after 15 minutes, repeat if still low, then eat longer-acting carbohydrate if the next meal is distant. If unconscious, seizing, or unable to swallow, give glucagon (nasal/injectable) or IV dextrose by trained responders—never give food or drink by mouth. Sulfonylurea-related lows can recur; urgent evaluation and prolonged monitoring may be needed.</div>
+        <article class="card p-5 sm:p-6">
+<p class="eyebrow">Bedside pattern recognition</p>
+<h3 class="text-xl font-extrabold mt-1">Glucose overnight, injection sites, rescue</h3>
+          <p class="mt-3 leading-relaxed">
+<strong>Dawn phenomenon:</strong> pre-dawn growth hormone and cortisol increase hepatic glucose output and insulin resistance, producing a high morning glucose without a preceding nocturnal low. <strong>Somogyi rebound</strong> is the proposed counter-regulatory rise after overnight hypoglycemia; it is less commonly the explanation than dawn phenomenon. Overnight glucose/CGM data distinguish them—do not reduce basal insulin solely from a high fasting reading.</p>
+          <p class="mt-3 leading-relaxed">
+<strong>Lipohypertrophy</strong> is a fatty lump caused by repeated injections into the same site; altered absorption becomes erratic and may cause unexplained highs/lows. Rotate sites within an approved region and avoid injecting into lumps. <strong>Lipoatrophy</strong> is localized loss of subcutaneous fat, historically linked to immune reactions to insulin; modern purified preparations make it uncommon.</p>
+          <div class="panel p-4 mt-3">
+<strong>Hypoglycemia rescue:</strong> if awake and able to swallow, give 15–20 g fast-acting glucose, recheck after 15 minutes, repeat if still low, then eat longer-acting carbohydrate if the next meal is distant. If unconscious, seizing, or unable to swallow, give glucagon (nasal/injectable) or IV dextrose by trained responders—never give food or drink by mouth. Sulfonylurea-related lows can recur; urgent evaluation and prolonged monitoring may be needed.</div>
         </article>
       </div>
+      <article class="card p-5 sm:p-6 mt-5">
+        <p class="eyebrow">Overnight glucose differential</p>
+        <h3 class="text-xl font-extrabold mt-1">Somogyi rebound vs. Dawn phenomenon</h3>
+        <p class="mt-3 leading-relaxed">A high fasting glucose can arise from two different physiological sequences. Because reducing basal insulin is dangerous in dawn phenomenon and excessive insulin may worsen an actual Somogyi pattern, the 3 AM glucose is a mechanistic discriminator rather than a reflex to change dose based on the morning value alone.</p>
+        <div class="table-wrap mt-4">
+<table>
+<thead>
+<tr>
+<th>Pattern</th>
+<th>Bedside sequence</th>
+<th>Typical 3 AM glucose</th>
+<th>Morning glucose</th>
+<th>Best interpretation</th>
+</tr>
+</thead>
+<tbody>
+          <tr>
+<td>
+<strong>Somogyi / rebound</strong>
+</td>
+<td>Excess insulin or prolonged action lowers glucose overnight; counter-regulatory glucagon, cortisol and catecholamines stimulate hepatic glucose release.</td>
+<td>Low</td>
+<td>High rebound</td>
+<td>Check overnight/CGM data; consider basal/bolus timing and dose, not simply “reduce insulin for the dawn.”</td>
+</tr>
+          <tr>
+<td>
+<strong>Dawn phenomenon</strong>
+</td>
+<td>Predawn growth hormone, cortisol and catecholamines increase hepatic glucose output and insulin resistance.</td>
+<td>Normal or gradually rising</td>
+<td>High</td>
+<td>May need basal or timing adjustment without previous hypoglycemia.</td>
+</tr>
+        </tbody>
+</table>
+</div>
+      </article>
+      <article class="card p-5 sm:p-6 mt-5">
+        <p class="eyebrow">Prescribing cross-checks · Bangladesh and USMLE</p>
+        <h3 class="text-xl font-extrabold mt-1">A 12-point before-the-prescription check</h3>
+        <div class="grid md:grid-cols-2 gap-3 mt-4">
+          <div class="panel p-4">
+<b>1. Confirm the phenotype.</b>
+<p class="text-sm mt-2">Absolute insulin deficiency needs insulin. Progressive T2DM may initially respond to sensitivity, secretion or renal/gut therapy.</p>
+</div>
+          <div class="panel p-4">
+<b>2. Confirm renal function.</b>
+<p class="text-sm mt-2">Metformin and many other drugs require eGFR review. Secretagogue metabolites can accumulate and prolong hypoglycemia.</p>
+</div>
+          <div class="panel p-4">
+<b>3. Identify pregnancy/GDM.</b>
+<p class="text-sm mt-2">Insulin is generally preferred when medication is needed; placental transfer and fetal outcomes differ across oral agents.</p>
+</div>
+          <div class="panel p-4">
+<b>4. Identify heart failure.</b>
+<p class="text-sm mt-2">Avoid TZDs in symptomatic HF and review DPP-4/SGLT-2 labeling and eGFR-specific benefit.</p>
+</div>
+          <div class="panel p-4">
+<b>5. Identify ASCVD or obesity.</b>
+<p class="text-sm mt-2">Prioritize cardiorenal benefit and weight impact after safety, access and patient preference are considered.</p>
+</div>
+          <div class="panel p-4">
+<b>6. Ask about contrast plans.</b>
+<p class="text-sm mt-2">Follow eGFR/risk and product policy. Hold only for justified AKI risk and reassess renal function before restart.</p>
+</div>
+          <div class="panel p-4">
+<b>7. Ask about liver/alcohol disease.</b>
+<p class="text-sm mt-2">Lactate clearance and gluconeogenic reserve influence metformin risk; hypoglycemia tolerance may also change.</p>
+</div>
+          <div class="panel p-4">
+<b>8. Check meal and injection patterns.</b>
+<p class="text-sm mt-2">Secretagogues require synchronized meals. Missed-meal fasting is more dangerous than a single high-glucose reading.</p>
+</div>
+          <div class="panel p-4">
+<b>9. Check whether the patient has ketone symptoms.</b>
+<p class="text-sm mt-2">Nausea, abdominal pain or deep breathing require urgent ketone/acid-base assessment; glucose may be modest with SGLT-2 therapy.</p>
+</div>
+          <div class="panel p-4">
+<b>10. Check genital/volume symptoms.</b>
+<p class="text-sm mt-2">SGLT-2 inhibitors can cause mycotic infections and volume depletion. Thiazolidinediones can cause edema.</p>
+</div>
+          <div class="panel p-4">
+<b>11. Check pancreatitis/MTC history.</b>
+<p class="text-sm mt-2">GLP-1 agonist and DPP-4 labeling differ. Severe abdominal pain and MTC/MEN2 require specific product-level decisions.</p>
+</div>
+          <div class="panel p-4">
+<b>12. Teach sick-day hold rules.</b>
+<p class="text-sm mt-2">SGLT-2 inhibitors are held during prolonged fasting/major surgery/acute illness according to product guidance; do not stop insulin indiscriminately.</p>
+</div>
+        </div>
+      </article>
+      <article class="card p-5 sm:p-6 mt-5">
+        <p class="eyebrow">DKA vs. HHS bedside protocol</p>
+        <h3 class="text-xl font-extrabold mt-1">Shared first principles, different metabolic balance</h3>
+        <div class="table-wrap mt-4">
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>DKA</th>
+<th>HHS</th>
+</tr>
+</thead>
+<tbody>
+          <tr>
+<td>Primary mechanism</td>
+<td>Absolute insulin deficiency permits lipolysis, hepatic ketogenesis and metabolic acidosis.</td>
+<td>Relative insulin deficiency prevents ketone accumulation but permits severe hyperglycemia and osmotic dehydration.</td>
+</tr>
+          <tr>
+<td>Typical glucose</td>
+<td>Often high, but severity is not defined by glucose alone.</td>
+<td>Usually very high, frequently ≥600 mg/dL in classic presentations.</td>
+</tr>
+          <tr>
+<td>Ketones / acid–base</td>
+<td>Large anion-gap acidosis with positive ketones.</td>
+<td>Little or no significant ketoacidosis; hyperosmolarity dominates.</td>
+</tr>
+          <tr>
+<td>First fluid</td>
+<td>Isotonic 0.9% saline and reassessment of perfusion, sodium and heart/kidney status.</td>
+<td>Same initial principle, with close attention to high osmolality and slower sodium-correction risks.</td>
+</tr>
+          <tr>
+<td>Potassium</td>
+<td>Initial serum may be normal/high despite total-body depletion; insulin shifts K intracellularly.</td>
+<td>Also needs frequent replacement and monitoring, especially as insulin and fluid therapy improve perfusion.</td>
+</tr>
+          <tr>
+<td>Insulin</td>
+<td>IV regular insulin after fluid/K safety assessment; add dextrose as glucose falls while continuing ketone clearance.</td>
+<td>IV regular insulin titrated per protocol; avoid precipitous glucose/osmolality shifts.</td>
+</tr>
+          <tr>
+<td>Resolution target</td>
+<td>Ketone/acidosis, electrolyte and clinical resolution; discharge only after precipitant and sick-day plan are addressed.</td>
+<td>Mentation, osmolality and hydration resolve; thrombosis and precipitant risk require close monitoring.</td>
+</tr>
+        </tbody>
+</table>
+</div>
+      </article>
+      <article class="card p-5 sm:p-6 mt-5">
+        <p class="eyebrow">Insulin prescribing clinical cases</p>
+        <h3 class="text-xl font-extrabold mt-1">Match the preparation to the physiological problem</h3>
+        <div class="grid md:grid-cols-2 gap-4 mt-4">
+          <article class="panel p-4">
+            <h4 class="font-extrabold">Case 1 · Postprandial hyperglycemia</h4>
+            <p class="mt-2 text-sm leading-relaxed">A rapid-acting analog acts as a bolus because a Pro/Lys or Asp substitution weakens insulin hexamer association. It has a narrow action curve that approximates a meal, but if injected too long before food or after an abbreviated meal, hypoglycemia becomes more likely.</p>
+            <p class="mt-2 text-sm leading-relaxed">The bedside decision is not “use a high dose” but “match dose and timing to carbohydrate exposure, illness, insulin sensitivity and previous glucose response.”</p>
+          </article>
+          <article class="panel p-4">
+            <h4 class="font-extrabold">Case 2 · Fasting hyperglycemia</h4>
+            <p class="mt-2 text-sm leading-relaxed">Basal insulin must suppress hepatic glucose output overnight and between meals. Glargine microprecipitates slowly, while Detemir and Degludec use albumin/depot mechanisms. Recurrent fasting highs should be interpreted with overnight data because dawn and rebound can demand opposite adjustments.</p>
+          </article>
+          <article class="panel p-4">
+            <h4 class="font-extrabold">Case 3 · Nocturnal hypoglycemia</h4>
+            <p class="mt-2 text-sm leading-relaxed">NPH has a stronger intermediate peak than most modern basal analogs and can leave a person vulnerable overnight. A lower basal dose, a smaller evening prandial dose, bedtime snack only when individualized, or a flatter basal alternative may be considered under supervision.</p>
+            <p class="mt-2 text-sm leading-relaxed">The counter-regulatory answer is often hyperglycemia by morning, which is why a Somogyi pattern must be confirmed by a low 3 AM glucose or CGM rather than inferred from the fasting result alone.</p>
+          </article>
+          <article class="panel p-4">
+            <h4 class="font-extrabold">Case 4 · Lipohypertrophy</h4>
+            <p class="mt-2 text-sm leading-relaxed">Repeated injection into the same fatty region creates a poorly vascularized lump. Insulin absorption becomes delayed or erratic, producing unexplained highs after a formerly effective dose and lows when the insulin unexpectedly enters circulation.</p>
+            <p class="mt-2 text-sm leading-relaxed">Stop injecting into the lump and rotate regions. A corrective dose should not be repeated in the same altered tissue.</p>
+          </article>
+          <article class="panel p-4">
+            <h4 class="font-extrabold">Case 5 · Severe hypoglycemia</h4>
+            <p class="mt-2 text-sm leading-relaxed">Loss of swallowing ability changes the route, not just the dose. Oral glucose is unsafe if consciousness or airway protection is impaired; glucagon or IV dextrose is preferred for trained responders.</p>
+            <p class="mt-2 text-sm leading-relaxed">After recovery, evaluate why the low occurred rather than simply providing sugar. Long-acting insulin or a renally accumulated sulfonylurea may require sustained monitoring.</p>
+          </article>
+          <article class="panel p-4">
+            <h4 class="font-extrabold">Case 6 · Sick-day insulin pause</h4>
+            <p class="mt-2 text-sm leading-relaxed">People with type 1 diabetes must not stop basal insulin because food is not being eaten. Basal insulin restrains lipolysis and ketogenesis; fasting plus intercurrent stress can shift metabolism toward DKA.</p>
+            <p class="mt-2 text-sm leading-relaxed">Basal requirements may remain or fall slightly, while bolus insulin is adjusted for glucose and carbohydrate intake. Urgent ketone testing and medical review are required for vomiting, deep breathing, abdominal pain or persistent ketones.</p>
+          </article>
+        </div>
+      </article>
     </section>
 
     <section class="module" id="module-m2" data-module="m2">
       <div class="card p-5 sm:p-7">
-        <p class="eyebrow">Module 2 · Blueprint pp. 588–598</p><h2 class="text-2xl sm:text-3xl font-extrabold mt-1">Classical oral glucose-lowering agents</h2>
+        <p class="eyebrow">Module 2 · Blueprint pp. 588–598</p>
+<h2 class="text-2xl sm:text-3xl font-extrabold mt-1">Classical oral glucose-lowering agents</h2>
         <p class="mt-3 leading-relaxed">A useful prescribing distinction is <strong>euglycemic</strong> versus <strong>hypoglycemic</strong> therapy. Euglycemic agents generally lower glucose toward normal without forcing insulin release when glucose is already low; this lowers—but does not eliminate—hypoglycemia risk, especially when combined with insulin or a secretagogue. Hypoglycemic agents can drive glucose below the physiologic range if meals are missed, kidney clearance falls, or doses exceed need. “Oral hypoglycemic agent” is a broad conventional label, not a safety guarantee.</p>
-        <div class="panel p-4 mt-4"><strong>Bangladesh prescribing context:</strong> commonly available local oral agents include Metformin, Glimepiride, Glipizide, Glyburide, Empagliflozin, Dapagliflozin, Linagliptin, Vildagliptin and Sitagliptin; brand availability and formulary status vary by facility and time. Choose according to current DGHS/local protocols, affordability, renal function, comorbidity and product registration—not availability alone.</div>
+        <div class="panel p-4 mt-4">
+<strong>Bangladesh prescribing context:</strong> commonly available local oral agents include Metformin, Glimepiride, Glipizide, Glyburide, Empagliflozin, Dapagliflozin, Linagliptin, Vildagliptin and Sitagliptin; brand availability and formulary status vary by facility and time. Choose according to current DGHS/local protocols, affordability, renal function, comorbidity and product registration—not availability alone.</div>
       </div>
+      <article class="card p-5 sm:p-6 mt-5">
+        <p class="eyebrow">Euglycemic vs. hypoglycemic OHA comparison · Blueprint™ p. 588</p>
+        <h3 class="text-xl font-extrabold mt-1">Why not every “glucose-lowering drug” has equal hypoglycemia physiology</h3>
+        <p class="mt-3 leading-relaxed">An <span data-term="euglycemic">euglycemic</span> agent corrects a metabolic abnormality without forcing insulin action across an already-low glucose range. Metformin, thiazolidinediones, α-glucosidase inhibitors and SGLT-2 inhibitors therefore have low intrinsic hypoglycemia risk when used alone. The label is not absolute: combining a euglycemic agent with insulin or a sulfonylurea adds the low-glucose driving force of the latter. A hypoglycemic agent such as Glimepiride directly stimulates insulin secretion and can continue to act after a meal or during fasting.</p>
+        <div class="table-wrap mt-4">
+<table>
+<thead>
+<tr>
+<th>Category</th>
+<th>Examples</th>
+<th>Mechanistic reason</th>
+<th>Low risk alone</th>
+<th>Major trade-off</th>
+</tr>
+</thead>
+<tbody>
+          <tr>
+<td>
+<strong>Euglycemic / insulin-sparing</strong>
+</td>
+<td>Metformin</td>
+<td>Reduces hepatic glucose production without direct β-cell stimulation.</td>
+<td>Yes</td>
+<td>GI effects, B12 reduction, renal accumulation/lactic-acidosis risk.</td>
+</tr>
+          <tr>
+<td>
+<strong>Insulin sensitizer</strong>
+</td>
+<td>Pioglitazone, Rosiglitazone</td>
+<td>PPAR-γ transcription changes adipocyte and insulin-sensitive gene expression.</td>
+<td>Yes</td>
+<td>Weight gain, edema, heart-failure worsening, fractures.</td>
+</tr>
+          <tr>
+<td>
+<strong>Postprandial blocker</strong>
+</td>
+<td>Acarbose, Miglitol</td>
+<td>Delays intestinal disaccharide breakdown and reduces meal glucose excursions.</td>
+<td>Yes</td>
+<td>Flatulence, diarrhea; sucrose rescue fails.</td>
+</tr>
+          <tr>
+<td>
+<strong>Renal glucose excretion</strong>
+</td>
+<td>SGLT-2 inhibitors</td>
+<td>Blocks proximal glucose reabsorption and leaves osmotic glucose in urine.</td>
+<td>Yes</td>
+<td>Mycotic infection, volume depletion, euglycemic DKA.</td>
+</tr>
+          <tr>
+<td>
+<strong>Glucose-dependent incretin</strong>
+</td>
+<td>GLP-1 agonists, DPP-4 inhibitors</td>
+<td>Amplifies nutrient-triggered insulin signaling chiefly when glucose is elevated.</td>
+<td>Yes</td>
+<td>GI effects, pancreatitis/MTC labeling, modest weight differences.</td>
+</tr>
+          <tr>
+<td>
+<strong>Hypoglycemic secretagogue</strong>
+</td>
+<td>Glimepiride, Glipizide, Glyburide, Repaglinide, Nateglinide</td>
+<td>SUR1/KATP closure drives insulin release beyond nutrient need.</td>
+<td>No</td>
+<td>Weight gain, missed-meal and CKD-related hypoglycemia.</td>
+</tr>
+        </tbody>
+</table>
+</div>
+      </article>
+      <article class="card p-5 sm:p-6 mt-5">
+        <p class="eyebrow">Bangladesh OHA availability snapshot</p>
+        <h3 class="text-xl font-extrabold mt-1">Local formulary and prescribing anchors</h3>
+        <div class="table-wrap mt-4">
+<table>
+<thead>
+<tr>
+<th>Drug / family</th>
+<th>Typical role</th>
+<th>Cellular bottleneck</th>
+<th>Key exam point</th>
+</tr>
+</thead>
+<tbody>
+          <tr>
+<td>Metformin</td>
+<td>First-line in many patients with T2DM without contraindication.</td>
+<td>Mitochondrial redox/energy shift plus AMPK/mGPD pathways reduce hepatic glucose production.</td>
+<td>GI upset and B12; eGFR &lt;30 avoid.</td>
+</tr>
+          <tr>
+<td>Glimepiride / Glipizide / Glyburide</td>
+<td>Cost-conscious add-on where newer therapies are unsuitable.</td>
+<td>Sulfonylurea binding closes SUR1-linked KATP and forces insulin exocytosis.</td>
+<td>Hypoglycemia and weight gain; Glyburide is especially problematic in CKD/older adults.</td>
+</tr>
+          <tr>
+<td>Empagliflozin / Dapagliflozin</td>
+<td>Selected T2DM; HFrEF/HFpEF/CKD benefit can extend beyond glucose efficacy.</td>
+<td>SGLT-2 inhibition reduces proximal glucose and sodium reabsorption.</td>
+<td>Mycotic infection, volume depletion, euglycemic DKA.</td>
+</tr>
+          <tr>
+<td>Linagliptin / Vildagliptin / Sitagliptin</td>
+<td>Oral add-on with neutral weight and low intrinsic hypoglycemia risk.</td>
+<td>DPP-4 inhibition preserves endogenous GLP-1/GIP after meals.</td>
+<td>Linagliptin is particularly useful when renal adjustment is difficult; do not add to GLP-1 therapy routinely.</td>
+</tr>
+        </tbody>
+</table>
+</div>
+      </article>
       <div class="grid lg:grid-cols-2 gap-5 mt-5">
-        <article class="card p-5 sm:p-6"><p class="eyebrow">Biguanide · Metformin</p><h3 class="text-xl font-extrabold mt-1">Turn down hepatic glucose production</h3>
+        <article class="card p-5 sm:p-6">
+<p class="eyebrow">Biguanide · Metformin</p>
+<h3 class="text-xl font-extrabold mt-1">Turn down hepatic glucose production</h3>
           <p class="mt-3 leading-relaxed">Metformin reduces hepatic gluconeogenesis through mitochondrial and cellular energy-sensing effects. Complex I inhibition can increase the AMP/ATP ratio and activate AMPK; reduced mitochondrial glycerol-3-phosphate dehydrogenase (mGPD) activity may also alter the redox supply used for gluconeogenesis. The liver releases less glucose, while peripheral insulin sensitivity improves modestly. Because it does not directly force β-cell insulin release, monotherapy rarely causes hypoglycemia; weight is usually neutral or modestly reduced.</p>
-          <p class="mt-3 leading-relaxed"><strong>GI effects</strong> (nausea, loose stool, abdominal discomfort) reflect intestinal exposure and commonly improve with low-dose titration, meals, or extended-release formulation. Long-term use can impair vitamin B<sub>12</sub> absorption; check B<sub>12</sub> when anemia or neuropathy develops. <strong>Lactic acidosis</strong> is rare but serious: risk rises when metformin accumulates during severe renal impairment or when hypoxia, sepsis, hepatic failure, or heavy alcohol use impairs lactate handling. Do not use when eGFR &lt;30 mL/min/1.73 m²; reassess initiation and dose at lower eGFR per labeling and local guidance.</p>
-          <div class="panel p-4 mt-3"><strong>IV iodinated contrast:</strong> contrast does not directly “react” with metformin. If contrast-associated acute kidney injury occurs, reduced clearance can let metformin accumulate. Follow the applicable label/local protocol: commonly hold at or before contrast in eGFR 30–60, a history of hepatic disease/alcoholism/heart failure, or intra-arterial contrast; reassess renal function about 48 hours later and restart only if stable. In eGFR ≥60 and no additional risk, some current radiology guidance permits continuation—use local policy rather than an indiscriminate rule.</div>
+          <p class="mt-3 leading-relaxed">
+<strong>GI effects</strong> (nausea, loose stool, abdominal discomfort) reflect intestinal exposure and commonly improve with low-dose titration, meals, or extended-release formulation. Long-term use can impair vitamin B<sub>12</sub> absorption; check B<sub>12</sub> when anemia or neuropathy develops. <strong>Lactic acidosis</strong> is rare but serious: risk rises when metformin accumulates during severe renal impairment or when hypoxia, sepsis, hepatic failure, or heavy alcohol use impairs lactate handling. Do not use when eGFR &lt;30 mL/min/1.73 m²; reassess initiation and dose at lower eGFR per labeling and local guidance.</p>
+          <div class="panel p-4 mt-3">
+<strong>IV iodinated contrast:</strong> contrast does not directly “react” with metformin. If contrast-associated acute kidney injury occurs, reduced clearance can let metformin accumulate. Follow the applicable label/local protocol: commonly hold at or before contrast in eGFR 30–60, a history of hepatic disease/alcoholism/heart failure, or intra-arterial contrast; reassess renal function about 48 hours later and restart only if stable. In eGFR ≥60 and no additional risk, some current radiology guidance permits continuation—use local policy rather than an indiscriminate rule.</div>
         </article>
-        <article class="card p-5 sm:p-6"><p class="eyebrow">Sulfonylureas & meglitinides · secretagogues</p><h3 class="text-xl font-extrabold mt-1">Close SUR1 regardless of glucose</h3>
+        <article class="card p-5 sm:p-6">
+<p class="eyebrow">Sulfonylureas & meglitinides · secretagogues</p>
+<h3 class="text-xl font-extrabold mt-1">Close SUR1 regardless of glucose</h3>
           <p class="mt-3 leading-relaxed">Glimepiride, Glipizide and Glyburide bind SUR1 on β-cell K<sub>ATP</sub> channels, close the pore, depolarize the membrane and trigger calcium-dependent insulin release. Repaglinide and Nateglinide bind a related site and act briefly around meals. Because this secretion can continue when glucose is low, hypoglycemia and weight gain (from increased insulin-driven storage and defensive eating) are class effects. Risk increases with missed meals, older age, renal dysfunction and interacting drugs.</p>
           <p class="mt-3 leading-relaxed">Sulfonylureas contain a sulfonamide-related structure; cross-reactivity with non-antibiotic sulfonamides is not universal, but a severe prior reaction merits careful product-level review. Older agents, especially Chlorpropamide, can cause disulfiram-like reactions and SIADH; this is not a defining property of all modern agents. Glyburide has active renally cleared metabolites and is generally avoided in older adults/CKD; Glipizide is often preferred if a sulfonylurea is necessary in CKD, though it still causes hypoglycemia.</p>
-          <div class="panel p-4 mt-3"><strong>Obese post-MI / ASCVD decision:</strong> sulfonylureas may promote weight gain and hypoglycemia, neither of which addresses atherosclerotic risk. Prefer agents with demonstrated cardiovascular benefit (for example GLP-1 receptor agonist or SGLT-2 inhibitor where appropriate, available and affordable) rather than selecting a secretagogue as first choice. The risk–benefit decision is not a blanket claim that every sulfonylurea causes a new MI.</div>
+          <div class="panel p-4 mt-3">
+<strong>Obese post-MI / ASCVD decision:</strong> sulfonylureas may promote weight gain and hypoglycemia, neither of which addresses atherosclerotic risk. Prefer agents with demonstrated cardiovascular benefit (for example GLP-1 receptor agonist or SGLT-2 inhibitor where appropriate, available and affordable) rather than selecting a secretagogue as first choice. The risk–benefit decision is not a blanket claim that every sulfonylurea causes a new MI.</div>
         </article>
-        <article class="card p-5 sm:p-6"><p class="eyebrow">Thiazolidinediones · Pioglitazone, Rosiglitazone</p><h3 class="text-xl font-extrabold mt-1">Change adipocyte gene expression</h3>
+        <article class="card p-5 sm:p-6">
+<p class="eyebrow">Thiazolidinediones · Pioglitazone, Rosiglitazone</p>
+<h3 class="text-xl font-extrabold mt-1">Change adipocyte gene expression</h3>
           <p class="mt-3 leading-relaxed">These drugs activate nuclear peroxisome proliferator-activated receptor-γ (PPAR-γ), which heterodimerizes with RXR and changes transcription. Adiponectin rises, adipose tissue handles lipid more safely, and insulin sensitivity/GLUT4 expression improve over weeks. They are insulin sensitizers, not rapid glucose fixes. Since insulin itself drives the final uptake step, hypoglycemia is uncommon alone but rises when combined with insulin or secretagogues.</p>
           <p class="mt-3 leading-relaxed">PPAR-γ also promotes renal sodium retention and expands plasma volume, causing edema and potentially worsening or precipitating heart failure; avoid in symptomatic HF. Weight can rise from fluid and adipose redistribution. Increased fracture risk, particularly in women, and macular edema are additional cautions. Pioglitazone has been associated with a possible bladder-cancer signal; avoid in active bladder cancer and use caution with prior disease/hematuria, recognizing evidence and labeling differ by jurisdiction. Rosiglitazone has had historical cardiovascular safety controversy; assess current local restrictions.</p>
         </article>
-        <article class="card p-5 sm:p-6"><p class="eyebrow">α-Glucosidase inhibitors · Acarbose, Miglitol</p><h3 class="text-xl font-extrabold mt-1">Slow carbohydrate digestion at the brush border</h3>
+        <article class="card p-5 sm:p-6">
+<p class="eyebrow">α-Glucosidase inhibitors · Acarbose, Miglitol</p>
+<h3 class="text-xl font-extrabold mt-1">Slow carbohydrate digestion at the brush border</h3>
           <p class="mt-3 leading-relaxed">Brush-border α-glucosidases split complex carbohydrates and disaccharides into absorbable monosaccharides. Acarbose and Miglitol reversibly inhibit these enzymes, delaying carbohydrate digestion and flattening the post-meal glucose rise without directly stimulating insulin. Because more carbohydrate reaches the colon for bacterial fermentation, flatulence, bloating and diarrhea are common. Take with the first bite of a meal; avoid in significant intestinal disease or obstruction.</p>
-          <div class="panel p-4 mt-3"><strong>Why treat a low with pure glucose/dextrose?</strong> These drugs slow sucrose breakdown. Table sugar (sucrose) must be split by the very brush-border enzyme being inhibited, so rescue is delayed. Give glucose/dextrose, which is already absorbable; if unconscious, use glucagon or IV dextrose through a responder.</div>
+          <div class="panel p-4 mt-3">
+<strong>Why treat a low with pure glucose/dextrose?</strong> These drugs slow sucrose breakdown. Table sugar (sucrose) must be split by the very brush-border enzyme being inhibited, so rescue is delayed. Give glucose/dextrose, which is already absorbable; if unconscious, use glucagon or IV dextrose through a responder.</div>
         </article>
       </div>
+      <article class="card p-5 sm:p-6 mt-5">
+        <p class="eyebrow">SVG 4 · hepatocyte metformin simulator</p>
+        <h3 class="text-xl font-extrabold mt-1">Where mitochondrial inhibition becomes less hepatic glucose</h3>
+        <p class="mt-3 leading-relaxed">Metformin does not act like insulin. It enters mitochondria and changes redox/energy signalling; the AMP/ATP ratio rises, AMPK becomes active and mitochondrial glycerol-3-phosphate dehydrogenase-linked substrate handling changes. The hepatocyte then expresses less gluconeogenic machinery. The downstream fall in fasting glucose is therefore a consequence of altered hepatic metabolism rather than direct β-cell stimulation.</p>
+        <div class="panel p-4 mt-4">
+          <svg id="metformin-module-svg" class="diagram recall-svg" viewBox="0 0 760 300" role="img" aria-label="Metformin hepatocyte mechanism diagram">
+            <rect x="18" y="36" width="724" height="235" rx="24" fill="#FCF1F3" stroke="#E5CFD4"/>
+            <ellipse cx="112" cy="150" rx="66" ry="82" fill="#F6E6E9" stroke="#8C1D40" stroke-width="3"/>
+            <text x="112" y="112" text-anchor="middle" font-size="14">Mitochondrion</text>
+<text x="112" y="137" text-anchor="middle" font-size="12">Complex I</text>
+<text id="met-module-state" x="112" y="176" text-anchor="middle" font-size="12">AMP/ATP normal</text>
+            <rect x="240" y="78" width="150" height="72" rx="16" fill="#FFFFFF" stroke="#E5CFD4"/>
+<text x="315" y="107" text-anchor="middle" font-size="14">AMPK / mGPD</text>
+<text x="315" y="131" text-anchor="middle" font-size="11">energy sensors</text>
+            <rect x="448" y="78" width="150" height="72" rx="16" fill="#FFFFFF" stroke="#E5CFD4"/>
+<text x="523" y="107" text-anchor="middle" font-size="14">Gluconeogenic genes</text>
+<text x="523" y="131" text-anchor="middle" font-size="11">lactate / glycerol / aa</text>
+            <rect x="634" y="78" width="88" height="72" rx="16" fill="#FFD9E2" stroke="#8C1D40"/>
+<text x="678" y="107" text-anchor="middle" font-size="13">Hepatic</text>
+<text x="678" y="131" text-anchor="middle" font-size="13">glucose ↓</text>
+            <path id="met-module-flow-1" class="flow" d="M178 150 C205 150 205 114 240 114" fill="none" stroke="#8C1D40" stroke-width="5"/>
+<path id="met-module-flow-2" class="flow" d="M390 114 H448" fill="none" stroke="#8C1D40" stroke-width="5"/>
+<path id="met-module-flow-3" class="flow" d="M598 114 H634" fill="none" stroke="#8C1D40" stroke-width="5"/>
+            <rect x="240" y="184" width="482" height="57" rx="16" fill="#FFF1F3" stroke="#E5CFD4"/>
+<text x="481" y="209" text-anchor="middle" font-size="12" fill="#9F1239">Lactic-acidosis risk rises if renal clearance fails or hypoxia / sepsis / hepatic failure lowers lactate clearance.</text>
+<text x="481" y="230" text-anchor="middle" font-size="12" fill="#9F1239">Safe context: eGFR adequate and tissue oxygen / liver clearance preserved.</text>
+          </svg>
+          <div class="stepper-controls mt-3 no-print">
+<button id="met-module-toggle" class="pill px-4 bg-[#8C1D40] text-white text-sm font-bold">Toggle metformin state</button>
+<span id="met-module-readout" class="drug-state self-center">Hepatic output is not yet reduced.</span>
+</div>
+        </div>
+      </article>
+      <article class="card p-5 sm:p-6 mt-5">
+        <p class="eyebrow">SVG 5 · PPAR-γ vs. intestinal brush border</p>
+<h3 class="text-xl font-extrabold mt-1">Two different bottlenecks, two different adverse-effect profiles</h3>
+        <div class="grid lg:grid-cols-2 gap-4 mt-4">
+          <div class="panel p-4">
+<p class="eyebrow">TZD · nuclear PPAR-γ</p>
+            <svg id="ppar-svg" class="diagram recall-svg" viewBox="0 0 400 230" role="img" aria-label="PPAR gamma adipocyte diagram">
+<rect x="24" y="28" width="352" height="174" rx="20" fill="#FFFFFF" stroke="#E5CFD4"/>
+<text x="200" y="55" text-anchor="middle" font-size="14">TZD + PPAR-γ + RXR</text>
+<circle cx="200" cy="112" r="44" fill="#FFD9E2" stroke="#8C1D40"/>
+<text x="200" y="116" text-anchor="middle" font-size="13">Nucleus</text>
+<path class="flow" d="M200 156 V178" stroke="#8C1D40" stroke-width="4"/>
+<text x="200" y="194" text-anchor="middle" font-size="12">Adiponectin ↑ · GLUT4 ↑ · ENaC fluid retention</text>
+</svg>
+            <p class="text-sm leading-relaxed">The nuclear receptor takes weeks to alter gene expression. Adipose remodelling improves insulin sensitivity, but PPAR-γ also supports renal sodium retention, so edema and heart-failure worsening are mechanistically understandable.</p>
+          </div>
+          <div class="panel p-4">
+<p class="eyebrow">Acarbose · brush-border enzyme</p>
+            <svg id="acarbose-svg" class="diagram recall-svg" viewBox="0 0 400 230" role="img" aria-label="Alpha glucosidase brush border diagram">
+<rect x="24" y="28" width="352" height="174" rx="20" fill="#FFFFFF" stroke="#E5CFD4"/>
+<text x="200" y="55" text-anchor="middle" font-size="14">Intestinal lumen → brush border</text>
+<rect x="70" y="88" width="100" height="56" rx="14" fill="#FFD9E2"/>
+<text x="120" y="121" text-anchor="middle" font-size="13">Sucrose / starch</text>
+<rect x="230" y="88" width="100" height="56" rx="14" fill="#F6E6E9" stroke="#8C1D40"/>
+<text x="280" y="112" text-anchor="middle" font-size="13">α-Glucosidase</text>
+<text x="280" y="130" text-anchor="middle" font-size="11">blocked</text>
+<path d="M170 116 H230" stroke="#8C1D40" stroke-width="5" stroke-dasharray="8 6"/>
+<text x="200" y="178" text-anchor="middle" font-size="12">Less glucose absorption · more colonic fermentation</text>
+</svg>
+            <p class="text-sm leading-relaxed">Acarbose blocks the final hydrolysis step at the intestinal surface. It blunts post-meal glucose but diverts carbohydrate to bacteria, explaining flatulence and diarrhea. Free glucose is not the blocked substrate.</p>
+          </div>
+        </div>
+      </article>
     </section>
 
     <section class="module" id="module-m3" data-module="m3">
       <div class="card p-5 sm:p-7">
-        <p class="eyebrow">Module 3 · Blueprint pp. 588–605</p><h2 class="text-2xl sm:text-3xl font-extrabold mt-1">Incretins, kidney-directed therapy, adjuncts & GDM</h2>
+        <p class="eyebrow">Module 3 · Blueprint pp. 588–605</p>
+<h2 class="text-2xl sm:text-3xl font-extrabold mt-1">Incretins, kidney-directed therapy, adjuncts & GDM</h2>
         <p class="mt-3 leading-relaxed">Oral glucose usually produces a larger insulin response than an equivalent intravenous glucose rise. Nutrients in the gut signal pancreatic β-cells through incretin hormones—especially GLP-1 and GIP. Their effect is glucose-dependent: as glucose approaches normal, insulin stimulation wanes, which helps explain the low intrinsic hypoglycemia risk.</p>
       </div>
+      <article class="card p-5 sm:p-6 mt-5">
+        <p class="eyebrow">Full master OHA comparison</p>
+        <h3 class="text-xl font-extrabold mt-1">Mechanism → HbA1c → weight → hypoglycemia → cardiorenal → toxicity</h3>
+        <div class="table-wrap mt-4">
+<table>
+<thead>
+<tr>
+<th>Class / examples</th>
+<th>Target / mechanism</th>
+<th>Approx. HbA1c effect</th>
+<th>Weight</th>
+<th>Hypoglycemia</th>
+<th>CV / renal benefit</th>
+<th>Key toxicity / contraindication</th>
+</tr>
+</thead>
+<tbody>
+          <tr>
+<td>Biguanide · Metformin</td>
+<td>Energy/redox and AMPK/mGPD pathways suppress hepatic gluconeogenesis.</td>
+<td>~1–2%</td>
+<td>Neutral / loss</td>
+<td>Low alone</td>
+<td>Favorable metabolic/cost profile; not a replacement for CV-benefit agents.</td>
+<td>GI, B12; eGFR &lt;30 / lactic acidosis risk in hypoxia/sepsis/hepatic failure.</td>
+</tr>
+          <tr>
+<td>Sulfonylureas · Glimepiride, Glipizide, Glyburide</td>
+<td>SUR1 closure of β-cell KATP → insulin release.</td>
+<td>~1–2%</td>
+<td>Gain</td>
+<td>High</td>
+<td>No established class benefit; avoid first choice in obesity/post-MI ASCVD when alternatives fit.</td>
+<td>Hypoglycemia, weight gain, renal prolongation; avoid Glyburide in CKD/older adults.</td>
+</tr>
+          <tr>
+<td>Meglitinides · Repaglinide, Nateglinide</td>
+<td>Meal-time SUR1/KATP closure.</td>
+<td>~0.5–1.5%</td>
+<td>Gain</td>
+<td>Moderate</td>
+<td>None established.</td>
+<td>Missed-meal hypoglycemia and short duration.</td>
+</tr>
+          <tr>
+<td>TZD · Pioglitazone, Rosiglitazone</td>
+<td>PPAR-γ transcription increases insulin-sensitivity genes/adiponectin.</td>
+<td>~0.5–1.5%</td>
+<td>Gain</td>
+<td>Low alone</td>
+<td>Selected metabolic benefit; fluid effects limit use.</td>
+<td>Edema/HF, fractures, macular edema, bladder-cancer warning.</td>
+</tr>
+          <tr>
+<td>α-Glucosidase inhibitors · Acarbose, Miglitol</td>
+<td>Block brush-border carbohydrate digestion.</td>
+<td>~0.5–1%</td>
+<td>Neutral</td>
+<td>Low alone</td>
+<td>No major class benefit established.</td>
+<td>Flatulence/diarrhea; intestinal obstruction/disease; low rescue needs glucose.</td>
+</tr>
+          <tr>
+<td>GLP-1 agonist · Semaglutide, etc.</td>
+<td>Gs receptor signaling: glucose-dependent insulin, glucagon suppression, gastric slowing, satiety.</td>
+<td>~1–1.5%+</td>
+<td>Loss</td>
+<td>Low alone</td>
+<td>Selected agents reduce MACE and provide obesity benefit.</td>
+<td>GI, pancreatitis concern, MTC/MEN2 label, gastroparesis caution.</td>
+</tr>
+          <tr>
+<td>DPP-4 inhibitor · Gliptins</td>
+<td>Block degradation of endogenous GLP-1/GIP.</td>
+<td>~0.5–0.8%</td>
+<td>Neutral</td>
+<td>Low</td>
+<td>No robust class-wide MACE benefit; some HF cautions.</td>
+<td>Renal dose adjustment, joint pain, bullous pemphigoid, pancreatitis warning.</td>
+</tr>
+          <tr>
+<td>SGLT-2 inhibitor · Gliflozins</td>
+<td>Block proximal glucose/Na cotransport.</td>
+<td>~0.5–1%</td>
+<td>Loss / neutral</td>
+<td>Low alone</td>
+<td>Strong HF and CKD benefits in selected populations.</td>
+<td>Mycosis/UTI/Fournier, volume depletion, euglycemic DKA.</td>
+</tr>
+          <tr>
+<td>Insulin</td>
+<td>Replaces RTK/PI3K/Akt effects and suppresses hepatic glucose output/lipolysis.</td>
+<td>Dose dependent</td>
+<td>Gain</td>
+<td>High</td>
+<td>Essential where absolute deficiency exists; use as needed for glycemic safety.</td>
+<td>Hypoglycemia, weight gain, injection-site issues.</td>
+</tr>
+        </tbody>
+</table>
+</div>
+      </article>
       <div class="grid lg:grid-cols-2 gap-5 mt-5">
-        <article class="card p-5 sm:p-6"><p class="eyebrow">GLP-1 receptor agonists · Exenatide, Liraglutide, Dulaglutide, Semaglutide</p><h3 class="text-xl font-extrabold mt-1">Recreate a nutrient-triggered signal</h3>
+        <article class="card p-5 sm:p-6">
+<p class="eyebrow">GLP-1 receptor agonists · Exenatide, Liraglutide, Dulaglutide, Semaglutide</p>
+<h3 class="text-xl font-extrabold mt-1">Recreate a nutrient-triggered signal</h3>
           <p class="mt-3 leading-relaxed">GLP-1 receptor activation enhances glucose-dependent insulin release, suppresses inappropriate glucagon, slows gastric emptying and increases hypothalamic satiety. Lower glucagon and slower nutrient delivery reduce post-meal glucose; reduced appetite and intake drive substantial weight loss for some agents/doses. Selected molecules have demonstrated major adverse cardiovascular event (MACE) reduction in appropriate high-risk T2DM populations. Nausea, vomiting, diarrhea or constipation are common during dose escalation; gradual titration can improve tolerance.</p>
           <p class="mt-3 leading-relaxed">Persistent severe abdominal pain warrants evaluation for pancreatitis; causality data are debated, but product labeling advises stopping if suspected. Avoid or use according to labeling in severe gastroparesis. Most agents are contraindicated in people with a personal/family history of medullary thyroid carcinoma or multiple endocrine neoplasia type 2 (MEN2), based on rodent C-cell tumor findings; explain the specific labeled contraindication rather than implying all thyroid disease is a contraindication. Hypoglycemia mainly emerges when combined with insulin or a secretagogue.</p>
-          <p class="mt-3"><span class="etym">-glutide: GLP-1 analog family stem</span><span class="etym">Exenatide: exendin-derived</span></p>
+          <p class="mt-3">
+<span class="etym">-glutide: GLP-1 analog family stem</span>
+<span class="etym">Exenatide: exendin-derived</span>
+</p>
         </article>
-        <article class="card p-5 sm:p-6"><p class="eyebrow">DPP-4 inhibitors · Gliptins</p><h3 class="text-xl font-extrabold mt-1">Let endogenous incretins last longer</h3>
+        <article class="card p-5 sm:p-6">
+<p class="eyebrow">DPP-4 inhibitors · Gliptins</p>
+<h3 class="text-xl font-extrabold mt-1">Let endogenous incretins last longer</h3>
           <p class="mt-3 leading-relaxed">Dipeptidyl peptidase-4 (DPP-4) rapidly degrades native GLP-1 and GIP. Sitagliptin, Linagliptin, Vildagliptin, Saxagliptin and Alogliptin inhibit DPP-4, amplifying endogenous incretin signaling after meals. Their glycemic effect and weight are usually modest/neutral, with little hypoglycemia unless paired with insulin or a secretagogue.</p>
           <p class="mt-3 leading-relaxed">Most require renal dose adjustment; Linagliptin is predominantly eliminated through bile/feces and usually needs no renal adjustment, which is useful in CKD. Saxagliptin and Alogliptin carry heart-failure hospitalization cautions in some labeling; avoid or carefully select in HF. Rare severe joint pain, bullous pemphigoid, and pancreatitis warnings warrant clinical attention. Do not routinely combine a DPP-4 inhibitor with a GLP-1 agonist—the mechanisms overlap with little added benefit.</p>
         </article>
-        <article class="card p-5 sm:p-6"><p class="eyebrow">SGLT-2 inhibitors · Empagliflozin, Dapagliflozin, Canagliflozin, Ertugliflozin</p><h3 class="text-xl font-extrabold mt-1">Lower glucose through the proximal tubule</h3>
+        <article class="card p-5 sm:p-6">
+<p class="eyebrow">SGLT-2 inhibitors · Empagliflozin, Dapagliflozin, Canagliflozin, Ertugliflozin</p>
+<h3 class="text-xl font-extrabold mt-1">Lower glucose through the proximal tubule</h3>
           <p class="mt-3 leading-relaxed">Sodium–glucose cotransporter 2 (SGLT-2) in the proximal convoluted tubule normally reabsorbs most filtered glucose together with sodium. Inhibition causes glycosuria and natriuresis. More sodium reaches the macula densa, restoring tubuloglomerular feedback: adenosine-mediated afferent arteriolar constriction lowers intraglomerular pressure and reduces hyperfiltration. This hemodynamic pathway plus metabolic effects supports kidney and heart-failure benefit beyond glucose lowering for appropriately selected patients, including many with HFrEF/HFpEF and CKD under current eGFR/product guidance.</p>
           <p class="mt-3 leading-relaxed">Glucose in urine encourages genital mycotic infection; genital hygiene and early symptom treatment matter. Osmotic diuresis can cause volume depletion, especially with diuretics, frailty, low intake or acute illness. Rarely, relative insulin deficiency plus increased glucagon and fatty-acid oxidation drives ketoacidosis despite only modest glucose—<strong>euglycemic DKA</strong>. Hold around major surgery/prolonged fasting according to product instructions (often 3 days; Ertugliflozin often 4), and during acute illness/poor intake; teach ketone symptoms and urgent assessment. Do not use for T1DM routine glucose treatment. Counsel about Fournier gangrene and UTI warning symptoms; ordinary UTIs are not an inevitable class effect.</p>
-          <p class="mt-3"><span class="etym">-gliflozin: SGLT-2 inhibitor stem</span></p>
+          <p class="mt-3">
+<span class="etym">-gliflozin: SGLT-2 inhibitor stem</span>
+</p>
         </article>
-        <article class="card p-5 sm:p-6"><p class="eyebrow">Other agents & gestational diabetes</p><h3 class="text-xl font-extrabold mt-1">Adjuncts chosen for the physiology</h3>
-          <p class="mt-3 leading-relaxed"><strong>Pramlintide</strong> is an amylin analog co-secreted with insulin by β-cells. It slows gastric emptying, suppresses post-meal glucagon and promotes satiety; add-on use with mealtime insulin requires insulin dose reduction and careful hypoglycemia teaching. <strong>Bromocriptine-QR</strong> is a dopamine D<sub>2</sub> agonist that resets morning hypothalamic dopaminergic tone; modest glycemic benefit, orthostatic symptoms and nausea limit use. <strong>Colesevelam</strong> binds bile acids in the gut and modestly lowers LDL and glucose; constipation, triglyceride rise, and binding of other drugs/fat-soluble vitamins require review.</p>
-          <p class="mt-3 leading-relaxed"><strong>Gestational diabetes mellitus (GDM)</strong> is hyperglycemia first recognized during pregnancy, often because placental hormones increase maternal insulin resistance. Maternal glucose crosses the placenta; maternal insulin does not meaningfully cross, so fetal hyperinsulinemia can promote macrosomia and neonatal hypoglycemia after birth. Nutrition, activity and glucose monitoring are foundational. When medication is needed, insulin is generally first-line because it does not cross the placenta and can be titrated to targets. Metformin crosses the placenta; it may be considered under local guidance after counseling when insulin is impractical, but long-term offspring data remain an issue. Glyburide crosses the placenta and is generally not preferred because neonatal hypoglycemia/macrosomia outcomes can be less favorable than insulin.</p>
+        <article class="card p-5 sm:p-6">
+<p class="eyebrow">Other agents & gestational diabetes</p>
+<h3 class="text-xl font-extrabold mt-1">Adjuncts chosen for the physiology</h3>
+          <p class="mt-3 leading-relaxed">
+<strong>Pramlintide</strong> is an amylin analog co-secreted with insulin by β-cells. It slows gastric emptying, suppresses post-meal glucagon and promotes satiety; add-on use with mealtime insulin requires insulin dose reduction and careful hypoglycemia teaching. <strong>Bromocriptine-QR</strong> is a dopamine D<sub>2</sub> agonist that resets morning hypothalamic dopaminergic tone; modest glycemic benefit, orthostatic symptoms and nausea limit use. <strong>Colesevelam</strong> binds bile acids in the gut and modestly lowers LDL and glucose; constipation, triglyceride rise, and binding of other drugs/fat-soluble vitamins require review.</p>
+          <p class="mt-3 leading-relaxed">
+<strong>Gestational diabetes mellitus (GDM)</strong> is hyperglycemia first recognized during pregnancy, often because placental hormones increase maternal insulin resistance. Maternal glucose crosses the placenta; maternal insulin does not meaningfully cross, so fetal hyperinsulinemia can promote macrosomia and neonatal hypoglycemia after birth. Nutrition, activity and glucose monitoring are foundational. When medication is needed, insulin is generally first-line because it does not cross the placenta and can be titrated to targets. Metformin crosses the placenta; it may be considered under local guidance after counseling when insulin is impractical, but long-term offspring data remain an issue. Glyburide crosses the placenta and is generally not preferred because neonatal hypoglycemia/macrosomia outcomes can be less favorable than insulin.</p>
         </article>
       </div>
+      <article class="card p-5 sm:p-6 mt-5">
+        <p class="eyebrow">SVG 6 · gut–pancreas–brain incretin axis</p>
+        <h3 class="text-xl font-extrabold mt-1">GLP-1 agonist vs. DPP-4 inhibition</h3>
+        <p class="mt-3 leading-relaxed">Oral nutrients are detected by enteroendocrine cells. GLP-1 and GIP enter the circulation and potentiate β-cell insulin secretion, while GLP-1 also reduces inappropriate α-cell glucagon, slows gastric emptying and acts on hypothalamic satiety pathways. DPP-4 rapidly cleaves native GLP-1/GIP, so a DPP-4 inhibitor prolongs their endogenous signal. An injected GLP-1 agonist creates a larger, more sustained receptor signal. Both remain glucose-dependent in the β-cell.</p>
+        <div class="panel p-4 mt-4">
+          <svg id="incretin-module-svg" class="diagram recall-svg" viewBox="0 0 760 310" role="img" aria-label="Gut pancreas brain incretin axis">
+            <rect x="24" y="36" width="130" height="72" rx="18" fill="#FFD9E2"/>
+<text x="89" y="67" text-anchor="middle" font-size="14">Meal nutrients</text>
+<text x="89" y="87" text-anchor="middle" font-size="12">gut L/K cells</text>
+            <rect x="220" y="36" width="150" height="72" rx="18" fill="#FCF1F3" stroke="#E5CFD4"/>
+<text x="295" y="67" text-anchor="middle" font-size="14">Native GLP-1 / GIP</text>
+<text id="incretin-lifetime" x="295" y="87" text-anchor="middle" font-size="12">DPP-4 shortens life</text>
+            <rect x="436" y="36" width="130" height="72" rx="18" fill="#F6E6E9" stroke="#E5CFD4"/>
+<text x="501" y="67" text-anchor="middle" font-size="14">β-cell Gs</text>
+<text x="501" y="87" text-anchor="middle" font-size="12">glucose-dependent</text>
+            <rect x="436" y="145" width="130" height="72" rx="18" fill="#F6E6E9" stroke="#E5CFD4"/>
+<text x="501" y="176" text-anchor="middle" font-size="14">α-cell / stomach</text>
+<text x="501" y="196" text-anchor="middle" font-size="12">glucagon ↓ / emptying ↓</text>
+            <rect x="436" y="254" width="130" height="72" rx="18" fill="#F6E6E9" stroke="#E5CFD4"/>
+<text x="501" y="285" text-anchor="middle" font-size="14">Hypothalamus</text>
+<text x="501" y="305" text-anchor="middle" font-size="12">satiety ↑</text>
+            <rect x="630" y="36" width="106" height="72" rx="18" fill="#8C1D40"/>
+<text x="683" y="67" text-anchor="middle" font-size="13" fill="#FFFFFF">Insulin ↑</text>
+<text x="683" y="87" text-anchor="middle" font-size="11" fill="#FFFFFF">only if glucose permits</text>
+            <path id="gut-flow-1" class="flow" d="M154 72 H220" stroke="#8C1D40" stroke-width="5"/>
+<path id="gut-flow-2" class="flow" d="M370 72 H436" stroke="#8C1D40" stroke-width="5"/>
+<path id="gut-flow-3" class="flow" d="M566 72 H630" stroke="#8C1D40" stroke-width="5"/>
+<path class="flow" d="M501 108 V145" stroke="#8C1D40" stroke-width="4"/>
+<path class="flow" d="M501 217 V254" stroke="#8C1D40" stroke-width="4"/>
+          </svg>
+          <div class="stepper-controls mt-3 no-print">
+<button id="glp1-module-toggle" class="pill px-4 bg-[#8C1D40] text-white text-sm font-bold">Toggle GLP-1 agonist</button>
+<button id="dpp4-module-toggle" class="pill px-4 bg-[#F6E6E9] text-sm font-bold">Toggle DPP-4 inhibition</button>
+<span id="incretin-module-readout" class="drug-state self-center">Native incretin signal is brief.</span>
+</div>
+        </div>
+      </article>
+      <article class="card p-5 sm:p-6 mt-5">
+        <p class="eyebrow">SVG 7 · proximal nephron tubuloglomerular feedback</p>
+        <h3 class="text-xl font-extrabold mt-1">SGLT-2 inhibition, glycosuria and kidney protection</h3>
+        <p class="mt-3 leading-relaxed">Normally SGLT-2 reabsorbs most filtered glucose together with sodium in the proximal tubule. If it is blocked, both glucose and sodium remain farther downstream, generating osmolar diuresis and glycosuria. The macula densa senses more distal sodium chloride and restores tubuloglomerular feedback by constricting the afferent arteriole. Glomerular capillary pressure falls, reducing hyperfiltration. This haemodynamic shift, with natriuresis and metabolic effects, explains benefit beyond HbA1c in selected CKD/HF patients.</p>
+        <div class="panel p-4 mt-4">
+          <svg id="sglt-module-svg" class="diagram recall-svg" viewBox="0 0 760 310" role="img" aria-label="SGLT2 proximal nephron and tubuloglomerular feedback">
+            <path d="M55 92 C155 92 190 92 235 132 C280 172 315 172 355 132 C395 92 430 92 525 92 C630 92 660 92 705 92" fill="none" stroke="#6D1430" stroke-width="18" stroke-linecap="round"/>
+            <rect x="82" y="58" width="190" height="62" rx="18" fill="#FFD9E2"/>
+<text x="177" y="83" text-anchor="middle" font-size="14">PCT SGLT-2</text>
+<text id="sglt-reabsorption" x="177" y="104" text-anchor="middle" font-size="12">normally reabsorbs glucose + Na</text>
+            <rect x="344" y="178" width="150" height="62" rx="18" fill="#F6E6E9" stroke="#E5CFD4"/>
+<text x="419" y="203" text-anchor="middle" font-size="14">Macula densa</text>
+<text id="sglt-nacl" x="419" y="224" text-anchor="middle" font-size="12">NaCl delivery normal</text>
+            <rect x="526" y="58" width="170" height="62" rx="18" fill="#FFFFFF" stroke="#E5CFD4"/>
+<text x="611" y="83" text-anchor="middle" font-size="14">Afferent arteriole</text>
+<text id="sglt-tone" x="611" y="104" text-anchor="middle" font-size="12">baseline tone</text>
+            <rect x="526" y="178" width="170" height="62" rx="18" fill="#FFF1F3" stroke="#E5CFD4"/>
+<text x="611" y="203" text-anchor="middle" font-size="14">Intraglomerular pressure</text>
+<text id="sglt-pressure" x="611" y="224" text-anchor="middle" font-size="12">baseline hyperfiltration risk</text>
+            <path id="sglt-module-flow" class="flow" d="M105 92 H205" stroke="#FFFFFF" stroke-width="5"/>
+<path d="M419 178 V146" stroke="#8C1D40" stroke-width="4"/>
+<path d="M611 120 V178" stroke="#8C1D40" stroke-width="4"/>
+          </svg>
+          <div class="stepper-controls mt-3 no-print">
+<button id="sglt-module-toggle" class="pill px-4 bg-[#8C1D40] text-white text-sm font-bold">Toggle SGLT-2 inhibition</button>
+<button id="dkastate-toggle" class="pill px-4 bg-[#F6E6E9] text-sm font-bold">Toggle sick / fasting state</button>
+<span id="sglt-module-readout" class="drug-state self-center">Filtered glucose and sodium are reabsorbed normally.</span>
+</div>
+        </div>
+      </article>
     </section>
 
     <section class="module" id="module-m4" data-module="m4">
-      <div class="card p-5 sm:p-7"><p class="eyebrow">Module 4 · Mechanism studio</p><h2 class="text-2xl sm:text-3xl font-extrabold mt-1">Interactive diagrams, safe prescribing & name decoder</h2><p class="mt-3 leading-relaxed">Use the controls to change the mechanism, then explain aloud which molecular step changed and what bedside effect follows. SVG labels can be occluded using Recall Mode in the header.</p></div>
+      <div class="card p-5 sm:p-7">
+<p class="eyebrow">Module 4 · Mechanism studio</p>
+<h2 class="text-2xl sm:text-3xl font-extrabold mt-1">Interactive diagrams, safe prescribing & name decoder</h2>
+<p class="mt-3 leading-relaxed">Use the controls to change the mechanism, then explain aloud which molecular step changed and what bedside effect follows. SVG labels can be occluded using Recall Mode in the header.</p>
+</div>
       <div class="grid lg:grid-cols-2 gap-5 mt-5">
-        <article class="card p-5"><p class="eyebrow">SVG 1 · β-cell channel</p><h3 class="text-lg font-extrabold">Glucose vs. secretagogue at SUR1</h3><p class="text-sm mt-2">Toggle drug binding to see K<sub>ATP</sub> closure independent of glucose.</p><button class="pill px-4 mt-3 bg-[#8C1D40] text-white text-sm font-bold" data-action="sulfonylurea">Toggle sulfonylurea</button><p class="drug-state mt-2" id="beta-readout-m4">Channel follows ATP-linked glucose sensing.</p></article>
-        <article class="card p-5"><p class="eyebrow">SVG 2 · Insulin receptor</p><h3 class="text-lg font-extrabold">Metabolic vs. mitogenic signaling</h3><p class="text-sm mt-2">Click the cascade to reveal the parallel downstream branches.</p><button class="pill px-4 mt-3 bg-[#8C1D40] text-white text-sm font-bold" data-action="signal-play">Step signaling cascade</button><p class="drug-state mt-2" id="signal-readout">RTK → IRS-1 is ready.</p><div class="mt-3 panel p-3"><svg class="diagram recall-svg" viewBox="0 0 620 120" aria-label="Interactive insulin cascade"><text x="10" y="27" font-size="12">Insulin</text><text x="105" y="27" font-size="12">RTK / IRS-1</text><text x="260" y="27" font-size="12">PI3K → Akt</text><text x="435" y="27" font-size="12">GLUT4 + storage</text><path id="signal-path" d="M50 55 H530" stroke="#8C1D40" stroke-width="5" stroke-dasharray="500" stroke-dashoffset="500"/><path d="M50 55 H530" stroke="#E5CFD4" stroke-width="2"/><text x="260" y="96" font-size="12">Ras → MAPK → growth-related transcription (parallel branch)</text></svg></div></article>
-        <article class="card p-5"><p class="eyebrow">SVG 3 · Insulin time-action explorer</p><h3 class="text-lg font-extrabold">Compare relative action profiles</h3><p class="text-sm mt-2">Schematic curves (not dosing advice); select an insulin and basal-bolus overlay.</p><div class="flex flex-wrap gap-2 mt-3"><select id="insulin-select" class="rounded-full border border-[#E5CFD4] px-3 py-2"><option value="rapid">Rapid analog</option><option value="regular">Regular</option><option value="nph">NPH</option><option value="glargine">Glargine</option><option value="degludec">Degludec</option></select><label class="inline-flex items-center gap-2 text-sm"><input type="checkbox" id="basal-bolus"> Overlay basal–bolus day</label></div><div class="panel p-3 mt-3"><svg class="diagram recall-svg" viewBox="0 0 500 220" role="img" aria-label="Schematic insulin activity over time"><path d="M45 15 V180 H475" fill="none" stroke="#5C494E" stroke-width="2"/><path d="M45 130 H475 M45 80 H475 M145 15 V180 M245 15 V180 M345 15 V180" stroke="#E5CFD4" stroke-width="1"/><text x="5" y="24" font-size="10">Activity</text><text x="220" y="207" font-size="11">Hours after injection →</text><path id="curve-main" d="" fill="none" stroke="#8C1D40" stroke-width="4"/><path id="curve-basal" d="" fill="none" stroke="#D18CA0" stroke-width="3" stroke-dasharray="7 5"/><text id="curve-label" x="60" y="35" font-size="12">Rapid analog</text></svg></div></article>
-        <article class="card p-5"><p class="eyebrow">SVG 4 · Metformin</p><h3 class="text-lg font-extrabold">AMPK and hepatic glucose output</h3><p class="text-sm mt-2">Toggle the Complex I / gluconeogenesis block.</p><button class="pill px-4 mt-3 bg-[#8C1D40] text-white text-sm font-bold" data-action="metformin">Toggle metformin</button><p class="drug-state mt-2" id="metformin-readout">Hepatic glucose production at baseline.</p><div class="panel p-3 mt-3"><svg class="diagram recall-svg" viewBox="0 0 520 100"><text x="8" y="30" font-size="12">Complex I</text><path id="met-path" d="M80 35 H200 H310 H480" stroke="#8C1D40" stroke-width="4" fill="none"/><text x="150" y="70" font-size="12">AMP/ATP ↑ → AMPK</text><text x="350" y="70" font-size="12">Gluconeogenesis ↓</text></svg></div></article>
-        <article class="card p-5"><p class="eyebrow">SVG 5 · Gut–pancreas incretin axis</p><h3 class="text-lg font-extrabold">GLP-1 receptor agonist vs. DPP-4 inhibitor</h3><p class="text-sm mt-2">Toggle GLP-1 signaling; choose whether native hormone degradation is blocked.</p><div class="flex gap-2 mt-3"><button class="pill px-4 bg-[#8C1D40] text-white text-sm font-bold" data-action="incretin">Toggle GLP-1 agonist</button><button class="pill px-4 bg-[#F6E6E9] text-sm font-bold" data-action="dpp4">Toggle DPP-4 inhibition</button></div><p class="drug-state mt-2" id="incretin-readout">Meal incretin signal is brief.</p><div class="panel p-3 mt-3"><svg class="diagram recall-svg" viewBox="0 0 520 110"><rect x="12" y="24" width="105" height="48" rx="12" fill="#FFD9E2"/><text x="64" y="53" text-anchor="middle" font-size="12">Gut GLP-1</text><path id="incretin-path" d="M125 48 H250 H380" stroke="#8C1D40" stroke-width="4" fill="none"/><rect x="260" y="24" width="110" height="48" rx="12" fill="#FCF1F3"/><text x="315" y="53" text-anchor="middle" font-size="12">β-cell receptor</text><text x="395" y="53" font-size="12">Insulin ↑*</text></svg></div></article>
-        <article class="card p-5"><p class="eyebrow">SVG 6 · nephron</p><h3 class="text-lg font-extrabold">SGLT-2 block restores tubuloglomerular feedback</h3><p class="text-sm mt-2">Toggle proximal glucose/Na<sup>+</sup> reabsorption inhibition.</p><button class="pill px-4 mt-3 bg-[#8C1D40] text-white text-sm font-bold" data-action="sglt2">Toggle SGLT-2 inhibitor</button><p class="drug-state mt-2" id="sglt-readout">Filtered glucose and sodium are reabsorbed proximally.</p><div class="panel p-3 mt-3"><svg class="diagram recall-svg" viewBox="0 0 540 125"><path d="M25 25 H140 Q175 25 175 60 T235 95 H330 Q375 95 375 52 T450 30 H510" fill="none" stroke="#6D1430" stroke-width="12" stroke-linecap="round"/><text x="40" y="18" font-size="11">Proximal tubule</text><text x="190" y="116" font-size="11">Macula densa ↑Na⁺</text><text x="365" y="18" font-size="11">Afferent constriction</text><text x="460" y="78" font-size="11">↓ pressure</text><path id="sglt-flow" d="M40 43 H155" stroke="#FFD9E2" stroke-width="4" class="flow"/></svg></div></article>
+        <article class="card p-5">
+<p class="eyebrow">SVG 1 · β-cell channel</p>
+<h3 class="text-lg font-extrabold">Glucose vs. secretagogue at SUR1</h3>
+<p class="text-sm mt-2">Toggle drug binding to see K<sub>ATP</sub> closure independent of glucose.</p>
+<button class="pill px-4 mt-3 bg-[#8C1D40] text-white text-sm font-bold" data-action="sulfonylurea">Toggle sulfonylurea</button>
+<p class="drug-state mt-2" id="beta-readout-m4">Channel follows ATP-linked glucose sensing.</p>
+</article>
+        <article class="card p-5">
+<p class="eyebrow">SVG 2 · Insulin receptor</p>
+<h3 class="text-lg font-extrabold">Metabolic vs. mitogenic signaling</h3>
+<p class="text-sm mt-2">Click the cascade to reveal the parallel downstream branches.</p>
+<button class="pill px-4 mt-3 bg-[#8C1D40] text-white text-sm font-bold" data-action="signal-play">Step signaling cascade</button>
+<p class="drug-state mt-2" id="signal-readout">RTK → IRS-1 is ready.</p>
+<div class="mt-3 panel p-3">
+<svg class="diagram recall-svg" viewBox="0 0 620 120" aria-label="Interactive insulin cascade">
+<text x="10" y="27" font-size="12">Insulin</text>
+<text x="105" y="27" font-size="12">RTK / IRS-1</text>
+<text x="260" y="27" font-size="12">PI3K → Akt</text>
+<text x="435" y="27" font-size="12">GLUT4 + storage</text>
+<path id="signal-path" d="M50 55 H530" stroke="#8C1D40" stroke-width="5" stroke-dasharray="500" stroke-dashoffset="500"/>
+<path d="M50 55 H530" stroke="#E5CFD4" stroke-width="2"/>
+<text x="260" y="96" font-size="12">Ras → MAPK → growth-related transcription (parallel branch)</text>
+</svg>
+</div>
+</article>
+        <article class="card p-5">
+<p class="eyebrow">SVG 3 · Insulin time-action explorer</p>
+<h3 class="text-lg font-extrabold">Compare relative action profiles</h3>
+<p class="text-sm mt-2">Schematic curves (not dosing advice); select an insulin and basal-bolus overlay.</p>
+<div class="flex flex-wrap gap-2 mt-3">
+<select id="insulin-select" class="rounded-full border border-[#E5CFD4] px-3 py-2">
+<option value="rapid">Rapid analog</option>
+<option value="regular">Regular</option>
+<option value="nph">NPH</option>
+<option value="glargine">Glargine</option>
+<option value="degludec">Degludec</option>
+</select>
+<label class="inline-flex items-center gap-2 text-sm">
+<input type="checkbox" id="basal-bolus"> Overlay basal–bolus day</label>
+</div>
+<div class="panel p-3 mt-3">
+<svg class="diagram recall-svg" viewBox="0 0 500 220" role="img" aria-label="Schematic insulin activity over time">
+<path d="M45 15 V180 H475" fill="none" stroke="#5C494E" stroke-width="2"/>
+<path d="M45 130 H475 M45 80 H475 M145 15 V180 M245 15 V180 M345 15 V180" stroke="#E5CFD4" stroke-width="1"/>
+<text x="5" y="24" font-size="10">Activity</text>
+<text x="220" y="207" font-size="11">Hours after injection →</text>
+<path id="curve-main" d="" fill="none" stroke="#8C1D40" stroke-width="4"/>
+<path id="curve-basal" d="" fill="none" stroke="#D18CA0" stroke-width="3" stroke-dasharray="7 5"/>
+<text id="curve-label" x="60" y="35" font-size="12">Rapid analog</text>
+</svg>
+</div>
+</article>
+        <article class="card p-5">
+<p class="eyebrow">SVG 4 · Metformin</p>
+<h3 class="text-lg font-extrabold">AMPK and hepatic glucose output</h3>
+<p class="text-sm mt-2">Toggle the Complex I / gluconeogenesis block.</p>
+<button class="pill px-4 mt-3 bg-[#8C1D40] text-white text-sm font-bold" data-action="metformin">Toggle metformin</button>
+<p class="drug-state mt-2" id="metformin-readout">Hepatic glucose production at baseline.</p>
+<div class="panel p-3 mt-3">
+<svg class="diagram recall-svg" viewBox="0 0 520 100">
+<text x="8" y="30" font-size="12">Complex I</text>
+<path id="met-path" d="M80 35 H200 H310 H480" stroke="#8C1D40" stroke-width="4" fill="none"/>
+<text x="150" y="70" font-size="12">AMP/ATP ↑ → AMPK</text>
+<text x="350" y="70" font-size="12">Gluconeogenesis ↓</text>
+</svg>
+</div>
+</article>
+        <article class="card p-5">
+<p class="eyebrow">SVG 5 · Gut–pancreas incretin axis</p>
+<h3 class="text-lg font-extrabold">GLP-1 receptor agonist vs. DPP-4 inhibitor</h3>
+<p class="text-sm mt-2">Toggle GLP-1 signaling; choose whether native hormone degradation is blocked.</p>
+<div class="flex gap-2 mt-3">
+<button class="pill px-4 bg-[#8C1D40] text-white text-sm font-bold" data-action="incretin">Toggle GLP-1 agonist</button>
+<button class="pill px-4 bg-[#F6E6E9] text-sm font-bold" data-action="dpp4">Toggle DPP-4 inhibition</button>
+</div>
+<p class="drug-state mt-2" id="incretin-readout">Meal incretin signal is brief.</p>
+<div class="panel p-3 mt-3">
+<svg class="diagram recall-svg" viewBox="0 0 520 110">
+<rect x="12" y="24" width="105" height="48" rx="12" fill="#FFD9E2"/>
+<text x="64" y="53" text-anchor="middle" font-size="12">Gut GLP-1</text>
+<path id="incretin-path" d="M125 48 H250 H380" stroke="#8C1D40" stroke-width="4" fill="none"/>
+<rect x="260" y="24" width="110" height="48" rx="12" fill="#FCF1F3"/>
+<text x="315" y="53" text-anchor="middle" font-size="12">β-cell receptor</text>
+<text x="395" y="53" font-size="12">Insulin ↑*</text>
+</svg>
+</div>
+</article>
+        <article class="card p-5">
+<p class="eyebrow">SVG 6 · nephron</p>
+<h3 class="text-lg font-extrabold">SGLT-2 block restores tubuloglomerular feedback</h3>
+<p class="text-sm mt-2">Toggle proximal glucose/Na<sup>+</sup> reabsorption inhibition.</p>
+<button class="pill px-4 mt-3 bg-[#8C1D40] text-white text-sm font-bold" data-action="sglt2">Toggle SGLT-2 inhibitor</button>
+<p class="drug-state mt-2" id="sglt-readout">Filtered glucose and sodium are reabsorbed proximally.</p>
+<div class="panel p-3 mt-3">
+<svg class="diagram recall-svg" viewBox="0 0 540 125">
+<path d="M25 25 H140 Q175 25 175 60 T235 95 H330 Q375 95 375 52 T450 30 H510" fill="none" stroke="#6D1430" stroke-width="12" stroke-linecap="round"/>
+<text x="40" y="18" font-size="11">Proximal tubule</text>
+<text x="190" y="116" font-size="11">Macula densa ↑Na⁺</text>
+<text x="365" y="18" font-size="11">Afferent constriction</text>
+<text x="460" y="78" font-size="11">↓ pressure</text>
+<path id="sglt-flow" d="M40 43 H155" stroke="#FFD9E2" stroke-width="4" class="flow"/>
+</svg>
+</div>
+</article>
       </div>
+      <article class="card p-5 sm:p-6 mt-5">
+        <p class="eyebrow">Drug–patient matching matrix</p>
+        <h3 class="text-xl font-extrabold mt-1">Fourteen high-yield clinical filters</h3>
+        <div class="grid md:grid-cols-2 gap-3 mt-4">
+          <div class="panel p-3">
+<b>Pregnancy:</b> insulin is preferred when GDM medication is needed; metformin crosses placenta and glyburide has neonatal/macrosomia concerns.</div>
+          <div class="panel p-3">
+<b>eGFR &lt;30:</b> metformin is avoided; secretagogue risk and hypoglycemia monitoring rise; SGLT-2 labeling and glucose efficacy become eGFR-dependent.</div>
+          <div class="panel p-3">
+<b>Heart failure:</b> TZDs are avoided; SGLT-2 inhibitors can provide benefit in HFrEF/HFpEF in selected patients; review DPP-4 product-specific HF cautions.</div>
+          <div class="panel p-3">
+<b>Obese post-MI:</b> use weight-neutral/beneficial and CV-protective agents where appropriate rather than weight-gaining secretagogues.</div>
+          <div class="panel p-3">
+<b>IV contrast:</b> metformin hold/restart follows renal risk and local protocol; reassess kidney function after a justified hold.</div>
+          <div class="panel p-3">
+<b>Liver disease/alcohol:</b> metformin accumulation and impaired lactate clearance raise concern; severe hepatic disease changes many benefit/risk calculations.</div>
+          <div class="panel p-3">
+<b>Pancreatitis:</b> review GLP-1/DPP-4 labeling and stop/evaluate for suspected pancreatitis rather than merely attributing severe abdominal pain.</div>
+          <div class="panel p-3">
+<b>MTC/MEN2:</b> many GLP-1 agonists are not used in personal/family MTC or MEN2 because of C-cell-tumor warnings.</div>
+          <div class="panel p-3">
+<b>Recurrent genital infections:</b> assess SGLT-2 risk, genital hygiene, hydration and urinary symptoms.</div>
+          <div class="panel p-3">
+<b>Prolonged fasting/surgery:</b> hold SGLT-2 therapy per product guidance and reduce insulin/secretagogue risk with a clinician plan.</div>
+          <div class="panel p-3">
+<b>Bone fracture risk:</b> TZDs raise osteoporotic fracture risk and may not be appropriate in vulnerable older adults.</div>
+          <div class="panel p-3">
+<b>Severe GI disease:</b> GLP-1 agonists and acarbose may worsen intake or digestion; use individualized alternatives.</div>
+          <div class="panel p-3">
+<b>Older adult/frailty:</b> reduce hypoglycemia priority: avoid long-acting/high-risk secretagogues and account for renal clearance, cognition and falls.</div>
+          <div class="panel p-3">
+<b>Low health literacy:</b> provide a written sick-day plan, glucose/ketone thresholds and a rescue hypoglycemia route.</div>
+        </div>
+      </article>
+      <article class="card p-5 sm:p-6 mt-5">
+        <p class="eyebrow">Night-before high-yield table</p>
+        <h3 class="text-xl font-extrabold mt-1">A 20-line recall grid</h3>
+        <div class="grid md:grid-cols-2 gap-3 mt-4">
+          <div class="panel p-3">
+<b>1</b> · β-cell: GLUT2/glucokinase → ATP/ADP → KATP closure → depolarization → Ca entry → insulin exocytosis.</div>
+          <div class="panel p-3">
+<b>2</b> · Sulfonylurea closes SUR1 even at low glucose; secretagogue hypoglycemia is class-defining.</div>
+          <div class="panel p-3">
+<b>3</b> · Diazoxide opens KATP and suppresses insulin release; used in selected hyperinsulinism contexts.</div>
+          <div class="panel p-3">
+<b>4</b> · Insulin RTK/IRS-1/PI3K/Akt causes GLUT4 and storage effects; Ras/MAPK is growth-related.</div>
+          <div class="panel p-3">
+<b>5</b> · Lispro is Pro/Lys swapped; Aspart substitutes Asp; both weaken hexamer association.</div>
+          <div class="panel p-3">
+<b>6</b> · Regular is short because native hexamers dissociate slowly; NPH is intermediate due to protamine.</div>
+          <div class="panel p-3">
+<b>7</b> · Glargine precipitates at neutral pH; Detemir and Degludec use albumin/depot engineering.</div>
+          <div class="panel p-3">
+<b>8</b> · DKA insulin lowers K by activating Na/K-ATPase; replace and monitor potassium.</div>
+          <div class="panel p-3">
+<b>9</b> · Dawn is predawn hormone glucose rise; Somogyi requires nocturnal hypoglycemia then rebound.</div>
+          <div class="panel p-3">
+<b>10</b> · Metformin lowers hepatic gluconeogenesis; eGFR &lt;30 and major acute illness raise major safety concern.</div>
+          <div class="panel p-3">
+<b>11</b> · Metformin contrast policy is renal-risk specific; it is not an allergy or direct contrast interaction.</div>
+          <div class="panel p-3">
+<b>12</b> · TZD PPAR-γ has fluid retention; HF, fractures and weight gain are key liabilities.</div>
+          <div class="panel p-3">
+<b>13</b> · Acarbose blocks brush-border hydrolysis; rescue uses glucose/dextrose rather than sucrose.</div>
+          <div class="panel p-3">
+<b>14</b> · GLP-1 agonist is Gs, glucose-dependent and also slows gastric emptying and satiety.</div>
+          <div class="panel p-3">
+<b>15</b> · DPP-4 inhibitors preserve native GLP-1/GIP and are weight-neutral with low intrinsic hypoglycemia.</div>
+          <div class="panel p-3">
+<b>16</b> · SGLT-2 block causes glycosuria/natriuresis and restores tubuloglomerular feedback.</div>
+          <div class="panel p-3">
+<b>17</b> · Euglycemic DKA can occur during fasting/illness despite near-normal glucose.</div>
+          <div class="panel p-3">
+<b>18</b> · Pramlintide slows gastric emptying and suppresses glucagon; requires mealtime insulin dose care.</div>
+          <div class="panel p-3">
+<b>19</b> · GDM insulin is preferred when medication is needed because it does not cross placenta meaningfully.</div>
+          <div class="panel p-3">
+<b>20</b> · Severe hypoglycemia with impaired swallowing requires glucagon or IV dextrose, not oral sugar.</div>
+        </div>
+      </article>
       <article class="card p-5 sm:p-6 mt-5" id="prescriber-lab">
-        <p class="eyebrow">Safe Diabetes Prescriber Lab · educational decision support</p><h3 class="text-xl font-extrabold mt-1">Select patient flags; compare class-level cautions</h3>
+        <p class="eyebrow">Safe Diabetes Prescriber Lab · educational decision support</p>
+<h3 class="text-xl font-extrabold mt-1">Select patient flags; compare class-level cautions</h3>
         <p class="mt-2 leading-relaxed">This tool surfaces common pharmacology trade-offs; it does not prescribe, replace current DGHS/local protocols, renal product labeling, pregnancy-specialist care or an individualized clinician review. A flag can make a class “avoid” or “caution,” not universally determine a drug choice.</p>
-        <div id="risk-flags" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-2 mt-4"></div><div id="risk-results" class="grid md:grid-cols-2 xl:grid-cols-3 gap-3 mt-4" aria-live="polite"></div>
+        <div id="risk-flags" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-2 mt-4">
+</div>
+<div id="risk-results" class="grid md:grid-cols-2 xl:grid-cols-3 gap-3 mt-4" aria-live="polite">
+</div>
       </article>
       <article class="card p-5 sm:p-6 mt-5" id="name-decoder">
-        <p class="eyebrow">Drug Name Decoder</p><h3 class="text-xl font-extrabold mt-1">Stems, roots & engineering memory hooks</h3>
+        <p class="eyebrow">Drug Name Decoder</p>
+<h3 class="text-xl font-extrabold mt-1">Stems, roots & engineering memory hooks</h3>
         <p class="mt-3 leading-relaxed">A stem is a memory aid, not a perfect classification rule. Tap a chip to reveal its hook; always verify the actual drug and product.</p>
-        <div id="decoder-chips" class="flex flex-wrap gap-2 mt-3"></div><div id="decoder-detail" class="panel p-4 mt-4" aria-live="polite">Choose a stem to decode it.</div>
-        <div class="panel p-4 mt-4"><strong>Mnemonic anchors:</strong> <span class="etym">GLIPtin = DPP-4 stops incretin breakdown</span><span class="etym">GLUTide = GLP-1 receptor agonist</span><span class="etym">GLIFlozin = glucose leaves in urine</span><span class="etym">GLITazone = PPAR-γ sensitizer</span><span class="etym">GLINide = meal-time insulin release</span><span class="etym">Glime-/Glyb-/Glip- = sulfonylurea “glucose push”</span><span class="etym">Lispro: Pro/Lys swap speeds absorption</span><span class="etym">Aspart: Asp substitution disrupts association</span><span class="etym">Glargine: acidic solution, neutral-pH depot</span><span class="etym">Detemir/Degludec: fatty-acid tail prolongs exposure</span></div>
+        <div id="decoder-chips" class="flex flex-wrap gap-2 mt-3">
+</div>
+<div id="decoder-detail" class="panel p-4 mt-4" aria-live="polite">Choose a stem to decode it.</div>
+        <div class="panel p-4 mt-4">
+<strong>Mnemonic anchors:</strong> <span class="etym">GLIPtin = DPP-4 stops incretin breakdown</span>
+<span class="etym">GLUTide = GLP-1 receptor agonist</span>
+<span class="etym">GLIFlozin = glucose leaves in urine</span>
+<span class="etym">GLITazone = PPAR-γ sensitizer</span>
+<span class="etym">GLINide = meal-time insulin release</span>
+<span class="etym">Glime-/Glyb-/Glip- = sulfonylurea “glucose push”</span>
+<span class="etym">Lispro: Pro/Lys swap speeds absorption</span>
+<span class="etym">Aspart: Asp substitution disrupts association</span>
+<span class="etym">Glargine: acidic solution, neutral-pH depot</span>
+<span class="etym">Detemir/Degludec: fatty-acid tail prolongs exposure</span>
+</div>
       </article>
-      <article class="card p-5 sm:p-6 mt-5"><p class="eyebrow">Ask Why? · progressive mechanism steppers</p><h3 class="text-xl font-extrabold mt-1">Follow the causal chain to the bedside</h3><div id="why-list" class="mt-4 grid lg:grid-cols-2 gap-3"></div></article>
+      <article class="card p-5 sm:p-6 mt-5">
+<p class="eyebrow">Ask Why? · progressive mechanism steppers</p>
+<h3 class="text-xl font-extrabold mt-1">Follow the causal chain to the bedside</h3>
+<div id="why-list" class="mt-4 grid lg:grid-cols-2 gap-3">
+</div>
+</article>
     </section>
 
     <section class="module" id="module-m5" data-module="m5">
-      <div class="card p-5 sm:p-7"><p class="eyebrow">Module 5 · Active recall</p><h2 class="text-2xl sm:text-3xl font-extrabold mt-1">Bangladesh Prof + USMLE Step 1 exam suite</h2><p class="mt-3 leading-relaxed">Twenty single-best-answer questions with explanations, a 30-minute timer, track filters, shaky flags, 18 viva flashcards and one-click Anki CSV export.</p></div>
+      <div class="card p-5 sm:p-7">
+<p class="eyebrow">Module 5 · Active recall</p>
+<h2 class="text-2xl sm:text-3xl font-extrabold mt-1">Bangladesh Prof + USMLE Step 1 exam suite</h2>
+<p class="mt-3 leading-relaxed">Twenty single-best-answer questions with explanations, a 30-minute timer, track filters, shaky flags, 18 viva flashcards and one-click Anki CSV export.</p>
+</div>
       <article class="card p-5 sm:p-6 mt-5">
-        <div class="flex flex-wrap justify-between items-center gap-3"><div><p class="eyebrow">20 SBA block</p><h3 class="text-xl font-extrabold">Attempt first; read the rationale after</h3></div><div class="flex gap-2 items-center"><span id="timer-display" class="font-mono font-bold text-[#8C1D40]">30:00</span><button id="timer-toggle" class="pill px-4 bg-[#8C1D40] text-white text-sm font-bold">Start timer</button><button id="timer-reset" class="pill px-4 bg-[#F6E6E9] text-sm font-bold">Reset</button></div></div>
-        <div class="flex flex-wrap gap-2 mt-4"><label class="text-sm font-bold">Track <select id="exam-track" class="rounded-full border border-[#E5CFD4] px-3 py-2"><option value="all">All tracks</option><option value="prof">Bangladesh Prof</option><option value="usmle">USMLE Step 1</option></select></label><button id="grade-exam" class="pill px-4 bg-[#FFD9E2] text-sm font-bold">Grade visible answers</button><span id="score-label" class="self-center text-sm font-bold text-[#8C1D40]"></span></div>
-        <div id="exam-questions" class="mt-4 space-y-4"></div>
+        <p class="eyebrow">Prof and Step 1 differential table</p>
+        <h3 class="text-xl font-extrabold mt-1">Compare the usual one-best-answer traps</h3>
+        <div class="table-wrap mt-4">
+<table>
+<thead>
+<tr>
+<th>Presentation</th>
+<th>Choose</th>
+<th>Reject or reconsider</th>
+<th>Mechanism anchor</th>
+</tr>
+</thead>
+<tbody>
+          <tr>
+<td>Morning glucose high with no overnight low</td>
+<td>Assess dawn phenomenon</td>
+<td>Do not automatically label Somogyi</td>
+<td>Predawn counter-regulatory hormones raise hepatic glucose output.</td>
+</tr>
+          <tr>
+<td>Morning rebound after low 3 AM glucose</td>
+<td>Consider Somogyi</td>
+<td>Do not raise basal insulin</td>
+<td>Nocturnal hypoglycemia triggers counter-regulatory glucose release.</td>
+</tr>
+          <tr>
+<td>DKA plus serum K normal/high</td>
+<td>Replace potassium as protocol directs</td>
+<td>Do not assume total-body K is high</td>
+<td>Acidosis/insulin deficiency shift K outward; insulin shifts it inward.</td>
+</tr>
+          <tr>
+<td>Acarbose-associated low</td>
+<td>Give glucose/dextrose</td>
+<td>Do not rely on sucrose/starch</td>
+<td>The brush-border enzyme is inhibited.</td>
+</tr>
+          <tr>
+<td>Metformin in eGFR &lt;30</td>
+<td>Avoid/review alternative</td>
+<td>Do not use lactic acidosis as a universal toxicity</td>
+<td>Accumulation plus hypoxia/hepatic/septic stress raises rare risk.</td>
+</tr>
+          <tr>
+<td>TZD edema and dyspnea</td>
+<td>Evaluate heart failure</td>
+<td>Do not treat fluid only as “weight gain”</td>
+<td>PPAR-γ promotes sodium retention and plasma volume.</td>
+</tr>
+          <tr>
+<td>SGLT-2 sick day with glucose 150</td>
+<td>Check ketones urgently</td>
+<td>Do not dismiss by euglycemia alone</td>
+<td>Glycosuria lowers measured glucose despite relative insulin deficiency.</td>
+</tr>
+          <tr>
+<td>GLP-1 agonist vs. DPP-4 inhibitor</td>
+<td>Compare sustained receptor agonism vs. endogenous hormone prolongation</td>
+<td>Do not routinely combine</td>
+<td>Mechanisms duplicate and GI/pancreatitis trade-offs differ.</td>
+</tr>
+          <tr>
+<td>GDM needing medication</td>
+<td>Insulin is generally preferred</td>
+<td>Do not assume metformin/glyburide are equal</td>
+<td>Insulin does not cross placenta meaningfully; fetal insulin drives neonatal effects.</td>
+</tr>
+          <tr>
+<td>Unconscious hypoglycemic patient</td>
+<td>Glucagon or IV dextrose</td>
+<td>Do not give oral food/drink</td>
+<td>Airway protection and absorption route take priority.</td>
+</tr>
+          <tr>
+<td>Lump at repeated insulin sites</td>
+<td>Diagnose lipohypertrophy and rotate</td>
+<td>Do not inject into it</td>
+<td>Fibrofatty tissue alters insulin absorption unpredictably.</td>
+</tr>
+          <tr>
+<td>Glargine mixing question</td>
+<td>Use as labeled and avoid same-syringe mixing</td>
+<td>Do not assume same action as lispro</td>
+<td>Neutral-pH precipitation/depot engineering differs from rapid analogs.</td>
+</tr>
+        </tbody>
+</table>
+</div>
       </article>
-      <article class="card p-5 sm:p-6 mt-5"><div class="flex flex-wrap justify-between items-center gap-3"><div><p class="eyebrow">18 viva + Step 1 flashcards</p><h3 class="text-xl font-extrabold">Tap to flip · mark uncertain cards shaky</h3></div><button id="anki-export" class="pill px-4 bg-[#8C1D40] text-white text-sm font-bold">Export Anki CSV</button></div><div class="flex gap-2 mt-4"><button id="card-prev" class="pill px-4 bg-[#F6E6E9] font-bold">Previous</button><button id="card-next" class="pill px-4 bg-[#F6E6E9] font-bold">Next</button><button id="card-shaky" class="pill px-4 bg-[#FFD9E2] font-bold">Flag shaky</button><span id="card-position" class="self-center text-sm font-bold"></span></div><div id="flashcard" class="flashcard mt-4" tabindex="0" role="button" aria-label="Flashcard, activate to flip"><div class="flash-inner"><div class="flash-face flex flex-col justify-center"><span class="eyebrow">Question</span><p id="flash-front" class="font-bold mt-2"></p></div><div class="flash-face flash-back flex flex-col justify-center"><span class="eyebrow">Answer</span><p id="flash-back" class="mt-2 text-sm leading-relaxed whitespace-pre-line"></p></div></div></div></article>
+      <article class="card p-5 sm:p-6 mt-5">
+        <p class="eyebrow">Rapid viva stations · cause → consequence</p>
+        <h3 class="text-xl font-extrabold mt-1">Describe mechanisms in the same order as the patient</h3>
+        <div class="grid md:grid-cols-2 gap-4 mt-4">
+          <article class="panel p-4">
+<h4 class="font-extrabold">1 · GLUT2 and glucokinase</h4>
+<p class="text-sm mt-2">GLUT2 is a bidirectional glucose sensor transporter. Glucokinase phosphorylation is the rate-limiting signal that couples glucose concentration to ATP generation and insulin release.</p>
+</article>
+          <article class="panel p-4">
+<h4 class="font-extrabold">2 · KATP and SUR1</h4>
+<p class="text-sm mt-2">Kir6.2 forms the potassium pore and SUR1 regulates it. ATP closure depolarizes; sulfonylureas close it through SUR1 without waiting for glucose; diazoxide opens it.</p>
+</article>
+          <article class="panel p-4">
+<h4 class="font-extrabold">3 · PI3K/Akt</h4>
+<p class="text-sm mt-2">IRS-1 → PI3K → PIP3 → Akt produces GLUT4 translocation, glycogen synthesis and reduced lipolysis. This is the metabolic branch.</p>
+</article>
+          <article class="panel p-4">
+<h4 class="font-extrabold">4 · Ras/MAPK</h4>
+<p class="text-sm mt-2">A parallel insulin receptor pathway supports growth-related gene expression and mitogenic signalling.</p>
+</article>
+          <article class="panel p-4">
+<h4 class="font-extrabold">5 · Rapid analog engineering</h4>
+<p class="text-sm mt-2">Lispro swaps Pro/Lys; Aspart introduces Asp at B28; Glulisine has B3/B29 substitutions. These weaken hexamer association and speed absorption.</p>
+</article>
+          <article class="panel p-4">
+<h4 class="font-extrabold">6 · Detemir/Degludec</h4>
+<p class="text-sm mt-2">Fatty-acid addition supports albumin binding or multi-hexamer retention, reducing free insulin and prolonging exposure.</p>
+</article>
+          <article class="panel p-4">
+<h4 class="font-extrabold">7 · Metformin</h4>
+<p class="text-sm mt-2">Mitochondrial energy/redox effects reduce hepatic gluconeogenesis. GI and B12 issues are common; renal accumulation raises lactic-acidosis concern.</p>
+</article>
+          <article class="panel p-4">
+<h4 class="font-extrabold">8 · TZD</h4>
+<p class="text-sm mt-2">PPAR-γ nuclear transcription changes adipocyte differentiation and sensitivity over weeks. Fluid retention and fractures follow the class effect.</p>
+</article>
+          <article class="panel p-4">
+<h4 class="font-extrabold">9 · Acarbose rescue</h4>
+<p class="text-sm mt-2">Sucrose and starch digestion is delayed. Give glucose/dextrose; sucrose may not be hydrolyzed fast enough at the inhibited brush border.</p>
+</article>
+          <article class="panel p-4">
+<h4 class="font-extrabold">10 · Incretin effect</h4>
+<p class="text-sm mt-2">Oral glucose produces a larger insulin response than IV glucose because gut GLP-1/GIP signal β-cells in a nutrient-dependent manner.</p>
+</article>
+          <article class="panel p-4">
+<h4 class="font-extrabold">11 · SGLT-2 kidney benefit</h4>
+<p class="text-sm mt-2">Urinary glucose and sodium increase; macula-densa sensing restores tubuloglomerular feedback and lowers intraglomerular pressure.</p>
+</article>
+          <article class="panel p-4">
+<h4 class="font-extrabold">12 · Euglycemic DKA</h4>
+<p class="text-sm mt-2">SGLT-2 glycosuria lowers measured glucose but relative insulin deficiency continues ketone production. Check ketones in a sick or fasting patient even with near-normal glucose.</p>
+</article>
+          <article class="panel p-4">
+<h4 class="font-extrabold">13 · GDM</h4>
+<p class="text-sm mt-2">Placental hormones increase maternal insulin resistance. Maternal glucose crosses; maternal insulin does not. Insulin is generally preferred if medication becomes necessary.</p>
+</article>
+          <article class="panel p-4">
+<h4 class="font-extrabold">14 · DKA potassium</h4>
+<p class="text-sm mt-2">Total-body K is low even when serum K is normal/high. Insulin activates Na/K-ATPase and moves K intracellularly, so replace and monitor as protocol-directed.</p>
+</article>
+          <article class="panel p-4">
+<h4 class="font-extrabold">15 · MTC/MEN2</h4>
+<p class="text-sm mt-2">Most GLP-1 agonist products carry MTC/MEN2 contraindication labeling based on rodent C-cell findings. Check the specific product label and family history.</p>
+</article>
+        </div>
+      </article>
+      <article class="card p-5 sm:p-6 mt-5">
+        <div class="flex flex-wrap justify-between items-center gap-3">
+<div>
+<p class="eyebrow">20 SBA block</p>
+<h3 class="text-xl font-extrabold">Attempt first; read the rationale after</h3>
+</div>
+<div class="flex gap-2 items-center">
+<span id="timer-display" class="font-mono font-bold text-[#8C1D40]">30:00</span>
+<button id="timer-toggle" class="pill px-4 bg-[#8C1D40] text-white text-sm font-bold">Start timer</button>
+<button id="timer-reset" class="pill px-4 bg-[#F6E6E9] text-sm font-bold">Reset</button>
+</div>
+</div>
+        <div class="flex flex-wrap gap-2 mt-4">
+<label class="text-sm font-bold">Track <select id="exam-track" class="rounded-full border border-[#E5CFD4] px-3 py-2">
+<option value="all">All tracks</option>
+<option value="prof">Bangladesh Prof</option>
+<option value="usmle">USMLE Step 1</option>
+</select>
+</label>
+<button id="grade-exam" class="pill px-4 bg-[#FFD9E2] text-sm font-bold">Grade visible answers</button>
+<span id="score-label" class="self-center text-sm font-bold text-[#8C1D40]">
+</span>
+</div>
+        <div id="exam-questions" class="mt-4 space-y-4">
+</div>
+      </article>
+      <article class="card p-5 sm:p-6 mt-5">
+<div class="flex flex-wrap justify-between items-center gap-3">
+<div>
+<p class="eyebrow">18 viva + Step 1 flashcards</p>
+<h3 class="text-xl font-extrabold">Tap to flip · mark uncertain cards shaky</h3>
+</div>
+<button id="anki-export" class="pill px-4 bg-[#8C1D40] text-white text-sm font-bold">Export Anki CSV</button>
+</div>
+<div class="flex gap-2 mt-4">
+<button id="card-prev" class="pill px-4 bg-[#F6E6E9] font-bold">Previous</button>
+<button id="card-next" class="pill px-4 bg-[#F6E6E9] font-bold">Next</button>
+<button id="card-shaky" class="pill px-4 bg-[#FFD9E2] font-bold">Flag shaky</button>
+<span id="card-position" class="self-center text-sm font-bold">
+</span>
+</div>
+<div id="flashcard" class="flashcard mt-4" tabindex="0" role="button" aria-label="Flashcard, activate to flip">
+<div class="flash-inner">
+<div class="flash-face flex flex-col justify-center">
+<span class="eyebrow">Question</span>
+<p id="flash-front" class="font-bold mt-2">
+</p>
+</div>
+<div class="flash-face flash-back flex flex-col justify-center">
+<span class="eyebrow">Answer</span>
+<p id="flash-back" class="mt-2 text-sm leading-relaxed whitespace-pre-line">
+</p>
+</div>
+</div>
+</div>
+</article>
     </section>
 
     <section class="module" id="cheat-sheet" data-module="print">
-      <div class="print-page"><h1 class="text-2xl font-extrabold text-[#8C1D40]">Diabetes Pharmacology · Night-Before Sheet (1/2)</h1><p><strong>Blueprint™ Ch. 08 · insulin, emergencies, classical agents</strong></p>
-        <div class="card p-4 mt-3"><h2 class="font-extrabold">β-cell signal</h2><p>GLUT2 → glucokinase → ATP/ADP ↑ → K<sub>ATP</sub> (Kir6.2/SUR1) closes → depolarization → voltage-gated Ca<sup>2+</sup> influx → insulin exocytosis. Sulfonylurea binds SUR1 independent of glucose.</p><h2 class="font-extrabold mt-2">Insulin design</h2><p>Lispro (Pro/Lys swap), Aspart/Glulisine (reduced self-association) = rapid; Regular = short; NPH + protamine = intermediate; Glargine precipitates at neutral pH = long; Detemir/Degludec fatty-acid albumin binding = prolonged.</p><h2 class="font-extrabold mt-2">DKA/HHS</h2><p>Isotonic fluid + assess K before insulin. If K &lt;3.3 mmol/L, replace before insulin in common adult protocols; insulin stimulates Na/K-ATPase and shifts K intracellularly. Replace K as indicated, monitor frequently, add dextrose as glucose falls while DKA insulin continues.</p></div>
-        <div class="card p-4 mt-3"><h2 class="font-extrabold">Class & bedside anchor</h2><p>Metformin: ↓ hepatic gluconeogenesis; eGFR &lt;30 avoid; GI, B12, rare lactic acidosis. Contrast hold depends on eGFR, risk and local label; reassess renal function ~48 h if held.</p><p>Sulfonylurea/meglitinide: SUR1 → insulin release independent of glucose → hypoglycemia/weight gain. Pioglitazone: PPARγ → sensitivity; edema/HF, fracture, weight gain. Acarbose: brush-border enzyme block; if low, use glucose/dextrose, not sucrose.</p></div>
+      <div class="print-page">
+<h1 class="text-2xl font-extrabold text-[#8C1D40]">Diabetes Pharmacology · Night-Before Sheet (1/2)</h1>
+<p>
+<strong>Blueprint™ Ch. 08 · insulin, emergencies, classical agents</strong>
+</p>
+        <div class="card p-4 mt-3">
+<h2 class="font-extrabold">β-cell signal</h2>
+<p>GLUT2 → glucokinase → ATP/ADP ↑ → K<sub>ATP</sub> (Kir6.2/SUR1) closes → depolarization → voltage-gated Ca<sup>2+</sup> influx → insulin exocytosis. Sulfonylurea binds SUR1 independent of glucose.</p>
+<h2 class="font-extrabold mt-2">Insulin design</h2>
+<p>Lispro (Pro/Lys swap), Aspart/Glulisine (reduced self-association) = rapid; Regular = short; NPH + protamine = intermediate; Glargine precipitates at neutral pH = long; Detemir/Degludec fatty-acid albumin binding = prolonged.</p>
+<h2 class="font-extrabold mt-2">DKA/HHS</h2>
+<p>Isotonic fluid + assess K before insulin. If K &lt;3.3 mmol/L, replace before insulin in common adult protocols; insulin stimulates Na/K-ATPase and shifts K intracellularly. Replace K as indicated, monitor frequently, add dextrose as glucose falls while DKA insulin continues.</p>
+</div>
+        <div class="card p-4 mt-3">
+<h2 class="font-extrabold">Class & bedside anchor</h2>
+<p>Metformin: ↓ hepatic gluconeogenesis; eGFR &lt;30 avoid; GI, B12, rare lactic acidosis. Contrast hold depends on eGFR, risk and local label; reassess renal function ~48 h if held.</p>
+<p>Sulfonylurea/meglitinide: SUR1 → insulin release independent of glucose → hypoglycemia/weight gain. Pioglitazone: PPARγ → sensitivity; edema/HF, fracture, weight gain. Acarbose: brush-border enzyme block; if low, use glucose/dextrose, not sucrose.</p>
+</div>
       </div>
-      <div class="print-page"><h1 class="text-2xl font-extrabold text-[#8C1D40]">Diabetes Pharmacology · Night-Before Sheet (2/2)</h1>
-        <div class="card p-4 mt-3"><h2 class="font-extrabold">Incretin / renal drugs</h2><p>GLP-1 agonist: glucose-dependent insulin ↑, glucagon ↓, gastric emptying ↓, satiety ↑; weight/MACE benefits for selected agents; GI effects, MTC/MEN2 contraindication per labeling. DPP-4 inhibitor prolongs GLP-1/GIP; neutral weight; Linagliptin biliary elimination.</p><p>SGLT2 inhibitor: proximal glucose/Na reabsorption ↓ → glycosuria/natriuresis → macula densa Na ↑ → afferent constriction → intraglomerular pressure ↓ → kidney/HF benefit. Counsel genital infection/volume depletion; euglycemic DKA risk; hold during fasting/illness and before surgery per product rules.</p><p>GDM: nutrition/activity/monitoring; insulin first-line when medication needed because it does not cross placenta. Metformin crosses placenta; Glyburide generally not preferred.</p></div>
-        <div class="card p-4 mt-3"><h2 class="font-extrabold">Name decoder & mnemonic box</h2><p>-gliptin = DPP-4; -glutide = GLP-1 agonist; -gliflozin = SGLT2; -glitazone = PPARγ; -glinide = short secretagogue; glime-/glyb-/glip- often sulfonylurea. Lispro’s Pro/Lys swap, Aspart substitutions, Glargine neutral-pH precipitation, Detemir/Degludec fatty-acid tail.</p><p>Think “SGLT2 makes sugar spill,” “gliptin guards incretin,” “glutide imitates GLP-1.” For Acarbose-associated hypoglycemia: glucose is already absorbable; sucrose breakdown is blocked.</p></div>
+      <div class="print-page">
+<h1 class="text-2xl font-extrabold text-[#8C1D40]">Diabetes Pharmacology · Night-Before Sheet (2/2)</h1>
+        <div class="card p-4 mt-3">
+<h2 class="font-extrabold">Incretin / renal drugs</h2>
+<p>GLP-1 agonist: glucose-dependent insulin ↑, glucagon ↓, gastric emptying ↓, satiety ↑; weight/MACE benefits for selected agents; GI effects, MTC/MEN2 contraindication per labeling. DPP-4 inhibitor prolongs GLP-1/GIP; neutral weight; Linagliptin biliary elimination.</p>
+<p>SGLT2 inhibitor: proximal glucose/Na reabsorption ↓ → glycosuria/natriuresis → macula densa Na ↑ → afferent constriction → intraglomerular pressure ↓ → kidney/HF benefit. Counsel genital infection/volume depletion; euglycemic DKA risk; hold during fasting/illness and before surgery per product rules.</p>
+<p>GDM: nutrition/activity/monitoring; insulin first-line when medication needed because it does not cross placenta. Metformin crosses placenta; Glyburide generally not preferred.</p>
+</div>
+        <div class="card p-4 mt-3">
+<h2 class="font-extrabold">Name decoder & mnemonic box</h2>
+<p>-gliptin = DPP-4; -glutide = GLP-1 agonist; -gliflozin = SGLT2; -glitazone = PPARγ; -glinide = short secretagogue; glime-/glyb-/glip- often sulfonylurea. Lispro’s Pro/Lys swap, Aspart substitutions, Glargine neutral-pH precipitation, Detemir/Degludec fatty-acid tail.</p>
+<p>Think “SGLT2 makes sugar spill,” “gliptin guards incretin,” “glutide imitates GLP-1.” For Acarbose-associated hypoglycemia: glucose is already absorbable; sucrose breakdown is blocked.</p>
+</div>
         <p class="text-xs mt-3">Educational resource only. Follow current DGHS/local protocols, product-specific labeling and individualized clinical judgment. Emergency DKA/HHS requires monitored medical care.</p>
       </div>
     </section>
   </main>
   <footer class="max-w-7xl mx-auto px-4 py-6 border-t border-[#E5CFD4] text-xs text-[#5C494E] no-print">Pharma Mastery Hub · Ch. 08 · Blueprint™ Vol. 2 pp. 565–605 · Golan 4e · Katzung 16e · Lippincott 8e · First Aid 2026 · Bangladesh local-care context</footer>
 
-  <div id="glossary-modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="glossary-title"><div class="modal-box"><div class="flex justify-between items-center gap-3"><h2 id="glossary-title" class="text-xl font-extrabold text-[#8C1D40]">Diabetes pharmacology glossary</h2><button id="close-glossary" class="pill px-3 bg-[#F6E6E9] font-bold" aria-label="Close glossary">Close</button></div><input id="glossary-search" type="search" class="w-full rounded-full border border-[#E5CFD4] px-4 py-3 mt-4" placeholder="Search 40+ terms..." /><div id="glossary-entries" class="mt-4 space-y-2"></div></div></div>
-  <div id="app-toast" class="toast" hidden role="status" aria-live="polite"></div>
+  <div id="glossary-modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="glossary-title">
+<div class="modal-box">
+<div class="flex justify-between items-center gap-3">
+<h2 id="glossary-title" class="text-xl font-extrabold text-[#8C1D40]">Diabetes pharmacology glossary</h2>
+<button id="close-glossary" class="pill px-3 bg-[#F6E6E9] font-bold" aria-label="Close glossary">Close</button>
+</div>
+<input id="glossary-search" type="search" class="w-full rounded-full border border-[#E5CFD4] px-4 py-3 mt-4" placeholder="Search 40+ terms..." />
+<div id="glossary-entries" class="mt-4 space-y-2">
+</div>
+</div>
+</div>
+  <div id="app-toast" class="toast" hidden role="status" aria-live="polite">
+</div>
 
   <script>
     'use strict';
@@ -431,7 +1703,7 @@
       ['Metformin','“Met” the hepatic glucose output: energy-sensing / mitochondrial effects lower gluconeogenesis; this is a memory hook, not a literal etymology.']
     ];
     document.getElementById('decoder-chips').innerHTML=decoder.map((x,i)=>'<button class="etym" data-decode="'+i+'">'+x[0]+'</button>').join('');
-    document.getElementById('decoder-chips').addEventListener('click',e=>{const b=e.target.closest('[data-decode]');if(!b)return;const item=decoder[Number(b.dataset.decode)];document.getElementById('decoder-detail').innerHTML='<strong>'+item[0]+'</strong><p class="mt-2">'+item[1]+'</p>';icons()});
+   document.getElementById('decoder-chips').addEventListener('click',e=>{const b=e.target.closest('[data-decode]');if(!b)return;const item=decoder[Number(b.dataset.decode)];document.getElementById('decoder-detail').innerHTML='<strong>'+item[0]+'</strong><p class="mt-2">'+item[1]+'</p>';icons()});
 
     const why=[
       ['Why does insulin lower serum K+ in DKA?',['Insulin activates Na+/K+-ATPase in skeletal muscle and other cells.','The pump moves potassium from extracellular fluid into cells while glucose enters.','Serum potassium can fall quickly even though total-body potassium was already depleted by osmotic diuresis.','Therefore assess K before insulin, replace according to protocol, and monitor ECG/electrolytes frequently.']],
@@ -441,7 +1713,7 @@
       ['Why are GLP-1 agonist insulin effects glucose-dependent?',['GLP-1 receptor signaling amplifies β-cell stimulus-secretion coupling when glucose is present.','As glucose falls, β-cell metabolic depolarization and calcium entry decline.','The insulinotropic effect therefore wanes near euglycemia, unlike SUR1 secretagogues.','Alone they have low hypoglycemia risk, but reduce/monitor insulin or sulfonylurea when combining.']],
       ['Why does glargine form a long-acting depot?',['Glargine is formulated in an acidic solution so it remains soluble in the pen/vial.','Subcutaneous tissue has near-neutral pH, where glargine precipitates into micro-deposits.','The precipitate slowly dissolves and releases insulin into circulation.','That produces basal action; do not mix it with other insulins in the same syringe.']]
     ];
-    document.getElementById('why-list').innerHTML=why.map(([q,steps],i)=>'<details class="panel p-4"><summary class="cursor-pointer font-extrabold text-[#8C1D40]">Ask Why? '+q+'</summary><div class="mt-3">'+steps.map((s,j)=>'<p class="why-step"><b>Step '+(j+1)+'.</b> '+s+'</p>').join('')+'</div></details>').join('');
+   document.getElementById('why-list').innerHTML=why.map(([q,steps],i)=>'<details class="panel p-4"><summary class="cursor-pointer font-extrabold text-[#8C1D40]">Ask Why? '+q+'</summary><div class="mt-3">'+steps.map((s,j)=>'<p class="why-step"><b>Step '+(j+1)+'.</b> '+s+'</p>').join('')+'</div></details>').join('');
 
     const riskFlags=[
       ['pregnancy','Pregnancy / GDM'],['ckd','CKD · eGFR <30'],['hf','Heart failure'],['ascvd','Obese post-MI / ASCVD'],
@@ -449,7 +1721,7 @@
       ['men2','Personal/family MTC or MEN2'],
       ['uti','Recurrent UTI / euglycemic-DKA risk']
     ];
-    document.getElementById('risk-flags').innerHTML=riskFlags.map(([id,label])=>'<label class="option-card flex gap-2 items-start text-sm"><input type="checkbox" data-risk="'+id+'" class="mt-1"><span>'+label+'</span></label>').join('');
+   document.getElementById('risk-flags').innerHTML=riskFlags.map(([id,label])=>'<label class="option-card flex gap-2 items-start text-sm"><input type="checkbox" data-risk="'+id+'" class="mt-1"><span>'+label+'</span></label>').join('');
     const classAdvice=[
       ['Metformin',f=>f.ckd||f.liver?'avoid':f.contrast||f.pregnancy?'caution':'safe',f=>f.ckd?'Avoid eGFR <30; consider alternatives with renal/cardiovascular benefit.':f.liver?'Avoid severe hepatic disease/heavy alcohol because lactate-handling reserve is reduced.':f.pregnancy?'Crosses the placenta; insulin is generally preferred when GDM medication is needed, with metformin considered only under local guidance and counseling.':f.contrast?'Apply eGFR, risk and local contrast policy; hold/recheck only when indicated.':'Low hypoglycemia risk; assess renal function and GI tolerance.'],
       ['Sulfonylurea / meglitinide',f=>f.pregnancy?'caution':f.ckd?'caution':f.ascvd?'caution':'caution',f=>f.pregnancy?'Insulin is generally preferred for GDM; secretagogue fetal/neonatal risks matter.':f.ckd?'Hypoglycemia may be prolonged; avoid Glyburide and choose cautiously.':f.ascvd?'Weight gain/hypoglycemia; prioritize agents with proven cardiorenal benefit if suitable.':'Meal-linked dosing and glucose monitoring; missed meals raise hypoglycemia risk.'],
@@ -475,6 +1747,11 @@
     document.addEventListener('click',e=>{
       const action=e.target.closest('[data-action]')?.dataset.action;
       if(!action)return;
+      if(action==='beta-low'||action==='beta-high'||action==='diazoxide'){
+        const read=action==='beta-low'?'Low glucose: ATP/ADP falls, KATP reopens and insulin exocytosis declines.':action==='beta-high'?'High glucose: ATP/ADP rises, KATP closes, depolarization opens Ca2+ channels and insulin is released.':'Diazoxide opens KATP channels by SUR1 stimulation, preventing depolarization and reducing insulin release.';
+        ['beta-readout','beta-readout-m4'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=read});
+        const label=document.getElementById('beta-channel-label');if(label)label.textContent=action==='diazoxide'?'diazoxide: channel opens':action==='beta-low'?'opens → repolarizes':'closes → depolarizes';
+      }
       if(action==='sulfonylurea'){state.drugBlocked=!state.drugBlocked;const read=state.drugBlocked?'SUR1-bound drug closes KATP independent of glucose: hypoglycemia risk rises.':'No secretagogue bound: closure follows glucose-derived ATP.';['beta-readout','beta-readout-m4'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=read});const label=document.getElementById('beta-channel-label');if(label)label.textContent=state.drugBlocked?'drug-bound; closes':'closes → depolarizes'}
       if(action==='signal-play'){state.signalStep=(state.signalStep+1)%4;const p=document.getElementById('signal-path');p.style.strokeDashoffset=String(500-state.signalStep*165);document.getElementById('signal-readout').textContent=['RTK → IRS-1 is ready.','Receptor autophosphorylates and recruits IRS-1.','PI3K/Akt moves GLUT4 and supports storage; Ras/MAPK signals growth.','Insulin lowers hepatic output and restrains lipolysis.'][state.signalStep]}
       if(action==='metformin'){state.metformin=!state.metformin;document.getElementById('metformin-readout').textContent=state.metformin?'AMP/ATP signal rises; AMPK and related pathways suppress hepatic gluconeogenesis.':'Hepatic glucose production at baseline.';document.getElementById('met-path').classList.toggle('blocked',state.metformin)}
@@ -486,6 +1763,44 @@
     const insulinNames={rapid:'Rapid analog (~3–5 h)',regular:'Regular (~5–8 h)',nph:'NPH (~12–18 h)',glargine:'Glargine (long basal)',degludec:'Degludec (>42 h)'};
     function updateCurve(){const type=document.getElementById('insulin-select').value;document.getElementById('curve-main').setAttribute('d',curves[type]);document.getElementById('curve-label').textContent=insulinNames[type];document.getElementById('curve-basal').setAttribute('d',document.getElementById('basal-bolus').checked?'M45 135 C80 132 120 134 160 133 M245 150 C260 90 275 130 295 155 M335 150 C350 88 365 130 385 155 M420 150 C435 95 448 130 465 155':'')}
     document.getElementById('insulin-select').addEventListener('change',updateCurve);document.getElementById('basal-bolus').addEventListener('change',updateCurve);updateCurve();
+
+    let metModuleOn=false;
+    document.getElementById('met-module-toggle').addEventListener('click',()=>{
+      metModuleOn=!metModuleOn;
+      document.getElementById('met-module-state').textContent=metModuleOn?'AMP/ATP rises':'AMP/ATP normal';
+      document.getElementById('met-module-readout').textContent=metModuleOn?'Complex I / mGPD effects activate AMPK signalling and reduce hepatic gluconeogenesis.':'Hepatic output is not yet reduced.';
+      ['met-module-flow-1','met-module-flow-2','met-module-flow-3'].forEach(id=>document.getElementById(id).classList.toggle('blocked',!metModuleOn));
+    });
+
+    let glpModuleOn=false,dppModuleOn=false;
+    function updateIncretinModule(){
+      if(glpModuleOn){
+        document.getElementById('incretin-module-readout').textContent='GLP-1 agonist sustains Gs receptor signalling: insulin is amplified only at elevated glucose.';
+        document.getElementById('incretin-lifetime').textContent='agonist prolongs signal';
+      }else if(dppModuleOn){
+        document.getElementById('incretin-module-readout').textContent='DPP-4 inhibition preserves native GLP-1/GIP after meals.';
+        document.getElementById('incretin-lifetime').textContent='DPP-4 cleavage reduced';
+      }else{
+        document.getElementById('incretin-module-readout').textContent='Native incretin signal is brief.';
+        document.getElementById('incretin-lifetime').textContent='DPP-4 shortens life';
+      }
+    }
+    document.getElementById('glp1-module-toggle').addEventListener('click',()=>{glpModuleOn=!glpModuleOn;updateIncretinModule()});
+    document.getElementById('dpp4-module-toggle').addEventListener('click',()=>{dppModuleOn=!dppModuleOn;updateIncretinModule()});
+
+    let sgltModuleOn=false,dkastate=false;
+    document.getElementById('sglt-module-toggle').addEventListener('click',()=>{
+      sgltModuleOn=!sgltModuleOn;
+      document.getElementById('sglt-reabsorption').textContent=sgltModuleOn?'glucose + Na delivery increases':'normally reabsorbs glucose + Na';
+      document.getElementById('sglt-nacl').textContent=sgltModuleOn?'macula densa NaCl rises':'NaCl delivery normal';
+      document.getElementById('sglt-tone').textContent=sgltModuleOn?'afferent constriction ↑':'baseline tone';
+      document.getElementById('sglt-pressure').textContent=sgltModuleOn?'intraglomerular pressure ↓':'baseline hyperfiltration risk';
+      document.getElementById('sglt-module-readout').textContent=sgltModuleOn?(dkastate?'SGLT-2 loss lowers measured glucose while fasting/illness can still shift toward ketogenesis → euglycemic DKA.':'SGLT-2 block restores tubuloglomerular feedback and lowers intraglomerular pressure.'):'Filtered glucose and sodium are reabsorbed normally.';
+    });
+    document.getElementById('dkastate-toggle').addEventListener('click',()=>{
+      dkastate=!dkastate;
+      document.getElementById('sglt-module-readout').textContent=dkastate?(sgltModuleOn?'SGLT-2 loss lowers measured glucose while fasting/illness can still shift toward ketogenesis → euglycemic DKA.':'Illness/fasting creates relative insulin deficiency; SGLT-2 inhibition can expose ketogenesis even without marked hyperglycemia.'):'Sick / fasting state is cleared.';
+    });
 
     const exam=[
       {track:'usmle',school:'DU',q:'A healthy β-cell is exposed to increasing glucose. Which event most directly follows increased ATP/ADP?',opts:['KATP channel opening','KATP channel closure','Reduced calcium entry','Insulin receptor degradation'],ans:1,why:'ATP closes Kir6.2/SUR1 KATP channels, depolarizing the β-cell and permitting voltage-gated Ca2+ influx.'},
@@ -567,6 +1882,56 @@
       e.currentTarget.textContent='Pause timer';state.timer=setInterval(()=>{state.seconds=Math.max(0,state.seconds-1);updateTimer();if(state.seconds===0){clearInterval(state.timer);state.timer=null;e.currentTarget.textContent='Start timer';toast('30-minute block finished. Review your rationales.')}},1000);
     });
     document.getElementById('timer-reset').addEventListener('click',()=>{if(state.timer)clearInterval(state.timer);state.timer=null;state.seconds=1800;updateTimer();document.getElementById('timer-toggle').textContent='Start timer'});
+
+    function enhanceSvgStudioStages(root){
+      root.querySelectorAll('svg.recall-svg').forEach(svg=>{
+        if(svg.closest('.studio-stage'))return;
+        const stage=document.createElement('div');stage.className='studio-stage';
+        const legend=document.createElement('div');legend.className='studio-stage-legend';
+        const title=document.createElement('span');title.textContent=svg.getAttribute('aria-label')||'Interactive mechanism diagram';
+        const key=document.createElement('span');key.className='studio-stage-legend-key';
+        key.innerHTML='<span class="studio-stage-key" style="--stage-key-color:#8C1D40">Mechanism</span><span class="studio-stage-key" style="--stage-key-color:#0F766E">Safe / first-line</span><span class="studio-stage-key" style="--stage-key-color:#B45309">Caution</span><span class="studio-stage-key" style="--stage-key-color:#BE123C">Danger</span>';
+        legend.append(title,key);
+        const controls=document.createElement('div');controls.className='studio-stage-controls';
+        controls.innerHTML='<button type="button" data-stage-reveal aria-pressed="false">Recall diagram labels</button><button type="button" data-stage-motion>Pause animation</button>';
+        svg.parentNode.insertBefore(stage,svg);stage.append(legend,svg,controls);
+      });
+    }
+    enhanceSvgStudioStages(document);
+    document.addEventListener('click',e=>{
+      const reveal=e.target.closest('[data-stage-reveal]');
+      if(reveal){
+        const svg=reveal.closest('.studio-stage').querySelector('svg.recall-svg');
+        state.recall=true;document.body.classList.add('recall-on');
+        document.getElementById('recall-toggle').setAttribute('aria-pressed','true');
+        const shown=svg.classList.toggle('revealed');
+        reveal.setAttribute('aria-pressed',String(shown));
+        reveal.textContent=shown?'Hide diagram labels':'Reveal diagram labels';
+        return;
+      }
+      const motion=e.target.closest('[data-stage-motion]');
+      if(motion){
+        const paused=document.body.classList.toggle('svg-paused');
+        motion.textContent=paused?'Play animation':'Pause animation';
+      }
+    });
+
+    function applySharedTheme(theme,persist){
+      document.documentElement.dataset.theme=theme;
+      if(persist){try{localStorage.setItem('pharma_theme',theme)}catch(error){}}
+      const button=document.getElementById('theme-toggle');
+      const label=theme==='dark'?'Switch to light study mode':'Switch to warm night study mode';
+      button.setAttribute('aria-label',label);button.title=label;
+      button.innerHTML='<i data-lucide="'+(theme==='dark'?'sun':'moon')+'" class="inline w-4 h-4"></i>';
+      icons();
+    }
+    applySharedTheme(document.documentElement.dataset.theme==='dark'?'dark':'light',false);
+    document.getElementById('theme-toggle').addEventListener('click',()=>{
+      applySharedTheme(document.documentElement.dataset.theme==='dark'?'light':'dark',true);
+    });
+    window.addEventListener('storage',event=>{
+      if(event.key==='pharma_theme'&&(event.newValue==='dark'||event.newValue==='light'))applySharedTheme(event.newValue,false);
+    });
     icons();
   </script>
 </body>
