@@ -979,6 +979,21 @@ addEventListener('pageshow',function(e){var n=e.persisted&&get();if(n)dispatchEv
     // =========================================================================
     const DEFAULT_CHAPTERS = [
       {
+        id: 'gen_ch01',
+        title: 'General Principles of Pharmacology: Kinetics, Dynamics, ADRs, Trials & Prescribing',
+        system: 'General',
+        ref: 'Katzung Ch. 1–5 • Golan Ch. 1–7 • Lippincott Ch. 1–2 • FA 2026 • Blueprint Ch. 1 • WHO Guide to Good Prescribing',
+        status: 'live',
+        file: './general_pharmacology.html',
+        altFile: 'general_pharmacology.html',
+        icon: 'sigma',
+        totalModules: 21,
+        storageKey: 'pharma_ch01_gen_v1',
+        shakyKeys: ['pharma_ch01_gen_shaky_sbas', 'pharma_ch01_gen_shaky_cards', 'pharma_ch01_gen_shaky_viva'],
+        desc: 'The foundation chapter. Drug names, dosage forms, routes and ion trapping, then absorption, distribution, metabolism, clearance and the dosing formulas derived from zero, receptors and dose-response curves, adverse reactions, special patients, clinical trials and prescription writing. Five live simulators: ion trapping, CYP450 and genes, steady state, dose calculation in organ failure, and antagonist curves. Includes a dose arithmetic trainer, a Naranjo calculator, OSPE prescription and error-spotting cards, a comparator, a viva examiner, a ward decision lab, a printable cheat sheet and an Anki export.',
+        tags: ['21 Modules', '5 Simulators', '15 Interactive Diagrams', '134 SBAs', '128 Flashcards', '106 Prof Viva Cards', '208 Glossary Terms']
+      },
+      {
         id: 'ans',
         title: 'Autonomic Nervous System (ANS)',
         system: 'ANS',
@@ -1218,6 +1233,7 @@ addEventListener('pageshow',function(e){var n=e.persisted&&get();if(n)dispatchEv
 
     // Card code + two-line scope for the dashboard. Chapters without an entry fall back to `desc`.
     const CARD_META = {
+      gen_ch01: { code: '01', scope: 'Routes, ion trapping, ADME, dosing arithmetic, receptors, adverse reactions, trials and prescribing.' },
       nsaid: { code: '12', scope: 'COX and 5-LOX pathways, aspirin and paracetamol toxicity, DMARDs and gout.' },
       ans: { code: '02', scope: 'Cholinergics, sympathomimetics, α/β-blockers, glaucoma and organophosphate poisoning.' },
       cvs_part1: { code: '03A', scope: 'Cardiac and vascular physiology, diuretics, antihypertensives, heart failure and digoxin.' },
@@ -1406,6 +1422,11 @@ addEventListener('pageshow',function(e){var n=e.persisted&&get();if(n)dispatchEv
     const trace = (y, width, beat, cls) => `<path class="${cls} scroll" style="--beat:${-width}px" d="M${-width} ${y}${beat.repeat(Math.ceil(440 / width) + 2)}"/>`;
 
     const ART = {
+      // Repeated doses climbing to steady state, crossed by a log dose-response curve
+      gen_ch01: () => `<path class="ln" d="M20 14V176H430"/><rect class="ln fl" x="20" y="44" width="410" height="46" rx="4"/><path class="ln" d="M20 120H430" stroke-dasharray="2 8"/>`
+        + `<path class="ac draw" pathLength="100" d="M20 176C24 132 30 122 38 122C52 122 64 140 76 148C80 104 86 92 94 92C108 92 120 114 132 124C136 82 142 72 150 72C164 72 176 98 188 108C192 68 198 60 206 60C220 60 232 88 244 100C248 62 254 54 262 54C276 54 288 84 300 96C304 60 310 52 318 52C332 52 344 82 356 94C360 58 366 50 374 50C388 50 400 80 412 92"/>`
+        + `<path class="ln draw" style="--n:2" pathLength="100" d="M20 172C150 172 170 160 215 104S290 26 430 24"/>` + dot(215, 104, 5, 'fa pulse'),
+
       // Membrane arachidonate splitting into the COX and 5-LOX arms
       nsaid: () => times(27, (i) => `<g class="ln"><circle cx="${12 + i * 16}" cy="16" r="5"/><path d="M${10 + i * 16} 21v17M${14 + i * 16} 21v17"/></g>`)
         + flow('M220 40V78C220 112 124 92 112 138') + flow('M220 40V78C220 112 316 92 328 138')
