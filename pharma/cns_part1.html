@@ -6,13 +6,15 @@
   <meta name="theme-color" content="#8C1D40" />
   <title>Ch. 10A: CNS Pharmacology Part 1 — Sedatives, Opioids, Antidepressants &amp; Antipsychotics | Pharma Mastery Hub</title>
   <script>
-    (() => {
-      try {
-        const savedTheme = localStorage.getItem('pharma_theme');
-        if (savedTheme === 'light' || savedTheme === 'dark') document.documentElement.dataset.theme = savedTheme;
-      } catch (e) {}
-    })();
-  </script>
+/* Theme boot, shared by every MBBS Hub page: pharma_theme is the source, mbbs_theme its mirror. Runs before first paint. */
+(function(){
+var t=null,get=function(){try{return localStorage.getItem('pharma_theme')||localStorage.getItem('mbbs_theme')}catch(e){return null}};
+t=get();if(t!=='dark'&&t!=='light')t=null;
+document.documentElement.dataset.theme=t||(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+try{if(t){localStorage.setItem('pharma_theme',t);localStorage.setItem('mbbs_theme',t)}localStorage.setItem('pharma_hub_last_opened','cns_part1')}catch(e){}
+addEventListener('pageshow',function(e){var n=e.persisted&&get();if(n)dispatchEvent(new StorageEvent('storage',{key:'pharma_theme',newValue:n}))});
+})();
+</script>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -656,7 +658,7 @@
       <!-- Row 1: Hub Back-Link + Unclipped Title + Animated Wavy Mastery Pill -->
       <div class="flex items-center justify-between gap-3 min-w-0">
         <div class="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
-          <a href="https://zubairdebug.github.io/Pharma/"
+          <a href="./index.html"
              class="w-10 h-10 rounded-full bg-[#F6E6E9] hover:bg-[#FFD9E2] text-[#8C1D40] flex items-center justify-center shrink-0 border border-[#E5CFD4] transition-colors"
              title="Back to Pharma Mastery Hub" aria-label="Back to Pharma Mastery Hub">
             <i data-lucide="arrow-left" class="w-4 h-4"></i>
@@ -666,6 +668,7 @@
           </div>
           <div class="min-w-0 flex-1">
             <div class="flex items-center gap-1.5 flex-wrap">
+              <a href="../index.html" class="relative inline-flex items-center gap-1 shrink-0 text-[11px] font-bold text-[#8C1D40] hover:underline underline-offset-4 after:content-[''] after:absolute after:-inset-x-1.5 after:-inset-y-3.5"><span aria-hidden="true">←</span>MBBS Hub</a>
               <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#FFD9E2] text-[#3E001D] shrink-0">Blueprint™ Ch. 10A</span>
               <span class="hidden sm:inline text-[11px] font-semibold text-[#766166]">pp. 695–771 • Stahl 5e • Golan 4e • Katzung 16e • Lippincott 8e • FA 2026 • DGHS STG</span>
             </div>
@@ -739,7 +742,7 @@
         </div>
 
         <!-- Companion Switcher Link: Forward to CNS Part 2 -->
-        <a href="cns_part2.html"
+        <a href="./cns_part2.html"
            class="m3-pill m3-tap px-3 sm:px-3.5 py-1.5 text-xs font-bold bg-[#3E001D] text-[#FFD9E2] hover:bg-[#6D1430] gap-1.5 shrink-0 shadow-sm"
            title="Continue to companion Part 2: Antiepileptics, Antiparkinsonians, Anesthetics &amp; Muscle Relaxants">
           <span>Part 2</span>
@@ -770,7 +773,7 @@
       <strong class="text-[#3E001D]">Pharma Mastery Hub • Ch. 10 Part 1 Flagship Edition</strong> — Blueprint™ pp. 695–771 • Stahl 5e • Golan 4e • Katzung 16e • Lippincott 8e • First Aid 2026 • DGHS STG
     </div>
     <div class="flex items-center gap-3">
-      <a href="cns_part2.html" class="font-bold text-[#8C1D40] hover:underline">Companion Part 2 →</a>
+      <a href="./cns_part2.html" class="font-bold text-[#8C1D40] hover:underline">Companion Part 2 →</a>
       <button type="button" id="btn-reset-progress" class="underline hover:text-[#8C1D40]">Reset Saved Mastery</button>
     </div>
   </footer>
@@ -2097,7 +2100,7 @@
               <i data-lucide="arrow-right" class="w-4 h-4"></i>
             </button>
           ` : `
-            <a href="cns_part2.html" class="m3-pill m3-tap px-4 sm:px-5 py-2 text-xs font-extrabold bg-[#3E001D] text-[#FFD9E2] hover:bg-[#6D1430] gap-1.5">
+            <a href="./cns_part2.html" class="m3-pill m3-tap px-4 sm:px-5 py-2 text-xs font-extrabold bg-[#3E001D] text-[#FFD9E2] hover:bg-[#6D1430] gap-1.5">
               <span>Continue to CNS Part 2</span>
               <i data-lucide="arrow-right" class="w-4 h-4"></i>
             </a>
@@ -3985,7 +3988,7 @@
     function applySharedTheme(theme, persist) {
       document.documentElement.dataset.theme = theme;
       if (persist) {
-        try { localStorage.setItem('pharma_theme', theme); } catch (e) {}
+        try { localStorage.setItem('pharma_theme', theme); localStorage.setItem('mbbs_theme', theme); } catch (e) {}
       }
       const themeButton = document.getElementById('btn-theme-toggle');
       if (themeButton) {

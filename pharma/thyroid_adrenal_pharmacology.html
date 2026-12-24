@@ -6,13 +6,15 @@
   <meta name="theme-color" content="#FFF8F8" />
   <title>Ch. 08: Thyroid & Adrenal Pharmacology — Pharma Mastery Hub</title>
   <script>
-    (() => {
-      try {
-        const savedTheme = localStorage.getItem('pharma_theme');
-        if (savedTheme === 'light' || savedTheme === 'dark') document.documentElement.dataset.theme = savedTheme;
-      } catch (e) {}
-    })();
-  </script>
+/* Theme boot, shared by every MBBS Hub page: pharma_theme is the source, mbbs_theme its mirror. Runs before first paint. */
+(function(){
+var t=null,get=function(){try{return localStorage.getItem('pharma_theme')||localStorage.getItem('mbbs_theme')}catch(e){return null}};
+t=get();if(t!=='dark'&&t!=='light')t=null;
+document.documentElement.dataset.theme=t||(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+try{if(t){localStorage.setItem('pharma_theme',t);localStorage.setItem('mbbs_theme',t)}localStorage.setItem('pharma_hub_last_opened','thyroid_adrenal_ch08')}catch(e){}
+addEventListener('pageshow',function(e){var n=e.persisted&&get();if(n)dispatchEvent(new StorageEvent('storage',{key:'pharma_theme',newValue:n}))});
+})();
+</script>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -146,8 +148,8 @@
   <header class="sticky top-0 z-40 bg-[#FFF8F8]/90 backdrop-blur-xl border-b border-[#E5CFD4]">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
-        <a href="https://zubairdebug.github.io/Pharma/" aria-label="Back to Pharma Mastery Hub" class="pill w-11 h-11 flex shrink-0 items-center justify-center bg-[#8C1D40] text-white"><i data-lucide="arrow-left"></i></a>
-        <div class="min-w-0"><p class="eyebrow">Blueprint™ Vol. 2 · Chapter 08</p><h1 class="font-extrabold text-base sm:text-lg truncate">Thyroid & Adrenal Pharmacology</h1></div>
+        <a href="./index.html" aria-label="Back to Pharma Mastery Hub" class="pill w-11 h-11 flex shrink-0 items-center justify-center bg-[#8C1D40] text-white"><i data-lucide="arrow-left"></i></a>
+        <div class="min-w-0"><div class="flex items-center gap-2 flex-wrap"><a href="../index.html" class="relative inline-flex items-center gap-1 shrink-0 text-[11px] font-bold text-[#8C1D40] hover:underline underline-offset-4 after:content-[''] after:absolute after:-inset-x-1.5 after:-inset-y-3.5"><span aria-hidden="true">←</span>MBBS Hub</a><p class="eyebrow">Blueprint™ Vol. 2 · Chapter 08</p></div><h1 class="font-extrabold text-base sm:text-lg truncate">Thyroid & Adrenal Pharmacology</h1></div>
       </div>
       <div class="flex items-center gap-2 flex-wrap no-print">
         <div class="inline-flex p-1 rounded-full bg-[#F6E6E9]" role="group" aria-label="Depth">
@@ -790,7 +792,7 @@
     themeButton.addEventListener('click',()=>{
       const next=document.documentElement.dataset.theme==='dark'?'light':'dark';
       applyHubTheme(next);
-      try{localStorage.setItem('pharma_theme',next)}
+      try{localStorage.setItem('pharma_theme',next);localStorage.setItem('mbbs_theme',next)}
       catch(error){toast('Theme changed for this page, but could not be saved for other pages.')}
     });
     window.addEventListener('storage',event=>{

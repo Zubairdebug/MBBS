@@ -1,4 +1,21 @@
+# Textbooks and source PDFs: local only
 references/
 *.pdf
+
+# Working notes and temporary build or check scripts
+*_audit.md
+/scratch/
+/tmp/
+/_build/
+build_*.py
+build_*.js
+build_*.mjs
+verify_*.py
+verify_*.js
+verify_*.mjs
+*.tmp
+*.bak
+
+# OS files
 .DS_Store
 Thumbs.db
