@@ -881,14 +881,29 @@
         tags: ['Planned Next']
       },
       {
-        id: 'cvs',
-        title: 'Cardiovascular & Renal Pharma',
+        id: 'cvs_part1',
+        title: 'CVS Part 1: Physiology, Diuretics, Antihypertensives & Heart Failure',
         system: 'CVS',
-        ref: 'Blueprint Vol-1 • First Aid Cardio',
+        ref: 'Boron • Costanzo • Lilly • Katzung Ch. 11–13, 15 • Golan Ch. 21–26 • Lippincott Ch. 8–10 • FA 2026 • DGHS PHC protocol',
+        status: 'live',
+        file: 'https://zubairdebug.github.io/Pharma/cvs_part1.html',
+        altFile: 'cvs_part1.html',
+        icon: 'heart-pulse',
+        totalModules: 14,
+        storageKey: 'cvs03a_app_completed',
+        shakyKeys: ['cvs03a_shaky_sbas', 'cvs03a_shaky_cards', 'cvs03a_shaky_viva'],
+        desc: 'Cardiovascular physiology from zero, then the drugs. Seven physiology modules lead into diuretics, antihypertensives, heart failure, digoxin and inotropes. 36 interactive diagrams, including pressure-volume, Guyton and cardiac cycle simulators with live sliders. Includes a 57-drug table, prescription cards with hidden doses, a two-drug comparator, a viva examiner, a ward decision lab, a printable cheat sheet and Anki export.',
+        tags: ['14 Modules', '36 Interactive Diagrams', '113 SBAs', '105 Flashcards', '65 Prof Viva Cards', '226 Glossary Terms']
+      },
+      {
+        id: 'cvs',
+        title: 'CVS Part 2: Angina, Arrhythmia, Lipids & Blood',
+        system: 'CVS',
+        ref: 'Katzung Ch. 12, 14, 34, 35 • Blueprint Vol-1',
         status: 'planned',
         file: '',
         icon: 'heart-pulse',
-        desc: 'Diuretics, RAAS blockers, CCBs, nitrates, antiarrhythmics, heart failure & lipid-lowering drugs.',
+        desc: 'Nitrates and angina, antiarrhythmics, lipid-lowering drugs, anticoagulants, antiplatelets and fibrinolytics.',
         tags: ['Planned']
       },
       {
@@ -998,7 +1013,8 @@
     const CARD_META = {
       nsaid: { code: '12', scope: 'COX and 5-LOX pathways, aspirin and paracetamol toxicity, DMARDs and gout.' },
       ans: { code: '', scope: 'Cholinergics, sympathomimetics, α/β-blockers, glaucoma and organophosphate poisoning.' },
-      cvs: { code: '', scope: 'Diuretics, RAAS blockers, CCBs, nitrates, antiarrhythmics, heart failure and lipids.' },
+      cvs_part1: { code: '03A', scope: 'Cardiac and vascular physiology, diuretics, antihypertensives, heart failure and digoxin.' },
+      cvs: { code: '', scope: 'Angina, antiarrhythmics, lipids, anticoagulants, antiplatelets and fibrinolytics.' },
       abx_part1: { code: '13A', scope: 'Principles, resistance, wall, membrane, ribosome, folate and DNA drugs, with a companion TB module.' },
       abx_part2: { code: '13B', scope: 'TB, leprosy, fungi, herpes to hepatitis, HIV, malaria, kala-azar, amoebae and worms.' },
       cns_part1: { code: '10A', scope: 'Sedative-hypnotics, opioids, antidepressants and antipsychotics.' },
@@ -1180,6 +1196,7 @@
         + `<rect class="ln fl" x="374" y="28" width="52" height="60" rx="16"/><rect class="ln fl" x="374" y="112" width="52" height="60" rx="16"/>`,
 
       // ECG
+      cvs_part1: () => ART.cvs(),
       cvs: () => times(11, (i) => `<path class="ln faint" d="M${i * 44} 0V200"/>`) + times(5, (i) => `<path class="ln faint" d="M0 ${12 + i * 44}H440"/>`)
         + trace(118, 110, 'h20q8-14 16 0h10l4 8l7-84l8 100l5-24h12q12-26 26 0h2', 'ac'),
 
