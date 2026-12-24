@@ -1004,15 +1004,19 @@
             tags: ['14 Modules', '36 Interactive Diagrams', '113 SBAs', '105 Flashcards', '65 Prof Viva Cards', '226 Glossary Terms']
           },
           {
-            id: 'cvs',
-            title: 'CVS Part 2: Electrophysiology, ECG, Antiarrhythmics, IHD & Lipids',
+            id: 'cvs_part2',
+            title: 'CVS Part 2: Electrophysiology, ECG, Antiarrhythmics, IHD, Lipids & Antithrombotics',
             system: 'CVS',
-            ref: 'Katzung Ch. 12, 14, 34, 35 • Blueprint Vol-1',
-            status: 'planned',
-            file: '',
+            ref: 'Boron • Costanzo • Lilly • Katzung Ch. 12, 14, 34, 35 • Golan Ch. 20, 22–24 • Lippincott Ch. 11–14 • FA 2026 • Blueprint',
+            status: 'live',
+            file: 'https://zubairdebug.github.io/Pharma/cvs_part2.html',
+            altFile: 'cvs_part2.html',
             icon: 'heart-pulse',
-            desc: 'Nitrates and angina, antiarrhythmics, lipid-lowering drugs, anticoagulants, antiplatelets and fibrinolytics.',
-            tags: ['Planned']
+            totalModules: 16,
+            storageKey: 'cvs03b_app_completed',
+            shakyKeys: ['cvs03b_shaky_sbas', 'cvs03b_shaky_cards', 'cvs03b_shaky_viva'],
+            desc: 'Cardiac electricity from Nernst to the ECG, then the drugs. A live ECG monitor with 34 strips, a 12-lead territory map and a strip drill lead into antiarrhythmics, angina, acute coronary syndromes, lipids, antiplatelets, anticoagulants and fibrinolytics. 29 more interactive diagrams with live sliders. Includes a 67-drug table, prescription cards with hidden doses, a comparator, a viva examiner, a ward decision lab, a printable cheat sheet and an Anki export.',
+            tags: ['16 Modules', 'Live ECG Studio', '29 Interactive Diagrams', '114 SBAs', '91 Flashcards', '48 Prof Viva Cards', '212 Glossary Terms']
           }
         ]
       },
@@ -1204,7 +1208,7 @@
       nsaid: { code: '12', scope: 'COX and 5-LOX pathways, aspirin and paracetamol toxicity, DMARDs and gout.' },
       ans: { code: '02', scope: 'Cholinergics, sympathomimetics, α/β-blockers, glaucoma and organophosphate poisoning.' },
       cvs_part1: { code: '03A', scope: 'Cardiac and vascular physiology, diuretics, antihypertensives, heart failure and digoxin.' },
-      cvs: { code: '03B', scope: 'Angina, antiarrhythmics, lipids, anticoagulants, antiplatelets and fibrinolytics.' },
+      cvs_part2: { code: '03B', scope: 'Rhythm and ECG, antiarrhythmics, angina and infarction, lipids, antithrombotics.' },
       abx_part1: { code: '13A', scope: 'Principles, resistance, wall, membrane, ribosome, folate and DNA drugs, with a companion TB module.' },
       abx_part2: { code: '13B', scope: 'TB, leprosy, fungi, herpes to hepatitis, HIV, malaria, kala-azar, amoebae and worms.' },
       cns_part1: { code: '10A', scope: 'Sedative-hypnotics, opioids, antidepressants and antipsychotics.' },
@@ -1437,6 +1441,7 @@
 
       // ECG
       cvs_part1: () => ART.cvs(),
+      cvs_part2: () => ART.cvs(),
       cvs: () => times(11, (i) => `<path class="ln faint" d="M${i * 44} 0V200"/>`) + times(5, (i) => `<path class="ln faint" d="M0 ${12 + i * 44}H440"/>`)
         + trace(118, 110, 'h20q8-14 16 0h10l4 8l7-84l8 100l5-24h12q12-26 26 0h2', 'ac'),
 
