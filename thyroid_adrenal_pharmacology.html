@@ -5,11 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#FFF8F8" />
   <title>Ch. 08: Thyroid & Adrenal Pharmacology — Pharma Mastery Hub</title>
+  <script>
+    (() => {
+      try {
+        const savedTheme = localStorage.getItem('pharma_theme');
+        if (savedTheme === 'light' || savedTheme === 'dark') document.documentElement.dataset.theme = savedTheme;
+      } catch (e) {}
+    })();
+  </script>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600;6..72,700;6..72,800&display=swap" rel="stylesheet" />
   <style>
     :root {
       --m3-bg:#FFF8F8; --m3-surface:#FFFFFF; --m3-surface-low:#FCF1F3;
@@ -19,7 +27,7 @@
       --caution:#FFFAEB; --caution-ink:#93370D; --avoid:#FFF1F3; --avoid-ink:#9F1239;
     }
     *{box-sizing:border-box}
-    html{scroll-behavior:smooth;background:var(--m3-bg);-webkit-tap-highlight-color:transparent}
+    html{scroll-behavior:smooth;background:var(--m3-bg);-webkit-tap-highlight-color:transparent;max-width:100%;overflow-x:hidden}
     body{margin:0;background:var(--m3-bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','SF Pro Display','Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden;padding-bottom:82px}
     h1,h2,h3,h4{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','SF Pro Text','Inter',system-ui,sans-serif;letter-spacing:-.02em}
     button,input,select{font:inherit}
@@ -49,12 +57,12 @@
     .blocked{opacity:.18;stroke-dasharray:4 7!important}
     .drug-state{font-size:.86rem;font-weight:700;color:var(--m3-primary-dark)}
     .option-card{border:1px solid var(--m3-outline);border-radius:18px;padding:.9rem}
-    .safety-safe{background:var(--safe);color:var(--safe-ink)}
-    .safety-caution{background:var(--caution);color:var(--caution-ink)}
-    .safety-avoid{background:var(--avoid);color:var(--avoid-ink)}
+    .safety-safe{background:#0F766E;color:#fff}
+    .safety-caution{background:#FFFBEB;color:#92400E}
+    .safety-avoid{background:#FFF1F3;color:#BE123C}
     .why-step{border-left:3px solid var(--m3-primary);padding:.55rem .85rem;margin:.35rem 0;background:#fff;border-radius:0 12px 12px 0}
     .flashcard{min-height:175px;perspective:900px;cursor:pointer}
-    .flash-inner{position:relative;min-height:175px;transform-style:preserve-3d;transition:transform .35s}
+    .flash-inner{position:relative;min-height:175px;transform-style:preserve-3d;transition:transform 220ms cubic-bezier(.22,1,.36,1)}
     .flashcard.flipped .flash-inner{transform:rotateY(180deg)}
     .flash-face{position:absolute;inset:0;backface-visibility:hidden;border-radius:20px;padding:1rem;background:var(--m3-surface-low);border:1px solid var(--m3-outline)}
     .flash-back{transform:rotateY(180deg);overflow:auto}
@@ -81,6 +89,57 @@
       .card,.panel{box-shadow:none;border:1px solid #bbb;border-radius:10px;padding:.12in!important}
       h1,h2,h3{margin:.05in 0}
     }
+    body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Inter',sans-serif;font-variant-numeric:tabular-nums}
+    h1,h2,.hero-title{font-family:'Newsreader',-apple-system,BlinkMacSystemFont,'SF Pro Display','Inter',sans-serif}
+    .card{box-shadow:0 1px 2px rgba(62,0,29,.04),0 8px 24px -12px rgba(140,29,64,.10)}
+    .pill{min-height:44px;transition:all 220ms cubic-bezier(.22,1,.36,1)}
+    button.pill:active,a.pill:active{transform:scale(.98)}
+    summary{min-height:44px;transition:all 220ms cubic-bezier(.22,1,.36,1)}
+    main p,.why-step{max-width:68ch;line-height:1.7}
+    .why-step{background:#FCF1F3;border-left-color:#B45309}
+    .table-wrap{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+    table{max-width:100%}
+    .module .grid,.module .grid>article{min-width:0}
+    th:first-child,td:first-child{position:sticky;left:0;z-index:2;background:var(--m3-surface-low);min-width:130px}
+    th:first-child{z-index:3}
+    .studio-stage{display:block;grid-column:1/-1;width:100%;margin:14px 0;padding:16px;overflow:visible;background-color:#FFFDFE;background-image:radial-gradient(rgba(140,29,64,.11) .7px,transparent .7px);background-size:16px 16px;border:1px solid rgba(140,29,64,.11);border-radius:24px;box-shadow:0 1px 2px rgba(62,0,29,.04),0 8px 24px -12px rgba(140,29,64,.10)}
+    .studio-stage-legend,.studio-stage-controls{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;color:#3E001D;font-size:11px;font-weight:700}
+    .studio-stage-legend{padding:0 2px 10px}
+    .studio-stage-legend-key{display:flex;align-items:center;flex-wrap:wrap;gap:10px;color:#534346;font-size:10px}
+    .studio-stage-key{display:inline-flex;align-items:center;gap:4px}
+    .studio-stage-key:before{width:8px;height:8px;border-radius:50%;background:var(--stage-key-color,#8C1D40);content:""}
+    .studio-stage-controls{justify-content:flex-end;padding-top:10px;border-top:1px solid rgba(140,29,64,.13)}
+    .studio-stage-controls button{min-height:44px;padding:8px 12px;border:1px solid #E5CFD4;border-radius:9999px;background:#fff;color:#3E001D;cursor:pointer}
+    .studio-stage{min-width:0;max-width:100%}
+    .studio-svg-scroll{width:100%;min-width:0;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+    .studio-stage svg.recall-svg{display:block;width:100%;min-width:600px;max-width:none;height:auto;margin:0 auto;overflow:visible;background:#fff;border-radius:16px}
+    body.svg-paused .flow{animation-play-state:paused!important}
+    html[data-theme="dark"]{color-scheme:dark;--m3-bg:#181114;--m3-surface:#23191D;--m3-surface-low:#2C2025;--m3-surface-container:#33252B;--m3-primary:#FFB1C8;--m3-primary-dark:#F28FAA;--m3-primary-container:#512333;--m3-on-primary-container:#FFE5EC;--m3-outline:#57434A;--ink:#F5E6EA;--muted:#D7C3C9}
+    html[data-theme="dark"] body{background-color:#181114!important;color:#F5E6EA}
+    html[data-theme="dark"] header{background-color:rgba(24,17,20,.86)!important;color:#F5E6EA}
+    html[data-theme="dark"] .card,html[data-theme="dark"] .modal-box,html[data-theme="dark"] .table-wrap{background-color:#23191D!important;color:#F5E6EA;border-color:rgba(229,207,212,.2)}
+    html[data-theme="dark"] .panel,html[data-theme="dark"] .why-step,html[data-theme="dark"] .flash-face,html[data-theme="dark"] [class*="bg-[#FCF1F3]"]{background-color:#2C2025!important;color:#F5E6EA}
+    html[data-theme="dark"] [class*="bg-[#F6E6E9]"]{background-color:#33252B!important}
+    html[data-theme="dark"] [class*="bg-[#FFD9E2]"]{background-color:#512333!important;color:#FFE5EC!important}
+    html[data-theme="dark"] [class*="bg-white"]{background-color:#23191D!important;color:#F5E6EA}
+    html[data-theme="dark"] [class*="text-[#201A1B]"],html[data-theme="dark"] [class*="text-[#3E001D]"],html[data-theme="dark"] [class*="text-[#534346]"],html[data-theme="dark"] [class*="text-[#5C494E]"],html[data-theme="dark"] [class*="text-[#766166]"]{color:#F5E6EA!important}
+    html[data-theme="dark"] [class*="text-[#8C1D40]"],html[data-theme="dark"] [class*="text-[#6D1430]"]{color:#FFB1C8!important}
+    html[data-theme="dark"] [class*="border-[#E5CFD4]"]{border-color:rgba(229,207,212,.2)!important}
+    html[data-theme="dark"] .module-tab[aria-current="page"]{background:#512333;color:#FFE5EC}
+    html[data-theme="dark"] .safety-safe{background:#0F766E!important;color:#fff!important}
+    html[data-theme="dark"] .safety-caution{background:#78350F!important;color:#FEF3C7!important}
+    html[data-theme="dark"] .safety-avoid{background:#881337!important;color:#FFE4E6!important}
+    html[data-theme="dark"] .etym{background:#33252B;color:#FFB1C8;border-color:rgba(255,177,200,.35)}
+    html[data-theme="dark"] .m3-wavy-track{background:rgba(255,177,200,.18)}
+    html[data-theme="dark"] .m3-wavy-fill{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='12' viewBox='0 0 20 12'%3E%3Cpath d='M0 6 Q5 1 10 6 T20 6' fill='none' stroke='%23FFB1C8' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E")}
+    html[data-theme="dark"] .studio-stage{background-color:#FFFDFE!important;color:#3E001D!important}
+    html[data-theme="dark"] .studio-stage-legend,html[data-theme="dark"] .studio-stage-legend-key,html[data-theme="dark"] .studio-stage-controls{color:#3E001D!important}
+    @media(max-width:640px){.studio-stage{padding:10px;border-radius:20px}.studio-stage svg.recall-svg{border-radius:12px}}
+    @media print{
+      html,html[data-theme="dark"],html[data-theme="dark"] body{background:#fff!important;color:#111!important}
+      .card,.panel,.why-step{background:#fff!important;color:#111!important}
+      .studio-stage{display:none!important}
+    }
   </style>
 </head>
 <body data-depth="deep">
@@ -97,6 +156,7 @@
         <button id="recall-toggle" class="pill px-3 bg-white border border-[#E5CFD4] text-xs font-bold" aria-pressed="false"><i data-lucide="eye-off" class="inline w-4 h-4"></i> Recall</button>
         <button id="open-glossary" class="pill px-3 bg-[#FFD9E2] text-xs font-bold"><i data-lucide="book-open" class="inline w-4 h-4"></i> Glossary</button>
         <button id="print-sheet" class="pill px-3 bg-white border border-[#E5CFD4] text-xs font-bold"><i data-lucide="printer" class="inline w-4 h-4"></i> Cheat Sheet</button>
+        <button id="theme-toggle" type="button" class="pill w-11 px-2 bg-white border border-[#E5CFD4] text-xs font-bold" title="Switch to warm night study mode" aria-label="Switch to warm night study mode"><i data-lucide="moon" class="inline w-4 h-4"></i></button>
         <div class="flex items-center gap-2 rounded-full bg-[#FCF1F3] px-3 py-2"><span class="hidden sm:inline text-xs font-bold">Mastery</span><div class="w-20 m3-wavy-track"><div id="mastery-fill" class="m3-wavy-fill" style="width:0%"></div></div><b id="mastery-label" class="text-xs text-[#8C1D40]">0%</b></div>
       </div>
     </div>
@@ -129,15 +189,15 @@
           <p class="eyebrow">Micro-to-macro · hypothalamic–pituitary–thyroid axis</p><h3 class="text-xl font-extrabold mt-1">The brain sets the follicle’s production signal</h3>
           <p class="mt-3 leading-relaxed">Hypothalamic <span data-term="TRH">thyrotropin-releasing hormone (TRH)</span> stimulates anterior-pituitary thyrotrophs to release <span data-term="TSH">thyroid-stimulating hormone (TSH)</span>. TSH binds a G<sub>s</sub>-coupled receptor on thyroid follicular cells, increasing cAMP/PKA signaling and driving iodide uptake, thyroglobulin production, hormone synthesis and release. Circulating T<sub>3</sub>/T<sub>4</sub> feed back to suppress TRH and TSH. Thus, primary thyroid failure usually raises TSH, while pituitary/hypothalamic failure produces an inappropriately low or normal TSH.</p>
           <div class="panel p-3 mt-4">
-            <svg class="diagram recall-svg" viewBox="0 0 720 190" role="img" aria-label="HPT axis with negative feedback">
+            <svg class="diagram recall-svg" viewBox="0 0 720 230" role="img" aria-label="HPT axis with negative feedback">
               <defs><marker id="arr-hpt" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="none" stroke="#8C1D40" stroke-width="1.5"/></marker></defs>
               <rect x="28" y="52" width="145" height="58" rx="16" fill="#F6E6E9"/><text x="100" y="76" text-anchor="middle" font-size="13">Hypothalamus</text><text x="100" y="95" text-anchor="middle" font-size="11">TRH</text>
               <path class="flow" d="M180 81 H250" stroke="#8C1D40" stroke-width="3" marker-end="url(#arr-hpt)"/>
               <rect x="258" y="52" width="145" height="58" rx="16" fill="#FCF1F3"/><text x="330" y="76" text-anchor="middle" font-size="13">Anterior pituitary</text><text x="330" y="95" text-anchor="middle" font-size="11">TSH</text>
               <path class="flow" d="M410 81 H480" stroke="#8C1D40" stroke-width="3" marker-end="url(#arr-hpt)"/>
               <rect x="488" y="52" width="185" height="58" rx="16" fill="#FFD9E2"/><text x="580" y="76" text-anchor="middle" font-size="13">Thyroid follicular cell</text><text x="580" y="95" text-anchor="middle" font-size="11">T4 + T3 → blood</text>
-              <path d="M585 124 C500 178 215 178 115 124" fill="none" stroke="#6D1430" stroke-width="2.5" stroke-dasharray="7 6" marker-end="url(#arr-hpt)"/>
-              <text x="355" y="164" text-anchor="middle" font-size="12" fill="#6D1430">T3/T4 negative feedback lowers TRH and TSH</text>
+              <path d="M585 124 C500 198 215 198 115 124" fill="none" stroke="#6D1430" stroke-width="2.5" stroke-dasharray="7 6" marker-end="url(#arr-hpt)"/>
+              <text x="355" y="218" text-anchor="middle" font-size="12" fill="#6D1430">T3/T4 negative feedback lowers TRH and TSH</text>
             </svg>
           </div>
         </article>
@@ -714,6 +774,59 @@
       const rows=[['Front','Back','Tags'],...cards.map((c,i)=>[c[0],c[1],'pharmacology thyroid adrenal chapter08'+(state.shakyCards.includes(i)?' shaky':'')])];
       const csv=rows.map(row=>row.map(csvCell).join(',')).join('\r\n');
       const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='thyroid_adrenal_ch08_anki.csv';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);toast('Anki CSV exported (18 cards).');
+    });
+    const themeButton=document.getElementById('theme-toggle');
+    function applyHubTheme(theme){
+      document.documentElement.dataset.theme=theme;
+      themeButton.innerHTML='<i data-lucide="'+(theme==='dark'?'sun':'moon')+'" class="inline w-4 h-4"></i>';
+      themeButton.title=theme==='dark'?'Switch to light study mode':'Switch to warm night study mode';
+      themeButton.setAttribute('aria-label',themeButton.title);
+      icons();
+    }
+    themeButton.addEventListener('click',()=>{
+      const next=document.documentElement.dataset.theme==='dark'?'light':'dark';
+      applyHubTheme(next);
+      try{localStorage.setItem('pharma_theme',next)}
+      catch(error){toast('Theme changed for this page, but could not be saved for other pages.')}
+    });
+    window.addEventListener('storage',event=>{
+      if(event.key==='pharma_theme'&&(event.newValue==='light'||event.newValue==='dark'))applyHubTheme(event.newValue);
+    });
+    applyHubTheme(document.documentElement.dataset.theme==='dark'?'dark':'light');
+    document.querySelectorAll('svg.recall-svg').forEach((svg,index)=>{
+      const stage=document.createElement('figure');
+      stage.className='studio-stage';
+      stage.setAttribute('aria-label','Interactive mechanism diagram '+(index+1));
+      const legend=document.createElement('div');
+      legend.className='studio-stage-legend';
+      legend.innerHTML='<span>Mechanism Studio · '+(index+1)+'</span><span class="studio-stage-legend-key"><span class="studio-stage-key" style="--stage-key-color:#8C1D40">Mechanism</span><span class="studio-stage-key" style="--stage-key-color:#0F766E">Physiology</span><span class="studio-stage-key" style="--stage-key-color:#B45309">Clinical signal</span><span>Swipe diagram horizontally</span></span>';
+      const controls=document.createElement('figcaption');
+      controls.className='studio-stage-controls';
+      controls.innerHTML='<button type="button" data-stage-action="recall" aria-pressed="false">Hide labels</button><button type="button" data-stage-action="motion" aria-pressed="false">Pause motion</button>';
+      const svgScroll=document.createElement('div');
+      svgScroll.className='studio-svg-scroll';
+      svg.parentNode.insertBefore(stage,svg);
+      stage.append(legend,svgScroll,controls);
+      svgScroll.append(svg);
+      controls.addEventListener('click',event=>{
+        const button=event.target.closest('button[data-stage-action]');
+        if(!button)return;
+        if(button.dataset.stageAction==='recall'){
+          state.recall=!state.recall;
+          document.body.classList.toggle('recall-on',state.recall);
+          document.querySelectorAll('[data-stage-action="recall"]').forEach(control=>{
+            control.setAttribute('aria-pressed',String(state.recall));
+            control.textContent=state.recall?'Reveal labels':'Hide labels';
+          });
+          document.getElementById('recall-toggle').setAttribute('aria-pressed',String(state.recall));
+        }else{
+          const paused=document.body.classList.toggle('svg-paused');
+          document.querySelectorAll('[data-stage-action="motion"]').forEach(control=>{
+            control.setAttribute('aria-pressed',String(paused));
+            control.textContent=paused?'Play motion':'Pause motion';
+          });
+        }
+      });
     });
     icons();
   </script>

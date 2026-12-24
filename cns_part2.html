@@ -5,11 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#8C1D40" />
   <title>Ch. 10B: CNS Pharmacology Part 2 — Antiepileptics, Parkinsonism, Anesthesia &amp; Muscle Relaxants | Pharma Mastery Hub</title>
+  <script>
+    (() => {
+      try {
+        const savedTheme = localStorage.getItem('pharma_theme');
+        if (savedTheme === 'light' || savedTheme === 'dark') document.documentElement.dataset.theme = savedTheme;
+      } catch (e) {}
+    })();
+  </script>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600;6..72,700;6..72,800&display=swap" rel="stylesheet" />
   <style>
     :root {
       --m3-bg: #FFF8F8;
@@ -50,11 +58,12 @@
       overflow-x: hidden;
     }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Inter', system-ui, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', sans-serif;
       background-color: var(--m3-bg);
       color: var(--m3-ink);
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
+      font-variant-numeric: tabular-nums;
       overflow-x: hidden;
       padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
     }
@@ -63,7 +72,7 @@
     }
 
     h1, h2, h3, h4, .font-display {
-      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Inter', system-ui, sans-serif;
+      font-family: 'Newsreader', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', sans-serif;
       letter-spacing: -0.022em;
       color: var(--m3-ink);
     }
@@ -77,8 +86,8 @@
       background: var(--m3-surface);
       border: 1px solid rgba(140, 29, 64, 0.11);
       border-radius: 28px;
-      box-shadow: 0 2px 6px rgba(62, 0, 29, 0.03), 0 14px 34px -18px rgba(140, 29, 64, 0.09);
-      transition: transform 0.22s cubic-bezier(0.2, 0, 0, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+      box-shadow: 0 1px 2px rgba(62, 0, 29, 0.04), 0 8px 24px -12px rgba(140, 29, 64, 0.10);
+      transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1), border-color 220ms cubic-bezier(0.22, 1, 0.36, 1);
     }
     .m3-card-lift:hover {
       transform: translateY(-2px);
@@ -127,10 +136,17 @@
     }
     .m3-pill {
       border-radius: 9999px;
-      transition: all 0.18s cubic-bezier(0.2, 0, 0, 1);
+      transition: all 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    button.m3-pill,
+    a.m3-pill {
+      min-height: 44px;
+    }
+    .m3-pill:active {
+      transform: scale(0.98);
     }
     .m3-tap {
-      min-height: 42px;
+      min-height: 44px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -162,8 +178,9 @@
 
     /* Concept Foundation Micro-to-Macro Ladder & Inline Word-Root Decoders */
     .concept-foundation {
-      background: linear-gradient(135deg, #FFF5F7 0%, #FCF1F3 100%);
+      background: #FCF1F3;
       border: 1px solid rgba(140, 29, 64, 0.16);
+      border-left: 3px solid #8C1D40;
       border-radius: 24px;
     }
     .rung-card {
@@ -183,14 +200,94 @@
       overflow-wrap: break-word;
     }
     .causal-chain {
-      border-left: 3.5px solid #8C1D40;
-      background: #FFFFFF;
+      border-left: 3px solid #B45309;
+      background: #FCF1F3;
       border-radius: 16px;
       padding: 13px 15px;
       border-top: 1px solid #F3E5E8;
       border-right: 1px solid #F3E5E8;
       border-bottom: 1px solid #F3E5E8;
     }
+    main p, .causal-chain {
+      max-width: 68ch;
+      line-height: 1.7;
+    }
+    .studio-stage {
+      display: block;
+      grid-column: 1 / -1;
+      width: 100%;
+      margin: 14px 0;
+      padding: 16px;
+      overflow: visible;
+      background-color: #FFFDFE;
+      background-image: radial-gradient(rgba(140, 29, 64, 0.11) 0.7px, transparent 0.7px);
+      background-size: 16px 16px;
+      border: 1px solid rgba(140, 29, 64, 0.11);
+      border-radius: 24px;
+      box-shadow: 0 1px 2px rgba(62, 0, 29, 0.04), 0 8px 24px -12px rgba(140, 29, 64, 0.10);
+    }
+    .studio-stage-legend,
+    .studio-stage-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      color: #3E001D;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .studio-stage-legend { padding: 0 2px 10px; }
+    .studio-stage-legend-key {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      color: #534346;
+      font-size: 10px;
+    }
+    .studio-stage-key { display: inline-flex; align-items: center; gap: 4px; }
+    .studio-stage-key::before {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--stage-key-color, #8C1D40);
+      content: "";
+    }
+    .studio-stage-controls {
+      justify-content: flex-end;
+      padding-top: 10px;
+      border-top: 1px solid rgba(140, 29, 64, 0.13);
+    }
+    .studio-stage-controls button {
+      min-height: 44px;
+      padding: 8px 12px;
+      border: 1px solid #E5CFD4;
+      border-radius: 9999px;
+      background: #FFFFFF;
+      color: #3E001D;
+      cursor: pointer;
+    }
+    .studio-stage svg.recall-svg {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      height: auto;
+      margin: 0 auto;
+      overflow: visible;
+      background: #FFFFFF;
+      border-radius: 16px;
+    }
+    .m3-table th:first-child,
+    .m3-table td:first-child {
+      position: sticky;
+      left: 0;
+      z-index: 2;
+      min-width: 130px;
+      background: var(--m3-surface-low);
+    }
+    .m3-table th:first-child { z-index: 3; }
+    .m3-table-wrap { max-width: 100%; overflow-x: auto; }
 
     /* Material You Animated Wavy Mastery Progress Bar */
     .m3-wavy-track {
@@ -387,6 +484,96 @@
     }
     .flashcard-back { transform: rotateY(180deg); }
 
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --m3-bg: #181114;
+      --m3-surface: #23191D;
+      --m3-surface-low: #2C2025;
+      --m3-surface-container: #33252B;
+      --m3-surface-high: #3D2C33;
+      --m3-primary: #FFB1C8;
+      --m3-primary-dark: #F28FAA;
+      --m3-primary-container: #512333;
+      --m3-on-primary-container: #FFE5EC;
+      --m3-outline: #57434A;
+      --m3-outline-strong: #765D65;
+      --m3-ink: #F5E6EA;
+      --m3-ink-secondary: #D7C3C9;
+      --m3-ink-muted: #BFAAB0;
+    }
+    html[data-theme="dark"] body,
+    html[data-theme="dark"] header,
+    html[data-theme="dark"] #mobile-bottom-nav {
+      background-color: #181114 !important;
+      color: #F5E6EA;
+    }
+    html[data-theme="dark"] .m3-card,
+    html[data-theme="dark"] .m3-subpanel,
+    html[data-theme="dark"] .rung-card,
+    html[data-theme="dark"] [class*="bg-white"],
+    html[data-theme="dark"] [class*="bg-[#FFF8F8]"] {
+      background-color: #23191D !important;
+      color: #F5E6EA;
+      border-color: rgba(229, 207, 212, 0.2);
+    }
+    html[data-theme="dark"] .m3-tonal,
+    html[data-theme="dark"] .m3-container,
+    html[data-theme="dark"] .concept-foundation,
+    html[data-theme="dark"] .causal-chain,
+    html[data-theme="dark"] [class~="bg-[#FCF1F3]"] {
+      background-color: #2C2025 !important;
+      color: #F5E6EA;
+      border-color: rgba(229, 207, 212, 0.2);
+    }
+    html[data-theme="dark"] [class*="bg-[#FCF1F3]"] { background-color: #2C2025 !important; }
+    html[data-theme="dark"] [class*="bg-[#F6E6E9]"],
+    html[data-theme="dark"] [class*="bg-[#EFE0E4]"] { background-color: #33252B !important; }
+    html[data-theme="dark"] [class*="bg-[#FFD9E2]"],
+    html[data-theme="dark"] [class*="bg-[#FFDCC2]"] {
+      background-color: #512333 !important;
+      color: #FFE5EC !important;
+    }
+    html[data-theme="dark"] [class~="text-[#201A1B]"],
+    html[data-theme="dark"] [class~="text-[#3E001D]"],
+    html[data-theme="dark"] [class~="text-[#534346]"],
+    html[data-theme="dark"] [class~="text-[#766166]"] { color: #F5E6EA !important; }
+    html[data-theme="dark"] [class~="text-[#8C1D40]"],
+    html[data-theme="dark"] [class~="text-[#6D1430]"] { color: #FFB1C8 !important; }
+    html[data-theme="dark"] [class*="border-[#E5CFD4]"],
+    html[data-theme="dark"] [class*="border-[#EFE0E4]"] { border-color: rgba(229, 207, 212, 0.2) !important; }
+    html[data-theme="dark"] .concept-foundation { border-left-color: #FFB1C8; }
+    html[data-theme="dark"] .causal-chain { border-left-color: #B45309; }
+    html[data-theme="dark"] .etym-chip {
+      background: #33252B;
+      color: #FFB1C8;
+      border-color: rgba(255, 177, 200, 0.35);
+    }
+    html[data-theme="dark"] .m3-wavy-track { background-color: rgba(255, 177, 200, 0.18); }
+    html[data-theme="dark"] .m3-wavy-fill {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='12' viewBox='0 0 20 12'%3E%3Cpath d='M0 6 Q 5 1, 10 6 T 20 6' fill='none' stroke='%23FFB1C8' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E");
+    }
+    html[data-theme="dark"] .studio-stage {
+      background-color: #FFFDFE !important;
+      color: #3E001D !important;
+    }
+    html[data-theme="dark"] .studio-stage-legend,
+    html[data-theme="dark"] .studio-stage-legend-key,
+    html[data-theme="dark"] .studio-stage-controls,
+    html[data-theme="dark"] .studio-stage [class~="text-[#201A1B]"],
+    html[data-theme="dark"] .studio-stage [class~="text-[#3E001D]"],
+    html[data-theme="dark"] .studio-stage [class~="text-[#534346]"],
+    html[data-theme="dark"] .studio-stage [class~="text-[#766166]"] { color: #3E001D !important; }
+    @media (max-width: 640px) {
+      .studio-stage { padding: 10px; border-radius: 20px; }
+      .studio-stage svg.recall-svg { border-radius: 12px; }
+    }
+    @media print {
+      html, html[data-theme="dark"], html[data-theme="dark"] body {
+        background: #FFFFFF !important;
+        color: #111111 !important;
+      }
+    }
+
     /* Print-Friendly 2-Page Night-Before Cheat Sheet (@media print) */
     #print-cheat-sheet { display: none; }
     @media print {
@@ -505,6 +692,11 @@
                   title="Print 2-Page Night-Before Cheat Sheet" aria-label="Print 2-Page Cheat Sheet">
             <i data-lucide="printer" class="w-3.5 h-3.5 text-[#8C1D40]"></i>
             <span class="hidden md:inline">2-Page Sheet</span>
+          </button>
+          <button id="btn-theme-toggle" type="button"
+                  class="m3-pill m3-tap w-11 px-2 text-xs font-bold bg-white text-[#3E001D] border border-[#E5CFD4] hover:bg-[#FCF1F3] shrink-0"
+                  title="Switch to warm night study mode" aria-label="Switch to warm night study mode">
+            <i data-lucide="moon" class="w-4 h-4 text-[#8C1D40]"></i>
           </button>
         </div>
 
@@ -2898,11 +3090,36 @@
     // -----------------------------------------------------------------------
     // MASTER RENDERER, GLOSSARY, TIMER & ANKI EXPORT
     // -----------------------------------------------------------------------
+    function enhanceSvgStudioStages(root) {
+      root.querySelectorAll('svg.recall-svg').forEach(svg => {
+        if (svg.closest('.studio-stage')) return;
+        const stage = document.createElement('div');
+        stage.className = 'studio-stage';
+
+        const legend = document.createElement('div');
+        legend.className = 'studio-stage-legend';
+        const title = document.createElement('span');
+        title.textContent = svg.getAttribute('aria-label') || 'Interactive mechanism diagram';
+        const key = document.createElement('span');
+        key.className = 'studio-stage-legend-key';
+        key.innerHTML = '<span class="studio-stage-key" style="--stage-key-color:#8C1D40">Mechanism</span><span class="studio-stage-key" style="--stage-key-color:#0F766E">Safe / first-line</span><span class="studio-stage-key" style="--stage-key-color:#B45309">Caution</span><span class="studio-stage-key" style="--stage-key-color:#BE123C">Danger</span>';
+        legend.append(title, key);
+
+        const controls = document.createElement('div');
+        controls.className = 'studio-stage-controls';
+        controls.innerHTML = '<button type="button" data-stage-reveal="1" aria-pressed="false">Reveal diagram labels</button><button type="button" data-toggle-motion="1">Pause / play animation</button>';
+
+        svg.parentNode.insertBefore(stage, svg);
+        stage.append(legend, svg, controls);
+      });
+    }
+
     function renderActiveModule() {
       const mount = document.getElementById('module-view');
       if (!mount) return;
       const map = { m1: renderM1, m2: renderM2, m3: renderM3, m4: renderM4, m5: renderM5, m6: renderM6, m7: renderM7, m8: renderM8 };
       mount.innerHTML = (map[state.activeModule] || renderM1)();
+      enhanceSvgStudioStages(mount);
       if (window.lucide) window.lucide.createIcons();
     }
 
@@ -2985,6 +3202,16 @@
           svg.classList.toggle('svg-revealed');
           return;
         }
+      }
+      const stageReveal = e.target.closest('[data-stage-reveal]');
+      if (stageReveal) {
+        const svg = stageReveal.closest('.studio-stage').querySelector('svg.recall-svg');
+        state.recallMode = true;
+        updateChrome();
+        const revealed = svg.classList.toggle('svg-revealed');
+        stageReveal.setAttribute('aria-pressed', String(revealed));
+        stageReveal.textContent = revealed ? 'Hide diagram labels' : 'Reveal diagram labels';
+        return;
       }
       const navBtn = e.target.closest('[data-nav-mod]');
       if (navBtn) { setActiveModule(navBtn.dataset.navMod); return; }
@@ -3111,6 +3338,31 @@
     });
 
     // Global Chrome Controls
+    function applySharedTheme(theme, persist) {
+      document.documentElement.dataset.theme = theme;
+      if (persist) {
+        try { localStorage.setItem('pharma_theme', theme); } catch (e) {}
+      }
+      const themeButton = document.getElementById('btn-theme-toggle');
+      if (themeButton) {
+        const nextLabel = theme === 'dark' ? 'Switch to light study mode' : 'Switch to warm night study mode';
+        themeButton.setAttribute('aria-label', nextLabel);
+        themeButton.title = nextLabel;
+        themeButton.innerHTML = `<i data-lucide="${theme === 'dark' ? 'sun' : 'moon'}" class="w-4 h-4 text-[#8C1D40]"></i>`;
+        if (window.lucide) window.lucide.createIcons();
+      }
+    }
+    applySharedTheme(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light', false);
+    document.getElementById('btn-theme-toggle').addEventListener('click', () => {
+      const nextTheme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      applySharedTheme(nextTheme, true);
+    });
+    window.addEventListener('storage', event => {
+      if (event.key === 'pharma_theme' && (event.newValue === 'dark' || event.newValue === 'light')) {
+        applySharedTheme(event.newValue, false);
+      }
+    });
+
     document.getElementById('btn-depth-core').addEventListener('click', () => {
       state.depth = 'core'; updateChrome(); renderActiveModule(); showToast('Switched to Core Review.');
     });
