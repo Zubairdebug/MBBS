@@ -201,6 +201,11 @@ html.noic .top .lbl{display:inline!important}html.noic .top .tools .pill{width:a
 .eq{overflow-wrap:anywhere}.body dfn+.gl-in{font-size:.97em}.stage svg text.pt{pointer-events:none}.tbl td sub,.tbl th sub,p sub,li sub,dd sub{line-height:0}
 .body .tbl+h4,.body .note+h4{margin-top:34px}.ly>.tbl:first-of-type{margin-top:22px}.st-c input[type=range]{width:200px}
 </style>
+  <link rel="manifest" href="../manifest.webmanifest" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="MBBS Hub" />
+  <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png" />
 </head>
 <body>
 <div id="hair" aria-hidden="true"></div>
@@ -1752,5 +1757,6 @@ $('#hero-art').innerHTML=HERO;$('#hero-n').textContent=`${Object.keys(STAGES).le
 (function(){const x=location.hash.slice(1);const el=x&&document.getElementById(x),m=el&&el.closest('.mod');paintDone();if(m)go(+m.dataset.m,el===m?undefined:x,false);else go(1,false,false);gl()})();
 
 </script>
+<script>if ('serviceWorker' in navigator) { window.addEventListener('load', () => navigator.serviceWorker.register('../sw.js').catch(() => {})); }</script>
 </body>
 </html>

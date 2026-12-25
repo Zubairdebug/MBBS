@@ -235,6 +235,11 @@ html[data-theme="dark"] .blk{stroke:rgba(255,255,255,.16);stroke-width:1}
 .crv{fill:none;stroke-width:2.6}.cE{stroke:var(--vein)}.cN{stroke:var(--sys)}.cM{stroke:var(--signal-caution)}.fE{fill:var(--vein)}.fN{fill:var(--sys)}.fM{fill:var(--signal-caution)}
 
 </style>
+  <link rel="manifest" href="../manifest.webmanifest" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="MBBS Hub" />
+  <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png" />
 </head>
 <body>
 <div id="hair" aria-hidden="true"></div>
@@ -1709,5 +1714,6 @@ $('#hero-art').innerHTML=HERO;$('#hero-n').textContent=`${Object.keys(STAGES).le
 (function(){const x=location.hash.slice(1);const el=x&&document.getElementById(x),m=el&&el.closest('.mod');paintDone();if(m)go(+m.dataset.m,el===m?undefined:x,false);else go(1,false,false);gl()})();
 
 </script>
+<script>if ('serviceWorker' in navigator) { window.addEventListener('load', () => navigator.serviceWorker.register('../sw.js').catch(() => {})); }</script>
 </body>
 </html>

@@ -10,7 +10,7 @@ const PATIENCE = 5000;
 
 const HOME = new URL('index.html', registration.scope).href;
 const SHELL = ['index.html', 'pharma/index.html', 'pathology/index.html'];
-const STATIC = ['manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
+const STATIC = ['manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-192.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png'];
 const LIBRARIES = ['https://cdn.tailwindcss.com/3.4.17', 'https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js'];
 const HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'cdn.tailwindcss.com', 'unpkg.com'];
 

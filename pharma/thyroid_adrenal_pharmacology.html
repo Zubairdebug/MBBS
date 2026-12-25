@@ -143,6 +143,11 @@ addEventListener('pageshow',function(e){var n=e.persisted&&get();if(n)dispatchEv
       .studio-stage{display:none!important}
     }
   </style>
+  <link rel="manifest" href="../manifest.webmanifest" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="MBBS Hub" />
+  <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png" />
 </head>
 <body data-depth="deep">
   <header class="sticky top-0 z-40 bg-[#FFF8F8]/90 backdrop-blur-xl border-b border-[#E5CFD4]">
@@ -836,5 +841,6 @@ addEventListener('pageshow',function(e){var n=e.persisted&&get();if(n)dispatchEv
     });
     icons();
   </script>
+<script>if ('serviceWorker' in navigator) { window.addEventListener('load', () => navigator.serviceWorker.register('../sw.js').catch(() => {})); }</script>
 </body>
 </html>
