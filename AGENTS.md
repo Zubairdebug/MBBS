@@ -127,15 +127,15 @@ Cross-check visual mechanisms, clinical pearls, and teaching diagrams from these
 
 Every chapter `.html` file and subject hub (`<subject>/index.html`) must pair **high-fashion Dhaka editorial lookbook minimalism** (inspired by Pause Cultour: whisper-quiet uppercase micro-navigation, massive negative space, monochrome architectural restraint, drop/edition numbering, `© 2026 PHARMA · BY ZUBAIRDEBUG` colophon) with **Apple-grade Frosted Liquid Glass** and **System-Adaptive Multicolor Accents**.
 
-The root hub (`index.html`) has its own look, described next. The glass tokens and chapter layout rules in the rest of this section do not apply to it, but the prohibitions, subject and organ-system accents, contrast, tap-target, focus and responsive rules do.
+The root hub (`index.html`) has its own look, described next. The glass tokens and chapter layout rules in the rest of this section do not apply to it, but the prohibitions, subject accents, contrast, tap-target, focus and responsive rules do.
 
 ### Root Hub: Cloth-Bound Bookshelf (`index.html` Only)
 
-Modelled on the Stripe Press catalogue: one screen of large 3D hardcovers against a warm ivory (`#F1F0EC`) or ink (`#0A0A0C`) wall. Borrow its layout and motion, never its logo, cover art or licensed fonts. Never restyle it back to frosted glass, and never carry this look into chapters or subject hubs unless asked.
+Modelled on the Stripe Press catalogue: one screen of large 3D hardcovers against a warm cream (`#F6ECDA`) or ink (`#0A0A0C`) wall. Borrow its layout and motion, never its logo, cover art or licensed fonts. Never restyle it back to frosted glass, and never carry this look into chapters or subject hubs unless asked.
 
-* **Layout:** The open book always stands in the middle, facing you, with spines on either side. Titles glide above it, roman in the middle and italic beside. The hero fills one screen. No shelf plank.
+* **Layout:** The books stand on a round turntable, spines on the rim, and browsing turns it. The open book always stands in the middle, facing you, while the books on either side curve away. Titles ride a wider ring above, roman in the middle and italic beside. The hero fills one screen. No shelf plank. Books spread out so that one turn fills the view and no book shows twice.
 
-* **Touch first:** Everything works by tap and drag; nothing may depend on hover. Drag or flick to browse, tap a side book to bring it to the middle, tap the middle book for its dossier. Up and down always scrolls the page. The shelf loops, unless fewer than six books are showing. Arrow keys and the `[←] [→]` buttons do the same job.
+* **Touch first:** Everything works by tap and drag; nothing may depend on hover. Drag or flick to browse, tap a side book to bring it to the middle, tap the middle book for its dossier. Up and down always scrolls the page. The shelf loops, unless fewer than six books are showing. Arrow keys and the round arrow button on each side of the shelf do the same job.
 
 * **No light outlines:** No frames on covers, no borders around cards or dialogs, no rim lines. Focus rings appear only for people using Tab.
 
@@ -143,13 +143,23 @@ Modelled on the Stripe Press catalogue: one screen of large 3D hardcovers agains
 
 * **Books:** One book per volume. Chapters that share a subject and number (03A + 03B) are bound together automatically, and their dossier shows a card for each part. Spine thickness follows module count, the ribbon shows progress, a tick marks a finished volume, and an amber dot marks shaky items.
 
-* **Covers:** Flat cloth in the chapter's accent family, a title at the top left, one large line drawing in foil, and a stamped corner. The drawing never runs through the words. Lettering is ivory `#FFFDF7` with a soft shadow, or dark ink on a pale cloth, at `4.5:1` or better.
+* **Subject colours:** One colour per subject on this page, never per organ system. Every Pharmacology book is a shade of teal and every Pathology book a shade of burgundy. The same colour marks the subject's filter button, ribbon, progress bars and index rows. Tell books within a subject apart by shade, foil, typeface and drawing. Organ-system accents stay inside chapters.
+
+* **Covers:** Flat cloth in a shade of the subject's colour, a title at the top left, one large line drawing in foil, and a stamped corner. The drawing never runs through the words. Lettering is ivory `#FFFDF7` with a soft shadow, or dark ink on a pale cloth, at `4.5:1` or better.
+
+* **Logo:** The MP monogram (MBBS Press): the M with a P growing from its right leg. It is one symbol, `#i-mark`, used in the header, on spines and on covers. The favicon and `icons/` repeat it, so change them together.
+
+* **Section headers:** Use `Instrument Serif` titles with a short count on the right, never small bracketed labels. **Library index** is the main one: a very large title under a strip of book cloth, each subject's colour as wide as its share of the modules. **Shaky queue** stays quiet: a small crimson title (`--crimson`) under a thin crimson rule, with no filled band.
+
+* **Library index:** Phase, then subject, then chapter, and each level opens with a tap. An open chapter shows its scope, counts, a link to it and **Show on shelf**. Filters (All, In progress, Unread, Done, Shaky) and a search box narrow the list. Subjects and chapters not written yet get one quiet line inside their phase, never a section of their own.
 
 * **Performance:** The shelf must hold 60 fps. Move books with transforms only, write a style only when it changes, and never put a large image inside a CSS variable as text.
 
 * **Colophon:** `© 2026 MBBS · BY ZUBAIRDEBUG` in the footer, and `MBBS PRESS · ED. 2026 · BY ZUBAIRDEBUG` on back covers.
 
-* **Dressing a new chapter:** After adding it to `CHAPTERS` (§7.1), add its textbooks and SBA anchor to `VOLUMES`, a cover drawing to `EMBLEMS`, and its cloth, foil and typeface to `DRESS`. A new multi-part number also needs a title and blurb in `BINDINGS`. Anything missing falls back to a plain cover.
+* **Dressing a new chapter:** After adding it to `CHAPTERS` (§7.1), add its textbooks and SBA anchor to `VOLUMES`, a cover drawing to `EMBLEMS`, and its cloth, foil and typeface to `DRESS`. A new multi-part number also needs a title and blurb in `BINDINGS`. Anything missing falls back to a plain cover. Remove the chapter's planned entry from `OTHERS`. Do not give a chapter a `tone`: it takes its subject's.
+
+* **First chapter of a new subject:** In `OTHERS`, set the subject's `status` to `'Live'` and swap its `card` for an `href` to its hub. Its `phase` and `tone` are already there. Add a filter button in the hero.
 
 ### Anti-AI-Slop Prohibitions
 
