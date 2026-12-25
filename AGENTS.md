@@ -137,7 +137,7 @@ Modelled on the Stripe Press catalogue: one screen of large 3D hardcovers agains
 
 * **Touch first:** Everything works by tap and drag; nothing may depend on hover. Drag or flick to browse, tap a side book to bring it to the middle, tap the middle book for its dossier. Up and down always scrolls the page. The shelf loops, unless fewer than six books are showing. Arrow keys and the round arrow button on each side of the shelf do the same job.
 
-* **Moving colour, faint grain:** Soft pools of colour drift behind the whole page, take the hue of the open book, and slide as the shelf turns. Use only the hue: `--lit` fixes the brightness for each theme, so text stays at `4.5:1` or better over any book. A very faint speckled grain (`--grain`) lies on top, never linen or any weave. Only the books are cloth.
+* **Light from the books, faint grain:** Each book near the middle throws a soft glow of its own colour on the page behind. The light moves only when the books move: no drifting, no timers, no light from anything else. Use only the book's hue: `--lit` fixes the brightness for each theme, so text stays at `4.5:1` or better over any book. A very faint speckled grain (`--grain`) lies on top, never linen or any weave. Only the books are cloth.
 
 * **No light outlines:** No frames on covers, no borders around cards or dialogs, no rim lines. Focus rings appear only for people using Tab.
 

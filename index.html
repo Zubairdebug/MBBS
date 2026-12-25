@@ -40,12 +40,11 @@
       --scrim: rgba(48, 32, 14, 0.36);
       --cast: rgba(72, 46, 14, 0.4);
       --crimson: #A8122A;
-      --grain: 0.04;
+      --grain: 0.02;
       /* How bright and how strong the moving colour may be, so ink stays readable over any of it */
       --lit: 0.86;
       --lit-c: 0.062;
       --glow: 74%;
-      --glow-2: 42%;
       --wall: rgba(110, 74, 30, 0.2);
 
       /* Subject accents */
@@ -81,11 +80,10 @@
       --scrim: rgba(0, 0, 0, 0.6);
       --cast: rgba(0, 0, 0, 0.8);
       --crimson: #FF808A;
-      --grain: 0.045;
+      --grain: 0.022;
       --lit: 0.34;
       --lit-c: 0.085;
       --glow: 90%;
-      --glow-2: 54%;
       --wall: rgba(0, 0, 0, 0.62);
 
       --s-pharma: #2DD4BF;
@@ -112,18 +110,11 @@
     /* The reserved scrollbar gutter takes the dossier's colour while it is open. */
     html:has(#dossier[open]:not(.shut)) { background: var(--paper); }
     body { isolation: isolate; min-height: 100vh; overflow-x: clip; background: var(--canvas-bg); color: var(--ink-primary); font: 400 16px/1.65 var(--sans); -webkit-font-smoothing: antialiased; }
-    /* ── Moving colour ─────────────────────────────────────────────────
-       Pools of colour drift behind the whole page: the open book's hue in front, the two subjects
-       further off. They move in small steps, too fine to see, so a still page costs next to nothing. */
+    /* ── Light from the books ──────────────────────────────────────────
+       Each book near the middle glows in its own hue, and its glow travels with it. draw() places
+       them, so the light moves when the books move and at no other time. */
     .aura { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
-    .aura > div { position: absolute; inset: 0; will-change: transform; }
-    .aura i, .aura b { position: absolute; inset: -22%; --c: var(--dye); --ray: oklch(from var(--c) var(--lit) clamp(0.045, c, var(--lit-c)) h); }
-    .aura i { opacity: 0; transition: opacity 1100ms ease-out; background: radial-gradient(30% 34% at 32% 40%, color-mix(in oklab, var(--ray) var(--glow), transparent), transparent), radial-gradient(26% 32% at 74% 66%, color-mix(in oklab, var(--ray) var(--glow-2), transparent), transparent); animation: drift 34s steps(400) infinite alternate; }
-    .aura i.on { opacity: 1; }
-    .aura b { background: radial-gradient(24% 28% at 72% 30%, color-mix(in oklab, var(--ray) var(--glow-2), transparent), transparent); animation: drift 47s steps(560) infinite alternate-reverse; }
-    .aura b + b { --c: #D98A2B; background: radial-gradient(28% 26% at 28% 78%, color-mix(in oklab, var(--ray) var(--glow-2), transparent), transparent); animation-duration: 61s; }
-    @keyframes drift { 0% { transform: translate3d(-5%, -3%, 0) rotate(0deg) scale(1); } 50% { transform: translate3d(6%, 4%, 0) rotate(9deg) scale(1.12); } 100% { transform: translate3d(-2%, 7%, 0) rotate(-7deg) scale(1.04); } }
-    html:has(dialog[open]) .aura * { animation-play-state: paused; }
+    .aura i { position: absolute; inset: 0 -20%; opacity: 0; --ray: oklch(from var(--c, var(--dye)) var(--lit) clamp(0.045, c, var(--lit-c)) h); background: radial-gradient(40% 52% at 50% 46%, color-mix(in oklab, var(--ray) var(--glow), transparent), color-mix(in oklab, var(--ray) calc(var(--glow) * 0.42), transparent) 52%, transparent); will-change: transform, opacity; }
 
     /* The grain lies over the page, under the masthead, so nothing on a phone can cover it */
     body::before { content: ''; position: fixed; inset: 0; z-index: 15; background: var(--speck) 0 0 / 256px 256px; opacity: var(--grain); transform: translateZ(0); pointer-events: none; }
@@ -526,8 +517,8 @@
     /* ── Phone and narrow split view ───────────────────────────────────── */
     @media (max-width: 760px) {
       .wrap { width: calc(100% - 32px); }
-      :root { --grain: 0.06; }
-      html[data-theme="dark"] { --grain: 0.07; }
+      :root { --grain: 0.03; }
+      html[data-theme="dark"] { --grain: 0.035; }
       html { scroll-padding-top: calc(60px + env(safe-area-inset-top)); }
       /* The brand row scrolls away; the controls stay. */
       .mast { top: -45px; }
@@ -597,7 +588,7 @@
     <symbol id="i-mark" viewBox="0 0 32 24"><path d="M4 20V5l8 9 8-9v15M8 20v-5M16 20v-5M20 5h3.6a4.7 4.7 0 0 1 0 9.4H20"/></symbol>
   </svg>
 
-  <div class="aura" aria-hidden="true"><div id="lights"><b data-tone="path"></b><b></b><i class="on"></i><i></i></div></div>
+  <div class="aura" id="aura" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 
   <header class="mast">
     <div class="mast-in wrap">
@@ -1066,11 +1057,27 @@
       list.forEach(([j]) => { if (!map.has(j)) map.set(j, take(slotVol(j))); });
     }
 
+    // Four glows serve the four books nearest the middle. One is handed to the next book only while it
+    // is dark, at the far edge, so a colour never changes in sight.
+    const glows = [...$('aura').children];
+    function shine() {
+      const first = Math.floor(pos) - 1;
+      for (let j = first; j < first + 4; j++) {
+        const el = glows[mod(j, 4)], off = j - pos, here = geo.loop || (j >= 0 && j < geo.n);
+        const near = here ? Math.max(0, 1 - Math.abs(off) / 2) : 0;
+        if (here && el.vol !== slotVol(j).id) {
+          const c = vols.get(slotVol(j).id).c;
+          el.vol = c.id;
+          el.dataset.tone = c.tone;
+          el.style.setProperty('--c', dressOf(c).cloth);
+        }
+        el.style.opacity = (near * near * (3 - 2 * near)).toFixed(3);
+        el.style.transform = `translate3d(${(Math.sin(off * 0.75) * geo.vw * 0.62).toFixed(1)}px,${(off * off * 2.2).toFixed(2)}vh,0)`;
+      }
+    }
     function draw() {
       const { vw, w, thick, lift, ring, eye } = geo, cx = vw / 2;
-      // The colour slides behind the books as the shelf turns.
-      const sway = (pos / geo.n) * Math.PI * 2;
-      $('lights').style.transform = `translate3d(${(-Math.sin(sway) * 7).toFixed(2)}vw,${(Math.cos(sway) * 4).toFixed(2)}vh,0)`;
+      shine();
       const thickAt = (j) => thick.get(slotVol(j).id);
       // Where a point on the rim lands on the screen, measured from the middle.
       const seenAt = (turn) => ring * Math.sin(turn) * eye / (eye + ring * (1 - Math.cos(turn)));
@@ -1160,23 +1167,6 @@
       clearTimeout(sayLater);
       sayLater = setTimeout(() => { $('active-title').textContent = `${c.title}, ${partsText(c) ? `volume ${c.code} in ${partsText(c)}` : `chapter ${c.code}`}`; }, 350);
       status();
-      paintRoom();
-    }
-    let roomSoon = 0;
-    function paintRoom() {
-      clearTimeout(roomSoon);
-      // Wait for the shelf to settle, so a sweep along it does not strobe.
-      roomSoon = setTimeout(() => {
-        const id = active, layers = [...document.querySelectorAll('.aura i')], on = layers.find((el) => el.classList.contains('on')), off = layers.find((el) => el !== on);
-        if (on.dataset.id === id) return;
-        // The first light is simply switched on; after that the two take turns, so colours melt together.
-        const next = on.dataset.id ? off : on;
-        next.dataset.id = id;
-        next.dataset.tone = now(id).tone;
-        next.style.setProperty('--c', dressOf(vols.get(id).c).cloth);
-        next.classList.add('on');
-        if (next !== on) on.classList.remove('on');
-      }, 140);
     }
     function status() {
       const c = now(active), part = partFor(c);
