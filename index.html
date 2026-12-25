@@ -42,9 +42,9 @@
       --crimson: #A8122A;
       --grain: 0.02;
       /* How bright and how strong the moving colour may be, so ink stays readable over any of it */
-      --lit: 0.86;
-      --lit-c: 0.062;
-      --glow: 74%;
+      --lit: 0.85;
+      --lit-c: 0.084;
+      --glow: 90%;
       --wall: rgba(110, 74, 30, 0.2);
 
       /* Subject accents */
@@ -73,17 +73,17 @@
       --paper: #131316;
       --ink-primary: #F4F3EE;
       --ink-secondary: #D2D0C8;
-      --ink-muted: #AEACA4;
+      --ink-muted: #BEBCB4;
       --hairline: rgba(255, 255, 255, 0.16);
       --cta-bg: #F4F3EE;
       --cta-ink: #0E0E10;
       --scrim: rgba(0, 0, 0, 0.6);
       --cast: rgba(0, 0, 0, 0.8);
-      --crimson: #FF808A;
+      --crimson: #FF9AA2;
       --grain: 0.022;
-      --lit: 0.34;
-      --lit-c: 0.085;
-      --glow: 90%;
+      --lit: 0.375;
+      --lit-c: 0.115;
+      --glow: 100%;
       --wall: rgba(0, 0, 0, 0.62);
 
       --s-pharma: #2DD4BF;
@@ -114,7 +114,7 @@
        Each book near the middle glows in its own hue, and its glow travels with it. draw() places
        them, so the light moves when the books move and at no other time. */
     .aura { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
-    .aura i { position: absolute; inset: 0 -20%; opacity: 0; --ray: oklch(from var(--c, var(--dye)) var(--lit) clamp(0.045, c, var(--lit-c)) h); background: radial-gradient(40% 52% at 50% 46%, color-mix(in oklab, var(--ray) var(--glow), transparent), color-mix(in oklab, var(--ray) calc(var(--glow) * 0.42), transparent) 52%, transparent); will-change: transform, opacity; }
+    .aura i { position: absolute; inset: 0 -20%; opacity: 0; --ray: oklch(from var(--c, var(--dye)) var(--lit) clamp(0.045, c, var(--lit-c)) h); background: radial-gradient(46% 60% at 50% 46%, color-mix(in oklab, var(--ray) var(--glow), transparent) 22%, color-mix(in oklab, var(--ray) calc(var(--glow) * 0.5), transparent) 60%, transparent); will-change: transform, opacity; }
 
     /* The grain lies over the page, under the masthead, so nothing on a phone can cover it */
     body::before { content: ''; position: fixed; inset: 0; z-index: 15; background: var(--speck) 0 0 / 256px 256px; opacity: var(--grain); transform: translateZ(0); pointer-events: none; }
