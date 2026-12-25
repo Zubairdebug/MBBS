@@ -502,6 +502,7 @@
     #backup :is(th, td) + :is(th, td) { padding-left: 16px; }
     #backup .err { color: var(--ink-primary); padding-left: 14px; border-left: 3px solid #BE123C; }
     #backup :is(input[type="email"], input[type="password"]) { display: block; width: 100%; min-height: 48px; margin-top: 14px; padding: 0 12px; font: 400 16px/1.4 var(--mono); color: var(--ink-primary); background: transparent; border: 1px solid var(--ink-primary); border-radius: 0; }
+    .sy-google { min-height: 44px; margin-top: 22px; color-scheme: light; }
     .bk-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; margin-top: 26px; }
 
     /* ── iPad ──────────────────────────────────────────────────────────── */
@@ -1894,10 +1895,31 @@
       INVALID_LOGIN_CREDENTIALS: 'That email and password do not match.', INVALID_PASSWORD: 'That email and password do not match.', EMAIL_NOT_FOUND: 'That email and password do not match.',
       EMAIL_EXISTS: 'That email already has an account. Sign in instead.', INVALID_EMAIL: 'That is not a valid email address.',
       WEAK_PASSWORD: 'Use a password of at least 6 characters.', TOO_MANY_ATTEMPTS_TRY_LATER: 'Too many tries. Wait a few minutes.',
+      CANCELLED: 'Google sign-in was closed before it finished.', NO_GOOGLE_ACCOUNT: 'There is no Google account on this phone. Add one in Settings, or use your email below.',
+      GOOGLE_SETUP: 'Google did not recognise this app. Use your email below for now.', GOOGLE_FAILED: 'Google sign-in did not work on this device. Use your email below.', INVALID_IDP_RESPONSE: 'Google sign-in did not work. Use your email below.',
       PERMISSION_DENIED: 'The server refused. The Firestore rules may not be published yet.', STORAGE: 'This browser would not save the sign-in.'
     };
     const why = (code) => WHY[code] || `Sync did not finish (${code}).`;
-    let syncView = false;
+    let syncView = false, googleReady = null;
+    // Google refuses its web sign-in inside an app, so the Android app shows the phone's own account picker.
+    const inApp = window.AndroidApp, picker = typeof inApp?.googleSignIn === 'function';
+    async function googleButton() {
+      const spot = $('sy-google');
+      if (!spot || inApp) return;
+      googleReady ||= new Promise((ok, no) => {
+        const s = document.createElement('script');
+        s.src = 'https://accounts.google.com/gsi/client';
+        s.onload = () => { google.accounts.id.initialize({ client_id: hub.google, callback: (r) => withGoogle(r.credential) }); ok(); };
+        s.onerror = () => { s.remove(); no(); };
+        document.head.append(s);
+      });
+      try { await googleReady; } catch (e) { googleReady = null; if (spot.isConnected) spot.hidden = true; return; }
+      if (spot.isConnected) google.accounts.id.renderButton(spot, { type: 'standard', size: 'large', shape: 'rectangular', text: 'continue_with', theme: root.dataset.theme === 'dark' ? 'filled_black' : 'outline', width: Math.min(400, spot.clientWidth) });
+    }
+    async function withGoogle(token) {
+      sheet.querySelectorAll('button, input').forEach((c) => { c.disabled = true; });
+      try { await hub.signInGoogle(token); showSync('Signed in and synced.'); } catch (error) { showSync(why(error.code), true); }
+    }
     function showSync(note, wrong) {
       const who = hub.user();
       syncView = true;
@@ -1908,9 +1930,12 @@
           <p>Signed in as ${esc(who)}. ${hub.at ? `Last synced at ${esc(new Date(hub.at).toLocaleTimeString(undefined, { timeStyle: 'short' }))}.` : 'Not synced yet.'}</p>
           <div class="bk-acts"><button type="button" class="ctl solid" data-sy="now">Sync now</button><button type="button" class="ctl br" data-sy="out">Sign out</button></div>`
         : `<h2 id="bk-title">Sync across devices</h2>${line}
-          <p>Sign in with the same email on each device. Progress already on this device is added to your account.</p>
+          <p>Sign in with the same account on each device. Progress already on this device is added to it.</p>
+          ${picker ? '<div class="bk-acts"><button type="button" class="ctl solid" data-sy="google">Continue with Google</button></div>' : inApp ? '' : '<div class="sy-google" id="sy-google"></div>'}
+          ${inApp && !picker ? '' : '<p>Or use an email and password.</p>'}
           <form id="sy-form" novalidate><input type="email" id="sy-email" autocomplete="username" aria-label="Email" placeholder="Email" /><input type="password" id="sy-pass" autocomplete="current-password" aria-label="Password" placeholder="Password" />
           <div class="bk-acts"><button type="submit" class="ctl solid">Sign in</button><button type="button" class="ctl br" data-sy="new">Create account</button><button type="button" class="ctl br" data-sy="forgot">Forgot password</button></div></form>`;
+      if (!who) requestAnimationFrame(googleButton);
     }
     async function syncDo(act) {
       const email = $('sy-email')?.value.trim(), pass = $('sy-pass')?.value;
@@ -1919,6 +1944,7 @@
       if (act === 'forgot' && !email) return showSync('Enter your email first.', true);
       if (act === 'out') { hub.signOut(); return showSync('Signed out. Progress stays on this device.'); }
       controls.forEach((c) => { c.disabled = true; });
+      if (act === 'google') return inApp.googleSignIn(hub.google);
       try {
         if (act === 'forgot') { await hub.reset(email); return showSync('If that email has an account, a reset link is on its way.'); }
         if (act === 'in') await hub.signIn(email, pass); else if (act === 'new') await hub.signUp(email, pass); else await hub.run();
@@ -1935,6 +1961,7 @@
       sheet.addEventListener('submit', (e) => { e.preventDefault(); syncDo('in'); });
       sheet.addEventListener('click', (e) => { const act = e.target.closest('[data-sy]')?.dataset.sy; if (act) syncDo(act); });
       backup.addEventListener('close', () => { syncView = false; });
+      addEventListener('hubsync:google', (e) => { if (e.detail.token) withGoogle(e.detail.token); else showSync(why(e.detail.error), true); });
       addEventListener('hubsync:changed', () => { browsed = false; render(); if (dossier.open && !shutting) fillDossier(active); });
       addEventListener('hubsync:status', () => { if (syncView && backup.open && !hub.user() && !$('sy-form')) showSync(hub.error ? why(hub.error) : '', Boolean(hub.error)); });
     }

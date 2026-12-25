@@ -1,4 +1,4 @@
-/* Cross-device sync, over the Firebase REST API (email and password sign-in, one Firestore
+/* Cross-device sync, over the Firebase REST API (Google or email sign-in, one Firestore
    document per account). Off until CONFIG is filled in. A Firebase web key is not a secret:
    firestore.rules is what keeps each account to its own document.
 
@@ -6,7 +6,7 @@
    it holds its progress in memory and would save over anything written under it. */
 (() => {
   'use strict';
-  const CONFIG = { apiKey: 'AIzaSyDnhXvRGHB57-hj41vTTj9pRxCQm5rtmrM', projectId: 'mbbs-press' };
+  const CONFIG = { apiKey: 'AIzaSyDnhXvRGHB57-hj41vTTj9pRxCQm5rtmrM', projectId: 'mbbs-press', google: '603404741370-rs67qfm6ol1l32280jc5n0rnl0727tjt.apps.googleusercontent.com' };
   const AUTH = 'https://identitytoolkit.googleapis.com/v1/accounts';
   const TOKEN = 'https://securetoken.googleapis.com/v1/token';
   const STORE = 'https://firestore.googleapis.com/v1';
@@ -95,8 +95,9 @@
   }
   const post = (url, body) => call(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
 
-  async function enter(how, email, password) {
-    const r = await post(`${AUTH}:${how}?key=${CONFIG.apiKey}`, { email, password, returnSecureToken: true });
+  async function enter(how, proof) {
+    const r = await post(`${AUTH}:${how}?key=${CONFIG.apiKey}`, { ...proof, returnSecureToken: true });
+    if (!r.idToken) throw fail('EMAIL_EXISTS');
     write(BASE, null);
     if (!write(SESSION, JSON.stringify({ uid: r.localId, email: r.email, id: r.idToken, refresh: r.refreshToken, until: Date.now() + (r.expiresIn - 60) * 1000 }))) throw fail('STORAGE');
     await run();
@@ -192,8 +193,11 @@
   const api = window.hubSync = {
     on, at: 0, error: null, run,
     user: () => json(SESSION)?.email || null,
-    signIn: (email, password) => enter('signInWithPassword', email, password),
-    signUp: (email, password) => enter('signUp', email, password),
+    google: CONFIG.google,
+    signIn: (email, password) => enter('signInWithPassword', { email, password }),
+    signUp: (email, password) => enter('signUp', { email, password }),
+    // Takes the ID token from Google's button, or from the account picker in the Android app.
+    signInGoogle: (token) => enter('signInWithIdp', { postBody: `id_token=${encodeURIComponent(token)}&providerId=google.com`, requestUri: 'http://localhost' }),
     reset: (email) => post(`${AUTH}:sendOobCode?key=${CONFIG.apiKey}`, { requestType: 'PASSWORD_RESET', email }),
     signOut,
     // The hub knows which chapters exist, and records their key prefixes for chapter pages.
