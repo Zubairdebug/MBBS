@@ -1,6 +1,6 @@
 # MBBS Study Hub — Project Rules (`AGENTS.md`)
 
-Single source of truth for **Claude Code** and **Google Antigravity** in `zubairdebug/MBBS` (`https://zubairdebug.github.io/MBBS/`), an interactive multi-subject study system for Bangladesh MBBS + USMLE Step 1. **Pharmacology** is live and **Pathology** is next. Follow every rule below on the root hub, every subject hub, all new chapters, and edits. Rules apply to every subject unless a line names one.
+Single source of truth for **Claude Code** and **Google Antigravity** in `zubairdebug/MBBS` (`https://zubairdebug.github.io/MBBS/`), an interactive multi-subject study system for Bangladesh MBBS + USMLE Step 1. **Pharmacology** and **Pathology** are both live, and new chapters are still being added to each. Follow every rule below on the root hub, every subject hub, all new chapters, and edits. Rules apply to every subject unless a line names one.
 
 ## 0. Repository Layout, Links & Shared State
 
@@ -25,13 +25,13 @@ MBBS/
 
 4. **Theme is shared by all pages.** `pharma_theme` (`light` | `dark`) is the source and `mbbs_theme` is its mirror. Every page copies the inline **theme boot** script from the `<head>` of `index.html` (it must run before any stylesheet, so nothing flashes), writes **both** keys on toggle, and listens for `storage` events on `pharma_theme`. With nothing saved, follow the system setting.
 
-5. **Progress keys never change once shipped.** `localStorage` is shared by the whole origin, so give every new key a subject prefix (`path01_app_completed`, `path01_shaky_sbas`, `path01_shaky_cards`, `path01_shaky_viva`). Existing pharmacology keys stay as they are.
+5. **Progress keys never change once shipped.** `localStorage` is shared by the whole origin, so give every new key a subject prefix (Pathology uses `path_ch01_v1` for completed modules, then `path_ch01_shaky_sbas`, `path_ch01_shaky_cards`, `path_ch01_shaky_viva`). Existing pharmacology keys stay as they are.
 
 6. **Last opened:** each pharmacology chapter writes its registry id to `pharma_hub_last_opened` in the theme boot script. The root hub reads it for "Resume chapter". When the first Pathology chapter ships, extend `CHAPTERS` and `pickChapter` in the root `index.html` to cover it.
 
 ## 1. Textbook, Viva & Clinical Authority Hierarchy (Non-Negotiable)
 
-> Items 1, 2 and 4 below are the **Pharmacology** sources. **Pathology** uses the hierarchy in §8. Items 3, 5 and 6 apply to every subject.
+> Items 1, 2 and 4 below are the **Pharmacology** sources. **Pathology** uses the hierarchy in §8. Items 3, 5, 6 and 7 apply to every subject.
 
 1. **Primary Textbooks (Molecular & Clinical Depth — Build Foundations From Here First):**
 
@@ -46,6 +46,8 @@ MBBS/
    5. **Stahl** — *Stahl's Essential Psychopharmacology* (5th ed.) — Primary CNS & Psychopharmacology reference
 
    6. **Boron & Boulpaep** — *Medical Physiology* (3rd ed.) and **Costanzo** — *Physiology* (7th ed.) — Normal physiology foundations (Layer 0) before introducing drugs; also consult **Robbins 11e** / **Pathoma** when a chapter needs disease pathophysiology first.
+
+   7. **Lilly** — *Pathophysiology of Heart Disease* (7th ed.) — Heart and vessel pathophysiology for the CVS chapters, before introducing cardiovascular drugs.
 
 2. **Chapter Skeleton & Fallback:**
 
@@ -65,17 +67,27 @@ MBBS/
 
    * Display subtle `JetBrains Mono` source provenance tags on major mechanism blocks, clinical tables, and national guideline callouts (e.g., `Katzung 16e · Golan 4e · Lippincott 8e · NTP 6e`). Explicitly note any textbook vs. guideline disagreements or Blueprint™ errata.
 
+   * **Settle every disagreement with a verdict.** Say what each source states, why they differ, and then what to use: **Prof** (what to write), **Step 1** (what to pick), and **Ward** (what to do, following the Bangladesh guideline where one exists). If the opened sources cannot settle it, say so plainly instead of guessing.
+
 6. **Mandatory Pre-Build Syllabus Audit:**
 
    * Before coding a new chapter, map the full textbook + Blueprint™ TOC first, then run the `pharmaproff` completeness check. Split massive chapters cleanly into Part 1 / Part 2 companion files.
+
+7. **Fact-Check Against the Opened Source:**
+
+   * Before a chapter ships, check every dose, duration, lab cutoff, classification, SBA answer key, and flashcard answer against the opened page of its source. Never fill one in from memory.
+
+   * Put the printed page number in the provenance tag (`<Book> <edition>e p. <page>`). If the PDF has no printed page numbers, cite the section or figure instead.
+
+   * If a fact is not in any opened source, tag it `Standard teaching` instead of naming a book, and list it in the final chat reply so it can be checked. Never tag a dose this way: find a source or leave the dose out.
 
 ## 2. Step-by-Step Conceptual Foundation Standard (Independent of Exam Q&A)
 
 Do **not** write telegraphic one-liner dumps, assume prior pathology/microbiology recall, or frame teaching prose as a list of viva answers. Every clinical fact must feel inevitable from its underlying biology:
 
-1. **Progressive 6-Layer Teaching Ladder ("Start From Zero"):** Build every disease, organ system, or drug class in strict conceptual sequence:
+1. **Progressive Teaching Ladder, Layers 0–7 ("Start From Zero, Finish at the Bedside"):** Build every disease, organ system, or drug class in strict conceptual sequence:
 
-   1. **Layer 0 — Normal Biology / Pathophysiology From Zero:** Normal cellular, physiological, immune, or microbial mechanics before mentioning a single drug.
+   1. **Layer 0 — Normal Biology / Pathophysiology From Zero:** Normal cellular, physiological, immune, or microbial mechanics before mentioning a single drug. Build normal function in fixed steps: **molecule → cell → tissue → organ → whole body**. Then show exactly which step the disease breaks and how the damage spreads to the steps above it.
 
    2. **Layer 1 — Molecular Target & Binding:** Exact receptor, enzyme, ion channel, transporter, cell wall, or ribosomal site.
 
@@ -87,11 +99,15 @@ Do **not** write telegraphic one-liner dumps, assume prior pathology/microbiolog
 
    6. **Layer 5 & 6 — Clinical Uses, Guidelines & Toxicity Fixes:** First-line regimens, Bangladesh national protocols, contraindications, DDIs, and *Molecular cause → Clinical sign → Bedside fix* for every major adverse effect.
 
+   7. **Layer 7 — The Patient (Clinical Reasoning):** Presentation → differential diagnosis → which test and why → treatment choice for this patient → monitoring → what to do if treatment fails. Explain each decision using the earlier layers. End with a short **On the ward** list: what to ask, what to examine, and what to look for.
+
 2. **Inline Medical Term Decoding:** Define every unfamiliar technical or classification term right where it first appears in plain English + word roots (e.g., *Paucibacillary* = *pauci* \[few\] + *bacilli* → strong Th1 immunity, ≤5 lesions → 2-drug 6-month MDT).
 
 3. **Causal Prose Over Bare Bullets:** Explain the *why behind every line*. Never shorten medical explanations or omit clinical detail to fit a card layout. Write in clear, simple, everyday English with short sentences and intuitive analogies before introducing technical jargon—prioritize conceptual understanding without ever removing or diluting exam-focused facts, classifications, doses, or traps.
 
 4. **No Arbitrary Count Limits — Quality & Conceptual Necessity Decide Everything:** There is **no fixed limit or forced quota** on the number of modules, animated SVGs, visuals, tables, steppers, SBAs, flashcards, or glossary items. Decide every count purely by teaching quality and conceptual necessity: create as many modules and rich animated visuals as the chapter genuinely needs so each concept is crystal clear and uncrowded, and never pad with low-value filler diagrams just to inflate a number.
+
+5. **One Patient Through the Chapter:** Introduce a fictional patient in Module 1 and return to them as each layer explains another symptom, sign, lab result, or treatment decision. Finish their story in Layer 7. If a chapter covers unrelated conditions, use one patient for each major condition instead of forcing one case to fit everything.
 
 ## 3. Approved Pharmacology Reference Websites
 
@@ -278,15 +294,23 @@ Build each chapter as a **single self-contained `.html` file** (Tailwind CDN `ht
 
     * **Unlimited Viva & Step 1 Flashcards:** No arbitrary card cap. Cover **all matching `references/pharmaproff` viva questions** (tagged `Prof Viva`) plus mechanisms, antidotes, stems, and dosing schedules—with 3D flip, keyboard shortcuts, shaky filtering, and progress tracking.
 
+    * **Written-Answer Trainer:** Practice for written Prof questions (define, classify, explain why, short note, compare, clinical problem). The student answers on paper or in a text box, then reveals a model answer and ticks off a checklist of key points. Write the model answer the way a strong student would in the exam: clear headings, a classification or labeled diagram where it helps, and the points examiners expect. Never invent mark schemes, and never call a question a past question unless an opened source shows that it is.
+
     * **1-Click Anki CSV Export** (`Front,Back,Tags`) exporting the full deck.
 
 13. **Uncapped Searchable Glossary Modal (`/` or `Cmd/Ctrl+K`)** and **Printable Night-Before Cheat Sheet** (`@media print` clean monochrome/high-contrast print layout without glass blur artifacts).
 
 14. **Safe Browser Code:** Never use `alert()`, `confirm()`, or `prompt()`; wrap all `localStorage` calls in `try/catch`; call `lucide.createIcons()` after every dynamic render.
 
+15. **Module Checkpoints (Recall While Learning):** End every teaching module with 2–3 short questions on that module, including at least one "predict what happens next" question. The student commits to an answer before the explanation appears, and the explanation says why. Keep checkpoints out of the SBA and flashcard arrays, so the root hub totals stay correct.
+
+16. **"Can I Close the Book?" Panel:** Near the end of every chapter, show a table of the textbook sections it covers, with each book, section, printed pages, and the module that teaches it. Below it, list everything left out, why, and exactly where to read or see it (real photographs, for example, with the figure to open). Build the table from the pre-build syllabus audit (§1.6). Never mark a section as covered unless its pages were opened and its content is in the chapter.
+
+17. **Mistake Notebook:** After a wrong SBA answer, or a flashcard, viva, or checkpoint miss, let the student tap one reason: **Didn't know**, **Mixed up**, or **Misread**. List the misses in the exam module, filterable by reason, each with a link back to the section that teaches it and a way to clear it once learned. Save them under a new prefixed key (such as `path_ch03_mistakes`) as a list of short strings, `<questionId>|<unknown|confused|misread>|<moduleId>`, at most 80 characters each, because the hub backup drops anything longer or nested.
+
 ## 6. Clean Context & Workflow Discipline
 
-1. **Full Chapter Reference Reading:** Read all relevant chapter pages from `references/` (Katzung, Golan, Lippincott, First Aid, Stahl, Blueprint™, and `pharmaproff`) directly from the native PDFs so every table, drug chart, and diagram is preserved at 100% quality.
+1. **Full Chapter Reference Reading:** Read all relevant chapter pages from `references/` (Katzung, Golan, Lippincott, First Aid, Stahl, Boron & Boulpaep, Costanzo, Lilly for CVS, Blueprint™, and `pharmaproff`; §8.1 lists the Pathology sources) directly from the native PDFs so every table, drug chart, and diagram is preserved at 100% quality.
 
 2. **One Chapter Per Session:** Start a fresh `/clear` session for each chapter so context stays sharp and free of context rot; avoid reading unrelated HTML chapters.
 
@@ -302,7 +326,7 @@ Build each chapter as a **single self-contained `.html` file** (Tailwind CDN `ht
 
    * **Root hub:** in `index.html`, update `CHAPTERS` with the same id, file, module count and storage keys, plus the real lengths of the chapter's SBA and flashcard arrays (`sba`, `cards`) and its drug or disease search words. Totals on the root hub are summed from these numbers, so never estimate them.
 
-2. **Cross-Device Progress Sync (`pharma/index.html`):** Maintain a clean 1-click **Export / Import Study Progress (`.json`)** backup utility and unified **Shaky Queue** count so `localStorage` progress (completed modules, SBA scores, shaky flags) transfers seamlessly between Windows laptop and iPad Air.
+2. **Cross-Device Progress Sync (`pharma/index.html`):** Maintain a clean 1-click **Export / Import Study Progress (`.json`)** backup utility and unified **Shaky Queue** count so `localStorage` progress (completed modules, SBA scores, shaky flags) transfers seamlessly between Windows laptop and iPad Air. One file covers Pharmacology and Pathology, so a chapter that is not registered there is not backed up.
 
 3. **Restyle-Only Guardrail:** When restyling existing chapters, **never** delete, summarize, or alter medical prose, SBAs, Viva flashcards, glossary entries, or SVG pathway data—change layout/CSS/DOM framing only.
 
@@ -330,7 +354,7 @@ Sections 0, 2, 4, 5, 6 and 7 apply in full. Where §5 names a drug feature, use 
 
 2. **General Pathology roadmap (build in this order):** Ch. 01 Cell Injury, Cell Death & Adaptations · Ch. 02 Acute & Chronic Inflammation & Tissue Repair · Ch. 03 Hemodynamic Disorders, Thrombosis & Shock · Ch. 04 Immunopathology & Amyloidosis · Ch. 05 Neoplasia · Ch. 06 Genetic & Environmental Pathology. Systemic Pathology starts only after these six.
 
-3. **Teaching ladder for a lesion (replaces the drug wording of §2.1):** normal structure and function → cause → molecular mechanism → **gross morphology** → **microscopic morphology** → clinical signs explained by the morphology → investigations → complications and outcome.
+3. **Teaching ladder for a lesion (replaces the drug wording of §2.1):** normal structure and function → cause → molecular mechanism → **gross morphology** → **microscopic morphology** → clinical signs explained by the morphology → investigations → complications and outcome → **the patient** (Layer 7 of §2.1: differential, choice of test, principles of treatment, follow-up, and the **On the ward** list).
 
 4. **Gross vs. Microscopic Morphology toggle:** every major lesion has a two-state control (`Gross` / `Microscopic`) over the same figure stage. Mark the same feature in both states so the student links organ to slide. Name the stain (H&E, Congo red, ZN, PAS) on every microscopic view.
 
@@ -346,4 +370,18 @@ Sections 0, 2, 4, 5, 6 and 7 apply in full. Where §5 names a drug feature, use 
 
 10. **Cross-subject bridges:** link each mechanism to the drug that acts on it with a relative path (inflammation → `../pharma/Nsaid.html`, thrombosis → `../pharma/cvs_part2.html`).
 
-11. **When a chapter ships:** update its row in `pathology/index.html` (status, link, live count), then the root `index.html` (Pathology card count and progress, `CHAPTERS`, search entry).
+11. **When a chapter ships:** update its row in `pathology/index.html` (status, link, live count), then the root `index.html` (Pathology card count and progress, `CHAPTERS`, search entry). Add its id, title and module count to the `PATHOLOGY` list in `pharma/index.html` too, or its progress will be missing from Export / Import.
+
+## 9. Planned Work (Build Only When Asked)
+
+These are separate jobs, not chapter rules. Never start one during a chapter session unless the user asks for it. When one is finished, remove it from this list and add any lasting rule to the section it belongs in.
+
+1. **Check the older chapters:** audit the ten pharmacology chapters other than `cvs_part2.html`, one per session. Check facts and page numbers (§1.7), find gaps against the textbooks, and add the "Can I Close the Book?" panel. Patch only what needs it (§6.3).
+
+2. **One disease, every subject:** a single page that follows a disease from cause → pathology → symptoms → tests → drugs → Bangladesh guideline. Start with tuberculosis, then shock, diabetes, myocardial infarction, and rheumatic fever. Agree on the folder with the user before building the first page.
+
+3. **Shared basics pages:** explain recurring topics fully once (action potential, clotting cascade, RAAS, G-proteins), then link to them from every chapter that uses them. A chapter still gives a short refresher, so it makes sense by itself.
+
+4. **Offline mode:** save pages, styling, icons, and fonts on the device so the site works without a signal, including on iPad Safari. Updated chapters must still reach the student once they are back online.
+
+5. **Mistake page on the hub:** collect every chapter's Mistake Notebook in one place, and extend Export / Import to include the mistake lists.
