@@ -165,7 +165,7 @@ Modelled on the Stripe Press catalogue: one screen of large 3D hardcovers agains
 
 * **Offline and the Android app:** The Android app and an installed copy save every page on the hub so they work offline. The list comes from `CHAPTERS`, so a chapter added there needs nothing more. A new subject hub also goes in the `save` list beside the service worker registration in `index.html`. The Android app loads the live site, so pushed changes reach it without a new APK.
 
-* **Cross-device sync (`sync.js`):** The one shared script. Every chapter page loads it with `<script src="../sync.js" defer></script>` just before `</head>`; the root hub loads it with `data-role="hub"` and is the only page it writes to. Progress keys must start with the chapter prefix from `CHAPTERS`, and a chapter that wipes older editions also goes in `EDITIONS` in `sync.js`. Names starting `hubsync_` hold the sign-in and never go in a backup. Sync is opt-in (Firebase email and password, rules in `firestore.rules`).
+* **Cross-device sync (`sync.js`):** The one shared script. Every chapter page loads it with `<script src="../sync.js" defer></script>` just before `</head>`; the root hub loads it with `data-role="hub"` and is the only page it writes to. Progress keys must start with the chapter prefix from `CHAPTERS`, and a chapter that wipes older editions also goes in `EDITIONS` in `sync.js`. Names starting `hubsync_` hold the sign-in and never go in a backup. Sync is opt-in (Firebase, with Google or email sign-in; rules in `firestore.rules`). Google blocks its web button inside the Android app, which uses `AndroidApp.googleSignIn` instead.
 
 ### Anti-AI-Slop Prohibitions
 
