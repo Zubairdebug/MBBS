@@ -163,6 +163,8 @@ Modelled on the Stripe Press catalogue: one screen of large 3D hardcovers agains
 
 * **First chapter of a new subject:** In `OTHERS`, set the subject's `status` to `'Live'` and swap its `card` for an `href` to its hub. Its `phase` and `tone` are already there. Add a filter button in the hero.
 
+* **Offline and the Android app:** The Android app and an installed copy save every page on the hub so they work offline. The list comes from `CHAPTERS`, so a chapter added there needs nothing more. A new subject hub also goes in the `save` list beside the service worker registration in `index.html`. The Android app loads the live site, so pushed changes reach it without a new APK.
+
 ### Anti-AI-Slop Prohibitions
 
 * **Ban:** Neon purple/cyan gradients, glowing dark-mode borders, cramped 4-column SaaS KPI boxes, gimmick widgets (no syringe/confetti/mascot tricks), rainbow icon grids, emoji-stuffed headings, cards-inside-cards-inside-cards, decorative sparkles, fake stat tiles, heavy opaque alert banners, and bouncy spring motion.

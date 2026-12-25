@@ -51,8 +51,32 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('message', (event) => {
   const urls = event.data && Array.isArray(event.data.keep) ? event.data.keep : [];
-  event.waitUntil(Promise.allSettled(urls.filter((u) => /^https?:/.test(u) && isAsset(new URL(u))).map((u) => keep(u).then((response) => letters(u, response)))));
+  const pages = event.data && Array.isArray(event.data.save) ? event.data.save : [];
+  event.waitUntil(Promise.allSettled([
+    ...urls.filter((u) => /^https?:/.test(u) && isAsset(new URL(u))).map((u) => keep(u).then((response) => letters(u, response))),
+    save(pages)
+  ]));
 });
+
+// Save whole pages, with their fonts, before they are opened. An unchanged page costs only a short check.
+async function save(paths) {
+  const cache = await caches.open(PAGES);
+  // One at a time, to go easy on a phone connection.
+  for (const path of paths) {
+    const url = new URL(path, registration.scope);
+    if (!isPage(url)) continue;
+    try {
+      const response = await fetch(url.href, { cache: 'no-cache' });
+      if (!response.ok) continue;
+      await cache.put(pageKey(url), response.clone());
+      const sheets = (await response.text()).matchAll(/href="(https:\/\/fonts\.googleapis\.com\/css2[^"]+)"/g);
+      for (const [, href] of sheets) {
+        const sheet = href.replace(/&amp;/g, '&');
+        await letters(sheet, await keep(sheet));
+      }
+    } catch (error) { /* no connection: the copy already saved stays */ }
+  }
+}
 
 self.addEventListener('fetch', (event) => {
   const { request } = event;
