@@ -125,7 +125,29 @@ Cross-check visual mechanisms, clinical pearls, and teaching diagrams from these
 
 ## 4. Editorial Lookbook × Frosted Liquid Glass Design System (Zero AI Slop)
 
-Every chapter `.html` file and `index.html` must pair **high-fashion Dhaka editorial lookbook minimalism** (inspired by Pause Cultour: whisper-quiet uppercase micro-navigation, massive negative space, monochrome architectural restraint, drop/edition numbering, `© 2026 PHARMA · DHAKA, BD` colophon) with **Apple-grade Frosted Liquid Glass** and **System-Adaptive Multicolor Accents**.
+Every chapter `.html` file and subject hub (`<subject>/index.html`) must pair **high-fashion Dhaka editorial lookbook minimalism** (inspired by Pause Cultour: whisper-quiet uppercase micro-navigation, massive negative space, monochrome architectural restraint, drop/edition numbering, `© 2026 PHARMA · BY ZUBAIRDEBUG` colophon) with **Apple-grade Frosted Liquid Glass** and **System-Adaptive Multicolor Accents**.
+
+The root hub (`index.html`) has its own look, described next. The glass tokens and chapter layout rules in the rest of this section do not apply to it, but the prohibitions, subject and organ-system accents, contrast, tap-target, focus and responsive rules do.
+
+### Root Hub: Cloth-Bound Bookshelf (`index.html` Only)
+
+Inspired by Stripe Press: a calm shelf of 3D hardcovers on a warm ivory (`#F1F0EC`) or ink (`#0A0A0C`) wall. Never restyle it back to frosted glass, and never carry this look into chapters or subject hubs unless asked.
+
+* **Surfaces:** Paper, `1px` hairlines and faint linen grain. No glass, blur, pills or rounded cards. Controls are bracketed monospace, such as `[ Jump ]`. Pure CSS 3D, no JavaScript libraries.
+
+* **Type:** `Source Serif 4` for titles, `Inter` for prose, `IBM Plex Mono` for controls and labels. Body `16px`, mono `13px`. Chapters keep their own fonts.
+
+* **Books:** One book per volume. Chapters that share a subject and number (03A + 03B) are bound together automatically, and their dossier shows a card for each part. Cloth takes the existing accent. Spine thickness follows module count, the ribbon shows progress, a foil tick marks a finished volume, and an amber dot marks shaky items.
+
+* **Lettering:** Cover and spine text is ivory `#FFFDF7` with a soft dark shadow. Gold and silver are for emblems, frames and bands only. Paper labels carry dark ink.
+
+* **Bindings:** Full cloth, raised bands, quarter cloth or paper label. Pathology has its own half binding, and a card divider separates subjects.
+
+* **Light and motion:** One light from the upper left, soft shadows, and a faint wall tint from the open book. The cover opens in about half a second before a chapter loads. Skip motion under `prefers-reduced-motion`.
+
+* **Colophon:** `© 2026 MBBS · BY ZUBAIRDEBUG` in the footer, and `MBBS PRESS · ED. 2026 · BY ZUBAIRDEBUG` on back covers.
+
+* **Dressing a new chapter:** After adding it to `CHAPTERS` (§7.1), add its textbooks and SBA anchor to `VOLUMES`, a cover drawing to `EMBLEMS`, and a binding to `CRAFT`. A new multi-part number also needs a title and blurb in `BINDINGS`. Anything missing falls back to a plain cover.
 
 ### Anti-AI-Slop Prohibitions
 
