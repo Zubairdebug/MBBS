@@ -2007,7 +2007,13 @@
           .then(() => document.fonts?.ready)
           .then(() => navigator.serviceWorker.ready)
           // Fonts loaded before the worker took over are handed to it, so one visit is enough.
-          .then((reg) => reg.active?.postMessage({ keep: performance.getEntriesByType('resource').map((r) => r.name) }))
+          .then((reg) => {
+            reg.active?.postMessage({ keep: performance.getEntriesByType('resource').map((r) => r.name) });
+            // The Android app and an installed copy save every page, so chapters never opened work offline.
+            if (window.AndroidApp || matchMedia('(display-mode: standalone)').matches || navigator.standalone) {
+              reg.active?.postMessage({ save: ['pharma/index.html', 'pathology/index.html', ...CHAPTERS.map(hrefOf)] });
+            }
+          })
           .catch(() => { /* no worker: the hub works online as before */ });
       });
     }
