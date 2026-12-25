@@ -210,6 +210,11 @@ html.noic .top .lbl{display:inline!important}html.noic .top .tools .pill{width:a
 footer a{display:inline-flex;align-items:center;min-height:44px;padding:0 2px}
 .gu{fill:none;stroke:var(--gluc);stroke-width:2.4}
 </style>
+  <link rel="manifest" href="../manifest.webmanifest" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="MBBS Hub" />
+  <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png" />
 </head>
 <body>
 <div id="hair" aria-hidden="true"></div>
@@ -1677,5 +1682,6 @@ $('#hero-art').innerHTML=HERO;$('#hero-n').textContent=`${Object.keys(STAGES).le
 (function(){const x=location.hash.slice(1);const el=x&&document.getElementById(x),m=el&&el.closest('.mod');paintDone();if(m)go(+m.dataset.m,el===m?undefined:x,false);else go(1,false,false);gl()})();
 
 </script>
+<script>if ('serviceWorker' in navigator) { window.addEventListener('load', () => navigator.serviceWorker.register('../sw.js').catch(() => {})); }</script>
 </body>
 </html>

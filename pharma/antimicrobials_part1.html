@@ -163,6 +163,11 @@ html.noic .top .lbl{display:inline!important}html.noic .top .tools .pill{width:a
 @media print{@page{size:A4;margin:10mm}html,body{background:#fff!important;color:#000!important;color-scheme:light!important;min-height:0!important;scrollbar-gutter:auto}main.wrap{width:auto;margin:0}#p-cheat{margin:0}body::before{display:none}body>*:not(main),main>*:not(.shell),.shell>*:not(.mods),.mod:not(#m9),.mod-head,#m9 .body>*:not(#p-cheat),#p-cheat .bar-row{display:none!important}.shell,#m9{display:block!important;margin:0;padding:0}#cheat{all:unset;display:block;color:#000}#cheat *{color:#000!important}#cheat .cols{columns:3;column-gap:6mm;margin-top:3mm}#cheat h3{font-size:16pt;margin:0;max-width:none}#cheat h4{font:600 8.4pt/1.3 var(--sans);margin:0 0 1mm;border-bottom:.4pt solid #000;padding-bottom:.6mm;max-width:none}#cheat li{font-size:7.2pt;line-height:1.32}#cheat section{margin-bottom:2.6mm}}
 
 </style>
+  <link rel="manifest" href="../manifest.webmanifest" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="MBBS Hub" />
+  <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png" />
 </head>
 <body>
 <div id="hair" aria-hidden="true"></div>
@@ -2129,5 +2134,6 @@ $('#hero-art').innerHTML=HERO;$('#hero-n').textContent=`${Object.keys(STAGES).le
 (function(){let x=location.hash.slice(1);if(x.startsWith('m7-')&&!document.getElementById(x)&&document.getElementById('m9'+x.slice(2)))x='m9'+x.slice(2);const el=x&&document.getElementById(x),m=el&&el.closest('.mod');paintDone();if(m)go(+m.dataset.m,el===m?undefined:x,false);else go(1,false,false);gl()})();
 
 </script>
+<script>if ('serviceWorker' in navigator) { window.addEventListener('load', () => navigator.serviceWorker.register('../sw.js').catch(() => {})); }</script>
 </body>
 </html>

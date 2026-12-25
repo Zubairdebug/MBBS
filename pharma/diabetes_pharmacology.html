@@ -198,6 +198,11 @@ html.noic .top .lbl{display:inline!important}html.noic .top .tools .pill{width:a
 .hero-art text{font:500 12px var(--sans);fill:var(--ink-secondary)}.hero-art text.tm{font:500 11.5px var(--mono)}
 
 </style>
+  <link rel="manifest" href="../manifest.webmanifest" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="MBBS Hub" />
+  <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png" />
 </head>
 <body>
 <div id="hair" aria-hidden="true"></div>
@@ -2204,5 +2209,6 @@ $('#hero-art').innerHTML=HERO;$('#hero-n').textContent=`${Object.keys(STAGES).le
 
 
 </script>
+<script>if ('serviceWorker' in navigator) { window.addEventListener('load', () => navigator.serviceWorker.register('../sw.js').catch(() => {})); }</script>
 </body>
 </html>
