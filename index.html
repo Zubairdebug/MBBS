@@ -242,6 +242,8 @@
     .bk-refs { display: grid; grid-template-columns: 1fr 1fr; column-gap: 1em; margin: auto 0 1.7em; font: 400 max(9.5px, 0.66em)/1.65 var(--mono); }
     .bk-refs b { grid-column: 1 / -1; margin-bottom: 0.5em; padding-bottom: 0.5em; border-bottom: 1px solid color-mix(in srgb, var(--foil) 46%, transparent); font-weight: 500; }
     .bk .cv-foot { display: block; font-size: max(9px, 0.6em); white-space: nowrap; }
+    .bk .cv-foot { line-height: 1.55; }
+    .bk-by { display: block; }
     .cv-foot { display: flex; justify-content: space-between; font: 500 max(9.5px, 0.64em)/1 var(--mono); }
 
     /* Ribbon and contact shadow stay flat, so progress reads whichever way the book is turned */
@@ -353,6 +355,7 @@
     .d-text .label { border-color: var(--hairline); }
     .d-body > * { animation: swap 640ms calc(var(--n, 0) * 60ms + 120ms) var(--ease) backwards; }
     .d-body > :nth-child(2) { --n: 1; } .d-body > :nth-child(3) { --n: 2; } .d-body > :nth-child(4) { --n: 3; } .d-body > :nth-child(5) { --n: 4; } .d-body > :nth-child(6) { --n: 5; } .d-body > :nth-child(7) { --n: 6; }
+    .d-body.calm > * { animation: none; }
     .d-body { padding-top: 26px; }
     .d-body h2 { margin-top: 26px; font: 400 clamp(35px, 4.1vw, 60px)/1.07 var(--serif); letter-spacing: -0.027em; }
     .d-body .by { margin-top: 14px; font-size: 17px; font-style: italic; color: var(--ink-secondary); }
@@ -360,9 +363,20 @@
     .d-prog { display: flex; align-items: center; gap: 18px; margin-top: 26px; }
     .d-prog .rail { flex: 1; }
     .d-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 26px; margin-top: 28px; }
-    .d-parts { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 22px; margin-top: 18px; }
-    .d-parts [aria-current] span { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
-    .d-parts .ctl:not([aria-current]) { color: var(--ink-muted); }
+    /* Parts of a bound volume. The chosen one fills in the summary and colophon below. */
+    .parts { display: grid; gap: 12px; margin-top: 26px; }
+    .part { padding: 6px 20px 14px; border: 1px solid var(--hairline); cursor: pointer; transition: border-color var(--silk), background-color var(--silk); }
+    .part.on { border-color: var(--ink-primary); background: color-mix(in srgb, var(--sys) 6%, transparent); }
+    .part-pick { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: 0 14px; width: 100%; min-height: 48px; padding: 10px 0 8px; text-align: left; }
+    .part-pick .serif { font-size: 23px; line-height: 1.2; letter-spacing: -0.012em; }
+    .part .d-prog { flex-wrap: wrap; gap: 7px 18px; margin-top: 2px; }
+    .part .rail { flex: 1 0 100%; }
+    .part .d-acts { margin-top: 8px; }
+    .part .line { min-height: 48px; padding: 0 21px; border: 1px solid var(--ink-muted); }
+    .d-body dl a { display: inline-block; margin: -11px 0; padding: 11px 0; }
+    .d-text .label { flex-wrap: wrap; gap: 4px 16px; }
+    @media (max-width: 1080px) { .part { padding-inline: 16px; } .part .d-acts { gap: 6px 10px; } .part .d-acts :is(.solid, .line) { padding: 0 14px; } }
+    @media (hover: hover) { .part:hover { border-color: var(--ink-primary); } }
     .d-body details { margin-top: 34px; border-block: 1px solid var(--hairline); }
     .d-body summary { width: 100%; justify-content: flex-start; min-height: 56px; cursor: pointer; list-style: none; }
     .d-body summary::-webkit-details-marker { display: none; }
@@ -454,6 +468,7 @@
       .d-top { order: -1; padding-inline: 16px; }
       .d-body { padding: 14px 16px 48px; }
       .d-acts .solid { flex: 1 0 100%; }
+      .part .d-acts :is(.solid, .line) { flex: 1 0 auto; }
       #backup { padding: 0 18px 24px; }
       #backup h2 { font-size: 29px; }
       .bk-acts .solid { flex: 1 0 100%; }
@@ -557,7 +572,7 @@
   </main>
 
   <footer class="wrap">
-    <p>© 2026 MBBS · DHAKA, BD<br>Progress is kept in this browser’s localStorage and never uploaded. A chapter that is already open keeps working offline.</p>
+    <p>© 2026 MBBS · BY ZUBAIRDEBUG<br>Progress is kept in this browser’s localStorage and never uploaded. A chapter that is already open keeps working offline.</p>
     <nav aria-label="Footer"><button type="button" class="ctl br" id="btn-backup" aria-haspopup="dialog">Back up progress</button><a class="ctl br" href="https://github.com/zubairdebug/MBBS">GitHub</a></nav>
   </footer>
 
@@ -792,23 +807,48 @@
     // ── Shelf ──────────────────────────────────────────────────────────
     // Shelved by subject, then chapter code. CHAPTERS itself keeps its own order.
     const SUBJECTS = [...new Set(CHAPTERS.map(subjectOf))];
-    const SHELF = [...CHAPTERS].sort((a, b) => SUBJECTS.indexOf(subjectOf(a)) - SUBJECTS.indexOf(subjectOf(b)) || a.code.localeCompare(b.code, 'en', { numeric: true }));
+    const PARTS = [...CHAPTERS].sort((a, b) => SUBJECTS.indexOf(subjectOf(a)) - SUBJECTS.indexOf(subjectOf(b)) || a.code.localeCompare(b.code, 'en', { numeric: true }));
+    // How the parts of one number are bound: title and blurb for the cover, and whose emblem it wears.
+    // A number missing from here still binds, under its first part's title.
+    const BINDINGS = {
+      'Pharmacology 3': { title: 'Cardiovascular', art: 'cvs_part2', scope: 'Cardiac and vascular physiology, antihypertensives, heart failure, rhythm and ECG, angina, lipids and antithrombotics.' },
+      'Pharmacology 4': { title: 'Renal & Electrolytes', art: 'renal_p1', scope: 'Nephron, filtration and every diuretic, then body fluids, electrolytes, acid-base, blood gases and fluid therapy.' },
+      'Pharmacology 8': { title: 'Endocrine', art: 'diabetes_ch08', scope: 'Insulins and every glucose-lowering drug, ketoacidosis and HHS, then thyroid drugs, thyroid storm and adrenal steroids.' },
+      'Pharmacology 10': { title: 'Central Nervous System', art: 'cns_part1', scope: 'Sedatives, opioids, antidepressants and antipsychotics, then antiepileptics, parkinsonism, anaesthetics and muscle relaxants.' },
+      'Pharmacology 13': { title: 'Antimicrobials', art: 'abx_part1', scope: 'Principles, resistance and every antibacterial class, then TB, leprosy, fungi, viruses, malaria, kala-azar and worms.' }
+    };
+    // The shelf holds volumes. A chapter on its own is a volume of one part and keeps its own id.
+    const bindingOf = (c) => `${subjectOf(c)} ${parseInt(c.code, 10)}`;
+    const SHELF = [...new Set(PARTS.map(bindingOf))].map((key) => {
+      const parts = PARTS.filter((c) => bindingOf(c) === key), [c] = parts;
+      const own = { id: c.id, code: c.code, title: c.title, scope: c.scope, tone: c.tone, subject: c.subject, art: c.id, parts, modules: sum(parts, (p) => p.modules) };
+      return parts.length === 1 ? own : { ...own, id: 'vol ' + key, code: c.code.replace(/\D+$/, ''), ...BINDINGS[key] };
+    });
+    const volOf = (chapterId) => SHELF.find((v) => v.parts.some((p) => p.id === chapterId)).id;
     const vols = new Map(SHELF.map((c, i) => [c.id, { c, i, alt: SHELF.filter((o, j) => j < i && o.tone === c.tone).length % 2 }]));
     const shelf = $('shelf'), scroller = $('scroller'), track = $('track');
-    let state = [], filter = 'all', active = START_WITH, resume = START_WITH, browsed = false;
+    let state = [], bound = [], filter = 'all', active = volOf(START_WITH), resume = active, browsed = false;
     let geo = null, steer = 0;
 
-    const now = (id) => state.find((c) => c.id === id);
+    // state holds chapters, bound holds the volumes made from them.
+    const now = (id) => bound.find((v) => v.id === id);
+    const bind = (v) => {
+      const parts = v.parts.map((p) => state.find((c) => c.id === p.id)), done = sum(parts, (p) => p.done);
+      return { ...v, parts, done, pct: done / v.modules, shaky_n: sum(parts, (p) => p.shaky_n) };
+    };
+    // The part to offer first: last opened, else furthest along, else the first unfinished one.
+    const partFor = (v) => v.parts.find((p) => p.id === read('pharma_hub_last_opened')) || v.parts.filter((p) => p.done && p.pct < 1).sort((a, b) => b.pct - a.pct)[0] || v.parts.find((p) => p.pct < 1) || v.parts[0];
+    const partsText = (v) => (v.parts.length > 1 ? `${v.parts.length} parts` : '');
     const refsOf = (c) => volumeOf(c).refs || (subjectOf(c) === 'Pathology' ? 'Robbins & Cotran · Pathoma · First Aid' : 'Katzung · Golan · Lippincott · First Aid');
-    const booksOf = (c) => [...new Set(refsOf(c).split(' · ').map((r) => (r.match(/^(Katzung|Golan|Lippincott|First Aid|Stahl|Boron|Costanzo|Lilly|Blueprint|Robbins|Pathoma|Janeway)/) || [])[0]).filter(Boolean))];
+    const booksOf = (v) => [...new Set(v.parts.flatMap((c) => refsOf(c).split(' · ')).map((r) => (r.match(/^(Katzung|Golan|Lippincott|First Aid|Stahl|Boron|Costanzo|Lilly|Blueprint|Robbins|Pathoma|Janeway)/) || [])[0]).filter(Boolean))];
     const flagsOf = (s) => (s && s.pct === 1 ? ' done' : '') + (s && s.shaky_n ? ' shaky' : '');
 
     const bookHTML = (c) => {
       const v = vols.get(c.id), fit = Math.min(1.02, 35 / c.title.length);
       return `<div class="book${v.alt ? ' alt' : ''}${flagsOf(now(c.id))}" data-id="${c.id}" data-tone="${c.tone}" style="--i:${v.i}">
-        <div class="face back"><div class="cv bk"><span class="bk-scope">${esc(c.scope)}</span><span class="bk-refs"><b>Textbooks</b>${booksOf(c).map((b) => `<span>${b}</span>`).join('')}</span><span class="cv-foot">MBBS PRESS · ED. 2026 · DHAKA</span></div></div><div class="face fore"></div><div class="face top"></div>
+        <div class="face back"><div class="cv bk"><span class="bk-scope">${esc(c.scope)}</span><span class="bk-refs"><b>Textbooks</b>${booksOf(c).map((b) => `<span>${b}</span>`).join('')}</span><span class="cv-foot">MBBS PRESS · ED. 2026<span class="vh"> · </span><span class="bk-by">BY ZUBAIRDEBUG</span></span></div></div><div class="face fore"></div><div class="face top"></div>
         <div class="face spine"><span class="sp-code">${c.code}</span><span class="sp-title" style="font-size:${fit.toFixed(2)}em">${esc(c.title)}</span><span class="sp-flags"><svg class="fin" viewBox="0 0 16 16"><circle cx="8" cy="8" r="8"/><path d="m4.4 8.3 2.4 2.4 4.8-5"/></svg><i class="amb"></i></span><svg class="mark"><use href="#i-mark"/></svg></div>
-        <div class="face front"><div class="cv"><span class="cv-title">${esc(c.title)}</span><svg class="emblem" viewBox="0 0 120 120">${EMBLEMS[c.id] || EMBLEMS._}</svg><span class="cv-foot"><span>${subjectOf(c)}</span><span>${c.code}</span></span></div></div>
+        <div class="face front"><div class="cv"><span class="cv-title">${esc(c.title)}</span><svg class="emblem" viewBox="0 0 120 120">${EMBLEMS[c.art] || EMBLEMS._}</svg><span class="cv-foot"><span>${subjectOf(c)}</span><span>${partsText(c) ? `${partsText(c)} · ` : ''}${c.code}</span></span></div></div>
       </div>`;
     };
 
@@ -824,7 +864,8 @@
 
     const onShelf = () => SHELF.filter((c) => filter === 'all' || subjectOf(c) === filter);
 
-    // Sizes. A spine is as thick as its chapter is long, within reason.
+    // Sizes. A spine is as thick as its volume is long, within reason.
+    const spineOf = (v) => 32 + v.modules * 1.25;
     function measure() {
       const vw = scroller.clientWidth, phone = vw < 760;
       let h = Math.round(phone ? clamp(240, innerHeight * 0.38, 330) : clamp(280, innerHeight * 0.47, Math.min(500, vw * 0.48)));
@@ -835,12 +876,12 @@
       const shown = onShelf();
       const w = Math.round(h * 0.68), k = h / 384;
       // Never thinner than a fingertip once the gap beside it is counted.
-      const thick = (c) => Math.max(Math.ceil(44 - 9 * k), Math.round((28 + c.modules * 1.15) * k));
+      const thick = (c) => Math.max(Math.ceil(44 - 9 * k), Math.round(spineOf(c) * k));
       const wide = (c) => Math.round(w * 0.93 + thick(c) * 0.37 + 26 * k);
       const books = sum(shown, thick), open = Math.max(...shown.map((c) => wide(c) - thick(c)));
       const room = Math.min(vw - (phone ? 32 : 48), 1480), gaps = Math.max(1, shown.length - 1);
       // Close up the gaps before giving in and scrolling.
-      const gap = clamp(9 * k, (room - books - open) / gaps, 24 * k);
+      const gap = clamp(9 * k, (room - books - open) / gaps, 30 * k);
       const total = books + open + gap * gaps, fits = total <= room + 1;
       shelf.style.setProperty('--h', h + 'px');
       shelf.style.setProperty('--w', w + 'px');
@@ -919,14 +960,15 @@
       title.textContent = c.title;
       $('active-scope').textContent = c.scope;
       [title, $('active-scope')].forEach((el) => { el.classList.remove('swap'); void el.offsetWidth; el.classList.add('swap'); });
-      $('active-code').textContent = `(Vol. ${c.code})`;
+      $('active-code').textContent = `(Vol. ${c.code}${partsText(c) ? `, ${partsText(c)}` : ''})`;
       status();
     }
     function status() {
-      const c = now(active);
+      const c = now(active), part = partFor(c);
       $('where').textContent = `${subjectOf(c)} · ${progressOf(c)}${c.shaky_n ? ` · ${c.shaky_n} shaky` : ''}`;
-      $('go').href = hrefOf(c);
-      $('go-text').textContent = `${actionOf(c)} chapter`;
+      $('go').href = hrefOf(part);
+      $('go-text').textContent = `${actionOf(part)} ${partsText(c) ? part.code : 'chapter'}`;
+      $('go').setAttribute('aria-label', `${actionOf(part)}: ${part.title}`);
       const i = geo.shown.findIndex((o) => o.id === active);
       $('prev').disabled = i === 0;
       $('next').disabled = i === geo.shown.length - 1;
@@ -957,15 +999,16 @@
     $('prev').addEventListener('click', () => step(-1));
     $('next').addEventListener('click', () => step(1));
     $('more').addEventListener('click', () => openDossier(active));
-    // When the shelf slides under a still pointer the browser reports a hover nobody made. Ignore it.
+    // Only a mouse that moves counts as browsing. One resting where the page loads, or where the
+    // shelf slides beneath it, must not open the book it happens to be over.
     let mouse = '';
     const spot = (e) => `${e.clientX},${e.clientY}`;
-    addEventListener('pointermove', (e) => { mouse = spot(e); }, { passive: true });
-    $('spines').addEventListener('pointerover', (e) => {
-      if (!geo.fits && spot(e) === mouse) return;
-      const b = e.pointerType === 'mouse' && e.target.closest('button');
+    $('spines').addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse' || !mouse || spot(e) === mouse) return;
+      const b = e.target.closest('button');
       if (b && b.dataset.id !== active) { browsed = true; activate(b.dataset.id, { move: false }); }
     });
+    addEventListener('pointermove', (e) => { mouse = spot(e); }, { passive: true });
     $('spines').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { browsed = true; openDossier(b.dataset.id); } });
     // A mouse wheel moves the shelf sideways, then hands back to the page at either end.
     let wheelAt = null, wheelIdle = 0;
@@ -1029,29 +1072,42 @@
     }
     function restPose() { yaw = YAW; lean = LEAN; px = py = 0; held = null; clearTimeout(spinning); pivot.classList.remove('spin', 'held'); stage.classList.remove('held'); pose(); }
 
-    // Chapters that share a number are parts of one volume.
-    const partsOf = (c) => SHELF.filter((o) => subjectOf(o) === subjectOf(c) && parseInt(o.code, 10) === parseInt(c.code, 10));
     const mark = (c) => (c.pct === 1 ? '✓' : c.done || c.shaky_n ? '~' : ' ');
 
-    function fillDossier(id) {
-      const c = now(id), v = volumeOf(c), parts = partsOf(c), open = $('d-body').querySelector('details')?.open;
-      const refs = refsOf(c), books = booksOf(c);
+    // The part whose summary and colophon are showing. Empty means whichever partFor picks.
+    let picked = '';
+    function fillDossier(id, keepBook) {
+      const vol = now(id), many = vol.parts.length > 1, c = vol.parts.find((p) => p.id === picked) || partFor(vol);
+      const open = $('d-body').querySelector('details')?.open, refs = refsOf(c), books = booksOf(vol);
+      picked = c.id;
       // A chapter with a stale build forgets its position on opening, so a jump would miss.
-      const sba = (v.sba || v.place) && !(v.place && c.stale) ? `<a class="ctl plus" id="d-sba" href="${hrefOf(c)}${v.sba || ''}">Jump to SBA</a>` : v.sbaIn ? `<span class="mono soft">SBAs are in Module ${v.sbaIn}</span>` : '';
+      const sbaOf = (p) => {
+        const v = volumeOf(p);
+        return (v.sba || v.place) && !(v.place && p.stale) ? `<a class="ctl plus" data-sba="${p.id}" href="${hrefOf(p)}${v.sba || ''}"${many ? ` aria-label="Jump to SBA: ${esc(p.title)}"` : ''}>Jump to SBA</a>` : v.sbaIn ? `<span class="mono soft">SBAs are in Module ${v.sbaIn}</span>` : '';
+      };
+      const openOf = (p) => `${actionOf(p) === 'Start' ? 'Open' : actionOf(p)} chapter`;
+      const goOf = (p) => `<a class="ctl ${p === c ? 'solid' : 'line'}"${p === c ? ' id="d-go"' : ''} href="${hrefOf(p)}"${many ? ` aria-label="${openOf(p)}: ${esc(p.title)}"` : ''}>${openOf(p)}<span aria-hidden="true">→</span></a>`;
+      const meter = (p, note = '') => `<div class="d-prog"><div class="rail" aria-hidden="true"><i style="transform:scaleX(${p.pct})"></i></div><span class="mono soft">${progressOf(p)}${note}</span></div>`;
+      const last = read('pharma_hub_last_opened');
+      const card = (p) => `<li class="part${p === c ? ' on' : ''}" data-part="${p.id}">
+          <button type="button" class="part-pick" id="pick-${p.id}" aria-pressed="${p === c}"><span class="mono soft">${p.code}</span><span class="serif">${esc(p.title)}</span></button>
+          ${meter(p, `${p.shaky_n ? ` · ${p.shaky_n} shaky` : ''}${p.id === last ? ' · last opened' : ''}`)}
+          <div class="d-acts">${goOf(p)}${sbaOf(p)}</div></li>`;
       const row = (k, val) => `<div><dt>${k}</dt><dd>${val}</dd></div>`;
-      stage.dataset.tone = c.tone;
-      pivot.innerHTML = bookHTML(c);
-      $('d-body').innerHTML = `<p class="label" data-tone="${c.tone}"><span class="br ctl" style="min-height:0">Volume + Sources</span><span class="soft">${subjectOf(c)} · ${c.code}</span></p>
-        <h2 id="d-title" tabindex="-1">${esc(c.title)}</h2>
+      stage.dataset.tone = vol.tone;
+      if (!keepBook) pivot.innerHTML = bookHTML(vol);
+      $('d-body').classList.remove('calm');
+      $('d-body').innerHTML = `<p class="label" data-tone="${c.tone}"><span class="br ctl" style="min-height:0">Volume + Sources</span><span class="soft">${subjectOf(c)} · ${vol.code}${many ? ` · ${partsText(vol)}` : ''}</span></p>
+        <h2 id="d-title" tabindex="-1">${esc(vol.title)}</h2>
         <p class="by">+ from ${esc(books.slice(0, 4).join(', '))}${books.length > 4 ? ' and others' : ''} +</p>
+        ${many ? `<ul class="parts" data-tone="${vol.tone}" aria-label="Parts of this volume">${vol.parts.map(card).join('')}</ul>` : ''}
         <p class="sum">${esc(c.scope)}</p>
-        <div data-tone="${c.tone}"><div class="d-prog"><div class="rail" aria-hidden="true"><i style="transform:scaleX(${c.pct})"></i></div><span class="mono soft">${progressOf(c)}</span></div>
-          <div class="d-acts"><a class="ctl solid" id="d-go" href="${hrefOf(c)}">${actionOf(c) === 'Start' ? 'Open' : actionOf(c)} chapter<span aria-hidden="true">→</span></a>${sba}</div></div>
-        ${parts.length > 1 ? `<nav class="d-parts" aria-label="Parts of this volume">${parts.map((o) => `<button type="button" class="ctl br" data-part="${o.id}"${o.id === id ? ' aria-current="true"' : ''}><span>${o.code} ${esc(o.short)}</span></button>`).join('')}</nav>` : ''}
-        <details${open ? ' open' : ''}><summary class="ctl br">Colophon<b aria-hidden="true"></b></summary><dl>
+        ${many ? '' : `<div data-tone="${c.tone}">${meter(c)}<div class="d-acts">${goOf(c)}${sbaOf(c)}</div></div>`}
+        <details${open ? ' open' : ''}><summary class="ctl br">Colophon${many ? ` ${c.code}` : ''}<b aria-hidden="true"></b></summary><dl>
           ${row('Modules', `${c.modules}`)}${row('SBAs', count(c.sba))}${row('Flashcards', count(c.cards))}
           ${row('Mastery', `${Math.round(c.pct * 100)}% (${c.done} of ${c.modules} modules)`)}
           ${row('Shaky', c.shaky_n ? `${c.shaky_n}: ${plural(c.marks[0], 'SBA')}, ${plural(c.marks[1], 'card')}, ${c.marks[2]} viva` : 'None flagged')}
+          ${many ? row('Volume', `${vol.done} of ${vol.modules} modules, ${vol.shaky_n} shaky, across ${partsText(vol)}`) : ''}
           ${row('Textbooks', esc(refs).replace(/ · /g, '<br>'))}
           ${row('Shelved in', `<a href="${c.dir || 'pharma/'}index.html"><u>${subjectOf(c)} hub</u></a>`)}
         </dl></details>`;
@@ -1065,7 +1121,7 @@
       stage.style.setProperty('--h', h + 'px');
       stage.style.setProperty('--w', Math.round(h * 0.68) + 'px');
       const b = pivot.firstElementChild;
-      if (b) b.style.setProperty('--d', Math.round((28 + CHAPTERS.find((c) => c.id === b.dataset.id).modules * 1.15) * h / 384) + 'px');
+      if (b) b.style.setProperty('--d', Math.round(spineOf(SHELF.find((v) => v.id === b.dataset.id)) * h / 384) + 'px');
       return h;
     }
     // Where the shelf book is, seen from the dossier's resting place.
@@ -1081,6 +1137,7 @@
     function openDossier(id) {
       if (dossier.open) return;
       if (id !== active) activate(id);
+      picked = '';
       fillDossier(id);
       restPose();
       dossier.classList.remove('shut');
@@ -1095,6 +1152,7 @@
       if (!id) return;
       SHELF.forEach((c) => vols.get(c.id).book.classList.toggle('away', c.id === id && !calm()));
       if (active !== id) activate(id);
+      picked = '';
       const focused = document.activeElement?.id;
       fillDossier(id);
       restPose();
@@ -1122,19 +1180,20 @@
     $('d-prev').addEventListener('click', () => turnTo(step(-1)));
     $('d-next').addEventListener('click', () => turnTo(step(1)));
     $('d-body').addEventListener('click', (e) => {
-      const part = e.target.closest('[data-part]');
-      if (part) {
-        if (part.dataset.part !== active) turnTo(part.dataset.part);
-        return;
-      }
-      toBank(e, active);
+      toBank(e);
+      const part = !e.target.closest('a') && e.target.closest('[data-part]');
+      if (!part || part.dataset.part === picked) return;
+      picked = part.dataset.part;
+      fillDossier(active, true);
+      $('d-body').classList.add('calm');
+      $('pick-' + picked).focus({ preventScroll: true });
     });
     // Some chapters open at the module they saved last, so point that at the question bank.
-    function toBank(e, id) {
-      const v = VOLUMES[id];
-      if (e.target.closest('#d-sba') && v && v.place) { try { localStorage.setItem(v.place[0], v.place[1]); } catch (err) { /* the chapter opens at its first module */ } }
+    function toBank(e) {
+      const v = VOLUMES[e.target.closest('[data-sba]')?.dataset.sba];
+      if (v && v.place) { try { localStorage.setItem(v.place[0], v.place[1]); } catch (err) { /* the chapter opens at its first module */ } }
     }
-    $('d-body').addEventListener('auxclick', (e) => toBank(e, active));
+    $('d-body').addEventListener('auxclick', toBank);
     dossier.addEventListener('pointermove', (e) => {
       if (shutting) return;
       if (held) {
@@ -1174,27 +1233,28 @@
 
     // ── Everything that depends on saved progress ──────────────────────
     function render() {
-      state = SHELF.map(stateOf);
+      state = PARTS.map(stateOf);
+      bound = SHELF.map(bind);
       const [next, label] = pickChapter(CHAPTERS.map(stateOf));
-      resume = next.id;
+      resume = volOf(next.id);
       if (!browsed && filter === 'all') active = resume;
 
       const done = sum(state, (c) => c.done), total = sum(state, (c) => c.modules);
       $('all-done').textContent = done;
       $('all-total').textContent = total;
 
-      state.forEach((c) => {
+      bound.forEach((c) => {
         const v = vols.get(c.id), rib = v.hang.firstElementChild;
         rib.dataset.p = c.done;
         rib.style.setProperty('--p', c.pct);
         v.book.classList.toggle('done', c.pct === 1);
         v.book.classList.toggle('shaky', c.shaky_n > 0);
-        v.hit.setAttribute('aria-label', `${c.title}. ${subjectOf(c)}, chapter ${c.code}, ${progressOf(c)}${c.shaky_n ? `, ${c.shaky_n} shaky` : ''}. Open the volume dossier.`);
+        v.hit.setAttribute('aria-label', `${c.title}. ${subjectOf(c)}, ${partsText(c) ? `volume ${c.code} in ${partsText(c)}` : `chapter ${c.code}`}, ${progressOf(c)}${c.shaky_n ? `, ${c.shaky_n} shaky` : ''}. Open the volume dossier.`);
       });
       const cue = label === 'Start here' ? 'Start here' : next.pct === 1 ? 'Revisit' : 'Resume';
       $('cue').href = hrefOf(next);
       $('cue').setAttribute('aria-label', `${cue}: ${next.title}`);
-      $('cue-text').textContent = cue;
+      $('cue-text').textContent = cue !== 'Start here' && partsText(now(resume)) ? `${cue} ${next.code}` : cue;
 
       const weak = state.filter((c) => c.shaky_n).sort((a, b) => b.shaky_n - a.shaky_n);
       const shaky = sum(weak, (c) => c.shaky_n);
@@ -1208,7 +1268,7 @@
       $('shaky-list').hidden = !shaky;
       $('shaky-list').innerHTML = weak.map((c) => `<li><a href="${hrefOf(c)}" data-tone="${c.tone}"><span class="dot" aria-hidden="true"></span><span class="mono soft">${c.code}</span><span class="serif">${esc(c.title)}</span><span class="mono soft">${c.shaky_n} shaky</span></a></li>`).join('');
 
-      $('totals').innerHTML = [[state.length, 'volumes'], [total, 'modules'], [sum(state, (c) => c.sba), 'SBAs'], [sum(state, (c) => c.cards), 'flashcards'], [shaky, 'flagged shaky']]
+      $('totals').innerHTML = [[SHELF.length, 'volumes'], [state.length, 'chapters'], [total, 'modules'], [sum(state, (c) => c.sba), 'SBAs'], [sum(state, (c) => c.cards), 'flashcards'], [shaky, 'flagged shaky']]
         .map(([n, word]) => `<span>${count(n)} ${word}</span>`).join('');
 
       const says = { '✓': 'Done', '~': 'In progress', ' ': 'Unread' };
