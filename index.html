@@ -6,6 +6,8 @@
   <title>MBBS Study Hub: Bangladesh MBBS and USMLE Step 1</title>
   <meta name="description" content="Interactive study atlas for Bangladesh MBBS and USMLE Step 1. Pharmacology and the first two Pathology chapters are live." />
   <meta name="theme-color" content="#F1F0EC" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%23121211'/%3E%3Cpath d='M9 22V11l7 8 7-8v11' stroke='%23F8F8F5' stroke-width='2' stroke-linejoin='round' stroke-linecap='round' fill='none'/%3E%3C/svg%3E" />
   <script>
     /* Theme boot, shared by every MBBS Hub page: pharma_theme is the source, mbbs_theme its mirror. Runs before first paint. */
@@ -19,7 +21,7 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400..500;1,6..72,400..500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400..600&display=swap" rel="stylesheet" />
   <style>
     /* ── Tokens ────────────────────────────────────────────────────────── */
     :root {
@@ -27,8 +29,8 @@
       --canvas-bg: #F1F0EC;
       --paper: #FAF9F6;
       --ink-primary: #121211;
-      --ink-secondary: #43423E;
-      --ink-muted: #66645F;
+      --ink-secondary: #353430;
+      --ink-muted: #55534E;
       --hairline: rgba(18, 18, 17, 0.14);
       --cta-bg: #121211;
       --cta-ink: #F8F8F5;
@@ -56,9 +58,9 @@
       --c-general: #7E22CE;
       --c-gi: #15803D;
 
-      --serif: 'Newsreader', 'Iowan Old Style', Georgia, serif;
+      --serif: 'Source Serif 4', 'Iowan Old Style', Georgia, serif;
       --sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
-      --mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Consolas, monospace;
+      --mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Consolas, monospace;
       --ease: cubic-bezier(0.22, 1, 0.36, 1);
       --silk: 260ms var(--ease);
       /* Linen: dark threads one way, light threads the other */
@@ -69,8 +71,8 @@
       --canvas-bg: #0A0A0C;
       --paper: #131316;
       --ink-primary: #F4F3EE;
-      --ink-secondary: #C0BEB6;
-      --ink-muted: #8E8C85;
+      --ink-secondary: #D2D0C8;
+      --ink-muted: #A5A39B;
       --hairline: rgba(255, 255, 255, 0.16);
       --cta-bg: #F4F3EE;
       --cta-ink: #0E0E10;
@@ -120,7 +122,7 @@
     html:has(dialog[open]) { overflow: hidden; }
     /* The reserved scrollbar gutter takes the dossier's colour while it is open. */
     html:has(#dossier[open]:not(.shut)) { background: var(--paper); }
-    body { isolation: isolate; min-height: 100vh; overflow-x: clip; background: var(--canvas-bg); color: var(--ink-primary); font: 400 15px/1.6 var(--sans); -webkit-font-smoothing: antialiased; }
+    body { isolation: isolate; min-height: 100vh; overflow-x: clip; background: var(--canvas-bg); color: var(--ink-primary); font: 400 16px/1.65 var(--sans); -webkit-font-smoothing: antialiased; }
     body::before { content: ''; position: fixed; inset: 0; z-index: -1; background: var(--linen); opacity: var(--grain); pointer-events: none; }
     h1, h2, h3 { font-weight: 400; text-wrap: balance; }
     ul, ol, dl, dd { padding: 0; list-style: none; }
@@ -134,7 +136,7 @@
 
     .wrap { width: calc(100% - 48px); max-width: 1480px; margin-inline: auto; }
     .serif { font-family: var(--serif); font-optical-sizing: auto; }
-    .mono { font-family: var(--mono); font-size: 12px; font-variant-numeric: tabular-nums; }
+    .mono { font-family: var(--mono); font-size: 13px; font-variant-numeric: tabular-nums; }
     .soft { color: var(--ink-secondary); }
     .muted { color: var(--ink-muted); }
     .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -142,13 +144,13 @@
     .icon { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 
     /* Press controls: monospace, bracketed. The marks are drawn in CSS and kept out of the accessible name. */
-    .ctl { display: inline-flex; align-items: center; justify-content: center; gap: 0.6em; min-width: 44px; min-height: 44px; font: 500 12.5px/1.2 var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .ctl { display: inline-flex; align-items: center; justify-content: center; gap: 0.6em; min-width: 44px; min-height: 44px; font: 500 13px/1.2 var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
     .br::before, .br::after, .plus::before, .plus::after { flex: none; transition: transform var(--silk); }
     .br::before { content: '['; content: '[' / ''; }
     .br::after { content: ']'; content: ']' / ''; }
     .plus::before, .plus::after { content: '+'; content: '+' / ''; }
     .solid { min-height: 48px; padding: 0 22px; background: var(--cta-bg); color: var(--cta-ink); transition: opacity var(--silk); }
-    .label { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 12px; border-top: 1px solid var(--ink-primary); font: 500 12.5px/1.4 var(--mono); }
+    .label { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 12px; border-top: 1px solid var(--ink-primary); font: 500 13px/1.4 var(--mono); }
     .label > .br { flex: none; }
     .rail { height: 2px; background: var(--hairline); overflow: hidden; }
     .rail i { display: block; height: 100%; background: var(--sys); transform: scaleX(0); transform-origin: left; transition: transform 700ms var(--ease); }
@@ -174,13 +176,15 @@
     /* ── Hero ──────────────────────────────────────────────────────────── */
     .hero { position: relative; padding-top: 6px; }
     .strip { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
-    .tabs { display: flex; align-items: center; gap: 0; font: 500 12.5px/1 var(--mono); }
+    .tabs { display: flex; align-items: center; gap: 0; font: 500 13px/1 var(--mono); }
     .tabs button { min-width: 44px; min-height: 44px; padding: 0 12px; color: var(--ink-muted); transition: color var(--silk); }
     .tabs button + button { background: linear-gradient(var(--hairline), var(--hairline)) left center / 1px 14px no-repeat; }
     .tabs button[aria-pressed="true"] { color: var(--ink-primary); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
-    .headline { display: flex; align-items: flex-start; min-height: 1.06em; margin-top: 10px; font: 400 clamp(32px, 4.5vw, 66px)/1.06 var(--serif); letter-spacing: -0.028em; }
-    .headline sup { flex: none; margin: 0.35em 0 0 0.8em; font: 400 12px/1.2 var(--mono); letter-spacing: 0; color: var(--ink-secondary); }
+    .headline { display: flex; align-items: flex-start; min-height: 1.1em; margin-top: 8px; font: 400 clamp(31px, 4.1vw, 60px)/1.1 var(--serif); letter-spacing: -0.026em; }
+    .scope-line { margin-top: 4px; color: var(--ink-secondary); font-size: 17px; line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .headline sup { flex: none; margin: 0.35em 0 0 0.8em; font: 400 13px/1.2 var(--mono); letter-spacing: 0; color: var(--ink-secondary); }
     .swap { animation: swap 420ms var(--ease); }
+    .scope-line .swap { animation-delay: 50ms; animation-fill-mode: backwards; }
     @keyframes swap { from { opacity: 0; transform: translateY(6px); } }
 
     /* ── Shelf ─────────────────────────────────────────────────────────── */
@@ -188,6 +192,8 @@
     .plank { position: absolute; inset-inline: 0; top: calc(var(--rise) + var(--h) - 26px); height: 62px; border-bottom: 1px solid var(--hairline); background: linear-gradient(transparent, var(--plank) 38%) 0 0 / 100% 50px no-repeat, linear-gradient(var(--plank-lip), var(--plank-lip)) 0 50px / 100% 12px no-repeat; }
     .scroller { position: relative; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
     .scroller::-webkit-scrollbar { display: none; }
+    /* Books run off the edge of a shelf that scrolls; let them fade rather than stop. */
+    .over .scroller { --edge: clamp(20px, 5vw, 64px); -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--edge), #000 calc(100% - var(--edge)), transparent); mask-image: linear-gradient(90deg, transparent, #000 var(--edge), #000 calc(100% - var(--edge)), transparent); }
     .track { position: relative; height: calc(var(--rise) + var(--h) + 72px); perspective: 2100px; }
 
     /* One hardcover. Every measure hangs off --h, --w and --d, so the shelf and the dossier share it. */
@@ -202,27 +208,40 @@
     .spine { left: calc(var(--d) / -2); width: var(--d); transform: translateZ(calc(var(--w) / 2)); display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 1.1em 0 1em; }
     .spine::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0,0,0,.42), rgba(0,0,0,.06) 20%, rgba(255,255,255,.13) 42%, rgba(255,255,255,.04) 62%, rgba(0,0,0,.12) 82%, rgba(0,0,0,.46)); }
     .spine > * { position: relative; }
-    .fore { left: calc(var(--d) / -2 + 2px); width: calc(var(--d) - 4px); transform: rotateY(180deg) translateZ(calc(var(--w) / 2 - 4px)); background: repeating-linear-gradient(90deg, #EFE7D3 0 2px, #DDD2B8 2px 3px); }
+    .fore { left: calc(var(--d) / -2); width: var(--d); transform: rotateY(180deg) translateZ(calc(var(--w) / 2)); border: solid var(--cloth); border-width: 0 3px; background: linear-gradient(90deg, rgba(90,72,38,.3), transparent 22% 78%, rgba(90,72,38,.3)), repeating-linear-gradient(90deg, #EFE7D3 0 2px, #DDD2B8 2px 3px); }
     .top { top: calc(var(--w) / -2); left: calc(var(--d) / -2); width: var(--d); height: var(--w); transform: rotateX(90deg); border: solid var(--cloth); border-width: 0 3px 3px; background: linear-gradient(rgba(90,72,38,.34), transparent 40%), repeating-linear-gradient(90deg, #F3ECDA 0 2px, #DFD4BA 2px 3px); }
     .front::before, .back::before { content: ''; position: absolute; inset: 0; z-index: 2; background: #0B0805; opacity: 0.42; transition: opacity 760ms var(--ease); pointer-events: none; }
-    .on .front::before, .d-book .front::before { opacity: 0; }
+    .on .front::before, .d-book .front::before, .d-book .back::before { opacity: 0; }
     .front::after { content: ''; position: absolute; inset: -10% 0; z-index: 1; background: linear-gradient(105deg, transparent 34%, rgba(255,250,235,.05) 42%, rgba(255,250,235,.24) 50%, rgba(255,250,235,.05) 58%, transparent 66%); transform: translateX(-110%); pointer-events: none; }
     .on .front::after, .d-book .front::after { animation: sheen 1250ms 160ms cubic-bezier(0.4, 0, 0.2, 1) both; }
     @keyframes sheen { to { transform: translateX(110%); } }
 
     .sp-code { font: 500 max(10px, 0.68em)/1 var(--mono); }
-    .sp-title { flex: 1; display: flex; align-items: center; min-height: 0; padding: 0.7em 0; writing-mode: vertical-rl; font: 400 1em/1 var(--serif); letter-spacing: 0; white-space: nowrap; }
+    .sp-title { flex: 1; display: flex; align-items: center; min-height: 0; padding: 0.6em 0; writing-mode: vertical-rl; font: 500 1em/1 var(--serif); letter-spacing: 0; white-space: nowrap; }
+    .sp-flags { display: flex; align-items: center; justify-content: center; gap: 5px; min-height: 0.8em; margin-bottom: 0.6em; }
+    .sp-flags > * { display: none; }
+    .done .fin { display: block; width: max(11px, 0.78em); height: max(11px, 0.78em); fill: var(--foil); }
+    .done .fin path { fill: none; stroke: var(--cloth); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+    .shaky .amb { display: block; width: 7px; height: 7px; border-radius: 50%; background: #FBBF24; box-shadow: 0 0 0 1.5px rgba(0,0,0,.35); }
+    html[data-theme="dark"] :is(.spine::before, .front .cv, .back .cv) { box-shadow: inset 1px 1px 0 rgba(255,255,255,.12); }
     .mark { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; }
 
     /* Cover: joint, debossed frame, title, emblem, foot */
     .cv { position: absolute; inset: 0; display: flex; flex-direction: column; padding: 1.75em 1.6em 1.35em 2.5em; background: linear-gradient(90deg, rgba(0,0,0,.34), rgba(255,255,255,.1) 1.2%, transparent 4%, rgba(0,0,0,.26) 6.4%, rgba(255,255,255,.12) 7.6%, transparent 10%), linear-gradient(160deg, rgba(255,255,255,.09), transparent 42%, rgba(0,0,0,.14)); }
     .cv::before { content: ''; position: absolute; inset: 0.85em 0.8em 0.85em 1.7em; border: 1px solid color-mix(in srgb, var(--foil) 46%, transparent); box-shadow: 0 1px 0 rgba(255,255,255,.13), inset 0 1px 1px rgba(0,0,0,.34), 0 -1px 0 rgba(0,0,0,.18); }
     .cv > * { position: relative; }
-    .cv-title { font: 400 1.5em/1.08 var(--serif); letter-spacing: -0.015em; text-wrap: balance; }
+    .cv-title { font: 500 1.4em/1.12 var(--serif); letter-spacing: -0.012em; text-wrap: balance; }
     .emblem { flex: 1; width: 100%; min-height: 0; margin: 0.5em 0; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.15; stroke-linecap: round; stroke-linejoin: round; }
     .emblem .q { stroke-opacity: 0.42; }
     .emblem .f { fill: currentColor; stroke: none; }
     .emblem .d { stroke-dasharray: 0.5 4; }
+    /* Back cover: the joint and spine are on its right */
+    .bk { padding: 2em 2.5em 1.35em 1.6em; background: linear-gradient(270deg, rgba(0,0,0,.34), rgba(255,255,255,.1) 1.2%, transparent 4%, rgba(0,0,0,.26) 6.4%, rgba(255,255,255,.12) 7.6%, transparent 10%), linear-gradient(200deg, rgba(255,255,255,.09), transparent 42%, rgba(0,0,0,.14)); }
+    .bk::before { inset: 0.85em 1.7em 0.85em 0.8em; }
+    .bk-scope { font: 500 1.02em/1.42 var(--serif); text-wrap: pretty; }
+    .bk-refs { display: grid; grid-template-columns: 1fr 1fr; column-gap: 1em; margin: auto 0 1.7em; font: 400 max(9.5px, 0.66em)/1.65 var(--mono); }
+    .bk-refs b { grid-column: 1 / -1; margin-bottom: 0.5em; padding-bottom: 0.5em; border-bottom: 1px solid color-mix(in srgb, var(--foil) 46%, transparent); font-weight: 500; }
+    .bk .cv-foot { display: block; font-size: max(9px, 0.6em); white-space: nowrap; }
     .cv-foot { display: flex; justify-content: space-between; font: 500 max(9.5px, 0.64em)/1 var(--mono); }
 
     /* Ribbon and contact shadow stay flat, so progress reads whichever way the book is turned */
@@ -252,11 +271,11 @@
     .steps { display: flex; margin-left: -10px; }
 
     /* ── Shaky queue: the feature strip ────────────────────────────────── */
-    .band { --ink-primary: #F6F1E4; --ink-secondary: #C9C3B4; --ink-muted: #98938A; --hairline: rgba(246, 241, 228, 0.2); position: relative; margin-top: 56px; padding: 14px 0 72px; color: var(--ink-primary); background: var(--band-bg); }
+    .band { --ink-primary: #F6F1E4; --ink-secondary: #D6D0C2; --ink-muted: #ABA69B; --hairline: rgba(246, 241, 228, 0.2); position: relative; margin-top: 56px; padding: 14px 0 72px; color: var(--ink-primary); background: var(--band-bg); }
     #shaky { scroll-margin-top: -16px; }
     .band [data-tone] { --sys: color-mix(in oklab, var(--dye) 62%, #FFF1D8); }
     .band .cols { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 36px 64px; margin-top: 34px; }
-    .band h2 { font: 400 clamp(46px, 7.4vw, 104px)/0.96 var(--serif); letter-spacing: -0.035em; }
+    .band h2 { font: 400 clamp(44px, 6.6vw, 94px)/1 var(--serif); letter-spacing: -0.035em; }
     .band p.lede { max-width: 44ch; margin-top: 20px; color: var(--ink-secondary); font-size: 17px; line-height: 1.5; }
     .band li a { display: grid; grid-template-columns: 8px 3.2em minmax(0, 1fr) auto; align-items: center; gap: 14px; min-height: 58px; border-bottom: 1px solid var(--hairline); }
     .band li a .serif { font-size: 21px; line-height: 1.2; }
@@ -276,14 +295,14 @@
     .flat:nth-child(2) { margin-left: 2.5%; }
     .flat:nth-child(3) { margin-left: 1%; margin-right: 4%; }
     .flat h3 { font: 400 27px/1.12 var(--serif); letter-spacing: -0.015em; }
-    .flat p { color: #4A4740; font-size: 14px; line-height: 1.5; }
+    .flat p { color: #3E3B34; font-size: 15px; line-height: 1.5; }
     html[data-theme="dark"] .flat { background: linear-gradient(rgba(255,255,255,.05), transparent 24%, transparent 72%, rgba(0,0,0,.3)), #2B2A27; color: #EFEBDF; }
     html[data-theme="dark"] .flat::before { background: var(--sys); }
-    html[data-theme="dark"] .flat p { color: #BDB8AB; }
+    html[data-theme="dark"] .flat p { color: #CFCABD; }
     .is-hit { animation: hit 1600ms ease-out; }
     @keyframes hit { 0%, 55% { box-shadow: 0 0 0 2px var(--sys); } }
     .horizon { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 10px 40px; margin-top: 34px; padding: 18px 0; border-block: 1px solid var(--hairline); }
-    .horizon h2 { font: 500 12.5px/1.4 var(--mono); }
+    .horizon h2 { font: 500 13px/1.4 var(--mono); }
     .horizon ul { display: flex; flex-wrap: wrap; gap: 4px 30px; }
     .horizon li { font: 400 20px/1.3 var(--serif); color: var(--ink-secondary); }
 
@@ -295,12 +314,12 @@
     .index ul { margin-top: 8px; }
     .index .two { columns: 2; column-gap: 48px; }
     .index li { break-inside: avoid; }
-    .index li a { display: grid; grid-template-columns: 3ch 4ch minmax(0, 1fr) auto; align-items: baseline; gap: 1.2ch; padding: 11px 0; font: 400 13px/1.7 var(--mono); }
+    .index li a { display: grid; grid-template-columns: 3ch 4ch minmax(0, 1fr) auto; align-items: baseline; gap: 1.2ch; padding: 11px 0; font: 400 13.5px/1.65 var(--mono); }
     .index li .n { color: var(--ink-secondary); }
     .index li.plan { color: var(--ink-muted); }
     .index li.plan .n { color: inherit; }
 
-    footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px 40px; margin-top: 72px; padding: 22px 0 44px; border-top: 1px solid var(--ink-primary); color: var(--ink-secondary); font: 400 12px/1.7 var(--mono); }
+    footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px 40px; margin-top: 72px; padding: 22px 0 44px; border-top: 1px solid var(--ink-primary); color: var(--ink-secondary); font: 400 13px/1.7 var(--mono); }
     footer p { max-width: 66ch; }
     footer nav { display: flex; flex-wrap: wrap; gap: 0 24px; margin-top: -10px; }
 
@@ -323,6 +342,11 @@
     .d-stage::after { content: ''; position: absolute; left: 50%; top: calc(50% + var(--h) / 2 - 6px); width: calc(var(--w) * 1.5); height: 54px; transform: translateX(-50%); background: radial-gradient(50% 50% at 50% 50%, var(--cast), transparent); }
     .d-pivot { z-index: 1; height: var(--h); width: 0; transform-style: preserve-3d; transform: rotateX(var(--rx, -5deg)) rotateY(var(--ry, -58deg)); transition: transform 420ms ease-out; }
     .d-pivot .book { top: 0; }
+    .d-pivot.spin { transition: transform 1100ms var(--ease); }
+    .d-pivot.held { transition: none; }
+    .d-stage { cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+    .d-stage.held { cursor: grabbing; }
+    .flip { position: absolute; z-index: 2; left: 50%; bottom: 18px; transform: translateX(-50%); padding: 0 10px; }
     .d-text { display: flex; flex-direction: column; padding: 0 clamp(24px, 4vw, 64px) 56px; }
     .d-top { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 60px; border-bottom: 1px solid var(--ink-primary); background: var(--paper); }
     .d-top > div { display: flex; margin-left: -10px; }
@@ -330,7 +354,7 @@
     .d-body > * { animation: swap 640ms calc(var(--n, 0) * 60ms + 120ms) var(--ease) backwards; }
     .d-body > :nth-child(2) { --n: 1; } .d-body > :nth-child(3) { --n: 2; } .d-body > :nth-child(4) { --n: 3; } .d-body > :nth-child(5) { --n: 4; } .d-body > :nth-child(6) { --n: 5; } .d-body > :nth-child(7) { --n: 6; }
     .d-body { padding-top: 26px; }
-    .d-body h2 { margin-top: 26px; font: 400 clamp(38px, 4.6vw, 68px)/1.02 var(--serif); letter-spacing: -0.03em; }
+    .d-body h2 { margin-top: 26px; font: 400 clamp(35px, 4.1vw, 60px)/1.07 var(--serif); letter-spacing: -0.027em; }
     .d-body .by { margin-top: 14px; font-size: 17px; font-style: italic; color: var(--ink-secondary); }
     .d-body .sum { max-width: 54ch; margin: 34px 0 0; font-size: 18px; line-height: 1.6; }
     .d-prog { display: flex; align-items: center; gap: 18px; margin-top: 26px; }
@@ -346,11 +370,11 @@
     .d-body summary b::before { content: '+'; }
     .d-body details[open] summary b::before { content: '−'; }
     .d-body dl { padding: 4px 0 18px; }
-    .d-body dl > div { display: grid; grid-template-columns: 12ch minmax(0, 1fr); gap: 20px; padding: 10px 0; font: 400 13px/1.65 var(--mono); }
+    .d-body dl > div { display: grid; grid-template-columns: 12ch minmax(0, 1fr); gap: 20px; padding: 10px 0; font: 400 13.5px/1.65 var(--mono); }
     .d-body dt { color: var(--ink-muted); }
     .shut { animation: none !important; background: transparent !important; transition: background-color 380ms ease-in; }
     html .shut .d-stage, .shut .d-stage::before, .shut .d-stage::after { background: none; transition: none; }
-    .shut .d-text { opacity: 0; transition: opacity 160ms; }
+    .shut .d-text, .shut .flip { opacity: 0; transition: opacity 160ms; }
 
     /* ── Quick jump ────────────────────────────────────────────────────── */
     #jump { width: min(660px, 100vw - 24px); max-height: min(680px, 100dvh - 96px); margin: 72px auto auto; border: 1px solid var(--ink-primary); background: var(--paper); overflow: hidden; }
@@ -360,7 +384,7 @@
     .find input::placeholder { color: var(--ink-muted); opacity: 1; }
     .find input::-webkit-search-cancel-button { display: none; }
     #jump .hits { position: static; overflow-y: auto; overscroll-behavior: contain; padding: 6px 0 10px; }
-    .hits h3 { padding: 16px 22px 6px; font: 500 12px/1.5 var(--mono); color: var(--ink-secondary); }
+    .hits h3 { padding: 16px 22px 6px; font: 500 13px/1.5 var(--mono); color: var(--ink-secondary); }
     .hit { display: grid; grid-template-columns: 8px 40px minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 48px; padding: 7px 22px; cursor: pointer; }
     .hit[aria-selected="true"] { background: var(--cta-bg); color: var(--cta-ink); }
     .hit[aria-selected="true"] .soft { color: inherit; }
@@ -368,7 +392,20 @@
     .none .serif { font-size: 26px; line-height: 1.25; overflow-wrap: anywhere; }
     .none p + p { margin-top: 8px; color: var(--ink-secondary); }
     .none .ctl { margin-top: 12px; }
-    .keys { display: flex; gap: 22px; padding: 11px 22px; border-top: 1px solid var(--hairline); color: var(--ink-secondary); font: 400 12px/1.5 var(--mono); }
+    .keys { display: flex; gap: 22px; padding: 11px 22px; border-top: 1px solid var(--hairline); color: var(--ink-secondary); font: 400 13px/1.5 var(--mono); }
+
+    /* ── Backup ────────────────────────────────────────────────────────── */
+    #backup { width: min(600px, 100vw - 24px); max-height: calc(100dvh - 48px); margin: auto; padding: 0 28px 30px; border: 1px solid var(--ink-primary); background: var(--paper); overflow-y: auto; overscroll-behavior: contain; }
+    #backup[open] { animation: swap var(--silk); }
+    #backup > .label { padding: 6px 0; border-top: 0; border-bottom: 1px solid var(--ink-primary); }
+    #backup h2 { margin-top: 26px; font: 400 34px/1.12 var(--serif); letter-spacing: -0.02em; }
+    #backup p { margin-top: 12px; color: var(--ink-secondary); }
+    #backup table { width: 100%; margin-top: 22px; border-collapse: collapse; font: 400 13.5px/1.5 var(--mono); }
+    #backup :is(th, td) { padding: 11px 0; border-bottom: 1px solid var(--hairline); text-align: right; font-weight: 400; }
+    #backup :is(th, td):first-child { text-align: left; color: var(--ink-secondary); }
+    #backup :is(th, td) + :is(th, td) { padding-left: 16px; }
+    #backup .err { color: var(--ink-primary); padding-left: 14px; border-left: 3px solid #BE123C; }
+    .bk-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; margin-top: 26px; }
 
     /* ── iPad ──────────────────────────────────────────────────────────── */
     @media (max-width: 1080px) {
@@ -391,12 +428,12 @@
       .brand { justify-content: space-between; align-items: center; height: 45px; border-bottom: 1px solid var(--ink-primary); }
       .brand h1 { font-size: 17px; }
       .tools { justify-content: space-between; gap: 4px; height: 47px; }
-      .tools .ctl, .tabs { font-size: 12px; }
-      .tools .ctl { gap: 0.4em; }
+      .tools .ctl { gap: 0.25em; }
       .tools .wide { display: none; }
       .slim { display: inline; }
       .strip .count { display: none; }
-      .headline { min-height: 2.12em; align-items: flex-end; font-size: clamp(30px, 8.6vw, 44px); }
+      .headline { min-height: 2.2em; align-items: flex-end; margin-top: 0; font-size: clamp(27px, 7.9vw, 42px); }
+      .scope-line { font-size: 15px; }
       .headline sup { display: none; }
       .bar > div { width: 100%; justify-content: space-between; }
       .bar .solid { flex: 1; }
@@ -410,11 +447,16 @@
       .label { flex-wrap: wrap; gap: 4px 16px; }
       .index .two { columns: 1; }
       .d-grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
-      .d-stage { position: relative; height: calc(var(--h) + 96px); }
+      .d-stage { position: relative; height: calc(var(--h) + 116px); padding-bottom: 26px; }
+      .d-stage::after { top: calc(50% - 13px + var(--h) / 2 - 6px); }
+      .flip { bottom: 4px; }
       .d-text { display: contents; }
       .d-top { order: -1; padding-inline: 16px; }
       .d-body { padding: 14px 16px 48px; }
       .d-acts .solid { flex: 1 0 100%; }
+      #backup { padding: 0 18px 24px; }
+      #backup h2 { font-size: 29px; }
+      .bk-acts .solid { flex: 1 0 100%; }
       #jump { margin-top: 12px; max-height: calc(100dvh - 24px); }
       .hit { grid-template-columns: 8px minmax(0, 1fr) auto; }
       .hit .code, .keys { display: none; }
@@ -458,6 +500,7 @@
         <p class="count mono soft" id="count" aria-live="polite"></p>
       </div>
       <h2 class="headline wrap"><span id="active-title"></span><sup id="active-code"></sup></h2>
+      <p class="scope-line wrap"><span id="active-scope"></span></p>
       <div class="shelf still" id="shelf">
         <div class="plank" aria-hidden="true"></div>
         <div class="scroller" id="scroller" tabindex="-1">
@@ -515,12 +558,12 @@
 
   <footer class="wrap">
     <p>© 2026 MBBS · DHAKA, BD<br>Progress is kept in this browser’s localStorage and never uploaded. A chapter that is already open keeps working offline.</p>
-    <nav aria-label="Footer"><a class="ctl br" href="pharma/index.html#btn-export">Back up progress</a><a class="ctl br" href="https://github.com/zubairdebug/MBBS">GitHub</a></nav>
+    <nav aria-label="Footer"><button type="button" class="ctl br" id="btn-backup" aria-haspopup="dialog">Back up progress</button><a class="ctl br" href="https://github.com/zubairdebug/MBBS">GitHub</a></nav>
   </footer>
 
   <dialog id="dossier" aria-labelledby="d-title">
     <div class="d-grid">
-      <div class="d-stage" id="d-stage" aria-hidden="true"><div class="d-pivot d-book" id="d-pivot"></div></div>
+      <div class="d-stage" id="d-stage"><div class="d-pivot d-book" id="d-pivot" aria-hidden="true"></div><button type="button" class="ctl br flip" id="d-flip" aria-label="Flip to the back cover">Flip</button></div>
       <div class="d-text">
         <div class="d-top">
           <div><button type="button" class="ctl" id="d-prev" aria-label="Previous volume">[←]</button><button type="button" class="ctl" id="d-next" aria-label="Next volume">[→]</button></div>
@@ -529,6 +572,12 @@
         <div class="d-body" id="d-body"></div>
       </div>
     </div>
+  </dialog>
+
+  <dialog id="backup" aria-labelledby="bk-title">
+    <div class="label"><span class="br ctl" style="min-height:0">Backup</span><button type="button" class="ctl" id="bk-close" aria-label="Close backup">[Esc]</button></div>
+    <div id="bk-body"></div>
+    <input type="file" id="bk-file" accept="application/json,.json" aria-label="Backup file" tabindex="-1" hidden />
   </dialog>
 
   <dialog id="jump" aria-label="Quick jump">
@@ -749,11 +798,16 @@
     let state = [], filter = 'all', active = START_WITH, resume = START_WITH, browsed = false;
     let geo = null, steer = 0;
 
+    const now = (id) => state.find((c) => c.id === id);
+    const refsOf = (c) => volumeOf(c).refs || (subjectOf(c) === 'Pathology' ? 'Robbins & Cotran · Pathoma · First Aid' : 'Katzung · Golan · Lippincott · First Aid');
+    const booksOf = (c) => [...new Set(refsOf(c).split(' · ').map((r) => (r.match(/^(Katzung|Golan|Lippincott|First Aid|Stahl|Boron|Costanzo|Lilly|Blueprint|Robbins|Pathoma|Janeway)/) || [])[0]).filter(Boolean))];
+    const flagsOf = (s) => (s && s.pct === 1 ? ' done' : '') + (s && s.shaky_n ? ' shaky' : '');
+
     const bookHTML = (c) => {
-      const v = vols.get(c.id), fit = Math.min(1.06, 38 / c.title.length);
-      return `<div class="book${v.alt ? ' alt' : ''}" data-id="${c.id}" data-tone="${c.tone}" style="--i:${v.i}">
-        <div class="face back"></div><div class="face fore"></div><div class="face top"></div>
-        <div class="face spine"><span class="sp-code">${c.code}</span><span class="sp-title" style="font-size:${fit.toFixed(2)}em">${esc(c.title)}</span><svg class="mark"><use href="#i-mark"/></svg></div>
+      const v = vols.get(c.id), fit = Math.min(1.02, 35 / c.title.length);
+      return `<div class="book${v.alt ? ' alt' : ''}${flagsOf(now(c.id))}" data-id="${c.id}" data-tone="${c.tone}" style="--i:${v.i}">
+        <div class="face back"><div class="cv bk"><span class="bk-scope">${esc(c.scope)}</span><span class="bk-refs"><b>Textbooks</b>${booksOf(c).map((b) => `<span>${b}</span>`).join('')}</span><span class="cv-foot">MBBS PRESS · ED. 2026 · DHAKA</span></div></div><div class="face fore"></div><div class="face top"></div>
+        <div class="face spine"><span class="sp-code">${c.code}</span><span class="sp-title" style="font-size:${fit.toFixed(2)}em">${esc(c.title)}</span><span class="sp-flags"><svg class="fin" viewBox="0 0 16 16"><circle cx="8" cy="8" r="8"/><path d="m4.4 8.3 2.4 2.4 4.8-5"/></svg><i class="amb"></i></span><svg class="mark"><use href="#i-mark"/></svg></div>
         <div class="face front"><div class="cv"><span class="cv-title">${esc(c.title)}</span><svg class="emblem" viewBox="0 0 120 120">${EMBLEMS[c.id] || EMBLEMS._}</svg><span class="cv-foot"><span>${subjectOf(c)}</span><span>${c.code}</span></span></div></div>
       </div>`;
     };
@@ -773,7 +827,7 @@
     // Sizes. A spine is as thick as its chapter is long, within reason.
     function measure() {
       const vw = scroller.clientWidth, phone = vw < 760;
-      let h = Math.round(phone ? clamp(250, innerHeight * 0.4, 340) : clamp(280, innerHeight * 0.47, Math.min(500, vw * 0.48)));
+      let h = Math.round(phone ? clamp(240, innerHeight * 0.38, 330) : clamp(280, innerHeight * 0.47, Math.min(500, vw * 0.48)));
       // On a wide screen, slightly smaller books beat a shelf that scrolls.
       while (!fit(vw, h, phone) && vw >= 1100 && h > 320) h -= 8;
     }
@@ -795,6 +849,7 @@
       const base = new Map();
       shown.forEach((c) => { base.set(c.id, at); at += thick(c) + gap; });
       geo = { vw, h, w, shown, thick, wide, gap, base, fits, start: fits ? (vw - total) / 2 : vw / 2 - wide(shown[0]) / 2, height: innerHeight };
+      shelf.classList.toggle('over', !fits);
       track.style.width = fits ? '100%' : `${geo.start * 2 + total}px`;
       SHELF.forEach((c) => vols.get(c.id).book.style.setProperty('--d', thick(c) + 'px'));
       return fits;
@@ -858,12 +913,12 @@
 
     const actionOf = (c) => (c.pct === 1 ? 'Revisit' : c.done || c.id === read('pharma_hub_last_opened') ? 'Resume' : 'Start');
     const progressOf = (c) => (c.pct === 1 ? `All ${c.modules} modules done` : `${c.done} of ${c.modules} modules`);
-    const now = (id) => state.find((c) => c.id === id);
 
     function caption() {
       const c = now(active), title = $('active-title');
       title.textContent = c.title;
-      title.classList.remove('swap'); void title.offsetWidth; title.classList.add('swap');
+      $('active-scope').textContent = c.scope;
+      [title, $('active-scope')].forEach((el) => { el.classList.remove('swap'); void el.offsetWidth; el.classList.add('swap'); });
       $('active-code').textContent = `(Vol. ${c.code})`;
       status();
     }
@@ -902,11 +957,30 @@
     $('prev').addEventListener('click', () => step(-1));
     $('next').addEventListener('click', () => step(1));
     $('more').addEventListener('click', () => openDossier(active));
+    // When the shelf slides under a still pointer the browser reports a hover nobody made. Ignore it.
+    let mouse = '';
+    const spot = (e) => `${e.clientX},${e.clientY}`;
+    addEventListener('pointermove', (e) => { mouse = spot(e); }, { passive: true });
     $('spines').addEventListener('pointerover', (e) => {
+      if (!geo.fits && spot(e) === mouse) return;
       const b = e.pointerType === 'mouse' && e.target.closest('button');
       if (b && b.dataset.id !== active) { browsed = true; activate(b.dataset.id, { move: false }); }
     });
     $('spines').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { browsed = true; openDossier(b.dataset.id); } });
+    // A mouse wheel moves the shelf sideways, then hands back to the page at either end.
+    let wheelAt = null, wheelIdle = 0;
+    scroller.addEventListener('wheel', (e) => {
+      if (geo.fits || e.ctrlKey || e.shiftKey || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+      const by = e.deltaY * (e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? geo.vw : 1), max = scroller.scrollWidth - scroller.clientWidth;
+      const from = wheelAt ?? scroller.scrollLeft, to = clamp(0, from + by, max);
+      if (Math.abs(to - from) < 1) return;
+      e.preventDefault();
+      wheelAt = to;
+      clearTimeout(steer); steer = 0;
+      clearTimeout(wheelIdle);
+      wheelIdle = setTimeout(() => { wheelAt = null; }, 260);
+      scroller.scrollTo({ left: to, behavior: Math.abs(by) < 40 || calm() ? 'instant' : 'smooth' });
+    }, { passive: false });
     let queued = 0;
     scroller.addEventListener('scroll', () => {
       if (queued) return;
@@ -938,14 +1012,30 @@
     const dossier = $('dossier'), pivot = $('d-pivot'), stage = $('d-stage');
     let shutting = false;
 
+    // The book's pose: where it was left (yaw, lean) plus a little parallax from the mouse.
+    const YAW = -58, LEAN = -5;
+    let yaw = YAW, lean = LEAN, px = 0, py = 0, held = null, spinning = 0;
+    const turnOf = () => [lean - py * 9, yaw + px * 22];
+    function pose(spin) {
+      const [x, y] = turnOf();
+      if (spin) {
+        clearTimeout(spinning);
+        pivot.classList.add('spin');
+        spinning = setTimeout(() => pivot.classList.remove('spin'), 1150);
+      }
+      pivot.style.setProperty('--rx', `${x.toFixed(1)}deg`);
+      pivot.style.setProperty('--ry', `${y.toFixed(1)}deg`);
+      $('d-flip').setAttribute('aria-label', Math.sin(yaw * Math.PI / 180) > 0 ? 'Flip to the front cover' : 'Flip to the back cover');
+    }
+    function restPose() { yaw = YAW; lean = LEAN; px = py = 0; held = null; clearTimeout(spinning); pivot.classList.remove('spin', 'held'); stage.classList.remove('held'); pose(); }
+
     // Chapters that share a number are parts of one volume.
     const partsOf = (c) => SHELF.filter((o) => subjectOf(o) === subjectOf(c) && parseInt(o.code, 10) === parseInt(c.code, 10));
     const mark = (c) => (c.pct === 1 ? '✓' : c.done || c.shaky_n ? '~' : ' ');
 
     function fillDossier(id) {
       const c = now(id), v = volumeOf(c), parts = partsOf(c), open = $('d-body').querySelector('details')?.open;
-      const refs = v.refs || (subjectOf(c) === 'Pathology' ? 'Robbins & Cotran · Pathoma · First Aid' : 'Katzung · Golan · Lippincott · First Aid');
-      const books = [...new Set(refs.split(' · ').map((r) => (r.match(/^(Katzung|Golan|Lippincott|First Aid|Stahl|Boron|Costanzo|Lilly|Blueprint|Robbins|Pathoma|Janeway)/) || [])[0]).filter(Boolean))];
+      const refs = refsOf(c), books = booksOf(c);
       // A chapter with a stale build forgets its position on opening, so a jump would miss.
       const sba = (v.sba || v.place) && !(v.place && c.stale) ? `<a class="ctl plus" id="d-sba" href="${hrefOf(c)}${v.sba || ''}">Jump to SBA</a>` : v.sbaIn ? `<span class="mono soft">SBAs are in Module ${v.sbaIn}</span>` : '';
       const row = (k, val) => `<div><dt>${k}</dt><dd>${val}</dd></div>`;
@@ -971,7 +1061,7 @@
       sizeDossier();
     }
     function sizeDossier() {
-      const phone = innerWidth <= 760, h = Math.round(phone ? clamp(190, innerHeight * 0.3, 270) : clamp(260, innerHeight * 0.6, Math.min(600, innerWidth * 0.44)));
+      const phone = innerWidth <= 760, h = Math.round(phone ? clamp(210, innerHeight * 0.36, 310) : clamp(260, innerHeight * 0.6, Math.min(600, innerWidth * 0.44)));
       stage.style.setProperty('--h', h + 'px');
       stage.style.setProperty('--w', Math.round(h * 0.68) + 'px');
       const b = pivot.firstElementChild;
@@ -984,12 +1074,15 @@
       const dx = t.left + v.x - (s.left + s.width / 2), dy = t.top + parseFloat(getComputedStyle(shelf).getPropertyValue('--rise')) + geo.h / 2 - (s.top + s.height / 2);
       return `translate3d(${dx.toFixed(1)}px,${dy.toFixed(1)}px,0) scale(${(geo.h / h).toFixed(3)}) rotateX(0deg) rotateY(-67deg)`;
     }
+    // The same angle, by the shortest way back to the shelf.
+    const nearest = (deg) => deg - 360 * Math.round((deg + 67) / 360);
     const rest = 'translate3d(0,0,0) scale(1) rotateX(-5deg) rotateY(-58deg)';
 
     function openDossier(id) {
       if (dossier.open) return;
       if (id !== active) activate(id);
       fillDossier(id);
+      restPose();
       dossier.classList.remove('shut');
       dossier.showModal();
       dossier.scrollTop = 0;
@@ -1002,9 +1095,10 @@
       if (!id) return;
       SHELF.forEach((c) => vols.get(c.id).book.classList.toggle('away', c.id === id && !calm()));
       if (active !== id) activate(id);
-      const held = document.activeElement?.id;
+      const focused = document.activeElement?.id;
       fillDossier(id);
-      ($(held) && !$(held).disabled ? $(held) : $('d-go')).focus({ preventScroll: true });
+      restPose();
+      ($(focused) && !$(focused).disabled ? $(focused) : $('d-go')).focus({ preventScroll: true });
       if (!calm()) pivot.animate([{ transform: 'translate3d(0,0,0) scale(.96) rotateX(-5deg) rotateY(4deg)' }, { transform: rest }], { duration: 820, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
     }
     function closeDossier() {
@@ -1012,7 +1106,7 @@
       if (calm()) { dossier.close(); return; }
       shutting = true;
       dossier.classList.add('shut');
-      const a = pivot.animate([{ transform: getComputedStyle(pivot).transform }, { transform: fromShelf(sizeDossier()) }], { duration: 460, easing: 'cubic-bezier(0.5, 0, 0.2, 1)', fill: 'forwards' });
+      const a = pivot.animate([{ transform: `translate3d(0,0,0) scale(1) rotateX(${turnOf()[0]}deg) rotateY(${nearest(turnOf()[1])}deg)` }, { transform: fromShelf(sizeDossier()) }], { duration: 460, easing: 'cubic-bezier(0.5, 0, 0.2, 1)', fill: 'forwards' });
       const end = () => { if (dossier.open) dossier.close(); a.cancel(); };
       a.onfinish = end;
       setTimeout(end, 700);
@@ -1020,7 +1114,7 @@
     dossier.addEventListener('cancel', (e) => { if (e.target === dossier) { e.preventDefault(); closeDossier(); } });
     dossier.addEventListener('close', () => {
       shutting = false;
-      pivot.style.removeProperty('--rx'); pivot.style.removeProperty('--ry');
+      restPose();
       SHELF.forEach((c) => vols.get(c.id).book.classList.remove('away'));
       vols.get(active).hit.focus({ preventScroll: true });
     });
@@ -1042,11 +1136,41 @@
     }
     $('d-body').addEventListener('auxclick', (e) => toBank(e, active));
     dossier.addEventListener('pointermove', (e) => {
-      if (e.pointerType !== 'mouse' || calm() || shutting) return;
-      const x = e.clientX / innerWidth - 0.5, y = e.clientY / innerHeight - 0.5;
-      pivot.style.setProperty('--ry', `${(-58 + x * 22).toFixed(1)}deg`);
-      pivot.style.setProperty('--rx', `${(-5 - y * 9).toFixed(1)}deg`);
+      if (shutting) return;
+      if (held) {
+        if (e.pointerId !== held.id) return;
+        yaw = held.yaw + (e.clientX - held.x) * 0.5;
+        // On a touch screen up and down still scroll the page, so only a mouse can lean the book.
+        if (e.pointerType === 'mouse') lean = clamp(-34, held.lean - (e.clientY - held.y) * 0.25, 2);
+        pose();
+        return;
+      }
+      if (e.pointerType !== 'mouse' || calm()) return;
+      px = e.clientX / innerWidth - 0.5;
+      py = e.clientY / innerHeight - 0.5;
+      pose();
     });
+    $('d-flip').addEventListener('click', () => { yaw += 180; pose(true); });
+    // Drag to turn the book. A quick flick on a touch screen changes the volume instead.
+    stage.addEventListener('pointerdown', (e) => {
+      if (held || shutting || e.button || e.target.closest('button')) return;
+      held = { id: e.pointerId, x: e.clientX, y: e.clientY, at: e.timeStamp, yaw, lean };
+      stage.setPointerCapture(e.pointerId);
+      pivot.classList.remove('spin');
+      [pivot, stage].forEach((el) => el.classList.add('held'));
+    });
+    const letGo = (e) => {
+      if (!held || e.pointerId !== held.id) return;
+      const was = held, dx = e.clientX - was.x, dy = e.clientY - was.y;
+      held = null;
+      [pivot, stage].forEach((el) => el.classList.remove('held'));
+      if (e.type === 'pointercancel') { yaw = was.yaw; pose(true); return; }
+      if (e.pointerType === 'mouse' || e.timeStamp - was.at > 350 || Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+      const id = step(dx < 0 ? 1 : -1);
+      if (id) turnTo(id); else { yaw = was.yaw; pose(true); }
+    };
+    stage.addEventListener('pointerup', letGo);
+    stage.addEventListener('pointercancel', letGo);
 
     // ── Everything that depends on saved progress ──────────────────────
     function render() {
@@ -1063,6 +1187,8 @@
         const v = vols.get(c.id), rib = v.hang.firstElementChild;
         rib.dataset.p = c.done;
         rib.style.setProperty('--p', c.pct);
+        v.book.classList.toggle('done', c.pct === 1);
+        v.book.classList.toggle('shaky', c.shaky_n > 0);
         v.hit.setAttribute('aria-label', `${c.title}. ${subjectOf(c)}, chapter ${c.code}, ${progressOf(c)}${c.shaky_n ? `, ${c.shaky_n} shaky` : ''}. Open the volume dossier.`);
       });
       const cue = label === 'Start here' ? 'Start here' : next.pct === 1 ? 'Revisit' : 'Resume';
@@ -1177,11 +1303,170 @@
       goToCard(o.card);
     });
     box.addEventListener('click', (e) => { if (e.target === box) box.close(); });
+    // ── Backup ─────────────────────────────────────────────────────────
+    // The same file the Pharmacology hub writes and reads, plus the keys that hub leaves out.
+    // Every project on this origin shares localStorage, so only keys with our prefixes are touched.
+    const BACKUP = { app: 'pharma-hub', version: 2 };
+    const CUSTOM = 'pharma_hub_custom_chapters';
+    const KINDS = ['sbas', 'cards', 'viva'];
+    const OURS = new Set(['pharma', 'mbbs', ...CHAPTERS.flatMap((c) => [c.key, c.shaky].map((k) => k.split('_')[0]))]);
+    const isOurs = (key) => /^[\w-]{1,80}$/.test(key) && OURS.has(key.split('_')[0]);
+    const listKeys = (c) => [c.key, ...KINDS.map((k) => c.shaky + k)];
+    const LISTS = new Set(CHAPTERS.flatMap(listKeys));
+    // These chapters wipe progress that arrives without their edition marker, or with an older one.
+    const EDITIONS = [['nsaid_', 'nsaid_build_version', 'NSAIDs'], ['diabetes_', 'diabetes_ch08_build', 'Diabetes']];
+    const isMap = (v) => Boolean(v) && typeof v === 'object' && !Array.isArray(v);
+    const tidy = (rows) => [...new Set(rows.slice(0, 5000).filter((v) => Number.isFinite(v) || (typeof v === 'string' && v && v.length <= 80)))];
+    const safeFile = (f) => typeof f === 'string' && f.length <= 500 && !/^(?!https?:)[a-z][a-z0-9+.-]*:/i.test(f.replace(/[\u0000-\u0020]/g, ''));
+    const backup = $('backup'), sheet = $('bk-body');
+    let incoming = null, undo = null;
+
+    function collect() {
+      const data = {};
+      LISTS.forEach((key) => { data[key] = tidy(list(key)); });
+      try {
+        Object.keys(localStorage).filter((key) => isOurs(key) && !(key in data)).sort().forEach((key) => {
+          const raw = read(key);
+          let v = raw;
+          try { const p = JSON.parse(raw); if (p && typeof p === 'object') v = p; } catch (e) { /* plain text, kept as it is */ }
+          data[key] = v;
+        });
+      } catch (e) { /* storage is off: the file holds empty lists */ }
+      return data;
+    }
+    // One value from a file, or undefined if it is not something a chapter could have saved.
+    function sift(key, v) {
+      if (key === CUSTOM) return Array.isArray(v) ? v.slice(0, 200).filter((c) => isMap(c) && typeof c.title === 'string' && safeFile(c.file)) : undefined;
+      if (Array.isArray(v)) return tidy(v);
+      if (LISTS.has(key)) return undefined;
+      if (/_theme$/.test(key)) return v === 'dark' || v === 'light' ? v : undefined;
+      if (isMap(v)) return JSON.stringify(v).length < 400000 ? v : undefined;
+      return ['string', 'number', 'boolean'].includes(typeof v) && String(v).length <= 200 ? String(v) : undefined;
+    }
+    function planImport(data, replace) {
+      const plan = new Map(), skip = [], fresh = [], skipped = [];
+      EDITIONS.forEach(([prefix, key, name]) => {
+        const theirs = Number(data[key]) || 0, ours = Number(read(key)) || 0;
+        if (theirs > ours) fresh.push(prefix);
+        if (theirs < ours) { skip.push(prefix); if (Object.keys(data).some((k) => k.startsWith(prefix) && LISTS.has(k) && data[k].length)) skipped.push(name); }
+      });
+      Object.keys(data).filter(isOurs).forEach((key) => {
+        if (skip.some((p) => key.startsWith(p))) return;
+        const v = sift(key, data[key]), mine = read(key);
+        if (v === undefined) return;
+        const text = typeof v === 'string' ? v : JSON.stringify(v);
+        if (replace || mine === null || fresh.some((p) => key.startsWith(p))) plan.set(key, text);
+        else if (key === CUSTOM) {
+          const have = list(key), seen = new Set(have.map((c) => `${c.file}|${c.title}`)), ids = new Set(have.map((c) => c.id));
+          plan.set(key, JSON.stringify([...have, ...v.filter((c) => !seen.has(`${c.file}|${c.title}`)).map((c, i) => (ids.has(c.id) ? { ...c, id: `custom_${Date.now()}_${i}` } : c))]));
+        } else if (Array.isArray(v)) plan.set(key, JSON.stringify(tidy([...list(key), ...v])));
+        else if (isMap(v) && isMap(v.answers)) {
+          let own = {};
+          try { own = JSON.parse(mine) || {}; } catch (e) { /* unreadable: take the file's */ }
+          plan.set(key, JSON.stringify({ ...v, ...own, answers: { ...v.answers, ...own.answers } }));
+        }
+        // Anything else, such as the theme or the last page, stays as this device has it.
+      });
+      if (plan.has('pharma_theme')) plan.set('mbbs_theme', plan.get('pharma_theme'));
+      return { plan, skipped };
+    }
+    function putBack(before) {
+      before.forEach((v, key) => { try { if (v === null) localStorage.removeItem(key); else localStorage.setItem(key, v); } catch (e) { /* nothing more to try */ } });
+    }
+    function refreshAll(theme) {
+      const saved = read('pharma_theme');
+      applyTheme(saved === 'dark' || saved === 'light' ? saved : theme || root.dataset.theme);
+      browsed = false;
+      render();
+      if (!geo.fits) glide(geo.base.get(active) ?? 0, true);
+    }
+    function applyImport(replace) {
+      const { plan, skipped } = planImport(incoming.data, replace), theme = root.dataset.theme;
+      const before = new Map([...plan.keys()].map((key) => [key, read(key)]));
+      try { plan.forEach((v, key) => localStorage.setItem(key, v)); } catch (e) {
+        putBack(before);
+        return showHome('This browser would not save the backup. Storage may be full, or this may be a private window. Nothing was changed.', true);
+      }
+      undo = () => { putBack(before); refreshAll(theme); undo = null; showHome('Import undone.'); };
+      refreshAll();
+      showHome(`${replace ? 'Backup restored.' : 'Backup combined with this device.'}${skipped.length ? ` ${skipped.join(' and ')} skipped, because the file is from an older edition.` : ''}`);
+    }
+
+    const tally = (data) => {
+      const size = (key) => (Array.isArray(data[key]) ? tidy(data[key]).length : 0);
+      const done = (s) => sum(CHAPTERS.filter((c) => subjectOf(c) === s), (c) => Math.min(c.modules, size(c.key)));
+      return { by: SUBJECTS.map(done), shaky: sum(CHAPTERS, (c) => sum(KINDS, (k) => size(c.shaky + k))), slips: sum(Object.keys(data).filter((k) => isOurs(k) && /_mistakes$/.test(k)), size) };
+    };
+    function showHome(note, wrong) {
+      const t = tally(collect());
+      incoming = null;
+      sheet.innerHTML = `<h2 id="bk-title">Back up your progress</h2>
+        ${note ? `<p class="${wrong ? 'err' : ''}" role="${wrong ? 'alert' : 'status'}">${esc(note)}${undo && !wrong ? ' <button type="button" class="ctl br" data-bk="undo">Undo</button>' : ''}</p>` : ''}
+        <p>This browser holds ${plural(sum(t.by, (n) => n), 'finished module')}, ${plural(t.shaky, 'shaky item')} and ${plural(t.slips, 'notebook mistake')}. The file carries all of it, with your settings, to another phone, tablet or laptop.</p>
+        <div class="bk-acts"><button type="button" class="ctl solid" data-bk="save">Export .json<span aria-hidden="true">↓</span></button><button type="button" class="ctl br" data-bk="pick">Import a backup</button></div>`;
+    }
+    function showChoice(file) {
+      const here = tally(collect()), there = tally(file.data), when = new Date(file.exportedAt);
+      const row = (name, a, b) => `<tr><th scope="row">${name}</th><td>${a}</td><td>${b}</td></tr>`;
+      incoming = file;
+      sheet.innerHTML = `<h2 id="bk-title">Bring this backup in?</h2>
+        ${isNaN(when) ? '' : `<p>Exported ${esc(when.toLocaleString(undefined, { dateStyle: 'long', timeStyle: 'short' }))}</p>`}
+        <table><thead><tr><th scope="col"><span class="vh">Item</span></th><th scope="col">This device</th><th scope="col">The file</th></tr></thead><tbody>
+          ${SUBJECTS.map((s, i) => row(`${s} modules`, here.by[i], there.by[i])).join('')}${row('Shaky items', here.shaky, there.shaky)}${row('Notebook mistakes', here.slips, there.slips)}</tbody></table>
+        <p><b>Combine</b> keeps everything finished or flagged on either side. <b>Restore</b> overwrites this device with what is in the file. Close any chapter open in another tab first.</p>
+        <div class="bk-acts"><button type="button" class="ctl solid" data-bk="combine">Combine</button><button type="button" class="ctl br" data-bk="restore">Restore</button><button type="button" class="ctl br" data-bk="home">Cancel</button></div>`;
+      sheet.querySelector('.solid').focus();
+    }
+    function save() {
+      const at = new Date(), two = (n) => String(n).padStart(2, '0');
+      const name = `mbbs-backup-${at.getFullYear()}-${two(at.getMonth() + 1)}-${two(at.getDate())}-${two(at.getHours())}${two(at.getMinutes())}.json`;
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify({ ...BACKUP, exportedAt: at.toISOString(), data: collect() }, null, 2)], { type: 'application/json' }));
+      a.download = name;
+      backup.append(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+      undo = null;
+      showHome(`Exported ${name}. Look in your downloads.`);
+    }
+    function openFile(text) {
+      let file = null;
+      try { file = JSON.parse(text.replace(/^\uFEFF/, '')); } catch (e) { return showHome('This file is not readable. It may be damaged, or only partly downloaded.', true); }
+      if (!isMap(file) || file.app !== BACKUP.app || !isMap(file.data)) return showHome('This is not an MBBS backup. Choose a file named mbbs-backup or pharma-progress, followed by a date.', true);
+      if (!Number.isInteger(file.version) || file.version < 1) return showHome('This backup has no valid version number, so it was not used.', true);
+      if (file.version > BACKUP.version) return showHome('This backup comes from a newer version of the hub. Reload this page, then try again.', true);
+      if (!Object.keys(file.data).some((key) => LISTS.has(key))) return showHome('This file holds no progress for the chapters on this shelf.', true);
+      // A list that is not a list would break the sums below, so drop it here.
+      file.data = Object.fromEntries(Object.entries(file.data).filter(([key, v]) => !LISTS.has(key) || Array.isArray(v)));
+      showChoice(file);
+    }
+    $('btn-backup').addEventListener('click', () => { undo = null; showHome(); backup.showModal(); });
+    $('bk-close').addEventListener('click', () => backup.close());
+    backup.addEventListener('click', (e) => {
+      if (e.target === backup) { const r = backup.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) backup.close(); return; }
+      const act = e.target.closest('[data-bk]')?.dataset.bk;
+      if (act === 'save') save();
+      if (act === 'pick') { $('bk-file').value = ''; $('bk-file').click(); }
+      if (act === 'combine' || act === 'restore') applyImport(act === 'restore');
+      if (act === 'home') showHome();
+      if (act === 'undo' && undo) undo();
+      if (act && act !== 'pick' && backup.open && !backup.contains(document.activeElement)) sheet.querySelector('button').focus();
+    });
+    $('bk-file').addEventListener('change', async (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      if (f.size > 4 * 1024 * 1024) return showHome('This file is too large to be a backup.', true);
+      let text;
+      try { text = await f.text(); } catch (err) { return showHome('The browser could not open this file. Move it to this device and try again.', true); }
+      openFile(text);
+    });
+
     if (/Mac|iPhone|iPad/.test(navigator.platform)) $('jump-key').textContent = ' ⌘K';
     document.addEventListener('keydown', (e) => {
       const typing = e.target.closest && e.target.closest('input, textarea, select, [contenteditable]');
-      if ((e.key.toLowerCase() === 'k' && (e.metaKey || e.ctrlKey)) || (e.key === '/' && !typing && !e.metaKey && !e.ctrlKey && !e.altKey)) { e.preventDefault(); openJump(); return; }
-      if (typing || box.open || shutting || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+      if ((e.key.toLowerCase() === 'k' && (e.metaKey || e.ctrlKey)) || (e.key === '/' && !typing && !e.metaKey && !e.ctrlKey && !e.altKey)) { e.preventDefault(); if (backup.open) return; if (dossier.open) dossier.close(); openJump(); return; }
+      if (typing || box.open || backup.open || shutting || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
       const by = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
       if (dossier.open) { if (by) { e.preventDefault(); const id = step(by); if (id) turnTo(id); } return; }
       if (by) { e.preventDefault(); step(by, true); return; }
@@ -1190,7 +1475,7 @@
     });
 
     // Progress changes while a chapter is open, so read it again on return.
-    window.addEventListener('pageshow', (e) => { if (e.persisted) { if (box.open) box.close(); if (dossier.open) dossier.close(); browsed = false; render(); } });
+    window.addEventListener('pageshow', (e) => { if (e.persisted) { if (box.open) box.close(); if (dossier.open) dossier.close(); if (backup.open) backup.close(); browsed = false; render(); } });
     window.addEventListener('storage', (e) => {
       if (e.key === 'pharma_theme') { if (e.newValue) applyTheme(e.newValue); return; }
       render();
@@ -1222,6 +1507,19 @@
     }
     requestAnimationFrame(() => requestAnimationFrame(() => shelf.classList.remove('still')));
     document.fonts?.ready.then(place);
+
+    // ── Install and offline ────────────────────────────────────────────
+    // sw.js covers every page below this folder. Pages opened from disk do without it.
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+      addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' })
+          .then(() => document.fonts?.ready)
+          .then(() => navigator.serviceWorker.ready)
+          // Fonts loaded before the worker took over are handed to it, so one visit is enough.
+          .then((reg) => reg.active.postMessage({ keep: performance.getEntriesByType('resource').map((r) => r.name) }))
+          .catch(() => { /* no worker: the hub works online as before */ });
+      });
+    }
   </script>
 </body>
 </html>

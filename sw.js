@@ -1,0 +1,121 @@
+/* MBBS Study Hub service worker.
+   Pages: network first, so a pushed update shows on the next load. The saved copy is for when
+   there is no connection, or it takes too long to answer.
+   Icons, fonts and libraries: saved copy first.
+   Raise VERSION only when the caching rules change. Chapters never need it. */
+const VERSION = 'v1';
+const PAGES = `mbbs-pages-${VERSION}`;
+const ASSETS = `mbbs-assets-${VERSION}`;
+const PATIENCE = 5000;
+
+const HOME = new URL('index.html', registration.scope).href;
+const SHELL = ['index.html', 'pharma/index.html', 'pathology/index.html'];
+const STATIC = ['manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
+const LIBRARIES = ['https://cdn.tailwindcss.com/3.4.17', 'https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js'];
+const HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'cdn.tailwindcss.com', 'unpkg.com'];
+
+const inScope = (url) => url.href.startsWith(registration.scope);
+const isAsset = (url) => HOSTS.includes(url.hostname) || (inScope(url) && !isPage(url) && !url.pathname.endsWith('/sw.js'));
+const isPage = (url) => inScope(url) && /(\/|\.html)$/.test(url.pathname);
+
+// One entry per page: a folder and its index.html are the same page, whatever the query.
+function pageKey(url) {
+  const key = new URL(url);
+  key.search = key.hash = '';
+  if (key.pathname.endsWith('/')) key.pathname += 'index.html';
+  return key.href;
+}
+
+self.addEventListener('install', (event) => {
+  event.waitUntil((async () => {
+    const pages = await caches.open(PAGES);
+    await pages.add(new Request(HOME, { cache: 'no-cache' }));
+    // The rest is a head start. One of them failing must not stop the install.
+    await Promise.allSettled([
+      ...SHELL.slice(1).map((path) => pages.add(new Request(new URL(path, registration.scope), { cache: 'no-cache' }))),
+      ...STATIC.map((path) => keep(new URL(path, registration.scope).href)),
+      ...LIBRARIES.map((href) => keep(href))
+    ]);
+    await self.skipWaiting();
+  })());
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil((async () => {
+    // Other projects share this origin and its caches, so only old ones of ours are removed.
+    const names = await caches.keys();
+    await Promise.all(names.filter((n) => n.startsWith('mbbs-') && n !== PAGES && n !== ASSETS).map((n) => caches.delete(n)));
+    await self.clients.claim();
+  })());
+});
+
+self.addEventListener('message', (event) => {
+  const urls = event.data && Array.isArray(event.data.keep) ? event.data.keep : [];
+  event.waitUntil(Promise.allSettled(urls.filter((u) => /^https?:/.test(u) && isAsset(new URL(u))).map((u) => keep(u).then((response) => letters(u, response)))));
+});
+
+self.addEventListener('fetch', (event) => {
+  const { request } = event;
+  if (request.method !== 'GET' || request.headers.has('range')) return;
+  const url = new URL(request.url);
+  if (inScope(url) && (request.mode === 'navigate' || isPage(url))) event.respondWith(page(event, url));
+  else if (isAsset(url)) event.respondWith(asset(event, url));
+});
+
+async function page(event, url) {
+  const cache = await caches.open(PAGES), key = pageKey(url);
+  // no-cache asks the server whether the page changed instead of trusting the browser's own copy.
+  const live = fetch(event.request, { cache: 'no-cache' }).then(async (response) => {
+    if (response.ok) await cache.put(key, response.clone());
+    return response;
+  });
+  event.waitUntil(live.catch(() => {}));
+  const saved = await cache.match(key);
+  try {
+    if (!saved) return await live;
+    const late = new Promise((done) => { setTimeout(done, PATIENCE); });
+    const response = await Promise.race([live, late]);
+    return response && response.status < 500 ? response : saved;
+  } catch (error) {
+    return saved || offline();
+  }
+}
+
+async function asset(event, url) {
+  const saved = await (await caches.open(ASSETS)).match(url.href);
+  if (!saved) {
+    const response = await keep(url.href, event.request);
+    event.waitUntil(letters(url.href, response.clone()).catch(() => {}));
+    return response;
+  }
+  // Our own files keep their names, so look for a newer one for next time.
+  if (inScope(url)) event.waitUntil(keep(url.href, null, true).catch(() => {}));
+  return saved;
+}
+
+// Fetch and save. Tailwind's host refuses CORS, so its copy is saved unread ("opaque").
+async function keep(href, request, again) {
+  const cache = await caches.open(ASSETS);
+  if (!again) { const saved = await cache.match(href); if (saved) return saved; }
+  let response;
+  try { response = await fetch(href, { mode: 'cors', credentials: 'omit', cache: again ? 'no-cache' : 'default' }); } catch (error) {
+    response = await fetch(request || href, { mode: 'no-cors', credentials: 'omit' });
+  }
+  if (response.ok || response.type === 'opaque') await cache.put(href, response.clone());
+  return response;
+}
+
+// A Google Fonts stylesheet only names its files. Save the Latin ones with it, or text falls back offline.
+async function letters(href, response) {
+  if (new URL(href).hostname !== 'fonts.googleapis.com' || !response.ok) return;
+  const css = await response.text();
+  const files = [...css.matchAll(/\/\* latin \*\/[^}]*?url\((https:[^)]+\.woff2)\)/g)].map((m) => m[1]);
+  await Promise.allSettled([...new Set(files)].map((file) => keep(file)));
+}
+
+function offline() {
+  return new Response(`<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Not saved yet</title>
+<style>:root{color-scheme:light dark}body{margin:0;min-height:100vh;display:grid;place-content:center;padding:32px;background:#F1F0EC;color:#121211;font:400 17px/1.6 system-ui,sans-serif}h1{margin:0;font:400 34px/1.15 Georgia,serif}p{max-width:44ch}a{color:inherit}@media(prefers-color-scheme:dark){body{background:#0A0A0C;color:#F4F3EE}}</style>
+<h1>This page is not on this device yet.</h1><p>You are offline. Pages you have opened before still work. Open this one once with a connection and it will be saved.</p><p><a href="${HOME}">Back to the shelf</a></p></html>`,
+  { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+}
