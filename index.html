@@ -10,7 +10,7 @@
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="MBBS Hub" />
+  <meta name="apple-mobile-web-app-title" content="MBBS PRESS" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%23121211'/%3E%3Cpath d='M6 22V10l6.5 7.5L19 10v12M19 10h3.2a3.8 3.8 0 0 1 0 7.6H19' stroke='%23FDF7EB' stroke-width='2.2' stroke-linejoin='round' stroke-linecap='round' fill='none'/%3E%3C/svg%3E" />
   <script>
     /* Theme boot, shared by every MBBS Hub page: pharma_theme is the source, mbbs_theme its mirror. Runs before first paint. */
@@ -58,8 +58,9 @@
       --mono: 'Geist Mono', ui-monospace, 'SFMono-Regular', Consolas, monospace;
       --ease: cubic-bezier(0.22, 1, 0.36, 1);
       --silk: 260ms var(--ease);
-      /* Linen: dark threads one way, light threads the other */
-      --linen: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='a' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.06 .95' numOctaves='2' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .46 0 0 0 -.17'/%3E%3C/filter%3E%3Cfilter id='b' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.95 .06' numOctaves='2' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 .2 0 0 0 -.08'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23a)'/%3E%3Crect width='220' height='220' filter='url(%23b)'/%3E%3C/svg%3E");
+      /* Woven once at start-up, thread by thread: --linen for the books, --weave, firmer, for the wall */
+      --linen: none;
+      --weave: none;
       /* Combed marbling in wine, rose and near-black */
       --marble: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='m' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.011 .017' numOctaves='4' seed='23' stitchTiles='stitch'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='table' tableValues='.2 .2 .24 .42 .3 .5 .3 .44 .2 .36 .2 .2'/%3E%3CfeFuncG type='table' tableValues='.2 .2 .24 .42 .3 .5 .3 .44 .2 .36 .2 .2'/%3E%3CfeFuncA type='linear' slope='0' intercept='1'/%3E%3C/feComponentTransfer%3E%3CfeColorMatrix values='1.05 0 0 0 .02 .34 0 0 0 -.03 .5 0 0 0 0 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='420' height='420' filter='url(%23m)'/%3E%3C/svg%3E");
     }
@@ -99,12 +100,15 @@
     /* ── Base ──────────────────────────────────────────────────────────── */
     *, *::before, *::after { box-sizing: border-box; }
     * { margin: 0; }
-    html { overflow-x: clip; -webkit-text-size-adjust: 100%; scrollbar-gutter: stable; background: var(--canvas-bg); scroll-padding-top: 76px; }
+    html { overflow-x: clip; -webkit-text-size-adjust: 100%; scrollbar-gutter: stable; background: var(--canvas-bg); scroll-padding-top: calc(76px + env(safe-area-inset-top)); }
     html:has(dialog[open]) { overflow: hidden; }
     /* The reserved scrollbar gutter takes the dossier's colour while it is open. */
     html:has(#dossier[open]:not(.shut)) { background: var(--paper); }
     body { isolation: isolate; min-height: 100vh; overflow-x: clip; background: var(--canvas-bg); color: var(--ink-primary); font: 400 16px/1.65 var(--sans); -webkit-font-smoothing: antialiased; }
-    body::before { content: ''; position: fixed; inset: 0; z-index: -1; background: var(--linen); opacity: var(--grain); pointer-events: none; }
+    /* The cloth lies over the page, under the masthead, so nothing on a phone can cover it */
+    body::before { content: ''; position: fixed; inset: 0; z-index: 15; background: var(--weave) 0 0 / 180px 180px; image-rendering: pixelated; opacity: var(--grain); transform: translateZ(0); pointer-events: none; }
+    /* Behind the phone's clock and battery, when the hub runs as an app */
+    body::after { content: ''; position: fixed; inset: 0 0 auto; z-index: 21; height: env(safe-area-inset-top); background: var(--canvas-bg); pointer-events: none; }
     h1, h2, h3 { font-weight: 400; text-wrap: balance; }
     ul, ol, dl, dd { padding: 0; list-style: none; }
     a { color: inherit; text-decoration: none; }
@@ -148,7 +152,7 @@
     .ctl:disabled { opacity: 0.32; cursor: default; }
 
     /* ── Masthead ──────────────────────────────────────────────────────── */
-    .mast { position: sticky; top: 0; z-index: 20; background: var(--canvas-bg); }
+    .mast { position: sticky; top: 0; z-index: 20; padding-top: env(safe-area-inset-top); background: var(--canvas-bg); }
     .mast-in { display: flex; align-items: center; justify-content: space-between; gap: 6px 28px; min-height: 60px; border-bottom: 1px solid var(--ink-primary); }
     .brand { display: flex; align-items: center; gap: 16px; min-width: 0; }
     .logo { width: 40px; height: 30px; margin-left: -5px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linejoin: round; stroke-linecap: round; }
@@ -160,7 +164,7 @@
     .tools { display: flex; align-items: center; gap: 22px; }
 
     /* ── Hero: one screen, the shelf in the middle of it ───────────────── */
-    .hero { position: relative; isolation: isolate; display: flex; flex-direction: column; height: calc(100vh - 60px); height: calc(100svh - 60px); min-height: 520px; max-height: 1080px; overflow: hidden; }
+    .hero { position: relative; isolation: isolate; display: flex; flex-direction: column; height: calc(100vh - 60px); height: calc(100svh - 60px - env(safe-area-inset-top)); min-height: 520px; max-height: 1080px; overflow: hidden; }
     .strip { position: relative; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
     .tabs { display: flex; align-items: center; font: 500 13px/1 var(--mono); text-transform: uppercase; }
     .tabs button { white-space: nowrap; min-width: 44px; min-height: 44px; padding: 0 11px; color: var(--ink-muted); text-transform: inherit; transition: color var(--silk); }
@@ -284,7 +288,7 @@
     .enter :is(.hang, .tt) { animation: appear 700ms 260ms ease-out backwards; }
     @keyframes appear { from { opacity: 0; } }
 
-    .bar { position: relative; z-index: 3; flex: none; display: flex; align-items: center; justify-content: space-between; gap: 6px 28px; min-height: 58px; }
+    .bar { position: relative; z-index: 3; flex: none; display: flex; align-items: center; justify-content: space-between; gap: 6px 28px; min-height: 58px; padding-bottom: calc(6px + env(safe-area-inset-bottom)); }
     .bar > div { display: flex; align-items: center; gap: 4px 18px; min-width: 0; }
     .bar .now { color: var(--ink-secondary); font: 400 13px/1.35 var(--mono); font-variant-numeric: tabular-nums; }
     .act { position: relative; padding: 0 2px; }
@@ -338,10 +342,19 @@
     .pm { position: relative; width: 14px; height: 14px; justify-self: end; }
     .pm::before, .pm::after { content: ''; position: absolute; left: 0; top: 6px; width: 14px; height: 2px; background: currentColor; transition: transform var(--silk); }
     .pm::after { transform: rotate(90deg); }
-    details[open] > summary > .pm::after { transform: none; }
+    details[open]:not(.folding) > summary > .pm::after, details[open]:not(.folding) > summary .ico::after { transform: none; }
+    /* On a phase it is a button in its own right */
+    .phase > summary > .pm { display: inline-flex; align-items: center; justify-content: center; gap: 7px; width: auto; min-width: 78px; height: 32px; padding: 0 14px; border: 1px solid var(--hairline); border-radius: 999px; background: color-mix(in srgb, var(--ink-primary) 5%, transparent); color: var(--ink-primary); font: 500 12px/1 var(--mono); font-style: normal; text-transform: uppercase; transition: background-color var(--silk); }
+    .phase > summary > .pm::before { content: none; }
+    .phase > summary > .pm::after { content: 'Show'; position: static; width: auto; height: auto; background: none; transform: none; }
+    .phase[open]:not(.folding) > summary > .pm::after { content: 'Hide'; }
+    .phase[open]:not(.folding) > summary > .pm { background: color-mix(in srgb, var(--ink-primary) 10%, transparent); }
+    .ico { position: relative; width: 10px; height: 10px; flex: none; }
+    .ico::before, .ico::after { content: ''; position: absolute; left: 0; top: 4px; width: 10px; height: 2px; background: currentColor; transition: transform var(--silk); }
+    .ico::after { transform: rotate(90deg); }
 
     .phase { border-top: 1px solid var(--ink-primary); }
-    .phase > summary { grid-template-columns: minmax(0, 1fr) minmax(80px, 220px) 12.5em 13px; gap: 26px; min-height: 104px; }
+    .phase > summary { grid-template-columns: minmax(0, 1fr) minmax(80px, 220px) 12.5em auto; gap: 26px; min-height: 104px; }
     .phase h3 { font: 400 54px/1.05 var(--disp); letter-spacing: -0.02em; }
     .phase h3 small { margin-left: 16px; color: var(--ink-secondary); font: 400 13px/1.3 var(--mono); letter-spacing: 0; white-space: nowrap; }
     .index .n { color: var(--ink-secondary); font: 400 13px/1.4 var(--mono); font-variant-numeric: tabular-nums; text-align: right; }
@@ -350,26 +363,26 @@
     .index .rail { height: 4px; }
     /* Nothing written here yet: a smaller, quieter row that opens on its subjects */
     .phase.bare { color: var(--ink-muted); }
-    .phase.bare > summary { grid-template-columns: minmax(0, 1fr) auto 13px; min-height: 76px; }
+    .phase.bare > summary { grid-template-columns: minmax(0, 1fr) auto auto; min-height: 76px; }
     .phase.bare h3 { font-size: 30px; }
     .phase.bare .in-phase { padding: 2px 0 26px; font-size: 16px; }
     .phase.bare :is(small, .n) { color: inherit; }
     .in-phase { padding-bottom: 30px; }
 
     .subject + .subject { margin-top: 10px; }
-    .subject > summary { grid-template-columns: 14px minmax(0, 1fr) minmax(80px, 220px) 12.5em 13px; gap: 26px; min-height: 72px; }
+    .subject > summary { grid-template-columns: 14px minmax(0, 1fr) minmax(80px, 220px) 12.5em 78px; gap: 26px; min-height: 72px; }
     /* A small book spine in the subject's cloth */
     .swatch { width: 14px; height: 44px; background: linear-gradient(90deg, rgba(0,0,0,.28), transparent 30% 70%, rgba(0,0,0,.24)), var(--dye); }
     .subject h4 { font: 400 32px/1.1 var(--disp); letter-spacing: -0.012em; }
     .subject > summary + * { margin-left: 40px; }
     .chs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; column-gap: 48px; }
-    .ch { border-top: 1px solid var(--hairline); }
+    .ch { border-top: 1px solid var(--hairline); transition: background-color var(--silk); }
     .ch > summary { grid-template-columns: 3ch 3.6ch minmax(0, 1fr) 52px 5.2ch 13px; gap: 12px; min-height: 58px; margin-inline: -12px; padding: 9px 12px; font: 400 13px/1.4 var(--mono); font-variant-numeric: tabular-nums; color: var(--ink-secondary); }
     .ch .t { color: var(--ink-primary); font: 500 16px/1.35 var(--sans); text-wrap: balance; }
     .ch .amb { display: inline-block; width: 8px; height: 8px; margin-left: 9px; border-radius: 50%; background: #D97706; vertical-align: 1px; }
     .ch[open] { margin-inline: -12px; padding-inline: 12px; background: color-mix(in oklab, var(--sys) 11%, transparent); }
     .ch-in { padding: 0 25px 14px 75px; font-size: 16px; line-height: 1.55; }
-    .ch[open] > .ch-in { animation: swap 320ms var(--ease); }
+    .ch.folding { background-color: transparent; }
     .ch-in .facts { margin-top: 8px; color: var(--ink-secondary); font: 400 13px/1.6 var(--mono); }
     .ch-in .do { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; margin-top: 14px; }
     /* Still to be written: one quiet line */
@@ -378,7 +391,7 @@
     .soon a { display: inline-block; padding: 9px 0; }
     .in-phase > .soon { margin: 22px 0 0 40px; }
 
-    footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px 40px; margin-top: 72px; padding: 22px 0 44px; border-top: 1px solid var(--ink-primary); color: var(--ink-secondary); font: 400 13px/1.7 var(--mono); }
+    footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px 40px; margin-top: 72px; padding: 22px 0 calc(44px + env(safe-area-inset-bottom)); border-top: 1px solid var(--ink-primary); color: var(--ink-secondary); font: 400 13px/1.7 var(--mono); }
     footer p { max-width: 66ch; }
     footer nav { display: flex; flex-wrap: wrap; gap: 0 24px; margin-top: -10px; }
 
@@ -387,6 +400,7 @@
       html[data-theme] .turn:hover { background: var(--cta-bg); color: var(--cta-ink); }
       #prev:hover .icon { transform: translateX(-3px); }
       #next:hover .icon { transform: translateX(3px); }
+      .phase > summary:hover > .pm { background: color-mix(in srgb, var(--ink-primary) 15%, transparent) !important; }
       .ch:not([open]) > summary:hover { background: color-mix(in oklab, var(--sys) 9%, transparent); }
       .band li a:hover .serif, .soon a:hover, :is(.phase, .subject) > summary:hover :is(h3, h4) > span { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
     }
@@ -411,7 +425,7 @@
     .d-stage.held { cursor: grabbing; }
     .flip { position: absolute; z-index: 2; left: 50%; bottom: 18px; transform: translateX(-50%); padding: 0 10px; }
     .d-text { display: flex; flex-direction: column; padding: 0 clamp(24px, 4vw, 64px) 56px; }
-    .d-top { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 60px; border-bottom: 1px solid var(--ink-primary); background: var(--paper); }
+    .d-top { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: calc(60px + env(safe-area-inset-top)); padding-top: env(safe-area-inset-top); border-bottom: 1px solid var(--ink-primary); background: var(--paper); }
     .d-top > div { display: flex; margin-left: -10px; }
     .d-text .label { border-color: var(--hairline); }
     .d-body > * { animation: swap 640ms calc(var(--n, 0) * 60ms + 120ms) var(--ease) backwards; }
@@ -496,7 +510,9 @@
     /* ── Phone and narrow split view ───────────────────────────────────── */
     @media (max-width: 760px) {
       .wrap { width: calc(100% - 32px); }
-      html { scroll-padding-top: 60px; }
+      :root { --grain: 0.14; }
+      html[data-theme="dark"] { --grain: 0.18; }
+      html { scroll-padding-top: calc(60px + env(safe-area-inset-top)); }
       /* The brand row scrolls away; the controls stay. */
       .mast { top: -45px; }
       .mast-in { display: block; }
@@ -509,11 +525,11 @@
       .cue::before, .cue::after { display: none; }
       .strip { gap: 6px; }
       .tabs button { padding: 0 8px; }
-      .hero { height: calc(100vh - 93px); height: calc(100svh - 93px); }
+      .hero { height: calc(100vh - 93px); height: calc(100svh - 93px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
       .titles { font-size: clamp(38px, 11vw, 56px); -webkit-mask-image: none; mask-image: none; }
       .turn { top: calc(50% - 25px); width: 50px; height: 50px; }
       .scope-line { height: 4.3em; font-size: 15px; line-height: 1.42; white-space: normal; text-wrap: balance; }
-      .bar { flex-direction: column; align-items: stretch; gap: 0; padding-bottom: 6px; }
+      .bar { flex-direction: column; align-items: stretch; gap: 0; }
       .bar > div { justify-content: space-between; }
       .bar .now { font-size: 12.5px; letter-spacing: -0.02em; text-align: right; text-wrap: balance; }
       .band { margin-top: 32px; }
@@ -525,7 +541,7 @@
       .totals dd { font-size: 25px; }
       .finder .tabs button { padding: 0 9px; }
       .ix-find { flex: 1 0 100%; }
-      .phase > summary { grid-template-columns: minmax(0, 1fr) auto 13px; gap: 12px 16px; min-height: 84px; }
+      .phase > summary { grid-template-columns: minmax(0, 1fr) auto auto; gap: 12px 14px; min-height: 84px; }
       .subject > summary { grid-template-columns: 12px minmax(0, 1fr) auto 13px; gap: 14px; }
       :is(.phase, .subject) > summary > :is(.shares, .rail), .index .n .wide { display: none; }
       .phase h3 { font-size: 42px; }
@@ -542,7 +558,7 @@
       .flip { bottom: 4px; }
       .d-text { display: contents; }
       .d-top { order: -1; padding-inline: 16px; }
-      .d-body { padding: 14px 16px 48px; }
+      .d-body { padding: 14px 16px calc(48px + env(safe-area-inset-bottom)); }
       .d-acts .solid { flex: 1 0 100%; }
       .part .d-acts :is(.solid, .line) { flex: 1 0 auto; }
       #backup { padding: 0 18px 24px; }
@@ -1557,10 +1573,10 @@
               ${soonLine(soon, true)}<a class="ctl plus" href="${s.href}">${s.title} hub</a></div></details>`;
         }).join('');
         const title = `<h3><span>Phase ${n}</span><small>${prof}</small></h3>`;
-        if (!subjects) { plansShown += planned.length; return planned.length ? `<details class="phase bare" id="${id}" data-k="${id}"${isOpen(id)}><summary>${title}<span class="n">Not written yet</span><i class="pm" aria-hidden="true"></i></summary><p class="in-phase">${planned.map((s) => esc(s.title)).join(' · ')}</p></details>` : ''; }
+        if (!subjects) { plansShown += planned.length; return planned.length ? `<details class="phase bare" id="${id}" data-k="${id}"${isOpen(id)}><summary>${title}<span class="n">Not written yet</span><i class="pm" aria-hidden="true"><b class="ico"></b></i></summary><p class="in-phase">${planned.map((s) => esc(s.title)).join(' · ')}</p></details>` : ''; }
         const shares = live.map((s) => { const t = tallyOf(state.filter((c) => subjectOf(c) === s.title)); return `<span class="rail" data-tone="${s.tone}" style="flex:${t.all}"><i style="transform:scaleX(${t.pct})"></i></span>`; }).join('');
         return `<details class="phase" id="${id}" data-k="${id}"${isOpen(id)}>
-          <summary>${title}<span class="shares" aria-hidden="true">${shares}</span>${tallyOf(state.filter((c) => live.some((s) => s.title === subjectOf(c)))).text}<i class="pm" aria-hidden="true"></i></summary>
+          <summary>${title}<span class="shares" aria-hidden="true">${shares}</span>${tallyOf(state.filter((c) => live.some((s) => s.title === subjectOf(c)))).text}<i class="pm" aria-hidden="true"><b class="ico"></b></i></summary>
           <div class="in-phase">${subjects}${soonLine(planned)}</div></details>`;
       }).join('');
       const nothing = !rows.length && !plansShown;
@@ -1583,12 +1599,46 @@
     $('ix-reset').addEventListener('click', () => { resetIndex(); $('ix-q').focus({ preventScroll: true }); });
     // toggle does not bubble, so listen on the way down.
     $('index').addEventListener('toggle', (e) => {
-      const el = e.target, k = el.dataset.k;
-      if (!el.isConnected) return;
-      if (el.matches('.ch')) { if (el.open) unfolded.add(k); else unfolded.delete(k); return; }
-      if (show !== 'all' || $('ix-q').value.trim()) return;
-      fold(k, !el.open);
+      if (e.target.isConnected) keepFold(e.target, e.target.open);
     }, true);
+    function keepFold(el, open) {
+      const k = el.dataset.k;
+      if (el.matches('.ch')) { if (open) unfolded.add(k); else unfolded.delete(k); return; }
+      if (show !== 'all' || $('ix-q').value.trim()) return;
+      fold(k, !open);
+    }
+    // Slide a phase, subject or chapter open and shut. The choice is saved at the start, so leaving or a
+    // repaint half way keeps it. Pressing again half way turns it round from where it is.
+    const sliding = new WeakMap();
+    function slide(el, open) {
+      const head = el.firstElementChild, body = head.nextElementSibling, busy = sliding.get(el);
+      const from = el.getBoundingClientRect().height, seen = el.open ? +getComputedStyle(body).opacity : 0;
+      if (busy) busy.forEach((a) => a.cancel());
+      keepFold(el, open);
+      el.open = true;
+      const css = getComputedStyle(el), full = el.getBoundingClientRect().height;
+      const shut = head.getBoundingClientRect().height + parseFloat(css.borderTopWidth) + parseFloat(css.borderBottomWidth);
+      el.classList.toggle('folding', !open);
+      el.style.overflow = 'hidden';
+      const how = { duration: 300, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' };
+      const size = el.animate({ height: [`${from}px`, `${open ? full : shut}px`] }, how), fade = body.animate({ opacity: [seen, open ? 1 : 0] }, how);
+      sliding.set(el, [size, fade]);
+      size.onfinish = () => {
+        if (!open) el.open = false;
+        el.classList.remove('folding');
+        el.style.overflow = '';
+        sliding.delete(el);
+        size.cancel();
+        fade.cancel();
+      };
+    }
+    $('index').addEventListener('click', (e) => {
+      const head = e.target.closest('summary');
+      if (!head || e.defaultPrevented || calm()) return;
+      e.preventDefault();
+      const el = head.parentElement;
+      slide(el, !el.open || el.classList.contains('folding'));
+    });
     $('index').addEventListener('click', (e) => {
       const b = e.target.closest('[data-find]');
       if (!b) return;
@@ -1861,18 +1911,48 @@
       if (dossier.open && !shutting) fillDossier(active);
     });
 
-    // The linen is an SVG noise filter, slow to repaint on 16 moving books. Weave it once into a bitmap.
-    ['--linen', '--marble'].forEach((name) => {
+    // Textures are kept as short blob addresses. The images themselves, as text in a variable, would be
+    // read again on every restyle of a book.
+    const useTexture = (name, canvas) => canvas.toBlob((b) => { if (b) root.style.setProperty(name, `url("${URL.createObjectURL(b)}")`); });
+
+    // Linen, one pixel to a thread: dark weft across, light warp down, each going over and under the other.
+    // Drawn straight into pixels, because phones can leave an SVG filter blank. Every wave fits the tile a
+    // whole number of times, so the repeat has no seam.
+    function weave(name, strength) {
+      const size = 180, turn = Math.PI * 2, c = document.createElement('canvas');
+      c.width = c.height = size;
+      const g = c.getContext('2d'), img = g.createImageData(size, size), px = img.data;
+      let seed = 4177;
+      const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+      const threads = () => Array.from({ length: size }, () => {
+        const w = 0.25 + 0.75 * rnd() ** 1.6, a = 1 + Math.floor(rnd() * 3), b = 5 + Math.floor(rnd() * 7), p = rnd() * turn, r = rnd() * turn;
+        return Array.from({ length: size }, (_, i) => w * (0.7 + 0.3 * Math.sin(turn * a * i / size + p)) * (0.82 + 0.18 * Math.sin(turn * b * i / size + r)));
+      });
+      const weft = threads(), warp = threads();
+      for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+        const down = warp[x][y], across = weft[y][x], tone = (x + y) % 2 ? down * 0.8 - across * 0.35 : down * 0.3 - across, i = (y * size + x) * 4;
+        px[i] = px[i + 1] = px[i + 2] = tone > 0 ? 255 : 0;
+        px[i + 3] = Math.min(255, Math.abs(tone) * strength * 255);
+      }
+      g.putImageData(img, 0, 0);
+      useTexture(name, c);
+    }
+    weave('--linen', 0.2);
+    weave('--weave', 0.75);
+
+    // Marble still starts as an SVG. If a phone draws it flat, the original stays in place.
+    ['--marble'].forEach((name) => {
       const url = getComputedStyle(root).getPropertyValue(name).trim().replace(/^url\(["']?|["']?\)$/g, '');
       const img = new Image();
       img.onload = () => {
         try {
           const c = document.createElement('canvas');
-          c.width = c.height = name === '--linen' ? 220 : 420;
-          c.getContext('2d').drawImage(img, 0, 0);
-          // A short address, not the image itself as text: every restyle of a book would re-read it all.
-          c.toBlob((b) => { if (b) root.style.setProperty(name, `url("${URL.createObjectURL(b)}")`); });
-        } catch (e) { /* the SVG weave stays */ }
+          c.width = c.height = 420;
+          const g = c.getContext('2d');
+          g.drawImage(img, 0, 0);
+          if (new Set([40, 130, 220, 310, 400].map((i) => g.getImageData(i, i, 1, 1).data.join())).size < 2) return;
+          useTexture(name, c);
+        } catch (e) { /* the SVG marble stays */ }
       };
       img.src = url;
     });
@@ -1898,7 +1978,7 @@
           .then(() => document.fonts?.ready)
           .then(() => navigator.serviceWorker.ready)
           // Fonts loaded before the worker took over are handed to it, so one visit is enough.
-          .then((reg) => reg.active.postMessage({ keep: performance.getEntriesByType('resource').map((r) => r.name) }))
+          .then((reg) => reg.active?.postMessage({ keep: performance.getEntriesByType('resource').map((r) => r.name) }))
           .catch(() => { /* no worker: the hub works online as before */ });
       });
     }
