@@ -348,9 +348,11 @@
     /* Each live subject fills its own share of the phase's bar, in its own colour */
     .shares { display: flex; gap: 3px; }
     .index .rail { height: 4px; }
-    .phase.bare { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 26px; padding: 19px 0 20px; color: var(--ink-muted); }
+    /* Nothing written here yet: a smaller, quieter row that opens on its subjects */
+    .phase.bare { color: var(--ink-muted); }
+    .phase.bare > summary { grid-template-columns: minmax(0, 1fr) auto 13px; min-height: 76px; }
     .phase.bare h3 { font-size: 30px; }
-    .phase.bare p { flex: 1; font-size: 16px; }
+    .phase.bare .in-phase { padding: 2px 0 26px; font-size: 16px; }
     .phase.bare :is(small, .n) { color: inherit; }
     .in-phase { padding-bottom: 30px; }
 
@@ -528,8 +530,6 @@
       :is(.phase, .subject) > summary > :is(.shares, .rail), .index .n .wide { display: none; }
       .phase h3 { font-size: 42px; }
       .phase h3 small { display: block; margin: 5px 0 0; }
-      .phase.bare .n { margin-left: auto; }
-      .phase.bare p { flex: 1 0 100%; order: 3; }
       .subject h4 { font-size: 28px; }
       .subject > summary + *, .in-phase > .soon { margin-left: 0; }
       .ch > summary { grid-template-columns: 3ch 3.6ch minmax(0, 1fr) auto 13px; gap: 9px; }
@@ -1519,8 +1519,15 @@
       shaky: ['Shaky', (c) => c.shaky_n > 0]
     };
     let show = 'all';
-    // What you have closed or opened yourself, so a repaint leaves it that way.
-    const closed = new Set(), unfolded = new Set();
+    // What you have closed or opened yourself, so a repaint leaves it that way. Folded phases and subjects
+    // are remembered between visits; until you fold something, only phases with nothing written start closed.
+    const FOLDS = 'mbbs_index_folds';
+    const closed = new Set(read(FOLDS) === null ? PHASES.map(([n]) => n).filter((n) => !FIELDS.some((s) => s.phase === n && s.status === 'Live')).map((n) => `phase-${n}`) : list(FOLDS)), unfolded = new Set();
+    function fold(k, shut) {
+      if (closed.has(k) === shut) return;
+      if (shut) closed.add(k); else closed.delete(k);
+      try { localStorage.setItem(FOLDS, JSON.stringify([...closed])); } catch (e) { /* storage is off: remembered until you leave */ }
+    }
     const says = { '✓': 'Done', '~': 'In progress', ' ': 'Unread' };
     const bar = (c) => `<span class="rail" aria-hidden="true"><i style="transform:scaleX(${c.pct})"></i></span>`;
     const tallyOf = (rows) => { const done = sum(rows, (c) => c.done), all = sum(rows, (c) => c.modules); return { done, all, pct: done / all, text: `<span class="n">${done}<span class="vh"> of </span><span aria-hidden="true">/</span>${all}<span class="wide"> modules</span><span class="vh"> done</span></span>` }; };
@@ -1550,7 +1557,7 @@
               ${soonLine(soon, true)}<a class="ctl plus" href="${s.href}">${s.title} hub</a></div></details>`;
         }).join('');
         const title = `<h3><span>Phase ${n}</span><small>${prof}</small></h3>`;
-        if (!subjects) { plansShown += planned.length; return planned.length ? `<div class="phase bare" id="${id}" tabindex="-1">${title}<p>${planned.map((s) => esc(s.title)).join(' · ')}</p><span class="n">Not written yet</span></div>` : ''; }
+        if (!subjects) { plansShown += planned.length; return planned.length ? `<details class="phase bare" id="${id}" data-k="${id}"${isOpen(id)}><summary>${title}<span class="n">Not written yet</span><i class="pm" aria-hidden="true"></i></summary><p class="in-phase">${planned.map((s) => esc(s.title)).join(' · ')}</p></details>` : ''; }
         const shares = live.map((s) => { const t = tallyOf(state.filter((c) => subjectOf(c) === s.title)); return `<span class="rail" data-tone="${s.tone}" style="flex:${t.all}"><i style="transform:scaleX(${t.pct})"></i></span>`; }).join('');
         return `<details class="phase" id="${id}" data-k="${id}"${isOpen(id)}>
           <summary>${title}<span class="shares" aria-hidden="true">${shares}</span>${tallyOf(state.filter((c) => live.some((s) => s.title === subjectOf(c)))).text}<i class="pm" aria-hidden="true"></i></summary>
@@ -1580,7 +1587,7 @@
       if (!el.isConnected) return;
       if (el.matches('.ch')) { if (el.open) unfolded.add(k); else unfolded.delete(k); return; }
       if (show !== 'all' || $('ix-q').value.trim()) return;
-      if (el.open) closed.delete(k); else closed.add(k);
+      fold(k, !el.open);
     }, true);
     $('index').addEventListener('click', (e) => {
       const b = e.target.closest('[data-find]');
@@ -1647,6 +1654,7 @@
       box.close();
       resetIndex();
       const el = $(id);
+      if ('open' in el) el.open = true;
       el.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth', block: 'start' });
       (el.querySelector('summary') || el).focus({ preventScroll: true });
       el.classList.remove('is-hit');
