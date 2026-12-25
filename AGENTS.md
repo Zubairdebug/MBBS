@@ -45,6 +45,8 @@ MBBS/
 
    5. **Stahl** — *Stahl's Essential Psychopharmacology* (5th ed.) — Primary CNS & Psychopharmacology reference
 
+   6. **Boron & Boulpaep** — *Medical Physiology* (3rd ed.) and **Costanzo** — *Physiology* (7th ed.) — Normal physiology foundations (Layer 0) before introducing drugs; also consult **Robbins 11e** / **Pathoma** when a chapter needs disease pathophysiology first.
+
 2. **Chapter Skeleton & Fallback:**
 
    * Use **Blueprint™ Pharmacology (Vol. 1 & 2)** as the master syllabus checklist so **zero** MBBS Prof topics or subtopics are missed, and as fallback whenever a topic is thin in the primary textbooks.
@@ -87,7 +89,7 @@ Do **not** write telegraphic one-liner dumps, assume prior pathology/microbiolog
 
 2. **Inline Medical Term Decoding:** Define every unfamiliar technical or classification term right where it first appears in plain English + word roots (e.g., *Paucibacillary* = *pauci* \[few\] + *bacilli* → strong Th1 immunity, ≤5 lesions → 2-drug 6-month MDT).
 
-3. **Causal Prose Over Bare Bullets:** Explain the *why behind every line*. Never shorten medical explanations or omit clinical detail to fit a card layout.
+3. **Causal Prose Over Bare Bullets:** Explain the *why behind every line*. Never shorten medical explanations or omit clinical detail to fit a card layout. Write in clear, simple, everyday English with short sentences and intuitive analogies before introducing technical jargon—prioritize conceptual understanding without ever removing or diluting exam-focused facts, classifications, doses, or traps.
 
 4. **No Arbitrary Count Limits — Quality & Conceptual Necessity Decide Everything:** There is **no fixed limit or forced quota** on the number of modules, animated SVGs, visuals, tables, steppers, SBAs, flashcards, or glossary items. Decide every count purely by teaching quality and conceptual necessity: create as many modules and rich animated visuals as the chapter genuinely needs so each concept is crystal clear and uncrowded, and never pad with low-value filler diagrams just to inflate a number.
 
@@ -314,13 +316,15 @@ Sections 0, 2, 4, 5, 6 and 7 apply in full. Where §5 names a drug feature, use 
 
 1. **Source hierarchy:**
 
-   1. **Robbins & Cotran** — *Pathologic Basis of Disease* (10th ed.). Mechanism and morphology. Build foundations from here first.
+   1. **Robbins & Cotran** — *Pathologic Basis of Disease* (11th ed., 2025). Mechanism and morphology. Build foundations from here first.
 
    2. **Pathoma** — sequence and simplification.
 
    3. **First Aid for the USMLE Step 1** (2026 / 36th ed.) — associations, buzzwords, exam framing.
 
-   4. **Prof Viva questions** — post-foundation cross-check only, exactly as in §1.4. Tag matching cards `Prof Viva`.
+   4. **Janeway's Immunobiology** (10th ed.) — immune, inflammation, and tumor-immunology mechanisms.
+
+   5. **Prof Viva questions** and **Arif Pathology Guide** (2025, Vol. I & II) — strictly a post-foundation DU/Bangladesh Prof completeness cross-check, exactly as in §1.4, never the conceptual foundation. Tag matching cards `Prof Viva`.
 
    Read the chapter from the PDFs in `references/`. If a source is missing there, stop and ask for it. Never cite a book that was not opened.
 
