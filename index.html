@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>MBBS Study Hub: Bangladesh MBBS and USMLE Step 1</title>
   <meta name="description" content="Interactive study atlas for Bangladesh MBBS and USMLE Step 1. Pharmacology and the first two Pathology chapters are live." />
-  <meta name="theme-color" content="#F1F0EC" />
+  <meta name="theme-color" content="#F6ECDA" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%23121211'/%3E%3Cpath d='M9 22V11l7 8 7-8v11' stroke='%23F8F8F5' stroke-width='2' stroke-linejoin='round' stroke-linecap='round' fill='none'/%3E%3C/svg%3E" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%23121211'/%3E%3Cpath d='M6 22V10l6.5 7.5L19 10v12M19 10h3.2a3.8 3.8 0 0 1 0 7.6H19' stroke='%23FDF7EB' stroke-width='2.2' stroke-linejoin='round' stroke-linecap='round' fill='none'/%3E%3C/svg%3E" />
   <script>
     /* Theme boot, shared by every MBBS Hub page: pharma_theme is the source, mbbs_theme its mirror. Runs before first paint. */
     (function () {
@@ -26,22 +26,20 @@
     /* ── Tokens ────────────────────────────────────────────────────────── */
     :root {
       color-scheme: light;
-      --canvas-bg: #F1F0EC;
-      --paper: #FAF9F6;
-      --ink-primary: #121211;
-      --ink-secondary: #353430;
-      --ink-muted: #55534E;
-      --hairline: rgba(18, 18, 17, 0.14);
-      --cta-bg: #121211;
-      --cta-ink: #F8F8F5;
-      --scrim: rgba(18, 18, 17, 0.34);
-      --plank: #E4E1D9;
-      --plank-lip: #D3CFC4;
-      --cast: rgba(38, 32, 22, 0.34);
-      --band-bg: #1C1B19;
+      --canvas-bg: #F6ECDA;
+      --paper: #FDF7EB;
+      --ink-primary: #1D150D;
+      --ink-secondary: #42362A;
+      --ink-muted: #645545;
+      --hairline: rgba(74, 48, 18, 0.18);
+      --cta-bg: #231A11;
+      --cta-ink: #FDF7EB;
+      --scrim: rgba(48, 32, 14, 0.36);
+      --cast: rgba(72, 46, 14, 0.4);
+      --crimson: #A8122A;
       --grain: 0.09;
-      --wall: rgba(52, 50, 44, 0.3);
-      --tint: 9%;
+      --wall: rgba(110, 74, 30, 0.2);
+      --tint: 5%;
 
       /* Subject accents */
       --s-pharma: #0F766E;
@@ -50,15 +48,6 @@
       --s-forensic: #B45309;
       --s-community: #3F6212;
       --s-physio: #0369A1;
-      /* Organ-system accents, for pharmacology chapters */
-      --c-endocrine: #C2410C;
-      --c-cns: #1D4ED8;
-      --c-antimicrobials: #0F766E;
-      --c-autacoids: #BE123C;
-      --c-ans: #4338CA;
-      --c-cvs: #B91C1C;
-      --c-general: #7E22CE;
-      --c-gi: #15803D;
 
       --disp: 'Instrument Serif', 'Iowan Old Style', Georgia, serif;
       --serif: 'Source Serif 4', 'Iowan Old Style', Georgia, serif;
@@ -82,10 +71,8 @@
       --cta-bg: #F4F3EE;
       --cta-ink: #0E0E10;
       --scrim: rgba(0, 0, 0, 0.6);
-      --plank: #1A1A1D;
-      --plank-lip: #26262A;
       --cast: rgba(0, 0, 0, 0.8);
-      --band-bg: #151517;
+      --crimson: #F4606C;
       --grain: 0.1;
       --wall: rgba(0, 0, 0, 0.62);
       --tint: 26%;
@@ -96,30 +83,14 @@
       --s-forensic: #FBBF24;
       --s-community: #A3E635;
       --s-physio: #38BDF8;
-      --c-endocrine: #FB923C;
-      --c-cns: #60A5FA;
-      --c-antimicrobials: #2DD4BF;
-      --c-autacoids: #FB7185;
-      --c-ans: #818CF8;
-      --c-cvs: #F87171;
-      --c-general: #C084FC;
-      --c-gi: #4ADE80;
     }
-    /* --sys follows the theme. --dye is the cloth, which is the same object in any light. */
+    /* One colour per subject. --sys follows the theme. --dye is the cloth, which is the same object in any light. */
     [data-tone="pharma"] { --sys: var(--s-pharma); --dye: #0F766E; }
     [data-tone="path"] { --sys: var(--s-path); --dye: #9F1239; }
     [data-tone="micro"] { --sys: var(--s-micro); --dye: #6D28D9; }
     [data-tone="forensic"] { --sys: var(--s-forensic); --dye: #B45309; }
     [data-tone="community"] { --sys: var(--s-community); --dye: #3F6212; }
     [data-tone="physio"] { --sys: var(--s-physio); --dye: #0369A1; }
-    [data-tone="endocrine"] { --sys: var(--c-endocrine); --dye: #C2410C; }
-    [data-tone="cns"] { --sys: var(--c-cns); --dye: #1D4ED8; }
-    [data-tone="antimicrobials"] { --sys: var(--c-antimicrobials); --dye: #0F766E; }
-    [data-tone="autacoids"] { --sys: var(--c-autacoids); --dye: #BE123C; }
-    [data-tone="ans"] { --sys: var(--c-ans); --dye: #4338CA; }
-    [data-tone="cvs"] { --sys: var(--c-cvs); --dye: #B91C1C; }
-    [data-tone="gi"] { --sys: var(--c-gi); --dye: #15803D; }
-    [data-tone="general"] { --sys: var(--c-general); --dye: #7E22CE; }
     [data-tone="phase4"] { --sys: var(--ink-muted); --dye: #66645F; }
 
     /* ── Base ──────────────────────────────────────────────────────────── */
@@ -176,8 +147,9 @@
     /* ── Masthead ──────────────────────────────────────────────────────── */
     .mast { position: sticky; top: 0; z-index: 20; background: var(--canvas-bg); }
     .mast-in { display: flex; align-items: center; justify-content: space-between; gap: 6px 28px; min-height: 60px; border-bottom: 1px solid var(--ink-primary); }
-    .brand { display: flex; align-items: baseline; gap: 16px; min-width: 0; }
-    .brand h1 { font: 500 18px/1 var(--mono); letter-spacing: 0; white-space: nowrap; }
+    .brand { display: flex; align-items: center; gap: 16px; min-width: 0; }
+    .logo { width: 40px; height: 30px; margin-left: -5px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linejoin: round; stroke-linecap: round; }
+    .brand h1 { display: flex; align-items: center; gap: 9px; font: 500 18px/1 var(--mono); letter-spacing: 0; white-space: nowrap; }
     .brand .mono { color: var(--ink-secondary); white-space: nowrap; }
     /* The masthead and the shelf run the full width; reading sections keep a column */
     :is(.mast, .hero) .wrap { max-width: none; }
@@ -188,14 +160,15 @@
     .hero { position: relative; isolation: isolate; display: flex; flex-direction: column; height: calc(100vh - 60px); height: calc(100svh - 60px); min-height: 520px; max-height: 1080px; overflow: hidden; }
     .strip { position: relative; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
     .tabs { display: flex; align-items: center; font: 500 13px/1 var(--mono); text-transform: uppercase; }
-    .tabs button { min-width: 44px; min-height: 44px; padding: 0 11px; color: var(--ink-muted); text-transform: inherit; transition: color var(--silk); }
+    .tabs button { white-space: nowrap; min-width: 44px; min-height: 44px; padding: 0 11px; color: var(--ink-muted); text-transform: inherit; transition: color var(--silk); }
     .tabs button[aria-pressed="true"] { color: var(--ink-primary); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
+    .tabs .dot { width: 9px; height: 9px; margin-right: 8px; }
     .cue[data-off] { visibility: hidden; }
     .swap { animation: swap 420ms var(--ease); }
     @keyframes swap { from { opacity: 0; transform: translateY(6px); } }
 
     /* Titles glide with the shelf: roman in the middle, italic on either side */
-    .titles { position: relative; z-index: 2; flex: none; height: 1.24em; font: 400 clamp(38px, 4.15vw, 62px)/1.2 var(--disp); letter-spacing: -0.022em; overflow: hidden; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); }
+    .titles { position: relative; z-index: 2; flex: none; height: 1.24em; perspective: 1500px; font: 400 clamp(38px, 4.15vw, 62px)/1.2 var(--disp); letter-spacing: -0.022em; overflow: hidden; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); }
     .tt { position: absolute; left: 0; top: 0; width: 0; height: 100%; will-change: transform; }
     .tt span { position: absolute; left: 0; top: 0; white-space: nowrap; transform: translateX(-50%); }
     .tt .it { font-style: italic; color: var(--ink-muted); }
@@ -210,6 +183,15 @@
     #books { perspective: var(--eye, 1500px); perspective-origin: 50% 50%; }
     .center { position: absolute; left: 50%; top: 50%; width: calc(var(--w) * 1.05); height: calc(var(--h) * 1.05); transform: translate(-50%, -50%); pointer-events: none; }
 
+    /* The far sides of the turntable sink into the wall */
+    .shelf::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, var(--canvas-bg), transparent clamp(14px, 9vw, 150px), transparent calc(100% - clamp(14px, 9vw, 150px)), var(--canvas-bg)); opacity: 0.8; -webkit-mask-image: linear-gradient(transparent, #000 12%, #000 80%, transparent); mask-image: linear-gradient(transparent, #000 12%, #000 80%, transparent); }
+    .turn { position: absolute; z-index: 2; top: calc(50% - 30px); left: clamp(8px, 2vw, 32px); display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%; background: var(--paper); box-shadow: 0 12px 26px -10px var(--cast); transition: background-color var(--silk), color var(--silk), opacity var(--silk); }
+    html[data-theme="dark"] .turn { background: #2B2B30; }
+    .turn .icon { width: 22px; height: 22px; transition: transform var(--silk); }
+    #next { left: auto; right: clamp(8px, 2vw, 32px); }
+    html[data-theme] .turn:active { background: var(--cta-bg); color: var(--cta-ink); }
+    .turn:disabled { opacity: 0; pointer-events: none; }
+
     /* One hardcover. Every measure hangs off --h, --w and --d, so the shelf and the dossier share it. */
     .book { position: absolute; left: 0; width: 0; height: var(--h); font-size: calc(var(--h) / 24); transform-style: preserve-3d; --press: 0 1px 2px rgba(0, 0, 0, 0.48); }
     .book.pale { --press: none; }
@@ -219,7 +201,8 @@
     /* --swing opens the cover on its joint; it is 0 until a chapter is opened */
     .front, .lining { transform: rotateY(90deg) translateZ(calc(var(--d) / 2)) translateX(calc(var(--w) / -2)) rotateY(var(--swing, 0deg)) translateX(calc(var(--w) / 2)); }
     .back { transform: rotateY(-90deg) translateZ(calc(var(--d) / 2)); }
-    .spine { left: calc(var(--d) / -2); width: var(--d); transform: translateZ(calc(var(--w) / 2)); display: flex; flex-direction: column; align-items: center; padding: 1.05em 0 0.95em; }
+    /* The spine reaches a hair past its corners, so the wall never glints through the joint */
+    .spine { left: calc(var(--d) / -2 - 0.6px); width: calc(var(--d) + 1.2px); transform: translateZ(calc(var(--w) / 2 - 0.4px)); display: flex; flex-direction: column; align-items: center; padding: 1.05em 0 0.95em; }
     .spine::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0,0,0,.3), rgba(0,0,0,.04) 16%, rgba(255,255,255,.07) 38%, rgba(0,0,0,0) 62%, rgba(0,0,0,.1) 84%, rgba(0,0,0,.34)); }
     .spine > * { position: relative; }
     .fore { left: calc(var(--d) / -2); width: var(--d); transform: rotateY(180deg) translateZ(calc(var(--w) / 2)); border: solid var(--cloth); border-width: 0 3px; background: linear-gradient(90deg, rgba(90,72,38,.3), transparent 22% 78%, rgba(90,72,38,.3)), repeating-linear-gradient(90deg, #E6DDC8 0 2px, #D3C7AC 2px 3px); }
@@ -243,7 +226,7 @@
     .done .fin { display: block; width: max(11px, 0.78em); height: max(11px, 0.78em); fill: var(--ink); }
     .done .fin path { fill: none; stroke: var(--cloth); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
     .shaky .amb { display: block; width: 7px; height: 7px; border-radius: 50%; background: #FBBF24; box-shadow: 0 0 0 1.5px rgba(0,0,0,.35); }
-    .mark { width: 1.35em; height: 1.35em; fill: none; stroke: var(--foil); stroke-width: 1.9; stroke-linejoin: round; stroke-linecap: round; }
+    .mark { width: 1.8em; height: 1.35em; flex: none; fill: none; stroke: var(--foil); stroke-width: 1.9; stroke-linejoin: round; stroke-linecap: round; }
 
     /* Cover: a quiet title, one large drawing, a stamped corner. No frame. */
     .cv { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; padding: 1.5em 1.3em 1.2em 2em; background: linear-gradient(90deg, rgba(0,0,0,.2), rgba(0,0,0,.02) 3.4%, rgba(0,0,0,.24) 5.2%, rgba(0,0,0,.05) 6.6%, transparent 9%), linear-gradient(rgba(0,0,0,var(--vig, .2)), transparent 26%, transparent 76%, rgba(0,0,0,var(--vig, .2))); }
@@ -256,8 +239,8 @@
     .art .q { stroke-opacity: 0.6; }
     .art .f { fill: currentColor; stroke: none; }
     .art .d { stroke-dasharray: 0.5 3.4; }
-    .stamp { position: absolute; z-index: 2; top: 0; right: 0; width: 2.5em; height: 2.7em; display: grid; place-items: center; background: var(--foil); }
-    .stamp svg { width: 1.5em; height: 1.5em; fill: none; stroke: var(--cloth); stroke-width: 2.1; stroke-linejoin: round; stroke-linecap: round; }
+    .stamp { position: absolute; z-index: 2; top: 0; right: 0; width: 2.9em; height: 2.7em; display: grid; place-items: center; background: var(--foil); }
+    .stamp svg { width: 2em; height: 1.5em; fill: none; stroke: var(--cloth); stroke-width: 2.1; stroke-linejoin: round; stroke-linecap: round; }
     .cv-foot { display: flex; justify-content: space-between; gap: 0.9em; font: 600 max(10.5px, 0.64em)/1.2 var(--mono); letter-spacing: -0.02em; white-space: nowrap; text-shadow: var(--press); }
     .cv-foot > span:first-child:not(:only-child) { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
     /* Books on a very short screen: the number matters more than the subject */
@@ -301,68 +284,94 @@
     .bar { position: relative; z-index: 3; flex: none; display: flex; align-items: center; justify-content: space-between; gap: 6px 28px; min-height: 58px; }
     .bar > div { display: flex; align-items: center; gap: 4px 18px; min-width: 0; }
     .bar .now { color: var(--ink-secondary); font: 400 13px/1.35 var(--mono); font-variant-numeric: tabular-nums; }
-    .steps { display: flex; margin-left: -10px; }
     .act { position: relative; padding: 0 2px; }
     .act::after { content: '[+]'; content: '[+]' / ''; }
     .act + .act::before { content: ''; position: absolute; left: -10px; width: 1px; height: 15px; background: var(--ink-muted); }
 
-    /* ── Shaky queue: the feature strip ────────────────────────────────── */
-    .band.quiet { margin-top: 28px; }
-    .band.quiet .cols { display: none; }
-    .band.quiet .label { padding: 16px 0; border-block: 1px solid var(--hairline); }
-    .band.quiet #shaky-where { font-weight: 400; color: var(--ink-secondary); }
-    .band:not(.quiet) { --ink-primary: #F6F1E4; --ink-secondary: #D6D0C2; --ink-muted: #ABA69B; --hairline: rgba(246, 241, 228, 0.2); position: relative; margin-top: 56px; padding: 14px 0 72px; color: var(--ink-primary); background: var(--band-bg); }
-    #shaky { scroll-margin-top: -16px; }
-    .band [data-tone] { --sys: color-mix(in oklab, var(--dye) 62%, #FFF1D8); }
-    .band .cols { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 36px 64px; margin-top: 34px; }
-    .band h2 { font: 400 clamp(50px, 7.4vw, 108px)/0.96 var(--disp); letter-spacing: -0.025em; }
-    .band p.lede { max-width: 44ch; margin-top: 20px; color: var(--ink-secondary); font-size: 17px; line-height: 1.5; }
-    .band li a { display: grid; grid-template-columns: 8px 3.2em minmax(0, 1fr) auto; align-items: center; gap: 14px; min-height: 58px; border-bottom: 1px solid var(--hairline); }
-    .band li a .serif { font-size: 21px; line-height: 1.2; }
-    .band li:first-child a { border-top: 1px solid var(--hairline); }
-    .band .blank { align-self: end; padding-bottom: 6px; color: var(--ink-secondary); }
+    /* ── Section headers ───────────────────────────────────────────────── */
+    /* Each reading section opens with a title you can see from across the room */
+    .head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 40px; }
+    .head h2 { font: 400 clamp(58px, 8.2vw, 124px)/0.94 var(--disp); letter-spacing: -0.03em; }
+    .head p { font: 400 clamp(23px, 2.5vw, 34px)/1.15 var(--disp); }
+    .head p:empty { display: none; }
 
-    /* ── Forthcoming: undyed linen, lying flat ─────────────────────────── */
-    .sect { margin-top: 76px; }
-    .sect > .label + * { margin-top: 30px; }
-    /* Cells overlap by a hairline and the frame clips the outer ones, so lines never double up */
-    .pile, .stats { display: grid; overflow: hidden; border-block: 1px solid var(--hairline); }
-    .pile { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .pile > *, .stats > * { margin: -1px 0 0 -1px; border: solid var(--hairline); border-width: 1px 0 0 1px; }
-    .flat { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: start; gap: 14px 24px; padding: 34px 36px 38px; }
-    .flat h3 { display: flex; align-items: baseline; gap: 14px; font: 400 32px/1.08 var(--disp); letter-spacing: -0.01em; }
-    .flat h3 .dot { transform: translateY(-0.28em); }
-    .flat p { grid-column: 1 / -1; max-width: 52ch; padding-left: 21px; color: var(--ink-secondary); font-size: 16px; line-height: 1.55; text-wrap: pretty; }
-    .flat .mono { padding-top: 0.7em; color: var(--ink-muted); font-size: 12.5px; }
+    /* ── Shaky queue ───────────────────────────────────────────────────── */
+    /* Kept small: a thin crimson rule and a crimson title, so the index below stays the main event */
+    .band { margin-top: 40px; }
+    .band .wrap { padding-top: 18px; border-top: 2px solid var(--crimson); }
+    .band .head { color: var(--crimson); }
+    .band .head h2 { font-size: clamp(34px, 3.3vw, 46px); line-height: 1.05; letter-spacing: -0.018em; }
+    .band .head p { font-size: 22px; }
+    .band.quiet .cols { grid-template-columns: minmax(0, 1fr); margin-top: 6px; }
+    .band .cols { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 28px 64px; margin-top: 16px; }
+    .band p.lede { max-width: 46ch; color: var(--ink-secondary); font-size: 16px; line-height: 1.5; }
+    .band li a { display: grid; grid-template-columns: 8px 3.2em minmax(0, 1fr) auto; align-items: center; gap: 14px; min-height: 52px; border-bottom: 1px solid var(--hairline); }
+    .band li a .serif { font-size: 19px; line-height: 1.2; }
+
+    .sect { margin-top: 84px; }
+    /* The index opens on a strip of book cloth: every subject's colour, as wide as its share of the modules */
+    .cloths { display: flex; height: 14px; margin-bottom: 30px; }
+    .cloths i { background: var(--linen), var(--dye); }
     .is-hit { animation: hit 1600ms ease-out; }
-    @keyframes hit { 0%, 55% { box-shadow: inset 0 0 0 2px var(--sys); } }
-    .horizon { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 10px 40px; margin-top: 34px; padding: 18px 0; border-block: 1px solid var(--hairline); }
-    .horizon h2 { font: 500 13px/1.4 var(--mono); }
-    .horizon ul { display: flex; flex-wrap: wrap; gap: 4px 30px; }
-    .horizon li { font: 400 24px/1.25 var(--disp); color: var(--ink-secondary); }
+    @keyframes hit { 0%, 55% { background-color: color-mix(in oklab, var(--ink-primary) 12%, transparent); } }
 
-    /* ── Library index ─────────────────────────────────────────────────── */
-    .stats { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-    .stats > div { display: flex; flex-direction: column-reverse; gap: 5px; padding: 17px 20px 16px; }
-    .stats dd { font: 400 32px/1 var(--disp); font-variant-numeric: lining-nums; letter-spacing: -0.01em; }
-    .stats dt { color: var(--ink-muted); font: 400 12.5px/1.35 var(--mono); }
-    .index { display: grid; gap: 60px; margin-top: 52px; }
-    .index header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 28px; padding-bottom: 10px; border-bottom: 1px solid var(--ink-primary); }
-    .index h3 { font: 400 40px/1.1 var(--disp); letter-spacing: -0.018em; }
-    .index header p { display: flex; align-items: baseline; gap: 26px; color: var(--ink-secondary); font: 400 12.5px/1.4 var(--mono); }
-    .index header .ctl { min-height: 44px; font-size: 12.5px; color: var(--ink-primary); }
-    /* Chapters read down each column, so the parts of a volume stay together */
-    .live { display: grid; grid-auto-flow: column; grid-template-rows: repeat(var(--rows), auto); grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 56px; }
-    .live li { border-bottom: 1px solid var(--hairline); }
-    .live a { display: grid; grid-template-columns: 3ch 4ch 7px minmax(0, 1fr) auto; align-items: baseline; column-gap: 14px; height: 100%; margin-inline: -12px; padding: 15px 12px 14px; transition: background-color var(--silk); font: 400 12.5px/1.5 var(--mono); font-variant-numeric: tabular-nums; color: var(--ink-secondary); }
-    .live .dot { transform: translateY(-0.12em); }
-    .live .t { color: var(--ink-primary); font: 500 15px/1.45 var(--sans); text-wrap: balance; }
-    /* Chapters still to be written: one quiet row under the list */
-    .soon { display: grid; grid-template-columns: 8.5em minmax(0, 1fr); align-items: baseline; gap: 0 20px; padding-top: 8px; color: var(--ink-muted); }
-    .soon h4 { font: 400 12.5px/1.5 var(--mono); }
-    .soon ul { display: flex; flex-wrap: wrap; gap: 0 30px; }
-    .soon a { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; font: 400 14px/1.4 var(--sans); }
-    .soon .n { font: 400 12.5px/1.4 var(--mono); }
+    /* ── Library index: phase, then subject, then chapter ──────────────── */
+    .totals { display: flex; flex-wrap: wrap; gap: 4px 30px; margin-top: 20px; }
+    .totals > div { display: flex; flex-direction: row-reverse; align-items: baseline; gap: 8px; }
+    .totals dd { font: 400 30px/1.1 var(--disp); font-variant-numeric: lining-nums; }
+    .totals dt { color: var(--ink-secondary); font: 400 13px/1.35 var(--mono); }
+    .finder { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 28px; margin-top: 22px; }
+    .finder .tabs { flex-wrap: wrap; margin-left: -11px; }
+    .finder .tabs small { margin-left: 7px; font-size: 12.5px; color: var(--ink-secondary); }
+    .ix-find { display: flex; align-items: center; gap: 12px; flex: 0 1 340px; padding: 0 16px; background: color-mix(in srgb, var(--ink-primary) 6%, transparent); cursor: text; }
+    .ix-find:focus-within { background: color-mix(in srgb, var(--ink-primary) 11%, transparent); }
+    .ix-find input { flex: 1; min-width: 0; height: 48px; border: 0; background: none; font: 400 16px/1.2 var(--sans); }
+    .ix-find input::placeholder { color: var(--ink-muted); opacity: 1; }
+
+    .index { margin-top: 30px; border-bottom: 1px solid var(--ink-primary); }
+    .index summary { display: grid; align-items: center; cursor: pointer; list-style: none; }
+    .index summary::-webkit-details-marker { display: none; }
+    /* One plus sign for everything that opens; it turns into a minus */
+    .pm { position: relative; width: 14px; height: 14px; justify-self: end; }
+    .pm::before, .pm::after { content: ''; position: absolute; left: 0; top: 6px; width: 14px; height: 2px; background: currentColor; transition: transform var(--silk); }
+    .pm::after { transform: rotate(90deg); }
+    details[open] > summary > .pm::after { transform: none; }
+
+    .phase { border-top: 1px solid var(--ink-primary); }
+    .phase > summary { grid-template-columns: minmax(0, 1fr) minmax(80px, 220px) 12.5em 13px; gap: 26px; min-height: 104px; }
+    .phase h3 { font: 400 54px/1.05 var(--disp); letter-spacing: -0.02em; }
+    .phase h3 small { margin-left: 16px; color: var(--ink-secondary); font: 400 13px/1.3 var(--mono); letter-spacing: 0; white-space: nowrap; }
+    .index .n { color: var(--ink-secondary); font: 400 13px/1.4 var(--mono); font-variant-numeric: tabular-nums; text-align: right; }
+    /* Each live subject fills its own share of the phase's bar, in its own colour */
+    .shares { display: flex; gap: 3px; }
+    .index .rail { height: 4px; }
+    .phase.bare { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 26px; padding: 19px 0 20px; color: var(--ink-muted); }
+    .phase.bare h3 { font-size: 30px; }
+    .phase.bare p { flex: 1; font-size: 16px; }
+    .phase.bare :is(small, .n) { color: inherit; }
+    .in-phase { padding-bottom: 30px; }
+
+    .subject + .subject { margin-top: 10px; }
+    .subject > summary { grid-template-columns: 14px minmax(0, 1fr) minmax(80px, 220px) 12.5em 13px; gap: 26px; min-height: 72px; }
+    /* A small book spine in the subject's cloth */
+    .swatch { width: 14px; height: 44px; background: linear-gradient(90deg, rgba(0,0,0,.28), transparent 30% 70%, rgba(0,0,0,.24)), var(--dye); }
+    .subject h4 { font: 400 32px/1.1 var(--disp); letter-spacing: -0.012em; }
+    .subject > summary + * { margin-left: 40px; }
+    .chs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; column-gap: 48px; }
+    .ch { border-top: 1px solid var(--hairline); }
+    .ch > summary { grid-template-columns: 3ch 3.6ch minmax(0, 1fr) 52px 5.2ch 13px; gap: 12px; min-height: 58px; margin-inline: -12px; padding: 9px 12px; font: 400 13px/1.4 var(--mono); font-variant-numeric: tabular-nums; color: var(--ink-secondary); }
+    .ch .t { color: var(--ink-primary); font: 500 16px/1.35 var(--sans); text-wrap: balance; }
+    .ch .amb { display: inline-block; width: 8px; height: 8px; margin-left: 9px; border-radius: 50%; background: #D97706; vertical-align: 1px; }
+    .ch[open] { margin-inline: -12px; padding-inline: 12px; background: color-mix(in oklab, var(--sys) 11%, transparent); }
+    .ch-in { padding: 0 25px 14px 75px; font-size: 16px; line-height: 1.55; }
+    .ch[open] > .ch-in { animation: swap 320ms var(--ease); }
+    .ch-in .facts { margin-top: 8px; color: var(--ink-secondary); font: 400 13px/1.6 var(--mono); }
+    .ch-in .do { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; margin-top: 14px; }
+    /* Still to be written: one quiet line */
+    .soon { padding-top: 14px; color: var(--ink-muted); font-size: 15px; line-height: 1.7; border-top: 1px solid var(--hairline); }
+    .soon b { margin-right: 10px; font: 400 13px/1.5 var(--mono); }
+    .soon a { display: inline-block; padding: 9px 0; }
+    .in-phase > .soon { margin: 22px 0 0 40px; }
 
     footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px 40px; margin-top: 72px; padding: 22px 0 44px; border-top: 1px solid var(--ink-primary); color: var(--ink-secondary); font: 400 13px/1.7 var(--mono); }
     footer p { max-width: 66ch; }
@@ -370,8 +379,11 @@
 
     @media (hover: hover) {
       .tabs button:hover { color: var(--ink-primary); }
-      .live a:hover { background: color-mix(in srgb, var(--ink-primary) 4%, transparent); }
-      .band li a:hover .serif, .index a:hover .t { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+      html[data-theme] .turn:hover { background: var(--cta-bg); color: var(--cta-ink); }
+      #prev:hover .icon { transform: translateX(-3px); }
+      #next:hover .icon { transform: translateX(3px); }
+      .ch:not([open]) > summary:hover { background: color-mix(in oklab, var(--sys) 9%, transparent); }
+      .band li a:hover .serif, .soon a:hover, :is(.phase, .subject) > summary:hover :is(h3, h4) > span { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
     }
 
     /* ── Volume dossier ────────────────────────────────────────────────── */
@@ -468,12 +480,13 @@
     /* ── iPad ──────────────────────────────────────────────────────────── */
     @media (max-width: 1080px) {
       .band .cols { gap: 32px 40px; }
-      .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-      .live { column-gap: 36px; }
-      .flat { padding: 28px 26px 30px; }
+      .chs { grid-template-columns: minmax(0, 1fr); }
+      .scope-line { height: 3.1em; line-height: 1.5; white-space: normal; text-wrap: balance; }
     }
     @media (max-width: 900px) {
       .tools { gap: 12px; }
+      .tools .wide { display: none; }
+      .tools .slim { display: inline; }
     }
     /* ── Phone and narrow split view ───────────────────────────────────── */
     @media (max-width: 760px) {
@@ -486,36 +499,40 @@
       .brand h1 { font-size: 17px; }
       .tools { justify-content: space-between; gap: 4px; height: 47px; }
       .tools .ctl { gap: 0.25em; }
-      .tools .wide { display: none; }
+      .tabs .wide { display: none; }
       .slim { display: inline; }
+      .cue::before, .cue::after { display: none; }
       .strip { gap: 6px; }
-      .strip .count { display: none; }
       .tabs button { padding: 0 8px; }
       .hero { height: calc(100vh - 93px); height: calc(100svh - 93px); }
       .titles { font-size: clamp(38px, 11vw, 56px); -webkit-mask-image: none; mask-image: none; }
-      .scope-line { height: 2.9em; font-size: 15px; line-height: 1.42; white-space: normal; text-wrap: balance; }
+      .turn { top: calc(50% - 25px); width: 50px; height: 50px; }
+      .scope-line { height: 4.3em; font-size: 15px; line-height: 1.42; white-space: normal; text-wrap: balance; }
       .bar { flex-direction: column; align-items: stretch; gap: 0; padding-bottom: 6px; }
       .bar > div { justify-content: space-between; }
       .bar .now { font-size: 12.5px; letter-spacing: -0.02em; text-align: right; text-wrap: balance; }
-      .band:not(.quiet) { margin-top: 36px; padding-bottom: 48px; }
-      .band .cols { grid-template-columns: minmax(0, 1fr); }
-      .band li a .serif { font-size: 19px; }
+      .band { margin-top: 32px; }
+      .band .cols { grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 8px; }
+      .cloths { height: 11px; margin-bottom: 22px; }
       .sect { margin-top: 56px; }
-      .pile { grid-template-columns: minmax(0, 1fr); }
-      .flat { gap: 10px 16px; padding: 24px 2px 26px; border-left: 0; }
-      .flat h3 { font-size: 28px; }
-      .flat .mono { padding-top: 0.5em; }
       .label { flex-wrap: wrap; gap: 4px 16px; }
-      .stats > div { padding: 14px 12px 13px; }
-      .stats dd { font-size: 28px; }
-      .index { gap: 48px; margin-top: 40px; }
-      .index h3 { font-size: 34px; }
-      .index header p { width: 100%; justify-content: space-between; }
-      .live { grid-auto-flow: row; grid-template-rows: none; grid-template-columns: minmax(0, 1fr); }
-      .live a { column-gap: 10px; }
-      .soon { grid-template-columns: minmax(0, 1fr); padding-top: 16px; }
-      .soon ul { display: block; }
-      .soon .n:first-child { min-width: 4ch; }
+      .totals { gap: 2px 20px; }
+      .totals dd { font-size: 25px; }
+      .finder .tabs button { padding: 0 9px; }
+      .ix-find { flex: 1 0 100%; }
+      .phase > summary { grid-template-columns: minmax(0, 1fr) auto 13px; gap: 12px 16px; min-height: 84px; }
+      .subject > summary { grid-template-columns: 12px minmax(0, 1fr) auto 13px; gap: 14px; }
+      :is(.phase, .subject) > summary > :is(.shares, .rail), .index .n .wide { display: none; }
+      .phase h3 { font-size: 42px; }
+      .phase h3 small { display: block; margin: 5px 0 0; }
+      .phase.bare .n { margin-left: auto; }
+      .phase.bare p { flex: 1 0 100%; order: 3; }
+      .subject h4 { font-size: 28px; }
+      .subject > summary + *, .in-phase > .soon { margin-left: 0; }
+      .ch > summary { grid-template-columns: 3ch 3.6ch minmax(0, 1fr) auto 13px; gap: 9px; }
+      .ch > summary > .rail { display: none; }
+      .ch-in { padding: 0 4px 16px; }
+      .ch-in .solid { flex: 1 0 auto; }
       .d-grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
       .d-stage { position: relative; height: calc(var(--h) + 116px); padding-bottom: 26px; }
       .d-stage::after { top: calc(50% - 13px + var(--h) / 2 - 6px); }
@@ -542,13 +559,13 @@
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
     <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
-    <symbol id="i-mark" viewBox="0 0 24 24"><path d="M4 20V5l8 9 8-9v15M8 20v-5M16 20v-5"/></symbol>
+    <symbol id="i-mark" viewBox="0 0 32 24"><path d="M4 20V5l8 9 8-9v15M8 20v-5M16 20v-5M20 5h3.6a4.7 4.7 0 0 1 0 9.4H20"/></symbol>
   </svg>
 
   <header class="mast">
     <div class="mast-in wrap">
       <div class="brand">
-        <h1>MBBS PRESS<span class="vh">: study hub for Bangladesh MBBS and USMLE Step 1</span></h1>
+        <h1><svg class="logo" viewBox="0 0 32 24" aria-hidden="true"><use href="#i-mark"/></svg>MBBS PRESS<span class="vh">: study hub for Bangladesh MBBS and USMLE Step 1</span></h1>
         <p class="mono"><span class="vh">Overall progress: </span><span id="all-done">0</span><span aria-hidden="true"> / </span><span class="vh">of</span> <span id="all-total">0</span> modules</p>
       </div>
       <nav class="tools" aria-label="Hub">
@@ -566,8 +583,8 @@
       <div class="wrap strip">
         <div class="tabs br" role="group" aria-label="Filter the shelf" id="tabs">
           <button type="button" data-f="all" aria-pressed="true">All</button>
-          <button type="button" data-f="Pharmacology" aria-pressed="false">Pharmacology</button>
-          <button type="button" data-f="Pathology" aria-pressed="false">Pathology</button>
+          <button type="button" data-f="Pharmacology" data-tone="pharma" aria-pressed="false"><i class="dot" aria-hidden="true"></i><span class="wide">Pharmacology</span><span class="slim">Pharma</span></button>
+          <button type="button" data-f="Pathology" data-tone="path" aria-pressed="false"><i class="dot" aria-hidden="true"></i><span class="wide">Pathology</span><span class="slim">Patho</span></button>
         </div>
         <p class="vh" id="count" aria-live="polite"></p>
         <a class="cue ctl plus" id="cue" data-off href="pharma/cvs_part1.html"><span id="cue-text">Start</span><i aria-hidden="true" style="font-style:normal">→</i></a>
@@ -579,12 +596,13 @@
         <div class="shelf" id="shelf" role="group" aria-label="Bookshelf. Use the left and right arrow keys to browse.">
           <div id="casts" aria-hidden="true"></div>
           <div id="books" aria-hidden="true"></div>
+          <button type="button" class="turn" id="prev" aria-label="Previous volume"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
           <button type="button" class="center" id="center" aria-haspopup="dialog"></button>
+          <button type="button" class="turn" id="next" aria-label="Next volume"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
         </div>
       </div>
       <div class="bar wrap">
         <div>
-          <span class="steps"><button type="button" class="ctl" id="prev" aria-label="Previous volume">[←]</button><button type="button" class="ctl" id="next" aria-label="Next volume">[→]</button></span>
           <p class="now" id="now"></p>
         </div>
         <div>
@@ -597,33 +615,24 @@
 
     <section class="band" id="shaky" aria-labelledby="shaky-title" tabindex="-1">
       <div class="wrap">
-        <p class="label"><span class="br ctl" style="min-height:0">Shaky queue</span><span id="shaky-where"></span></p>
+        <div class="head"><h2 id="shaky-title">Shaky queue</h2><p id="shaky-where"></p></div>
         <div class="cols">
-          <div><h2 id="shaky-title">Shaky:</h2><p class="lede" id="shaky-lede"></p></div>
+          <p class="lede" id="shaky-lede"></p>
           <ul id="shaky-list"></ul>
-          <p class="blank mono" id="shaky-empty">[ 0 flagged in this browser ]</p>
         </div>
       </div>
     </section>
 
-    <section class="sect wrap" aria-labelledby="soon-title">
-      <div class="label"><h2 id="soon-title" class="br ctl" style="min-height:0">Forthcoming subjects</h2><span class="soft">Not yet bound</span></div>
-      <div class="pile">
-        <article class="flat" data-tone="micro" id="s-micro" tabindex="-1"><h3><span class="dot" aria-hidden="true"></span>Microbiology</h3><span class="mono">Phase 3</span><p>General bacteriology, immunology, virology, parasitology and mycology.</p></article>
-        <article class="flat" data-tone="forensic" id="s-forensic" tabindex="-1"><h3><span class="dot" aria-hidden="true"></span>Forensic Medicine &amp; Toxicology</h3><span class="mono">Phase 2</span><p>Thanatology, injuries, medical law and the poisons seen in Bangladesh.</p></article>
-        <article class="flat" data-tone="community" id="s-community" tabindex="-1"><h3><span class="dot" aria-hidden="true"></span>Community Medicine</h3><span class="mono">Phase 3</span><p>Epidemiology, biostatistics, vaccination and the national health programs.</p></article>
-        <article class="flat" data-tone="physio" id="s-physio" tabindex="-1"><h3><span class="dot" aria-hidden="true"></span>Physiology</h3><span class="mono">Phase 1</span><p>The foundation bridge: organ-system mechanics from Boron &amp; Boulpaep and Costanzo, for when a drug or a lesion stops making sense.</p></article>
-      </div>
-      <section class="horizon" id="horizon" data-tone="phase4" aria-labelledby="horizon-title" tabindex="-1">
-        <h2 id="horizon-title">Phase 4 Clinical Horizon</h2>
-        <ul><li>Internal Medicine</li><li>Surgery</li><li>Obstetrics &amp; Gynaecology</li><li>Pediatrics</li></ul>
-      </section>
-    </section>
-
     <section class="sect wrap" id="catalogue" aria-labelledby="cat-title" tabindex="-1">
-      <div class="label"><h2 id="cat-title" class="br ctl" style="min-height:0">Library index</h2><span class="soft"><span aria-hidden="true">[✓] done&emsp;[~] in progress&emsp;[ ] unread</span></span></div>
-      <dl class="stats" id="totals"></dl>
+      <div class="cloths" id="cloths" aria-hidden="true"></div>
+      <div class="head"><h2 id="cat-title">Library index</h2><p id="ix-count" role="status"></p></div>
+      <dl class="totals" id="totals"></dl>
+      <div class="finder">
+        <div class="tabs" role="group" aria-label="Filter chapters by progress" id="ix-tabs"></div>
+        <label class="ix-find"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><span class="vh">Search the index</span><input type="search" id="ix-q" placeholder="Drug, disease or chapter" autocomplete="off" enterkeyhint="search" /></label>
+      </div>
       <div class="index" id="index"></div>
+      <div class="none" id="ix-none" hidden><p class="serif" id="ix-none-title"></p><p id="ix-none-hint"></p><button type="button" class="ctl br" id="ix-reset">Reset</button></div>
     </section>
   </main>
 
@@ -671,74 +680,75 @@
     // `subject` and `dir` default to Pharmacology and pharma/.
     // =========================================================================
     const CHAPTERS = [
-      { id: 'gen_ch01', code: '01', title: 'General Principles of Pharmacology', short: 'General', tone: 'general', file: 'general_pharmacology.html', modules: 21, sba: 144, cards: 138, key: 'pharma_ch01_gen_v1', shaky: 'pharma_ch01_gen_shaky_',
+      { id: 'gen_ch01', code: '01', title: 'General Principles of Pharmacology', short: 'General', file: 'general_pharmacology.html', modules: 21, sba: 144, cards: 138, key: 'pharma_ch01_gen_v1', shaky: 'pharma_ch01_gen_shaky_',
         scope: 'Routes, ion trapping, ADME, dosing arithmetic, receptors, adverse reactions, trials and prescribing.',
         words: 'general pharmacology pharmacokinetics pharmacodynamics pk pd adme absorption bioavailability first pass volume of distribution vd clearance half-life steady state loading dose maintenance dose zero order first order biotransformation cyp450 cytochrome inducer inhibitor pharmacogenomics cpic prodrug ion trapping henderson hasselbalch pka receptor agonist antagonist partial inverse potency efficacy ec50 emax therapeutic index spare receptors allosteric biased agonism desensitisation g protein jak stat pa2 receptoropathy tolerance tachyphylaxis adr adverse drug reaction naranjo pharmacovigilance dgda idiosyncrasy g6pd pregnancy pllr teratogen clinical trial phase placebo tdm essential drugs p-drug prescription ospe' },
-      { id: 'cvs_part1', code: '03A', title: 'Cardiovascular, Part 1', short: 'CVS 1', tone: 'cvs', file: 'cvs_part1.html', modules: 14, sba: 113, cards: 105, key: 'cvs03a_app_completed', shaky: 'cvs03a_shaky_',
+      { id: 'cvs_part1', code: '03A', title: 'Cardiovascular, Part 1', short: 'CVS 1', file: 'cvs_part1.html', modules: 14, sba: 113, cards: 105, key: 'cvs03a_app_completed', shaky: 'cvs03a_shaky_',
         scope: 'Cardiac and vascular physiology, diuretics, antihypertensives, heart failure and digoxin.',
         words: 'cvs renal kidney hypertension blood pressure furosemide thiazide spironolactone ace inhibitor arb losartan enalapril amlodipine calcium channel blocker beta blocker hydralazine nitroprusside sacubitril inotrope dobutamine sglt2' },
-      { id: 'cvs_part2', code: '03B', title: 'Cardiovascular, Part 2', short: 'CVS 2', tone: 'cvs', file: 'cvs_part2.html', modules: 16, sba: 114, cards: 91, key: 'cvs03b_app_completed', shaky: 'cvs03b_shaky_',
+      { id: 'cvs_part2', code: '03B', title: 'Cardiovascular, Part 2', short: 'CVS 2', file: 'cvs_part2.html', modules: 16, sba: 114, cards: 91, key: 'cvs03b_app_completed', shaky: 'cvs03b_shaky_',
         scope: 'Rhythm and ECG, antiarrhythmics, angina and infarction, lipids, antithrombotics.',
         words: 'cvs electrophysiology amiodarone lidocaine adenosine verapamil nitrate nitroglycerin ischemic ischaemic heart disease myocardial infarction acs statin atorvastatin fibrate aspirin clopidogrel heparin warfarin doac rivaroxaban streptokinase alteplase anticoagulant antiplatelet thrombolytic' },
-      { id: 'renal_p1', code: '04A', title: 'Renal Physiology and Diuretics', short: 'Renal 1', tone: 'physio', file: 'renal_part1.html', modules: 15, sba: 120, cards: 101, key: 'renal_p1_v1', shaky: 'renal_p1_shaky_',
+      { id: 'renal_p1', code: '04A', title: 'Renal Physiology and Diuretics', short: 'Renal 1', file: 'renal_part1.html', modules: 15, sba: 120, cards: 101, key: 'renal_p1_v1', shaky: 'renal_p1_shaky_',
         scope: 'Nephron, filtration and clearance, then every diuretic on its own segment, with resistance and bedside choice.',
         words: 'renal kidney nephron glomerulus podocyte filtration barrier gfr rpf filtration fraction starling autoregulation clearance inulin creatinine pah glucose tm splay fena proximal tubule loop of henle countercurrent multiplier vasa recta urea recycling macula densa tubuloglomerular feedback juxtaglomerular renin raas aldosterone adh aquaporin diuretic natriuretic acetazolamide dorzolamide mannitol osmotic furosemide frusemide torsemide bumetanide ethacrynic acid thiazide hydrochlorothiazide chlorthalidone indapamide metolazone spironolactone eplerenone finerenone amiloride triamterene enac empagliflozin dapagliflozin sglt2 gliflozin tolvaptan conivaptan vaptan diuretic resistance braking sequential nephron blockade triple whammy nsaid lithium ototoxicity gout sulfa allergy bartter gitelman liddle fanconi liquorice edema oedema ascites cirrhosis nephrotic glaucoma mountain sickness kidney stones' },
-      { id: 'renal_p2', code: '04B', title: 'Electrolytes and Acid-Base', short: 'Renal 2', tone: 'physio', file: 'renal_part2.html', modules: 14, sba: 113, cards: 107, key: 'renal_p2_v1', shaky: 'renal_p2_shaky_',
+      { id: 'renal_p2', code: '04B', title: 'Electrolytes and Acid-Base', short: 'Renal 2', file: 'renal_part2.html', modules: 14, sba: 113, cards: 107, key: 'renal_p2_v1', shaky: 'renal_p2_shaky_',
         scope: 'Body fluids, sodium, potassium, calcium, RTA, anion gap, blood gases and fluid therapy.',
         words: 'renal kidney electrolyte acid base acidosis alkalosis abg blood gas ph bicarbonate henderson hasselbalch davenport winter anion gap delta osmolar gap hyponatremia hyponatraemia hypernatremia hypernatraemia siadh diabetes insipidus desmopressin tolvaptan osmotic demyelination hypertonic saline hypokalemia hypokalaemia hyperkalemia hyperkalaemia calcium gluconate insulin dextrose patiromer zirconium polystyrene ecg u wave hypercalcemia hypercalcaemia hypocalcemia hypocalcaemia tetany chvostek trousseau magnesium phosphate pth fgf23 vitamin d renal tubular acidosis rta fanconi diarrhoea diarrhea cholera ors ringer lactate saline methanol ethylene glycol fomepizole salicylate vomiting dka' },
-      { id: 'diabetes_ch08', code: '08A', title: 'Diabetes Mellitus', short: 'Diabetes', tone: 'endocrine', file: 'diabetes_pharmacology.html', modules: 20, sba: 126, cards: 97, key: 'diabetes_ch08_v1', shaky: 'diabetes_ch08_shaky_',
+      { id: 'diabetes_ch08', code: '08A', title: 'Diabetes Mellitus', short: 'Diabetes', file: 'diabetes_pharmacology.html', modules: 20, sba: 126, cards: 97, key: 'diabetes_ch08_v1', shaky: 'diabetes_ch08_shaky_',
         scope: 'Islet physiology, insulins, every glucose-lowering drug, ketoacidosis, HHS and GDM.',
         words: 'endocrine insulin metformin sulfonylurea gliclazide glimepiride pioglitazone dpp-4 sitagliptin glp-1 semaglutide liraglutide sglt2 empagliflozin dka hypoglycemia hypoglycaemia glucagon badas ada gestational' },
-      { id: 'thyroid_adrenal_ch08', code: '08B', title: 'Thyroid and Adrenal Steroids', short: 'Thyroid', tone: 'endocrine', file: 'thyroid_adrenal_pharmacology.html', modules: 5, sba: 20, cards: 18, key: 'thyroid_adrenal_ch08_v1', shaky: 'thyroid_adrenal_ch08_shaky_',
+      { id: 'thyroid_adrenal_ch08', code: '08B', title: 'Thyroid and Adrenal Steroids', short: 'Thyroid', file: 'thyroid_adrenal_pharmacology.html', modules: 5, sba: 20, cards: 18, key: 'thyroid_adrenal_ch08_v1', shaky: 'thyroid_adrenal_ch08_shaky_',
         scope: 'Thyroid synthesis, antithyroid drugs, thyroid storm and adrenal steroids.',
         words: 'endocrine levothyroxine carbimazole methimazole propylthiouracil ptu iodine graves hypothyroidism myxedema corticosteroid prednisolone dexamethasone hydrocortisone cushing addison' },
-      { id: 'cns_part1', code: '10A', title: 'Central Nervous System, Part 1', short: 'CNS 1', tone: 'cns', file: 'cns_part1.html', modules: 8, sba: 20, cards: 18, key: 'cns1_app_completed', shaky: 'cns1_shaky_',
+      { id: 'cns_part1', code: '10A', title: 'Central Nervous System, Part 1', short: 'CNS 1', file: 'cns_part1.html', modules: 8, sba: 20, cards: 18, key: 'cns1_app_completed', shaky: 'cns1_shaky_',
         scope: 'Sedative-hypnotics, opioids, antidepressants and antipsychotics.',
         words: 'cns psychiatry benzodiazepine diazepam barbiturate flumazenil morphine fentanyl naloxone pethidine tramadol ssri fluoxetine tca amitriptyline maoi lithium haloperidol clozapine olanzapine schizophrenia depression anxiety' },
-      { id: 'cns_part2', code: '10B', title: 'Central Nervous System, Part 2', short: 'CNS 2', tone: 'cns', file: 'cns_part2.html', modules: 8, sba: 20, cards: 18, key: 'cns2_app_completed', shaky: 'cns2_shaky_',
+      { id: 'cns_part2', code: '10B', title: 'Central Nervous System, Part 2', short: 'CNS 2', file: 'cns_part2.html', modules: 8, sba: 20, cards: 18, key: 'cns2_app_completed', shaky: 'cns2_shaky_',
         scope: 'Antiepileptics, parkinsonism, general and local anaesthetics, muscle relaxants.',
         words: 'cns epilepsy seizure phenytoin carbamazepine valproate ethosuximide levetiracetam levodopa carbidopa parkinson anesthesia anaesthesia propofol ketamine thiopental halothane lignocaine lidocaine bupivacaine baclofen dantrolene' },
-      { id: 'autacoids_ch11', code: '11', title: 'Autacoids and Migraine', short: 'Autacoids', tone: 'autacoids', file: 'autacoids_pharmacology.html', modules: 20, sba: 122, cards: 91, key: 'autacoids_ch11_completed', shaky: 'autacoids_ch11_shaky_',
+      { id: 'autacoids_ch11', code: '11', title: 'Autacoids and Migraine', short: 'Autacoids', file: 'autacoids_pharmacology.html', modules: 20, sba: 122, cards: 91, key: 'autacoids_ch11_completed', shaky: 'autacoids_ch11_shaky_',
         scope: 'Antihistamines, serotonin and migraine drugs, prostaglandins and leukotrienes.',
         words: 'histamine cetirizine loratadine promethazine anaphylaxis adrenaline epinephrine triptan sumatriptan ergot ondansetron 5-ht serotonin syndrome misoprostol montelukast bradykinin angioedema bosentan sildenafil pulmonary hypertension eicosanoid' },
-      { id: 'nsaid', code: '12', title: 'NSAIDs, Rheumatoid Arthritis and Gout', short: 'NSAIDs', tone: 'autacoids', file: 'Nsaid.html', modules: 7, sba: 97, cards: 168, key: 'nsaid_app_completed', shaky: 'nsaid_shaky_', build: ['nsaid_build_version', '2'],
+      { id: 'nsaid', code: '12', title: 'NSAIDs, Rheumatoid Arthritis and Gout', short: 'NSAIDs', file: 'Nsaid.html', modules: 7, sba: 97, cards: 168, key: 'nsaid_app_completed', shaky: 'nsaid_shaky_', build: ['nsaid_build_version', '2'],
         scope: 'COX and 5-LOX pathways, aspirin and paracetamol toxicity, DMARDs and gout.',
         words: 'ibuprofen naproxen diclofenac ketorolac celecoxib cox-2 acetaminophen n-acetylcysteine methotrexate sulfasalazine infliximab tnf allopurinol febuxostat colchicine inflammation pain fever dengue reye' },
-      { id: 'abx_part1', code: '13A', title: 'Antimicrobials, Part 1', short: 'Antimicrobials 1', tone: 'antimicrobials', file: 'antimicrobials_part1.html', modules: 9, sba: 182, cards: 323, key: 'abx13a_app_completed', shaky: 'abx_shaky_',
+      { id: 'abx_part1', code: '13A', title: 'Antimicrobials, Part 1', short: 'Antimicrobials 1', file: 'antimicrobials_part1.html', modules: 9, sba: 182, cards: 323, key: 'abx13a_app_completed', shaky: 'abx_shaky_',
         scope: 'Principles, resistance and every antibacterial class, wall to DNA.',
         words: 'antibiotic penicillin amoxicillin cephalosporin ceftriaxone carbapenem meropenem vancomycin aminoglycoside gentamicin tetracycline doxycycline macrolide azithromycin clindamycin linezolid fluoroquinolone ciprofloxacin cotrimoxazole metronidazole mrsa pseudomonas mic' },
-      { id: 'abx_part2', code: '13B', title: 'Antimicrobials, Part 2', short: 'Antimicrobials 2', tone: 'antimicrobials', file: 'antimicrobials_part2.html', modules: 10, sba: 160, cards: 187, key: 'abx13b_app_completed', shaky: 'abx13b_shaky_',
+      { id: 'abx_part2', code: '13B', title: 'Antimicrobials, Part 2', short: 'Antimicrobials 2', file: 'antimicrobials_part2.html', modules: 10, sba: 160, cards: 187, key: 'abx13b_app_completed', shaky: 'abx13b_shaky_',
         scope: 'TB, leprosy, fungi, herpes to hepatitis, HIV, malaria, kala-azar, amoebae and worms.',
         words: 'tuberculosis isoniazid rifampicin pyrazinamide ethambutol dapsone mdt antifungal amphotericin fluconazole antiviral acyclovir oseltamivir art tenofovir artesunate chloroquine miltefosine albendazole ivermectin helminth parasite virus' },
-      { id: 'blood_ch07', code: '07', title: 'Drugs for Blood Diseases', short: 'Blood', tone: 'general', file: 'blood_pharmacology.html', modules: 19, sba: 129, cards: 130, key: 'blood_ch07_v1', shaky: 'blood_ch07_shaky_',
+      { id: 'blood_ch07', code: '07', title: 'Drugs for Blood Diseases', short: 'Blood', file: 'blood_pharmacology.html', modules: 19, sba: 129, cards: 130, key: 'blood_ch07_v1', shaky: 'blood_ch07_shaky_',
         scope: 'Hemostasis, anticoagulants, antiplatelets, fibrinolytics, iron, B12, folate, chelation and growth factors.',
         words: 'blood haematology hematology hemostasis haemostasis clot thrombosis platelet von willebrand gpiib iiia coagulation cascade fibrin thrombin vitamin k inr aptt d-dimer heparin enoxaparin lmwh fondaparinux protamine hit argatroban bivalirudin warfarin vkorc1 dabigatran apixaban rivaroxaban edoxaban doac idarucizumab aspirin clopidogrel prasugrel ticagrelor abciximab tirofiban dipyridamole cilostazol streptokinase alteplase tenecteplase fibrinolytic thrombolytic tranexamic aminocaproic desmopressin emicizumab haemophilia hemophilia pcc anaemia anemia iron ferrous sulfate ferritin hepcidin ferroportin dmt1 transferrin deferoxamine deferasirox deferiprone chelation b12 cobalamin intrinsic factor folate folic acid megaloblastic pernicious erythropoietin epoetin darbepoetin filgrastim romiplostim eltrombopag hydroxyurea sickle thalassaemia thalassemia' },
-      { id: 'path_ch01', subject: 'Pathology', dir: 'pathology/', code: '01', title: 'Cell Injury, Cell Death & Adaptations', short: 'Cell injury', tone: 'path', file: 'gen_01_cell_injury.html', modules: 19, sba: 131, cards: 102, key: 'path_ch01_v1', shaky: 'path_ch01_shaky_',
+      { id: 'path_ch01', subject: 'Pathology', dir: 'pathology/', code: '01', title: 'Cell Injury, Cell Death & Adaptations', short: 'Cell injury', file: 'gen_01_cell_injury.html', modules: 19, sba: 131, cards: 102, key: 'path_ch01_v1', shaky: 'path_ch01_shaky_',
         scope: 'Adaptations, reversible and irreversible injury, necrosis, apoptosis, pigments, calcification and aging.',
         words: 'general pathology robbins hypertrophy hyperplasia atrophy metaplasia dysplasia barrett ischemia ischaemia hypoxia reperfusion free radical ros fenton mitochondria necrosis coagulative liquefactive caseous fat fibrinoid gangrene apoptosis caspase bcl-2 necroptosis pyroptosis ferroptosis autophagy steatosis fatty liver mallory russell glycogen lipofuscin melanin hemosiderin haemosiderin prussian blue pas dystrophic metastatic calcification psammoma telomere aging ageing ospe spotter' },
-      { id: 'path_ch02', subject: 'Pathology', dir: 'pathology/', code: '02', title: 'Acute & Chronic Inflammation & Tissue Repair', short: 'Inflammation', tone: 'path', file: 'gen_02_inflammation_repair.html', modules: 22, sba: 122, cards: 111, key: 'path_ch02_v1', shaky: 'path_ch02_shaky_',
+      { id: 'path_ch02', subject: 'Pathology', dir: 'pathology/', code: '02', title: 'Acute & Chronic Inflammation & Tissue Repair', short: 'Inflammation', file: 'gen_02_inflammation_repair.html', modules: 22, sba: 122, cards: 111, key: 'path_ch02_v1', shaky: 'path_ch02_shaky_',
         scope: 'Vessels, leukocytes, killing, mediators, complement, granulomas, regeneration, wound healing and scars.',
         words: 'general pathology robbins janeway rubor calor tumor dolor functio laesa vasodilation permeability oedema edema exudate transudate light criteria leukocyte neutrophil margination rolling selectin integrin icam pecam diapedesis chemotaxis il-8 ltb4 c5a phagocytosis opsonin lad chediak higashi cgd nadph oxidase mpo respiratory burst nets inflammasome nlrp3 histamine prostaglandin leukotriene tnf il-1 il-6 cytokine chemokine complement mac bradykinin angioedema fever crp esr hepcidin leukemoid abscess pus ulcer pericarditis macrophage m1 m2 th1 granuloma langhans tuberculosis sarcoidosis crohn caseating granulation tissue angiogenesis vegf tgf-beta collagen scurvy primary secondary intention keloid hypertrophic scar contracture dehiscence fracture callus wound healing ospe spotter' }
     ];
-    // Everything else the search can find. `card` scrolls to a subject on this page.
+    // Everything else the search can find. `card` scrolls to a phase of the library index.
+    // A subject's `phase` files it in the index, and its `tone` colours everything it owns.
     const OTHERS = [
-      { group: 'Subjects', title: 'Pharmacology', tone: 'pharma', href: 'pharma/index.html', status: 'Live', words: 'drugs phase 2' },
-      { group: 'Subjects', title: 'Pathology', tone: 'path', href: 'pathology/index.html', status: 'Live', words: 'robbins pathoma phase 3 histology' },
-      { group: 'Subjects', title: 'Microbiology', tone: 'micro', card: 's-micro', status: 'Planned', words: 'bacteriology immunology virology parasitology mycology phase 3' },
-      { group: 'Subjects', title: 'Forensic Medicine & Toxicology', tone: 'forensic', card: 's-forensic', status: 'Planned', words: 'poison autopsy medicolegal phase 2' },
-      { group: 'Subjects', title: 'Community Medicine', tone: 'community', card: 's-community', status: 'Planned', words: 'epidemiology public health biostatistics phase 3' },
-      { group: 'Subjects', title: 'Physiology', tone: 'physio', card: 's-physio', status: 'Planned', words: 'boron boulpaep costanzo foundation phase 1' },
-      { group: 'Subjects', title: 'Internal Medicine', tone: 'phase4', card: 'horizon', status: 'Planned', words: 'phase 4 clinical' },
-      { group: 'Subjects', title: 'Surgery', tone: 'phase4', card: 'horizon', status: 'Planned', words: 'phase 4 clinical' },
-      { group: 'Subjects', title: 'Obstetrics & Gynaecology', tone: 'phase4', card: 'horizon', status: 'Planned', words: 'phase 4 clinical gynecology' },
-      { group: 'Subjects', title: 'Pediatrics', tone: 'phase4', card: 'horizon', status: 'Planned', words: 'phase 4 clinical paediatrics child' },
-      { group: 'Pharmacology', code: '02', title: 'Autonomic Nervous System', tone: 'ans', href: 'pharma/index.html', status: 'Planned', words: 'ans atropine adrenaline cholinergic organophosphate glaucoma' },
-      { group: 'Pharmacology', code: '08C', title: 'Gonadal Hormones, Contraceptives and Bone', tone: 'endocrine', href: 'pharma/index.html', status: 'Planned', words: 'ocp oestrogen estrogen progestin androgen bisphosphonate hrt' },
-      { group: 'Pharmacology', code: '09', title: 'Gastrointestinal and Respiratory', tone: 'gi', href: 'pharma/index.html', status: 'Planned', words: 'asthma copd salbutamol ulcer omeprazole antiemetic laxative' },
-      { group: 'General Pathology roadmap', code: '03', title: 'Hemodynamic Disorders, Thrombosis & Shock', tone: 'path', href: 'pathology/index.html#ch-03', status: 'Up next', words: 'edema embolism infarct virchow dic haemodynamic' },
-      { group: 'General Pathology roadmap', code: '04', title: 'Immunopathology & Amyloidosis', tone: 'path', href: 'pathology/index.html#ch-04', status: 'Planned', words: 'hypersensitivity autoimmune sle transplant congo red' },
-      { group: 'General Pathology roadmap', code: '05', title: 'Neoplasia', tone: 'path', href: 'pathology/index.html#ch-05', status: 'Planned', words: 'cancer tumor tumour oncogene metastasis grading staging marker' },
-      { group: 'General Pathology roadmap', code: '06', title: 'Genetic & Environmental Pathology', tone: 'path', href: 'pathology/index.html#ch-06', status: 'Planned', words: 'down syndrome marfan arsenic lead vitamin nutrition' }
+      { group: 'Subjects', title: 'Pharmacology', phase: 2, tone: 'pharma', href: 'pharma/index.html', status: 'Live', words: 'drugs phase 2' },
+      { group: 'Subjects', title: 'Pathology', phase: 3, tone: 'path', href: 'pathology/index.html', status: 'Live', words: 'robbins pathoma phase 3 histology' },
+      { group: 'Subjects', title: 'Microbiology', phase: 3, tone: 'micro', card: 'phase-3', status: 'Planned', words: 'bacteriology immunology virology parasitology mycology phase 3' },
+      { group: 'Subjects', title: 'Forensic Medicine & Toxicology', phase: 2, tone: 'forensic', card: 'phase-2', status: 'Planned', words: 'poison autopsy medicolegal phase 2' },
+      { group: 'Subjects', title: 'Community Medicine', phase: 3, tone: 'community', card: 'phase-3', status: 'Planned', words: 'epidemiology public health biostatistics phase 3' },
+      { group: 'Subjects', title: 'Physiology', phase: 1, tone: 'physio', card: 'phase-1', status: 'Planned', words: 'boron boulpaep costanzo foundation phase 1' },
+      { group: 'Subjects', title: 'Internal Medicine', phase: 4, tone: 'phase4', card: 'phase-4', status: 'Planned', words: 'phase 4 clinical' },
+      { group: 'Subjects', title: 'Surgery', phase: 4, tone: 'phase4', card: 'phase-4', status: 'Planned', words: 'phase 4 clinical' },
+      { group: 'Subjects', title: 'Obstetrics & Gynaecology', phase: 4, tone: 'phase4', card: 'phase-4', status: 'Planned', words: 'phase 4 clinical gynecology' },
+      { group: 'Subjects', title: 'Pediatrics', phase: 4, tone: 'phase4', card: 'phase-4', status: 'Planned', words: 'phase 4 clinical paediatrics child' },
+      { group: 'Pharmacology', code: '02', title: 'Autonomic Nervous System', href: 'pharma/index.html', status: 'Planned', words: 'ans atropine adrenaline cholinergic organophosphate glaucoma' },
+      { group: 'Pharmacology', code: '08C', title: 'Gonadal Hormones, Contraceptives and Bone', href: 'pharma/index.html', status: 'Planned', words: 'ocp oestrogen estrogen progestin androgen bisphosphonate hrt' },
+      { group: 'Pharmacology', code: '09', title: 'Gastrointestinal and Respiratory', href: 'pharma/index.html', status: 'Planned', words: 'asthma copd salbutamol ulcer omeprazole antiemetic laxative' },
+      { group: 'General Pathology roadmap', code: '03', title: 'Hemodynamic Disorders, Thrombosis & Shock', href: 'pathology/index.html#ch-03', status: 'Up next', words: 'edema embolism infarct virchow dic haemodynamic' },
+      { group: 'General Pathology roadmap', code: '04', title: 'Immunopathology & Amyloidosis', href: 'pathology/index.html#ch-04', status: 'Planned', words: 'hypersensitivity autoimmune sle transplant congo red' },
+      { group: 'General Pathology roadmap', code: '05', title: 'Neoplasia', href: 'pathology/index.html#ch-05', status: 'Planned', words: 'cancer tumor tumour oncogene metastasis grading staging marker' },
+      { group: 'General Pathology roadmap', code: '06', title: 'Genetic & Environmental Pathology', href: 'pathology/index.html#ch-06', status: 'Planned', words: 'down syndrome marfan arsenic lead vitamin nutrition' }
     ];
     const START_WITH = 'cvs_part1';
 
@@ -825,6 +835,9 @@
     const subjectOf = (c) => c.subject || 'Pharmacology';
     const hrefOf = (c) => (c.dir || 'pharma/') + c.file;
     const volumeOf = (c) => VOLUMES[c.id] || {};
+    // A chapter wears its subject's colour, wherever it appears.
+    const FIELDS = OTHERS.filter((o) => o.group === 'Subjects');
+    [...CHAPTERS, ...OTHERS].forEach((c) => { c.tone = c.tone || FIELDS.find((s) => (c.group || subjectOf(c)).includes(s.title)).tone; });
 
     // What this browser knows about one chapter.
     function stateOf(c) {
@@ -840,7 +853,7 @@
       const dark = theme === 'dark';
       root.dataset.theme = dark ? 'dark' : 'light';
       $('theme-label').textContent = dark ? 'Light' : 'Dark';
-      document.querySelector('meta[name="theme-color"]').content = dark ? '#0A0A0C' : '#F1F0EC';
+      document.querySelector('meta[name="theme-color"]').content = dark ? '#0A0A0C' : '#F6ECDA';
     }
     $('btn-theme').addEventListener('click', () => {
       const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
@@ -881,22 +894,23 @@
       return parts.length === 1 ? own : { ...own, id: 'vol ' + key, code: c.code.replace(/\D+$/, ''), ...BINDINGS[key] };
     });
     // How each volume is dressed: cloth, ink for the lettering, foil for the drawing and the stamp, the
-    // face its title is set in, and the drawing's size and position. Cloth stays in the chapter's accent family.
+    // face its title is set in, and the drawing's size and position. The cloth is always a shade of the
+    // subject's colour, teal for Pharmacology and burgundy for Pathology, so the shelf reads at a glance.
     const IVORY = '#FFFDF7';
     const DRESS = {
-      gen_ch01: { cloth: '#4A2A6B', foil: '#F0B95B', set: 'serif', art: [1.18, 0.05, 60] },
-      'vol Pharmacology 3': { cloth: '#B0252A', foil: '#FFD7A1', set: 'sans', art: [1.38, 0, 55] },
-      'vol Pharmacology 4': { cloth: '#1D5A85', foil: '#B4E2F5', set: 'mono', art: [1.08, 0, 58] },
-      blood_ch07: { cloth: '#CBB9D8', ink: '#34154C', foil: '#7E22CE', set: 'disp', art: [1.26, 0.09, 67] },
-      'vol Pharmacology 8': { cloth: '#AE4718', foil: '#FFCF87', set: 'disp', art: [1.2, 0.02, 60] },
-      'vol Pharmacology 10': { cloth: '#1F2F6E', foil: '#F5C84B', set: 'sans', art: [1.12, 0, 60] },
-      autacoids_ch11: { cloth: '#EBC9C4', ink: '#7A0F2C', foil: '#BE123C', set: 'mono', art: [1.04, 0.02, 57] },
-      nsaid: { cloth: '#74142F', foil: '#F5ABA3', set: 'disp', art: [1.22, 0.13, 71] },
-      'vol Pharmacology 13': { cloth: '#0E5750', foil: '#E9D38A', set: 'serif', art: [1.3, 0.14, 62] },
-      path_ch01: { cloth: '#33262C', foil: '#F294A8', set: 'sans', art: [1.02, 0.02, 58] },
-      path_ch02: { cloth: '#6B1732', foil: '#F6DCC6', set: 'serif', art: [1.34, 0, 64], marbled: true }
+      gen_ch01: { cloth: '#0C4A47', foil: '#F0B95B', set: 'serif', art: [1.18, 0.05, 60] },
+      'vol Pharmacology 3': { cloth: '#0F766E', foil: '#FFDDAE', set: 'sans', art: [1.38, 0, 55] },
+      'vol Pharmacology 4': { cloth: '#14586A', foil: '#B4E8F0', set: 'mono', art: [1.08, 0, 58] },
+      blood_ch07: { cloth: '#B9DAD3', ink: '#0A3B37', foil: '#0F766E', set: 'disp', art: [1.26, 0.09, 67] },
+      'vol Pharmacology 8': { cloth: '#1F7A68', foil: '#FFE1A0', set: 'disp', art: [1.2, 0.02, 60] },
+      'vol Pharmacology 10': { cloth: '#0B3440', foil: '#F5C84B', set: 'sans', art: [1.12, 0, 60] },
+      autacoids_ch11: { cloth: '#D9E6D8', ink: '#0F4640', foil: '#17806F', set: 'mono', art: [1.04, 0.02, 57] },
+      nsaid: { cloth: '#0E4A3A', foil: '#A9E3C6', set: 'disp', art: [1.22, 0.13, 71] },
+      'vol Pharmacology 13': { cloth: '#176A72', foil: '#F1DC93', set: 'serif', art: [1.3, 0.14, 62] },
+      path_ch01: { cloth: '#5A1027', foil: '#F6A9B8', set: 'sans', art: [1.02, 0.02, 58] },
+      path_ch02: { cloth: '#7E1B3A', foil: '#F6DCC6', set: 'serif', art: [1.34, 0, 64], marbled: true }
     };
-    const dressOf = (c) => ({ cloth: 'color-mix(in oklab, var(--dye) 72%, #17130E)', ink: IVORY, foil: '#F0D9A8', set: ['serif', 'sans', 'disp', 'mono'][SHELF.indexOf(c) % 4], art: [1.1, 0, 60], ...DRESS[c.id] });
+    const dressOf = (c) => ({ cloth: `color-mix(in oklab, var(--dye) ${[84, 60, 94, 70][SHELF.indexOf(c) % 4]}%, #0D0B0A)`, ink: IVORY, foil: '#F0D9A8', set: ['serif', 'sans', 'disp', 'mono'][SHELF.indexOf(c) % 4], art: [1.1, 0, 60], ...DRESS[c.id] });
     const volOf = (chapterId) => SHELF.find((v) => v.parts.some((p) => p.id === chapterId)).id;
     const vols = new Map(SHELF.map((c, i) => [c.id, { c, i }]));
     const shelf = $('shelf'), titles = $('titles');
@@ -924,7 +938,7 @@
       return `<div class="book set-${d.set}${d.ink === IVORY ? '' : ' pale'}${d.marbled ? ' marbled' : ''}${flagsOf(now(c.id))}" data-id="${c.id}" data-tone="${c.tone}" style="--cloth:${d.cloth};--ink:${d.ink};--foil:${d.foil};--as:${size};--ax:${ax};--ay:${ay}%">
         <div class="face back"><i class="shade"></i><div class="cv bk"><span class="bk-scope">${esc(c.scope)}</span><span class="bk-refs"><b>Textbooks</b>${booksOf(c).map((b) => `<span>${b}</span>`).join('')}</span><span class="cv-foot">MBBS PRESS · ED. 2026<span class="vh"> · </span><span class="bk-by">BY ZUBAIRDEBUG</span></span></div></div>${full ? '<div class="face fore"></div><div class="face top"></div>' : ''}
         <div class="face spine"><span class="sp-code">${v.c.parts.length > 1 ? `Vol. ${c.code}` : `Ch. ${c.code}`}</span><span class="sp-title${two ? ' two' : ''}" style="font-size:${fit.toFixed(2)}em">${esc(name)}</span><span class="sp-flags"><svg class="fin" viewBox="0 0 16 16"><circle cx="8" cy="8" r="8"/><path d="m4.4 8.3 2.4 2.4 4.8-5"/></svg><i class="amb"></i></span>${MARK}</div>
-        <div class="face front"><i class="shade"></i><div class="cv"><div class="plate"><svg class="art" viewBox="0 0 120 120">${EMBLEMS[c.art] || EMBLEMS._}</svg></div><span class="cv-title${c.title.length > 38 ? ' long' : ''}">${esc(c.title)}</span><span class="stamp"><svg viewBox="0 0 24 24"><use href="#i-mark"/></svg></span><span class="cv-foot"><span>${subjectOf(c)}</span><span${c.parts.length > 1 ? ' class="pts"' : ''}>${c.code}${c.parts.length > 1 ? ` · ${c.parts.length} pts` : ''}</span></span></div></div>
+        <div class="face front"><i class="shade"></i><div class="cv"><div class="plate"><svg class="art" viewBox="0 0 120 120">${EMBLEMS[c.art] || EMBLEMS._}</svg></div><span class="cv-title${c.title.length > 38 ? ' long' : ''}">${esc(c.title)}</span><span class="stamp"><svg viewBox="0 0 32 24"><use href="#i-mark"/></svg></span><span class="cv-foot"><span>${subjectOf(c)}</span><span${c.parts.length > 1 ? ' class="pts"' : ''}>${c.code}${c.parts.length > 1 ? ` · ${c.parts.length} pts` : ''}</span></span></div></div>
       </div>`;
     };
 
@@ -933,9 +947,10 @@
     const spineOf = (v) => 32 + v.modules * 1.25;
 
     // ── Shelf engine ───────────────────────────────────────────────────
-    // `pos` is where the shelf stands, counted in books, and `to` is where it is heading. Everything is
-    // placed from `pos` on each frame, so a drag, a flick, a tap and the keyboard all move the same thing.
-    // With enough books the shelf has no ends: slot 11 is the first book again.
+    // The books stand on a turntable, spines outwards. `pos` is how far it has been turned, counted in
+    // books, and `to` is where it is heading. Everything is placed from `pos` on each frame, so a drag,
+    // a flick, a tap and the keyboard all turn the same thing. With enough books it has no ends:
+    // slot 11 is the first book again.
     const mod = (a, n) => ((a % n) + n) % n;
     let geo = null, pos = 0, to = 0, speed = 0, ticking = 0, lastTick = 0, drag = null, wheeling = 0, over = null;
     const placed = new Map(), spare = new Map(), named = new Map(), spareNames = new Map();
@@ -945,9 +960,15 @@
     function measure() {
       const vw = shelf.clientWidth, sh = shelf.clientHeight, shown = onShelf();
       const h = Math.round(clamp(200, Math.min(sh - 40, vw < 760 ? vw * 0.96 : vw * 0.8), 720)), w = Math.round(h * 0.67), k = h / 384;
-      const gap = Math.round(20 * k);
-      const thick = new Map(SHELF.map((c) => [c.id, Math.max(Math.ceil(44 - gap), Math.round(spineOf(c) * k))]));
-      geo = { vw, sh, h, w, k, gap, thick, shown, n: shown.length, loop: shown.length > 5, wide: Math.round(w * 1.05), eye: clamp(900, vw * 1.15, 2200), pitch: sum(shown, (c) => thick.get(c.id)) / shown.length + gap, height: innerHeight };
+      const eye = clamp(900, vw * 1.15, 2200), wide = Math.round(w * 1.05);
+      const thick = new Map(SHELF.map((c) => [c.id, Math.max(Math.ceil(44 - 20 * k), Math.round(spineOf(c) * k))])), slim = sum(shown, (c) => thick.get(c.id)) / shown.length;
+      // The ring is just large enough for its sides to pass out of view, and never tighter than a book is deep.
+      const sight = Math.sin(Math.atan((vw / 2 + 30) / eye)), ring = Math.max(eye * sight / (1 - sight), w * 1.9), rim = Math.acos(ring / (ring + eye));
+      // Spread the books so that one turn fills the half you can see, and none shows up twice.
+      const gap = Math.round(clamp(20 * k, (ring * rim - wide / 2) / (shown.length / 2) - slim, 58 * k));
+      let far = 0;
+      while (far < rim && ring * Math.sin(far) * eye / (eye + ring * (1 - Math.cos(far))) < vw / 2 + 8) far += 0.01;
+      geo = { vw, sh, h, w, k, gap, thick, shown, n: shown.length, loop: shown.length > 5, wide, eye, ring, reach: ring * far + gap, pitch: slim + gap };
       geo.lift = geo.eye * 0.05;
       shelf.classList.toggle('tiny', h < 285);
       shelf.style.setProperty('--h', h + 'px');
@@ -993,13 +1014,14 @@
     const dropBook = (id, o) => { o.book.hidden = o.hang.hidden = true; o.hover = 0; o.book.classList.remove('away'); shelve(spare, id, o); };
     const dropName = (id, o) => { o.el.hidden = true; shelve(spareNames, id, o); };
 
-    // Slots from the middle outwards. `size` gives a slot's width; returns [slot, centre, width, openness].
-    function spread(size, gap, edge) {
+    // Slots from the middle outwards, as far as `reach` on either side. `size` gives a slot's width;
+    // returns [slot, distance round the ring from the middle, width, openness].
+    function spread(size, gap, reach) {
       const a = Math.floor(pos), f = pos - a, ease = (x) => x * x * (3 - 2 * x);
       const open = (j) => (j === a ? 1 - ease(f) : j === a + 1 ? ease(f) : 0), has = (j) => geo.loop || (j >= 0 && j < geo.n);
-      const out = [], wa = size(a, open(a)), wb = size(a + 1, open(a + 1)), xa = geo.vw / 2 - f * (wa / 2 + gap + wb / 2);
-      for (let j = a, x = xa, w = wa; x + w / 2 > -edge;) { if (has(j)) out.push([j, x, w, open(j)]); j -= 1; const n = size(j, 0); x -= w / 2 + gap + n / 2; w = n; }
-      for (let j = a + 1, x = xa + wa / 2 + gap + wb / 2, w = wb; x - w / 2 < geo.vw + edge;) { if (has(j)) out.push([j, x, w, open(j)]); j += 1; const n = size(j, 0); x += w / 2 + gap + n / 2; w = n; }
+      const out = [], wa = size(a, open(a)), wb = size(a + 1, open(a + 1)), xa = -f * (wa / 2 + gap + wb / 2);
+      for (let j = a, x = xa, w = wa; x + w / 2 > -reach;) { if (has(j)) out.push([j, x, w, open(j)]); j -= 1; const n = size(j, 0); x -= w / 2 + gap + n / 2; w = n; }
+      for (let j = a + 1, x = xa + wa / 2 + gap + wb / 2, w = wb; x - w / 2 < reach;) { if (has(j)) out.push([j, x, w, open(j)]); j += 1; const n = size(j, 0); x += w / 2 + gap + n / 2; w = n; }
       return out;
     }
     function keepSlots(map, list, take, drop) {
@@ -1009,31 +1031,38 @@
     }
 
     function draw() {
-      const { vw, w, thick, lift } = geo, cx = vw / 2;
+      const { vw, w, thick, lift, ring, eye } = geo, cx = vw / 2;
       const thickAt = (j) => thick.get(slotVol(j).id);
-      geo.slots = spread((j, o) => thickAt(j) + (geo.wide - thickAt(j)) * o, geo.gap, 60);
+      // Where a point on the rim lands on the screen, measured from the middle.
+      const seenAt = (turn) => ring * Math.sin(turn) * eye / (eye + ring * (1 - Math.cos(turn)));
+      geo.slots = spread((j, o) => thickAt(j) + (geo.wide - thickAt(j)) * o, geo.gap, geo.reach);
       keepSlots(placed, geo.slots, takeBook, dropBook);
-      geo.slots.forEach(([j, x, width, o]) => {
-        const it = placed.get(j), d = thick.get(it.id), h = it.hover;
-        const z = (-w / 2) * (1 - o) + (lift - d / 2) * o + h * 26 * (1 - o);
-        it.book.style.transform = `translate3d(${x.toFixed(2)}px,${(-h * 7 * (1 - o)).toFixed(2)}px,${z.toFixed(2)}px) rotateY(${(-90 * o).toFixed(2)}deg)`;
-        it.hang.style.transform = `translate3d(${x.toFixed(2)}px,0,0)`;
+      geo.slots.forEach((slot) => {
+        const [j, arc, width, o] = slot, it = placed.get(j), d = thick.get(it.id), h = it.hover, turn = arc / ring;
+        // The spine rides on the rim and the book points at the axle. The open one steps forward and turns its cover to you.
+        const r = ring - (w / 2) * (1 - o) + (lift - d / 2) * o + h * 26 * (1 - o), x = r * Math.sin(turn), z = r * Math.cos(turn) - ring, face = turn - Math.PI / 2 * o;
+        it.book.style.transform = `translate3d(${(cx + x).toFixed(2)}px,${(-h * 7 * (1 - o)).toFixed(2)}px,${z.toFixed(2)}px) rotateY(${(face * 180 / Math.PI).toFixed(2)}deg)`;
+        const size = eye / (eye + ring * (1 - Math.cos(turn)) - lift * o);
+        it.hang.style.transform = `translate3d(${(cx + ring * Math.sin(turn) * size).toFixed(2)}px,0,0) scale(${size.toFixed(4)})`;
+        // How far out the book can be touched: its cover, or the outer edge of its spine.
+        slot.push(seenAt(turn), seenAt((Math.abs(arc) + width / 2) / ring));
         // Everything below changes for one or two books at a time, so the rest are left untouched.
-        const depth = 2000 - Math.round(Math.abs(j - pos) * 2), shade = (0.44 * (1 - o)).toFixed(2), span = (width / 100).toFixed(3);
-        // Only the board that faces the middle can be seen, so the other is not painted.
-        const face = o || x < cx ? 'front' : 'back', turning = o > 0 && o < 1;
+        const depth = 2000 - Math.round(Math.abs(j - pos) * 2), shade = (0.4 * (1 - o)).toFixed(2), span = (width / 100).toFixed(3);
+        // Only one board of a book can face you, so the other is not painted.
+        const side = Math.cos(face) * x + Math.sin(face) * (eye - z) < 0 ? 'front' : 'back', turning = o > 0 && o < 1;
         if (it.depth !== depth) it.book.style.zIndex = it.depth = depth;
         if (it.shade !== shade) it.shades.forEach((el) => { el.style.opacity = it.shade = shade; });
         if (it.span !== span) it.throw.style.transform = `translate(${(geo.h * 0.13).toFixed(1)}px,${(geo.h * 0.15).toFixed(1)}px) scaleX(${it.span = span})`;
-        if (it.face !== face) { it.face = face; it.back.style.display = face === 'back' ? '' : 'none'; it.front.style.display = face === 'front' ? '' : 'none'; }
+        if (it.face !== side) { it.face = side; it.back.style.display = side === 'back' ? '' : 'none'; it.front.style.display = side === 'front' ? '' : 'none'; }
         if (it.turning !== turning) it.book.classList.toggle('turning', it.turning = turning);
       });
-      const name = (j) => vols.get(slotVol(j).id);
-      const row = spread((j, o) => { const v = name(j); return (v.iw + (v.rw - v.iw) * o) * v.fit; }, clamp(44, vw * 0.052, 78), 20);
+      // The titles ride a wider ring of their own above the books.
+      const name = (j) => vols.get(slotVol(j).id), wheel = Math.max(vw * 0.95, 900);
+      const row = spread((j, o) => { const v = name(j); return (v.iw + (v.rw - v.iw) * o) * v.fit; }, clamp(44, vw * 0.052, 78), vw * 0.64);
       keepSlots(named, row, takeName, dropName);
-      row.forEach(([j, x, , o]) => {
-        const t = named.get(j);
-        t.el.style.transform = `translate3d(${x.toFixed(2)}px,0,0) scale(${name(j).fit.toFixed(3)})`;
+      row.forEach(([j, arc, , o]) => {
+        const t = named.get(j), turn = arc / wheel;
+        t.el.style.transform = `translate3d(${(cx + wheel * Math.sin(turn)).toFixed(2)}px,0,${(wheel * (Math.cos(turn) - 1)).toFixed(2)}px) rotateY(${(turn * 180 / Math.PI).toFixed(2)}deg) scale(${name(j).fit.toFixed(3)})`;
         const seen = o.toFixed(3);
         if (t.seen !== seen) { t.seen = seen; t.ro.style.opacity = seen; t.it.style.opacity = (1 - o).toFixed(3); }
       });
@@ -1150,11 +1179,15 @@
 
     // One set of gestures for finger, pencil and mouse. Drag or flick to browse; tap a book to bring it
     // to the middle; tap the one in the middle for its details. Up and down still scroll the page.
-    const slotAt = (x) => geo.slots.find(([, c, w]) => Math.abs(x - c) <= w / 2 + geo.gap / 2);
+    // Between two spines you see the side of the further book, so that gap belongs to it.
+    const slotAt = (x) => {
+      const dx = x - geo.vw / 2, near = [...geo.slots].sort((a, b) => Math.abs(a[1]) - Math.abs(b[1]));
+      return near.find(([, arc, , o, at, edge]) => (o > 0.5 ? Math.abs(dx - at) <= geo.wide / 2 : dx * arc > 0 && Math.abs(dx) <= edge));
+    };
     const inBooks = (y) => { const r = shelf.getBoundingClientRect(); return Math.abs(y - (r.top + r.height / 2)) < geo.h / 2 + 24; };
     const deck = $('deck');
     deck.addEventListener('pointerdown', (e) => {
-      if (drag || e.button || !e.isPrimary) return;
+      if (drag || e.button || !e.isPrimary || e.target.closest('.turn')) return;
       drag = { id: e.pointerId, x: e.clientX, y: e.clientY, from: pos, moved: false, trail: [[e.timeStamp, e.clientX]], name: e.target.closest('.titles') };
     });
     addEventListener('pointermove', (e) => {
@@ -1178,7 +1211,7 @@
         return;
       }
       if (e.pointerType !== 'mouse') return;
-      const hit = deck.contains(e.target) && shelf.contains(e.target) && inBooks(e.clientY) ? slotAt(e.clientX - shelf.getBoundingClientRect().left) : null;
+      const hit = deck.contains(e.target) && shelf.contains(e.target) && !e.target.closest('.turn') && inBooks(e.clientY) ? slotAt(e.clientX - shelf.getBoundingClientRect().left) : null;
       const j = hit ? hit[0] : null;
       shelf.classList.toggle('over', j !== null);
       if (j !== over) { over = j; wake(); }
@@ -1456,32 +1489,106 @@
       const weak = state.filter((c) => c.shaky_n).sort((a, b) => b.shaky_n - a.shaky_n);
       const shaky = sum(weak, (c) => c.shaky_n);
       $('shaky-n').textContent = count(shaky);
-      $('shaky-title').textContent = shaky ? `${count(shaky)} to revisit:` : 'Nothing shaky:';
       $('shaky-lede').textContent = shaky
         ? 'Questions and cards you marked Shaky, heaviest chapter first. Clear them inside the chapter once they hold.'
         : 'Mark any question or card Shaky inside a chapter and it will be waiting here.';
-      $('shaky-where').textContent = shaky ? `In ${plural(weak.length, 'chapter')}` : 'Nothing flagged. Mark a question or card Shaky and it waits here.';
+      $('shaky-where').textContent = shaky ? `${count(shaky)} to revisit in ${plural(weak.length, 'chapter')}` : 'Nothing flagged';
       $('shaky').classList.toggle('quiet', !shaky);
-      $('shaky-empty').hidden = shaky > 0;
       $('shaky-list').hidden = !shaky;
       $('shaky-list').innerHTML = weak.map((c) => `<li><a href="${hrefOf(c)}" data-tone="${c.tone}"><span class="dot" aria-hidden="true"></span><span class="mono soft">${c.code}</span><span class="serif">${esc(c.title)}</span><span class="mono soft">${c.shaky_n} shaky</span></a></li>`).join('');
 
-      $('totals').innerHTML = [[SHELF.length, 'volumes'], [state.length, 'chapters'], [total, 'modules'], [sum(state, (c) => c.sba), 'SBAs'], [sum(state, (c) => c.cards), 'flashcards'], [shaky, 'shaky']]
+      $('totals').innerHTML = [[SHELF.length, 'volumes'], [total, 'modules'], [sum(state, (c) => c.sba), 'SBAs'], [sum(state, (c) => c.cards), 'flashcards']]
         .map(([n, word]) => `<div><dt>${word}</dt><dd>${count(n)}</dd></div>`).join('');
-
-      const says = { '✓': 'Done', '~': 'In progress', ' ': 'Unread' };
-      const row = (c) => `<li data-tone="${c.tone}"><a href="${hrefOf(c)}"><span aria-hidden="true" style="white-space:pre">[${mark(c)}]</span><span>${c.code}</span><span class="dot" aria-hidden="true"></span><span class="t">${esc(c.title)}<span class="vh">. ${says[mark(c)]}.</span></span><span>${c.done}/${c.modules}</span></a></li>`;
-      const later = (o) => `<li><a href="${o.href}"><span class="n">${o.code}</span><span class="t">${esc(o.title)}</span>${o.status === 'Planned' ? '' : `<span class="n">(${o.status.toLowerCase()})</span>`}</a></li>`;
-      $('index').innerHTML = SUBJECTS.map((s) => {
-        const rows = state.filter((c) => subjectOf(c) === s);
-        const soon = OTHERS.filter((o) => o.code && o.group.includes(s)).sort((a, b) => a.code.localeCompare(b.code, 'en', { numeric: true }));
-        return `<section><header><h3>${s}</h3><p><span>${sum(rows, (c) => c.done)} of ${sum(rows, (c) => c.modules)} modules</span><a class="ctl" href="${rows[0].dir || 'pharma/'}index.html">${s} hub →</a></p></header>
-          <ul class="live" style="--rows:${Math.ceil(rows.length / 2)}">${rows.map(row).join('')}</ul>
-          ${soon.length ? `<div class="soon"><h4>Not written yet</h4><ul>${soon.map(later).join('')}</ul></div>` : ''}</section>`;
-      }).join('');
+      $('cloths').innerHTML = FIELDS.filter((s) => s.status === 'Live').map((s) => `<i data-tone="${s.tone}" style="flex:${sum(state.filter((c) => subjectOf(c) === s.title), (c) => c.modules)}"></i>`).join('');
+      paintIndex();
 
       if (geo) { if (!browsed && slotVol(Math.round(to)).id !== active) activate(active); caption(); }
     }
+
+    // ── Library index ──────────────────────────────────────────────────
+    // Phase, then subject, then chapter, each a <details>. Subjects with no chapters yet share one line per phase.
+    const PHASES = [[1, 'First Prof'], [2, 'Second Prof'], [3, 'Third Prof'], [4, 'Final Prof']];
+    const SHOW = {
+      all: ['All', () => true],
+      open: ['In progress', (c) => mark(c) === '~'],
+      unread: ['Unread', (c) => mark(c) === ' '],
+      done: ['Done', (c) => mark(c) === '✓'],
+      shaky: ['Shaky', (c) => c.shaky_n > 0]
+    };
+    let show = 'all';
+    // What you have closed or opened yourself, so a repaint leaves it that way.
+    const closed = new Set(), unfolded = new Set();
+    const says = { '✓': 'Done', '~': 'In progress', ' ': 'Unread' };
+    const bar = (c) => `<span class="rail" aria-hidden="true"><i style="transform:scaleX(${c.pct})"></i></span>`;
+    const tallyOf = (rows) => { const done = sum(rows, (c) => c.done), all = sum(rows, (c) => c.modules); return { done, all, pct: done / all, text: `<span class="n">${done}<span class="vh"> of </span><span aria-hidden="true">/</span>${all}<span class="wide"> modules</span><span class="vh"> done</span></span>` }; };
+    const chapterRow = (c) => `<details class="ch" data-k="${c.id}"${unfolded.has(c.id) ? ' open' : ''}>
+        <summary><span aria-hidden="true" style="white-space:pre">[${mark(c)}]</span><span>${c.code}</span><span class="t">${esc(c.title)}${c.shaky_n ? '<i class="amb" aria-hidden="true"></i>' : ''}<span class="vh">. ${says[mark(c)]}.</span></span>${bar(c)}<span class="n">${c.done}/${c.modules}</span><i class="pm" aria-hidden="true"></i></summary>
+        <div class="ch-in"><p>${esc(c.scope)}</p>
+          <p class="facts">${[progressOf(c), plural(c.sba, 'SBA'), plural(c.cards, 'flashcard'), c.shaky_n ? `${c.shaky_n} shaky` : ''].filter(Boolean).join(' · ')}</p>
+          <div class="do"><a class="ctl solid" href="${hrefOf(c)}" aria-label="${actionOf(c)}: ${esc(c.title)}">${actionOf(c)} chapter<span aria-hidden="true">→</span></a><button type="button" class="ctl plus" data-find="${c.id}">Show on shelf</button></div></div>
+      </details>`;
+    function paintIndex() {
+      const words = wordsOf($('ix-q').value), near = matcher(words, INDEX.map((o) => o.text)), text = (title) => INDEX.find((o) => o.title === title).text;
+      const found = state.filter((c) => near(text(c.title))), rows = found.filter(SHOW[show][1]), plans = show === 'all', narrowed = show !== 'all' || words.length > 0;
+      const later = (o) => plans && o.status !== 'Live' && near(text(o.title));
+      const isOpen = (k) => (narrowed || !closed.has(k) ? ' open' : '');
+      $('ix-tabs').innerHTML = Object.entries(SHOW).map(([k, [name, test]]) => { const n = found.filter(test).length; return `<button type="button" data-show="${k}" aria-pressed="${k === show}">${name}<small>${n}</small></button>`; }).join('');
+      let plansShown = 0;
+      const soonLine = (items, link) => { plansShown += items.length; return items.length ? `<p class="soon"><b>Not written yet</b>${items.map((o) => (link ? `<a href="${o.href}">${o.code}&nbsp;${esc(o.title)}${o.status === 'Planned' ? '' : ` (${o.status.toLowerCase()})`}</a>` : esc(o.title))).join(' · ')}</p>` : ''; };
+      $('index').innerHTML = PHASES.map(([n, prof]) => {
+        const id = `phase-${n}`, live = FIELDS.filter((s) => s.phase === n && s.status === 'Live'), planned = FIELDS.filter((s) => s.phase === n && later(s));
+        const subjects = live.map((s) => {
+          const all = state.filter((c) => subjectOf(c) === s.title), mine = rows.filter((c) => subjectOf(c) === s.title), half = Math.ceil(mine.length / 2), t = tallyOf(all);
+          const soon = OTHERS.filter((o) => o.code && o.group.includes(s.title) && later(o)).sort((a, b) => a.code.localeCompare(b.code, 'en', { numeric: true }));
+          if (!mine.length && !soon.length) return '';
+          return `<details class="subject" data-k="${s.title}" data-tone="${s.tone}"${isOpen(s.title)}>
+            <summary><i class="swatch" aria-hidden="true"></i><h4><span>${s.title}</span></h4>${bar(t)}${t.text}<i class="pm" aria-hidden="true"></i></summary>
+            <div>${mine.length ? `<div class="chs">${[mine.slice(0, half), mine.slice(half)].map((side) => `<div>${side.map(chapterRow).join('')}</div>`).join('')}</div>` : ''}
+              ${soonLine(soon, true)}<a class="ctl plus" href="${s.href}">${s.title} hub</a></div></details>`;
+        }).join('');
+        const title = `<h3><span>Phase ${n}</span><small>${prof}</small></h3>`;
+        if (!subjects) { plansShown += planned.length; return planned.length ? `<div class="phase bare" id="${id}" tabindex="-1">${title}<p>${planned.map((s) => esc(s.title)).join(' · ')}</p><span class="n">Not written yet</span></div>` : ''; }
+        const shares = live.map((s) => { const t = tallyOf(state.filter((c) => subjectOf(c) === s.title)); return `<span class="rail" data-tone="${s.tone}" style="flex:${t.all}"><i style="transform:scaleX(${t.pct})"></i></span>`; }).join('');
+        return `<details class="phase" id="${id}" data-k="${id}"${isOpen(id)}>
+          <summary>${title}<span class="shares" aria-hidden="true">${shares}</span>${tallyOf(state.filter((c) => live.some((s) => s.title === subjectOf(c)))).text}<i class="pm" aria-hidden="true"></i></summary>
+          <div class="in-phase">${subjects}${soonLine(planned)}</div></details>`;
+      }).join('');
+      const nothing = !rows.length && !plansShown;
+      $('index').hidden = nothing;
+      $('ix-none').hidden = !nothing;
+      $('ix-count').textContent = narrowed ? `${rows.length} of ${plural(state.length, 'chapter')}` : plural(state.length, 'chapter');
+      $('ix-none-title').textContent = words.length ? `No match for “${$('ix-q').value.trim()}”` : `No chapters under “${SHOW[show][0]}”`;
+      $('ix-none-hint').textContent = words.length ? (show === 'all' ? 'Try a drug name, a disease or a subject.' : `Only chapters under “${SHOW[show][0]}” were searched.`)
+        : { open: 'Finish a module in any chapter and it shows up here.', done: 'A chapter lands here once every module is ticked.', shaky: 'Mark a question or card Shaky inside a chapter and it shows up here.' }[show] || 'You have started every chapter.';
+    }
+    function resetIndex() { show = 'all'; $('ix-q').value = ''; paintIndex(); }
+    $('ix-tabs').addEventListener('click', (e) => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      show = b.dataset.show;
+      paintIndex();
+      $('ix-tabs').querySelector(`[data-show="${show}"]`).focus({ preventScroll: true });
+    });
+    $('ix-q').addEventListener('input', paintIndex);
+    $('ix-reset').addEventListener('click', () => { resetIndex(); $('ix-q').focus({ preventScroll: true }); });
+    // toggle does not bubble, so listen on the way down.
+    $('index').addEventListener('toggle', (e) => {
+      const el = e.target, k = el.dataset.k;
+      if (!el.isConnected) return;
+      if (el.matches('.ch')) { if (el.open) unfolded.add(k); else unfolded.delete(k); return; }
+      if (show !== 'all' || $('ix-q').value.trim()) return;
+      if (el.open) closed.delete(k); else closed.add(k);
+    }, true);
+    $('index').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-find]');
+      if (!b) return;
+      const id = volOf(b.dataset.find);
+      browsed = true;
+      if (!geo.shown.some((v) => v.id === id)) setFilter('all');
+      scrollTo({ top: 0, behavior: calm() ? 'auto' : 'smooth' });
+      activate(id);
+      $('center').focus({ preventScroll: true });
+    });
 
     // ── Quick jump ─────────────────────────────────────────────────────
     const plain = (t) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[–—-]/g, ' ');
@@ -1490,14 +1597,17 @@
       ...CHAPTERS.map((c) => ({ group: subjectOf(c), code: c.code, title: c.title, tone: c.tone, href: hrefOf(c), status: 'Live', words: `${c.short} ${c.scope} ${c.words}` })),
       ...OTHERS.filter((o) => o.group !== 'Subjects')
     ].map((o) => ({ ...o, name: ' ' + plain(o.title), text: ' ' + plain(`${o.group} ${o.code || ''} ${o.title} ${o.words}`) }));
+    const wordsOf = (v) => plain(v).split(/\s+/).filter(Boolean);
+    // Match from the start of a word ("micro" is Microbiology, not antimicrobials); fall back to anywhere.
+    const matcher = (words, texts) => {
+      const starts = (text) => words.every((w) => text.includes(' ' + w));
+      return texts.some(starts) ? starts : (text) => words.every((w) => text.includes(w));
+    };
     const box = $('jump'), q = $('q');
     let shown = [], at = 0;
 
     function search() {
-      const words = plain(q.value).split(/\s+/).filter(Boolean);
-      // Match from the start of a word ("micro" is Microbiology, not antimicrobials); fall back to anywhere.
-      let near = (text) => words.every((w) => text.includes(' ' + w));
-      if (!INDEX.some((o) => near(o.text))) near = (text) => words.every((w) => text.includes(w));
+      const words = wordsOf(q.value), near = matcher(words, INDEX.map((o) => o.text));
       const hits = INDEX.filter((o) => near(o.text));
       // With a query, a match in the title outranks one in the keywords; live outranks planned.
       const rank = (o) => (near(o.name) ? 0 : 2) + (o.status === 'Planned' ? 1 : 0);
@@ -1532,11 +1642,10 @@
     }
     function goToCard(id) {
       box.close();
-      setFilter('all');
+      resetIndex();
       const el = $(id);
-      const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      el.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'center' });
-      el.focus({ preventScroll: true });
+      el.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth', block: 'start' });
+      (el.querySelector('summary') || el).focus({ preventScroll: true });
       el.classList.remove('is-hit');
       void el.offsetWidth;
       el.classList.add('is-hit');
@@ -1761,11 +1870,11 @@
     render();
     setFilter('all');
     if (!calm()) {
-      // Arrive from two books away and settle.
+      // Arrive with a quarter turn and settle.
       [...placed].forEach(([j, o]) => o.book.style.setProperty('--i', Math.abs(j - to)));
       shelf.parentElement.parentElement.classList.add('enter');
       setTimeout(() => shelf.parentElement.parentElement.classList.remove('enter'), 1500);
-      pos = to - 2;
+      pos = to - 3;
       wake();
     }
     document.fonts?.ready.then(() => { measureTitles(); wake(); });

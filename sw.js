@@ -115,7 +115,7 @@ async function letters(href, response) {
 
 function offline() {
   return new Response(`<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Not saved yet</title>
-<style>:root{color-scheme:light dark}body{margin:0;min-height:100vh;display:grid;place-content:center;padding:32px;background:#F1F0EC;color:#121211;font:400 17px/1.6 system-ui,sans-serif}h1{margin:0;font:400 34px/1.15 Georgia,serif}p{max-width:44ch}a{color:inherit}@media(prefers-color-scheme:dark){body{background:#0A0A0C;color:#F4F3EE}}</style>
+<style>:root{color-scheme:light dark}body{margin:0;min-height:100vh;display:grid;place-content:center;padding:32px;background:#F6ECDA;color:#1D150D;font:400 17px/1.6 system-ui,sans-serif}h1{margin:0;font:400 34px/1.15 Georgia,serif}p{max-width:44ch}a{color:inherit}@media(prefers-color-scheme:dark){body{background:#0A0A0C;color:#F4F3EE}}</style>
 <h1>This page is not on this device yet.</h1><p>You are offline. Pages you have opened before still work. Open this one once with a connection and it will be saved.</p><p><a href="${HOME}">Back to the shelf</a></p></html>`,
   { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
 }
