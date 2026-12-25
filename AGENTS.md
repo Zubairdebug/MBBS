@@ -131,15 +131,15 @@ The root hub (`index.html`) has its own look, described next. The glass tokens a
 
 ### Root Hub: Cloth-Bound Bookshelf (`index.html` Only)
 
-Modelled on the Stripe Press catalogue: one screen of large 3D hardcovers against a warm cream (`#F6ECDA`) or ink (`#0A0A0C`) wall. Borrow its layout and motion, never its logo, cover art or licensed fonts. Never carry this look into chapters or subject hubs unless asked.
+Modelled on the Stripe Press catalogue: one screen of large 3D hardcovers against a warm cream (`#F6ECDA`) or ink (`#0A0A0C`) wall. Borrow its layout and motion, never its logo, cover art or licensed fonts. Never restyle it back to frosted glass, and never carry this look into chapters or subject hubs unless asked.
 
 * **Layout:** The books stand on a round turntable, spines on the rim, and browsing turns it. The open book always stands in the middle, facing you, while the books on either side curve away. Titles ride a wider ring above, roman in the middle and italic beside. The hero fills one screen. No shelf plank. Books spread out so that one turn fills the view and no book shows twice.
 
 * **Touch first:** Everything works by tap and drag; nothing may depend on hover. Drag or flick to browse, tap a side book to bring it to the middle, tap the middle book for its dossier. Up and down always scrolls the page. The shelf loops, unless fewer than six books are showing. Arrow keys and the round arrow button on each side of the shelf do the same job.
 
-* **Moving light and frosted glass:** Soft pools of colour drift behind the whole page, take the hue of the open book, and slide as the shelf turns. Use only the hue: `--lit` fixes the brightness for each theme, so text stays at `4.5:1` or better over any book. The masthead, arrows, status bar, Shaky queue, finder, phases and dialogs are glass panes (`--glass`, `--sheen`, `--rim`, `--float`). Use real `backdrop-filter` blur only where something passes behind the pane. No grain or linen on the page itself; only the books are cloth.
+* **Moving colour, faint grain:** Soft pools of colour drift behind the whole page, take the hue of the open book, and slide as the shelf turns. Use only the hue: `--lit` fixes the brightness for each theme, so text stays at `4.5:1` or better over any book. A very faint speckled grain (`--grain`) lies on top, never linen or any weave. Only the books are cloth.
 
-* **No hard outlines:** No frames on covers. A pane may have its faint lit rim and nothing heavier. Focus rings appear only for people using Tab.
+* **No light outlines:** No frames on covers, no borders around cards or dialogs, no rim lines. Focus rings appear only for people using Tab.
 
 * **Type:** `Instrument Serif` for display titles, `Source Serif 4` for smaller ones, `Inter` for prose, `Geist Mono` in capitals for controls. Body `16px`, mono `13px`. Chapters keep their own fonts.
 
