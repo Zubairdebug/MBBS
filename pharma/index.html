@@ -2196,7 +2196,7 @@ addEventListener('pageshow',function(e){var n=e.persisted&&get();if(n)dispatchEv
     // ── Progress backup ────────────────────────────────────────────────
     // The file holds only the keys below. Anything else in it is ignored.
     const BACKUP_APP = 'pharma-hub';
-    const BACKUP_VERSION = 1;
+    const BACKUP_VERSION = 2; // 2 added Pathology. Version 1 files still import.
     const BACKUP_MAX_BYTES = 2 * 1024 * 1024;
     // Chapters that keep something besides their registered keys.
     // answers: an object holding saved SBA answers. build: a marker without which the chapter wipes its progress on opening.
@@ -2205,7 +2205,12 @@ addEventListener('pageshow',function(e){var n=e.persisted&&get();if(n)dispatchEv
       diabetes_ch08: { build: 'diabetes_ch08_build' },
       thyroid_adrenal_ch08: { answers: 'thyroid_adrenal_ch08_state_v1' }
     };
-    const trackedChapters = () => REGISTRY.filter((c) => c.storageKey).map((c) => ({
+    // Chapters of other subjects. They are backed up here but not listed in this library.
+    const PATHOLOGY = [
+      { id: 'path_ch01', title: 'Cell Injury, Cell Death & Adaptations', totalModules: 19 },
+      { id: 'path_ch02', title: 'Acute & Chronic Inflammation & Tissue Repair', totalModules: 22 }
+    ].map((c) => ({ ...c, subject: 'Pathology', storageKey: c.id + '_v1', shakyKeys: ['sbas', 'cards', 'viva'].map((k) => `${c.id}_shaky_${k}`) }));
+    const trackedChapters = () => [...REGISTRY, ...PATHOLOGY].filter((c) => c.storageKey).map((c) => ({
       chapter: c,
       keys: [c.storageKey, ...(c.shakyKeys || [])],
       answers: (CHAPTER_EXTRAS[c.id] || {}).answers,
@@ -2269,11 +2274,17 @@ addEventListener('pageshow',function(e){var n=e.persisted&&get();if(n)dispatchEv
 
     // Totals for a set of keys, from this browser or from a file.
     function totalsOf(data) {
-      const out = { done: 0, total: 0, sbas: 0, cards: 0, vivas: 0, custom: cleanCustom(own(data, KEY_CUSTOM)).length };
+      const out = { done: 0, total: 0, path: { done: 0, total: 0, present: false }, sbas: 0, cards: 0, vivas: 0, custom: cleanCustom(own(data, KEY_CUSTOM)).length };
       trackedChapters().forEach(({ chapter, keys }) => {
         const size = (key) => key ? cleanList(own(data, key)).length : 0;
-        out.done += Math.min(chapter.totalModules || 0, size(keys[0]));
+        const done = Math.min(chapter.totalModules || 0, size(keys[0]));
+        out.done += done;
         out.total += chapter.totalModules || 0;
+        if (chapter.subject === 'Pathology') {
+          out.path.done += done;
+          out.path.total += chapter.totalModules;
+          if (keys.some((key) => own(data, key) !== undefined)) out.path.present = true;
+        }
         out.sbas += size(keys[1]);
         out.cards += size(keys[2]);
         out.vivas += size(keys[3]);
@@ -2296,7 +2307,7 @@ addEventListener('pageshow',function(e){var n=e.persisted&&get();if(n)dispatchEv
       link.click();
       link.remove();
       setTimeout(() => URL.revokeObjectURL(link.href), 10000);
-      showToast(`Exported ${plural(totals.done, 'module')} and ${plural(totals.shaky, 'shaky item')}. Open the file with Import on your other device.`);
+      showToast(`Exported ${plural(totals.done, 'module')} and ${plural(totals.shaky, 'shaky item')} from Pharmacology and Pathology. Open the file with Import on your other device.`);
     }
 
     // Returns { backup } or { error } with a sentence the reader can act on.
@@ -2400,6 +2411,8 @@ addEventListener('pageshow',function(e){var n=e.persisted&&get();if(n)dispatchEv
       const file = totalsOf(backup.data);
       const when = new Date(backup.exportedAt);
       const date = Number.isNaN(when.getTime()) ? '' : when.toLocaleString(undefined, { dateStyle: 'long', timeStyle: 'short' });
+      const pharma = (t) => `${t.done - t.path.done}/${t.total - t.path.total}`;
+      const path = (t) => `${t.path.done}/${t.path.total}`;
       const row = (label, a, b) => `<tr><th scope="row">${label}</th><td class="mono">${a}</td><td class="mono">${b}</td></tr>`;
       $('import-body').innerHTML = `
         <h3 id="import-title" class="serif">Bring this progress in?</h3>
@@ -2407,14 +2420,15 @@ addEventListener('pageshow',function(e){var n=e.persisted&&get();if(n)dispatchEv
         <table class="compare">
           <thead><tr><th scope="col"><span class="vh">Item</span></th><th scope="col">This device</th><th scope="col">The file</th></tr></thead>
           <tbody>
-            ${row('Modules complete', `${here.done}/${here.total}`, `${file.done}/${file.total}`)}
+            ${row('Pharmacology modules', pharma(here), pharma(file))}
+            ${row('Pathology modules', path(here), file.path.present ? path(file) : 'Not in file')}
             ${row('Shaky queue', shakyText({ ...here, total: here.shaky }), shakyText({ ...file, total: file.shaky }))}
             ${row('Your own volumes', here.custom, file.custom)}
           </tbody>
         </table>
         <div class="choices soft">
           <p><strong>Combine</strong> keeps everything finished or flagged on either device.</p>
-          <p><strong>Replace</strong> makes this device match the file, so work done only here is dropped.</p>
+          <p><strong>Replace</strong> makes this device match the file, so work done only here is dropped.${file.path.present ? '' : ' Your Pathology progress stays as it is, because this older file has none.'}</p>
           <p>Close any chapter open in another tab first, or it may save over the result.</p>
         </div>
         <div class="dlg-actions">
