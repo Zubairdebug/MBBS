@@ -1096,6 +1096,21 @@ addEventListener('pageshow',function(e){var n=e.persisted&&get();if(n)dispatchEv
         ]
       },
       {
+        id: 'blood_ch07',
+        title: 'Drugs for Blood Diseases: Antithrombotics, Haematinics, Chelation & Growth Factors',
+        system: 'General',
+        ref: 'Blueprint Vol. 1 Ch. 7 (pp. 512–558) \u2022 Katzung Ch. 33, 34, 57 \u2022 Golan Ch. 23, 45 \u2022 Lippincott Ch. 13, 44 \u2022 FA 2026 \u2022 Boron 3e \u2022 WHO & KDIGO 2026',
+        status: 'live',
+        file: './blood_pharmacology.html',
+        altFile: 'blood_pharmacology.html',
+        icon: 'droplets',
+        totalModules: 19,
+        storageKey: 'blood_ch07_v1',
+        shakyKeys: ['blood_ch07_shaky_sbas', 'blood_ch07_shaky_cards', 'blood_ch07_shaky_viva'],
+        desc: 'Haemostasis from the endothelium outwards, then every drug that stops a clot, dissolves one, or helps a patient who bleeds; then iron, B12, folate, chelation and the growth factors. Eight live simulators, including the platelet switchboard, the cascade laboratory, warfarin day by day, the duodenal hepcidin gate and the folate trap. Four patients run through the chapter to the bedside. Panels set the textbook beside INVICTUS, KDIGO 2026, WHO and the withdrawal of andexanet and voxelotor. Includes an order trainer, a written-answer trainer, a mistake notebook, prescription cards with hidden doses, a comparator, a viva examiner, a ward lab, a printable cheat sheet and Anki export.',
+        tags: ['19 Modules', '8 Simulators', '129 SBAs', '130 Flashcards', '79 Prof Viva Cards', '168 Glossary Terms']
+      },
+      {
         id: 'gi_resp',
         title: 'Gastrointestinal & Respiratory Pharmacology',
         system: 'GI & Resp',
@@ -1246,7 +1261,8 @@ addEventListener('pageshow',function(e){var n=e.persisted&&get();if(n)dispatchEv
       thyroid_adrenal_ch08: { code: '08B', scope: 'Thyroid synthesis, antithyroid drugs, thyroid storm and adrenal steroids.' },
       endo_ch08c: { code: '08C', scope: 'Oestrogens, progestins, androgens, contraceptives, hormone replacement and bone drugs.' },
       autacoids_ch11: { code: '11', scope: 'Antihistamines, serotonin and migraine drugs, prostaglandins and leukotrienes.' },
-      gi_resp: { code: '09', scope: 'Ulcer drugs, antiemetics, laxatives, asthma and COPD.' }
+      blood_ch07: { code: '07', scope: 'Hemostasis, anticoagulants, antiplatelets, fibrinolytics, iron, B12, folate, chelation and growth factors.' },
+  gi_resp: { code: '09', scope: 'Ulcer drugs, antiemetics, laxatives, asthma and COPD.' }
     };
 
     const SYSTEMS = [
@@ -1264,7 +1280,7 @@ addEventListener('pageshow',function(e){var n=e.persisted&&get();if(n)dispatchEv
     const KEY_CUSTOM = 'pharma_hub_custom_chapters';
     const KEY_VIEW = 'pharma_hub_view';
     const KEY_LAST = 'pharma_hub_last_opened';
-    const DEFAULT_SPOTLIGHT = 'cns_part2';
+    const DEFAULT_SPOTLIGHT = 'blood_ch07';
 
     const $ = (id) => document.getElementById(id);
     const root = document.documentElement;
