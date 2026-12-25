@@ -501,6 +501,7 @@
     #backup :is(th, td):first-child { text-align: left; color: var(--ink-secondary); }
     #backup :is(th, td) + :is(th, td) { padding-left: 16px; }
     #backup .err { color: var(--ink-primary); padding-left: 14px; border-left: 3px solid #BE123C; }
+    #backup :is(input[type="email"], input[type="password"]) { display: block; width: 100%; min-height: 48px; margin-top: 14px; padding: 0 12px; font: 400 16px/1.4 var(--mono); color: var(--ink-primary); background: transparent; border: 1px solid var(--ink-primary); border-radius: 0; }
     .bk-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; margin-top: 26px; }
 
     /* ── iPad ──────────────────────────────────────────────────────────── */
@@ -664,8 +665,8 @@
   </main>
 
   <footer class="wrap">
-    <p>© 2026 MBBS · BY ZUBAIRDEBUG<br>Progress is kept in this browser’s localStorage and never uploaded. A chapter that is already open keeps working offline.</p>
-    <nav aria-label="Footer"><button type="button" class="ctl br" id="btn-backup" aria-haspopup="dialog">Back up progress</button><a class="ctl br" href="https://github.com/zubairdebug/MBBS">GitHub</a></nav>
+    <p>© 2026 MBBS · BY ZUBAIRDEBUG<br>Progress is kept on this device, and uploaded only if you turn on sync. A chapter that is already open keeps working offline.</p>
+    <nav aria-label="Footer"><button type="button" class="ctl br" id="btn-backup" aria-haspopup="dialog">Back up progress</button><button type="button" class="ctl br" id="btn-sync" aria-haspopup="dialog" hidden>Sync devices</button><a class="ctl br" href="https://github.com/zubairdebug/MBBS">GitHub</a></nav>
   </footer>
 
   <dialog id="dossier" aria-labelledby="d-title">
@@ -682,7 +683,7 @@
   </dialog>
 
   <dialog id="backup" aria-labelledby="bk-title">
-    <div class="label"><span class="br ctl" style="min-height:0">Backup</span><button type="button" class="ctl" id="bk-close" aria-label="Close backup">[Esc]</button></div>
+    <div class="label"><span class="br ctl" style="min-height:0" id="bk-kind">Backup</span><button type="button" class="ctl" id="bk-close" aria-label="Close backup">[Esc]</button></div>
     <div id="bk-body"></div>
     <input type="file" id="bk-file" accept="application/json,.json" aria-label="Backup file" tabindex="-1" hidden />
   </dialog>
@@ -699,6 +700,7 @@
     <div class="keys" aria-hidden="true"><span>[↑↓] Move</span><span>[Enter] Open</span><span>[Esc] Close</span></div>
   </dialog>
 
+  <script src="sync.js" data-role="hub"></script>
   <script>
     // =========================================================================
     // HUB REGISTRY. When a chapter ships, add it here and in its subject hub.
@@ -1841,6 +1843,7 @@
     function showHome(note, wrong) {
       const t = tally(collect());
       incoming = null;
+      $('bk-kind').textContent = 'Backup';
       sheet.innerHTML = `<h2 id="bk-title">Back up your progress</h2>
         ${note ? `<p class="${wrong ? 'err' : ''}" role="${wrong ? 'alert' : 'status'}">${esc(note)}${undo && !wrong ? ' <button type="button" class="ctl br" data-bk="undo">Undo</button>' : ''}</p>` : ''}
         <p>This browser holds ${plural(sum(t.by, (n) => n), 'finished module')}, ${plural(t.shaky, 'shaky item')} and ${plural(t.slips, 'notebook mistake')}. The file carries all of it, with your settings, to another phone, tablet or laptop.</p>
@@ -1883,6 +1886,58 @@
       showChoice(file);
     }
     $('btn-backup').addEventListener('click', () => { undo = null; showHome(); backup.showModal(); });
+
+    // ── Sync (sync.js does the work) ───────────────────────────────────
+    const hub = window.hubSync;
+    const WHY = {
+      OFFLINE: 'No connection. Try again when you are online.',
+      INVALID_LOGIN_CREDENTIALS: 'That email and password do not match.', INVALID_PASSWORD: 'That email and password do not match.', EMAIL_NOT_FOUND: 'That email and password do not match.',
+      EMAIL_EXISTS: 'That email already has an account. Sign in instead.', INVALID_EMAIL: 'That is not a valid email address.',
+      WEAK_PASSWORD: 'Use a password of at least 6 characters.', TOO_MANY_ATTEMPTS_TRY_LATER: 'Too many tries. Wait a few minutes.',
+      PERMISSION_DENIED: 'The server refused. The Firestore rules may not be published yet.', STORAGE: 'This browser would not save the sign-in.'
+    };
+    const why = (code) => WHY[code] || `Sync did not finish (${code}).`;
+    let syncView = false;
+    function showSync(note, wrong) {
+      const who = hub.user();
+      syncView = true;
+      $('bk-kind').textContent = 'Sync';
+      const line = note ? `<p class="${wrong ? 'err' : ''}" role="${wrong ? 'alert' : 'status'}">${esc(note)}</p>` : '';
+      sheet.innerHTML = who
+        ? `<h2 id="bk-title">Synced across devices</h2>${line}
+          <p>Signed in as ${esc(who)}. ${hub.at ? `Last synced at ${esc(new Date(hub.at).toLocaleTimeString(undefined, { timeStyle: 'short' }))}.` : 'Not synced yet.'}</p>
+          <div class="bk-acts"><button type="button" class="ctl solid" data-sy="now">Sync now</button><button type="button" class="ctl br" data-sy="out">Sign out</button></div>`
+        : `<h2 id="bk-title">Sync across devices</h2>${line}
+          <p>Sign in with the same email on each device. Progress already on this device is added to your account.</p>
+          <form id="sy-form" novalidate><input type="email" id="sy-email" autocomplete="username" aria-label="Email" placeholder="Email" /><input type="password" id="sy-pass" autocomplete="current-password" aria-label="Password" placeholder="Password" />
+          <div class="bk-acts"><button type="submit" class="ctl solid">Sign in</button><button type="button" class="ctl br" data-sy="new">Create account</button><button type="button" class="ctl br" data-sy="forgot">Forgot password</button></div></form>`;
+    }
+    async function syncDo(act) {
+      const email = $('sy-email')?.value.trim(), pass = $('sy-pass')?.value;
+      const controls = sheet.querySelectorAll('button, input');
+      if ((act === 'in' || act === 'new') && (!email || !pass)) return showSync('Enter your email and password.', true);
+      if (act === 'forgot' && !email) return showSync('Enter your email first.', true);
+      if (act === 'out') { hub.signOut(); return showSync('Signed out. Progress stays on this device.'); }
+      controls.forEach((c) => { c.disabled = true; });
+      try {
+        if (act === 'forgot') { await hub.reset(email); return showSync('If that email has an account, a reset link is on its way.'); }
+        if (act === 'in') await hub.signIn(email, pass); else if (act === 'new') await hub.signUp(email, pass); else await hub.run();
+        showSync(act === 'now' ? 'Synced.' : 'Signed in and synced.');
+      } catch (error) {
+        showSync(why(error.code), true);
+        const field = $('sy-email'); if (field) field.value = email || '';
+      }
+    }
+    if (hub) {
+      hub.start([...OURS]);
+      $('btn-sync').hidden = !hub.on;
+      $('btn-sync').addEventListener('click', () => { undo = null; incoming = null; showSync(hub.error ? why(hub.error) : '', Boolean(hub.error)); backup.showModal(); });
+      sheet.addEventListener('submit', (e) => { e.preventDefault(); syncDo('in'); });
+      sheet.addEventListener('click', (e) => { const act = e.target.closest('[data-sy]')?.dataset.sy; if (act) syncDo(act); });
+      backup.addEventListener('close', () => { syncView = false; });
+      addEventListener('hubsync:changed', () => { browsed = false; render(); if (dossier.open && !shutting) fillDossier(active); });
+      addEventListener('hubsync:status', () => { if (syncView && backup.open && !hub.user() && !$('sy-form')) showSync(hub.error ? why(hub.error) : '', Boolean(hub.error)); });
+    }
     $('bk-close').addEventListener('click', () => backup.close());
     backup.addEventListener('click', (e) => {
       if (e.target === backup) { const r = backup.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) backup.close(); return; }
