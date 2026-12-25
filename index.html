@@ -701,7 +701,7 @@
     <div class="keys" aria-hidden="true"><span>[↑↓] Move</span><span>[Enter] Open</span><span>[Esc] Close</span></div>
   </dialog>
 
-  <script src="sync.js" data-role="hub"></script>
+  <script src="sync.js?v=2" data-role="hub"></script>
   <script>
     // =========================================================================
     // HUB REGISTRY. When a chapter ships, add it here and in its subject hub.
@@ -1902,10 +1902,10 @@
     const why = (code) => WHY[code] || `Sync did not finish (${code}).`;
     let syncView = false, googleReady = null;
     // Google refuses its web sign-in inside an app, so the Android app shows the phone's own account picker.
-    const inApp = window.AndroidApp, picker = typeof inApp?.googleSignIn === 'function';
+    const inApp = window.AndroidApp, picker = Boolean(hub?.google) && typeof inApp?.googleSignIn === 'function';
     async function googleButton() {
       const spot = $('sy-google');
-      if (!spot || inApp) return;
+      if (!spot || inApp || !hub.google) return;
       googleReady ||= new Promise((ok, no) => {
         const s = document.createElement('script');
         s.src = 'https://accounts.google.com/gsi/client';
