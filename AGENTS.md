@@ -131,23 +131,25 @@ The root hub (`index.html`) has its own look, described next. The glass tokens a
 
 ### Root Hub: Cloth-Bound Bookshelf (`index.html` Only)
 
-Inspired by Stripe Press: a calm shelf of 3D hardcovers on a warm ivory (`#F1F0EC`) or ink (`#0A0A0C`) wall. Never restyle it back to frosted glass, and never carry this look into chapters or subject hubs unless asked.
+Modelled on the Stripe Press catalogue: one screen of large 3D hardcovers against a warm ivory (`#F1F0EC`) or ink (`#0A0A0C`) wall. Borrow its layout and motion, never its logo, cover art or licensed fonts. Never restyle it back to frosted glass, and never carry this look into chapters or subject hubs unless asked.
 
-* **Surfaces:** Paper, `1px` hairlines and faint linen grain. No glass, blur, pills or rounded cards. Controls are bracketed monospace, such as `[ Jump ]`. Pure CSS 3D, no JavaScript libraries.
+* **Layout:** The open book always stands in the middle, facing you, with spines on either side. Titles glide above it, roman in the middle and italic beside. The hero fills one screen. No shelf plank.
 
-* **Type:** `Source Serif 4` for titles, `Inter` for prose, `IBM Plex Mono` for controls and labels. Body `16px`, mono `13px`. Chapters keep their own fonts.
+* **Touch first:** Everything works by tap and drag; nothing may depend on hover. Drag or flick to browse, tap a side book to bring it to the middle, tap the middle book for its dossier. Up and down always scrolls the page. The shelf loops, unless fewer than six books are showing. Arrow keys and the `[←] [→]` buttons do the same job.
 
-* **Books:** One book per volume. Chapters that share a subject and number (03A + 03B) are bound together automatically, and their dossier shows a card for each part. Cloth takes the existing accent. Spine thickness follows module count, the ribbon shows progress, a foil tick marks a finished volume, and an amber dot marks shaky items.
+* **No light outlines:** No frames on covers, no borders around cards or dialogs, no rim lines. Focus rings appear only for people using Tab.
 
-* **Lettering:** Cover and spine text is ivory `#FFFDF7` with a soft dark shadow. Gold and silver are for emblems, frames and bands only. Paper labels carry dark ink.
+* **Type:** `Instrument Serif` for display titles, `Source Serif 4` for smaller ones, `Inter` for prose, `Geist Mono` in capitals for controls. Body `16px`, mono `13px`. Chapters keep their own fonts.
 
-* **Bindings:** Full cloth, raised bands, quarter cloth or paper label. Pathology has its own half binding, and a card divider separates subjects.
+* **Books:** One book per volume. Chapters that share a subject and number (03A + 03B) are bound together automatically, and their dossier shows a card for each part. Spine thickness follows module count, the ribbon shows progress, a tick marks a finished volume, and an amber dot marks shaky items.
 
-* **Light and motion:** One light from the upper left, soft shadows, and a faint wall tint from the open book. The cover opens in about half a second before a chapter loads. Skip motion under `prefers-reduced-motion`.
+* **Covers:** Flat cloth in the chapter's accent family, a title at the top left, one large line drawing in foil, and a stamped corner. The drawing never runs through the words. Lettering is ivory `#FFFDF7` with a soft shadow, or dark ink on a pale cloth, at `4.5:1` or better.
+
+* **Performance:** The shelf must hold 60 fps. Move books with transforms only, write a style only when it changes, and never put a large image inside a CSS variable as text.
 
 * **Colophon:** `© 2026 MBBS · BY ZUBAIRDEBUG` in the footer, and `MBBS PRESS · ED. 2026 · BY ZUBAIRDEBUG` on back covers.
 
-* **Dressing a new chapter:** After adding it to `CHAPTERS` (§7.1), add its textbooks and SBA anchor to `VOLUMES`, a cover drawing to `EMBLEMS`, and a binding to `CRAFT`. A new multi-part number also needs a title and blurb in `BINDINGS`. Anything missing falls back to a plain cover.
+* **Dressing a new chapter:** After adding it to `CHAPTERS` (§7.1), add its textbooks and SBA anchor to `VOLUMES`, a cover drawing to `EMBLEMS`, and its cloth, foil and typeface to `DRESS`. A new multi-part number also needs a title and blurb in `BINDINGS`. Anything missing falls back to a plain cover.
 
 ### Anti-AI-Slop Prohibitions
 
