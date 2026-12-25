@@ -354,7 +354,7 @@
     /* Chapters read down each column, so the parts of a volume stay together */
     .live { display: grid; grid-auto-flow: column; grid-template-rows: repeat(var(--rows), auto); grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 56px; }
     .live li { border-bottom: 1px solid var(--hairline); }
-    .live a { display: grid; grid-template-columns: 3ch 4ch 7px minmax(0, 1fr) auto; align-items: baseline; column-gap: 14px; height: 100%; padding: 15px 0 14px; font: 400 12.5px/1.5 var(--mono); font-variant-numeric: tabular-nums; color: var(--ink-secondary); }
+    .live a { display: grid; grid-template-columns: 3ch 4ch 7px minmax(0, 1fr) auto; align-items: baseline; column-gap: 14px; height: 100%; margin-inline: -12px; padding: 15px 12px 14px; transition: background-color var(--silk); font: 400 12.5px/1.5 var(--mono); font-variant-numeric: tabular-nums; color: var(--ink-secondary); }
     .live .dot { transform: translateY(-0.12em); }
     .live .t { color: var(--ink-primary); font: 500 15px/1.45 var(--sans); text-wrap: balance; }
     /* Chapters still to be written: one quiet row under the list */
@@ -370,6 +370,7 @@
 
     @media (hover: hover) {
       .tabs button:hover { color: var(--ink-primary); }
+      .live a:hover { background: color-mix(in srgb, var(--ink-primary) 4%, transparent); }
       .band li a:hover .serif, .index a:hover .t { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
     }
 
