@@ -1041,6 +1041,21 @@ addEventListener('pageshow',function(e){var n=e.persisted&&get();if(n)dispatchEv
             shakyKeys: ['cvs03b_shaky_sbas', 'cvs03b_shaky_cards', 'cvs03b_shaky_viva'],
             desc: 'Cardiac electricity from Nernst to the ECG, then the drugs. A live ECG monitor with 34 strips, a 12-lead territory map and a strip drill lead into antiarrhythmics, angina, acute coronary syndromes, lipids, antiplatelets, anticoagulants and fibrinolytics. 29 more interactive diagrams with live sliders. Includes a 67-drug table, prescription cards with hidden doses, a comparator, a viva examiner, a ward decision lab, a printable cheat sheet and an Anki export.',
             tags: ['16 Modules', 'Live ECG Studio', '29 Interactive Diagrams', '114 SBAs', '91 Flashcards', '48 Prof Viva Cards', '212 Glossary Terms']
+          },
+          {
+            id: 'renal_p2',
+            title: 'Renal Part 2: Electrolyte Balance & Acid-Base Mastery',
+            system: 'CVS',
+            ref: 'Costanzo Ch. 6, 7, 9 \u2022 Boron 3e \u2022 Katzung Ch. 15, 23, 42 \u2022 Golan Ch. 32 \u2022 FA 2026 \u2022 Robbins 11e \u2022 UKKA 2026 \u2022 CDC & MSF cholera',
+            status: 'live',
+            file: './renal_part2.html',
+            altFile: 'renal_part2.html',
+            icon: 'droplets',
+            totalModules: 14,
+            storageKey: 'renal_p2_v1',
+            shakyKeys: ['renal_p2_shaky_sbas', 'renal_p2_shaky_cards', 'renal_p2_shaky_viva'],
+            desc: 'Body water, sodium, potassium, calcium and acid-base from zero, then the emergencies. Six live simulators: two fluid boxes with a brain, potassium with a moving ECG, the calcium loop with a pH slider, a Davenport map that names simple and mixed disorders, a Gamblegram, and the three tubular acidoses. Four patients run from the door to the follow-up. Panels set the textbook beside current guidance on sodium speed limits, potassium binders, balanced fluids and ORS. Includes a five-step blood gas method with eight drills, fluid prescription cards, a ward lab, viva tables, a written-answer trainer and a mistake notebook.',
+            tags: ['14 Modules', '6 Simulators', '113 SBAs', '107 Flashcards', '33 Prof Viva Cards', '69 Glossary Terms']
           }
         ]
       },
@@ -1253,6 +1268,7 @@ addEventListener('pageshow',function(e){var n=e.persisted&&get();if(n)dispatchEv
       ans: { code: '02', scope: 'Cholinergics, sympathomimetics, α/β-blockers, glaucoma and organophosphate poisoning.' },
       cvs_part1: { code: '03A', scope: 'Cardiac and vascular physiology, diuretics, antihypertensives, heart failure and digoxin.' },
       cvs_part2: { code: '03B', scope: 'Rhythm and ECG, antiarrhythmics, angina and infarction, lipids, antithrombotics.' },
+      renal_p2: { code: '04B', scope: 'Body fluids, sodium, potassium, calcium, RTA, anion gap, blood gases and fluid therapy.' },
       abx_part1: { code: '13A', scope: 'Principles, resistance, wall, membrane, ribosome, folate and DNA drugs, with a companion TB module.' },
       abx_part2: { code: '13B', scope: 'TB, leprosy, fungi, herpes to hepatitis, HIV, malaria, kala-azar, amoebae and worms.' },
       cns_part1: { code: '10A', scope: 'Sedative-hypnotics, opioids, antidepressants and antipsychotics.' },
@@ -1280,7 +1296,7 @@ addEventListener('pageshow',function(e){var n=e.persisted&&get();if(n)dispatchEv
     const KEY_CUSTOM = 'pharma_hub_custom_chapters';
     const KEY_VIEW = 'pharma_hub_view';
     const KEY_LAST = 'pharma_hub_last_opened';
-    const DEFAULT_SPOTLIGHT = 'blood_ch07';
+    const DEFAULT_SPOTLIGHT = 'renal_p2';
 
     const $ = (id) => document.getElementById(id);
     const root = document.documentElement;
@@ -1492,6 +1508,7 @@ addEventListener('pageshow',function(e){var n=e.persisted&&get();if(n)dispatchEv
       // ECG
       cvs_part1: () => ART.cvs(),
       cvs_part2: () => ART.cvs(),
+      renal_p2: () => ART.cvs(),
       cvs: () => times(11, (i) => `<path class="ln faint" d="M${i * 44} 0V200"/>`) + times(5, (i) => `<path class="ln faint" d="M0 ${12 + i * 44}H440"/>`)
         + trace(118, 110, 'h20q8-14 16 0h10l4 8l7-84l8 100l5-24h12q12-26 26 0h2', 'ac'),
 
