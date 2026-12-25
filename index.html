@@ -58,9 +58,9 @@
       --mono: 'Geist Mono', ui-monospace, 'SFMono-Regular', Consolas, monospace;
       --ease: cubic-bezier(0.22, 1, 0.36, 1);
       --silk: 260ms var(--ease);
-      /* Woven once at start-up, thread by thread: --linen for the books, --weave, firmer, for the wall */
+      /* Both drawn once at start-up: --linen is the books' cloth, --speck the grain of the page itself */
       --linen: none;
-      --weave: none;
+      --speck: none;
       /* Combed marbling in wine, rose and near-black */
       --marble: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='m' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.011 .017' numOctaves='4' seed='23' stitchTiles='stitch'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='table' tableValues='.2 .2 .24 .42 .3 .5 .3 .44 .2 .36 .2 .2'/%3E%3CfeFuncG type='table' tableValues='.2 .2 .24 .42 .3 .5 .3 .44 .2 .36 .2 .2'/%3E%3CfeFuncA type='linear' slope='0' intercept='1'/%3E%3C/feComponentTransfer%3E%3CfeColorMatrix values='1.05 0 0 0 .02 .34 0 0 0 -.03 .5 0 0 0 0 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='420' height='420' filter='url(%23m)'/%3E%3C/svg%3E");
     }
@@ -105,8 +105,8 @@
     /* The reserved scrollbar gutter takes the dossier's colour while it is open. */
     html:has(#dossier[open]:not(.shut)) { background: var(--paper); }
     body { isolation: isolate; min-height: 100vh; overflow-x: clip; background: var(--canvas-bg); color: var(--ink-primary); font: 400 16px/1.65 var(--sans); -webkit-font-smoothing: antialiased; }
-    /* The cloth lies over the page, under the masthead, so nothing on a phone can cover it */
-    body::before { content: ''; position: fixed; inset: 0; z-index: 15; background: var(--weave) 0 0 / 180px 180px; image-rendering: pixelated; opacity: var(--grain); transform: translateZ(0); pointer-events: none; }
+    /* The grain lies over the page, under the masthead, so nothing on a phone can cover it */
+    body::before { content: ''; position: fixed; inset: 0; z-index: 15; background: var(--speck) 0 0 / 256px 256px; opacity: var(--grain); transform: translateZ(0); pointer-events: none; }
     /* Behind the phone's clock and battery, when the hub runs as an app */
     body::after { content: ''; position: fixed; inset: 0 0 auto; z-index: 21; height: env(safe-area-inset-top); background: var(--canvas-bg); pointer-events: none; }
     h1, h2, h3 { font-weight: 400; text-wrap: balance; }
@@ -414,7 +414,7 @@
     @keyframes ground { from { background-color: transparent; } }
     .d-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 100%; }
     .d-stage { position: sticky; top: 0; height: 100vh; height: 100dvh; display: grid; place-items: center; perspective: 1700px; perspective-origin: 50% -6%; background: color-mix(in oklab, var(--dye) 17%, var(--canvas-bg)); }
-    .d-stage::before { content: ''; position: absolute; inset: 0; background: var(--linen); opacity: 0.4; }
+    .d-stage::before { content: ''; position: absolute; inset: 0; background: var(--speck) 0 0 / 256px 256px; opacity: var(--grain); }
     html[data-theme="dark"] .d-stage { background: color-mix(in oklab, var(--dye) 24%, #0C0C0E); }
     .d-stage::after { content: ''; position: absolute; left: 50%; top: calc(50% + var(--h) / 2 - 6px); width: calc(var(--w) * 1.5); height: 54px; transform: translateX(-50%); background: radial-gradient(50% 50% at 50% 50%, var(--cast), transparent); }
     .d-pivot { z-index: 1; height: var(--h); width: 0; transform-style: preserve-3d; transform: rotateX(var(--rx, -5deg)) rotateY(var(--ry, -58deg)); transition: transform 420ms ease-out; }
@@ -1918,7 +1918,7 @@
     // Linen, one pixel to a thread: dark weft across, light warp down, each going over and under the other.
     // Drawn straight into pixels, because phones can leave an SVG filter blank. Every wave fits the tile a
     // whole number of times, so the repeat has no seam.
-    function weave(name, strength) {
+    function weave() {
       const size = 180, turn = Math.PI * 2, c = document.createElement('canvas');
       c.width = c.height = size;
       const g = c.getContext('2d'), img = g.createImageData(size, size), px = img.data;
@@ -1932,13 +1932,29 @@
       for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
         const down = warp[x][y], across = weft[y][x], tone = (x + y) % 2 ? down * 0.8 - across * 0.35 : down * 0.3 - across, i = (y * size + x) * 4;
         px[i] = px[i + 1] = px[i + 2] = tone > 0 ? 255 : 0;
-        px[i + 3] = Math.min(255, Math.abs(tone) * strength * 255);
+        px[i + 3] = Math.min(255, Math.abs(tone) * 51);
       }
       g.putImageData(img, 0, 0);
-      useTexture(name, c);
+      useTexture('--linen', c);
     }
-    weave('--linen', 0.2);
-    weave('--weave', 0.75);
+    // Grain for the page, like film or uncoated paper: loose specks with no direction and no pattern.
+    // Fine specks sit on softer clumps, and sharp screens get finer ones.
+    function speckle() {
+      const fine = devicePixelRatio > 1 ? 2 : 1, size = 256 * fine, c = document.createElement('canvas');
+      c.width = c.height = size;
+      const g = c.getContext('2d'), img = g.createImageData(size, size), px = img.data, half = size / 2;
+      const soft = () => Math.random() + Math.random() + Math.random() - 1.5;
+      const clumps = Float32Array.from({ length: half * half }, soft);
+      for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+        const tone = soft() * 0.75 + clumps[(y >> 1) * half + (x >> 1)] * 0.5, i = (y * size + x) * 4;
+        px[i] = px[i + 1] = px[i + 2] = tone > 0 ? 255 : 0;
+        px[i + 3] = Math.min(255, Math.abs(tone) * 110);
+      }
+      g.putImageData(img, 0, 0);
+      useTexture('--speck', c);
+    }
+    weave();
+    speckle();
 
     // Marble still starts as an SVG. If a phone draws it flat, the original stays in place.
     ['--marble'].forEach((name) => {
