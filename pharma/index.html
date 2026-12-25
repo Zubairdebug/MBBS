@@ -60,6 +60,7 @@ addEventListener('pageshow',function(e){var n=e.persisted&&get();if(n)dispatchEv
       --c-cvs: #B91C1C;
       --c-gi: #15803D;
       --c-general: #7E22CE;
+      --c-physio: #0369A1;
 
       --field: 20%;
       --scrim: rgba(18, 18, 17, 0.28);
@@ -104,6 +105,7 @@ addEventListener('pageshow',function(e){var n=e.persisted&&get();if(n)dispatchEv
       --c-cvs: #F87171;
       --c-gi: #4ADE80;
       --c-general: #C084FC;
+      --c-physio: #38BDF8;
 
       --field: 20%;
       --scrim: rgba(0, 0, 0, 0.56);
@@ -120,6 +122,7 @@ addEventListener('pageshow',function(e){var n=e.persisted&&get();if(n)dispatchEv
     [data-tone="cvs"] { --sys: var(--c-cvs); }
     [data-tone="gi"] { --sys: var(--c-gi); }
     [data-tone="general"] { --sys: var(--c-general); }
+    [data-tone="physio"] { --sys: var(--c-physio); }
 
     /* ── Base ──────────────────────────────────────────────────────────── */
     *, *::before, *::after { box-sizing: border-box; }
@@ -220,6 +223,7 @@ addEventListener('pageshow',function(e){var n=e.persisted&&get();if(n)dispatchEv
       --c-cvs: #F87171;
       --c-gi: #4ADE80;
       --c-general: #C084FC;
+      --c-physio: #38BDF8;
       position: fixed;
       top: 22px;
       z-index: 30;
@@ -1043,6 +1047,22 @@ addEventListener('pageshow',function(e){var n=e.persisted&&get();if(n)dispatchEv
             tags: ['16 Modules', 'Live ECG Studio', '29 Interactive Diagrams', '114 SBAs', '91 Flashcards', '48 Prof Viva Cards', '212 Glossary Terms']
           },
           {
+            id: 'renal_p1',
+            title: 'Renal Part 1: Nephron Physiology & Diuretics',
+            system: 'CVS',
+            tone: 'physio',
+            ref: 'Costanzo Ch. 6 • Boron 3e Ch. 33–38 • Katzung Ch. 13, 15, 41 • Golan Ch. 21 • Lippincott Ch. 9–10 • FA 2026 • Blueprint Ch. 5 • KDIGO 2024 • EASL 2018',
+            status: 'live',
+            file: './renal_part1.html',
+            altFile: 'renal_part1.html',
+            icon: 'droplets',
+            totalModules: 15,
+            storageKey: 'renal_p1_v1',
+            shakyKeys: ['renal_p1_shaky_sbas', 'renal_p1_shaky_cards', 'renal_p1_shaky_viva'],
+            desc: 'The nephron from zero, then every diuretic on the segment it blocks. Filtration, clearance and glucose handling lead into acetazolamide, mannitol, SGLT2 inhibitors, loop drugs, thiazides, potassium-sparing drugs and vaptans. Seven live simulators cover the nephron map, the two glomerular taps, clearance, transport in each cell, the countercurrent multiplier, RAAS and diuretic effects. Four patients run from the door to the follow-up. Includes diuretic resistance, the Bartter, Gitelman and Liddle mimics, prescription cards, a ward lab, viva tables, a written-answer trainer and a mistake notebook.',
+            tags: ['15 Modules', '7 Simulators', '120 SBAs', '101 Flashcards', '48 Prof Viva Cards', '35 Glossary Terms']
+          },
+          {
             id: 'renal_p2',
             title: 'Renal Part 2: Electrolyte Balance & Acid-Base Mastery',
             system: 'CVS',
@@ -1268,6 +1288,7 @@ addEventListener('pageshow',function(e){var n=e.persisted&&get();if(n)dispatchEv
       ans: { code: '02', scope: 'Cholinergics, sympathomimetics, α/β-blockers, glaucoma and organophosphate poisoning.' },
       cvs_part1: { code: '03A', scope: 'Cardiac and vascular physiology, diuretics, antihypertensives, heart failure and digoxin.' },
       cvs_part2: { code: '03B', scope: 'Rhythm and ECG, antiarrhythmics, angina and infarction, lipids, antithrombotics.' },
+      renal_p1: { code: '04A', scope: 'Nephron, filtration and clearance, then every diuretic on its own segment, with resistance and bedside choice.' },
       renal_p2: { code: '04B', scope: 'Body fluids, sodium, potassium, calcium, RTA, anion gap, blood gases and fluid therapy.' },
       abx_part1: { code: '13A', scope: 'Principles, resistance, wall, membrane, ribosome, folate and DNA drugs, with a companion TB module.' },
       abx_part2: { code: '13B', scope: 'TB, leprosy, fungi, herpes to hepatitis, HIV, malaria, kala-azar, amoebae and worms.' },
@@ -1348,7 +1369,7 @@ addEventListener('pageshow',function(e){var n=e.persisted&&get();if(n)dispatchEv
         return Object.assign({}, c, {
           no: pad(i + 1),
           live: c.status === 'live',
-          tone: sys.tone,
+          tone: c.tone || sys.tone,
           systemLabel: sys.label,
           mark: meta.code || pad(i + 1),
           code: c.custom ? sys.prefix + ' · Custom' : meta.code ? 'CH. ' + meta.code : sys.prefix,
@@ -1508,6 +1529,7 @@ addEventListener('pageshow',function(e){var n=e.persisted&&get();if(n)dispatchEv
       // ECG
       cvs_part1: () => ART.cvs(),
       cvs_part2: () => ART.cvs(),
+      renal_p1: () => ART.cvs(),
       renal_p2: () => ART.cvs(),
       cvs: () => times(11, (i) => `<path class="ln faint" d="M${i * 44} 0V200"/>`) + times(5, (i) => `<path class="ln faint" d="M0 ${12 + i * 44}H440"/>`)
         + trace(118, 110, 'h20q8-14 16 0h10l4 8l7-84l8 100l5-24h12q12-26 26 0h2', 'ac'),
