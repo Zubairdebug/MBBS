@@ -14,6 +14,12 @@ MBBS/
   pathology/
     index.html                Pathology hub: General Pathology roadmap
     <chapter>.html            Pathology chapters as they ship
+  brain/
+    index.html                Study map: self-test, islands, names, weak spots
+    build.js, names.js        Makes the map's data from every chapter
+    web.js                    Draws the Map view: the web of dots, its animation and the path finder
+    bridges.js                Explained links, written by hand: question, causal chain, pearl
+    graph.js, sentences.js, home.js   Made by build.js. Never edit by hand
   references/                 Textbook PDFs. Local only, never committed
 ```
 
@@ -165,7 +171,7 @@ Modelled on the Stripe Press catalogue: one screen of large 3D hardcovers agains
 
 * **First chapter of a new subject:** In `OTHERS`, set the subject's `status` to `'Live'` and swap its `card` for an `href` to its hub. Its `phase` and `tone` are already there. Add a filter button in the hero.
 
-* **Offline and the Android app:** The Android app and an installed copy save every page on the hub so they work offline. The list comes from `CHAPTERS`, so a chapter added there needs nothing more. A new subject hub also goes in the `save` list beside the service worker registration in `index.html`. The Android app loads the live site, so pushed changes reach it without a new APK.
+* **Offline and the Android app:** The Android app and an installed copy save every page on the hub so they work offline. The list comes from `CHAPTERS`, so a chapter added there needs nothing more. The map's files are in the same list, and `sw.js` treats them as pages so they never fall behind the map. A new subject hub also goes in the `save` list beside the service worker registration in `index.html`. The Android app loads the live site, so pushed changes reach it without a new APK.
 
 * **Cross-device sync (`sync.js`):** The one shared script. Every chapter page loads it with `<script src="../sync.js" defer></script>` just before `</head>`; the root hub loads it with `data-role="hub"` and is the only page it writes to. Progress keys must start with the chapter prefix from `CHAPTERS`, and a chapter that wipes older editions also goes in `EDITIONS` in `sync.js`. Names starting `hubsync_` hold the sign-in and never go in a backup. Sync is opt-in (Firebase, with Google or email sign-in; rules in `firestore.rules`). Google blocks its web button inside the Android app, which uses `AndroidApp.googleSignIn` instead.
 
@@ -366,6 +372,8 @@ Build each chapter as a **single self-contained `.html` file** (Tailwind CDN `ht
 
    * **Subject hub:** in `pharma/index.html`, update `DEFAULT_CHAPTERS` with `status: 'live'`, `file: './<filename>.html'`, exact `totalModules`, and matching `storageKey` / `shakyKeys`.
 
+   * **Study map:** after the two steps above, run `node brain/build.js` (§7.6). It reads `CHAPTERS`, so nothing else needs registering.
+
    * **Root hub:** in `index.html`, update `CHAPTERS` with the same id, file, module count and storage keys, plus the real lengths of the chapter's SBA and flashcard arrays (`sba`, `cards`) and its drug or disease search words. Totals on the root hub are summed from these numbers, so never estimate them.
 
 2. **Cross-Device Progress Sync (`pharma/index.html`):** Maintain a clean 1-click **Export / Import Study Progress (`.json`)** backup utility and unified **Shaky Queue** count so `localStorage` progress (completed modules, SBA scores, shaky flags) transfers seamlessly between Windows laptop and iPad Air. One file covers Pharmacology and Pathology, so a chapter that is not registered there is not backed up.
@@ -375,6 +383,26 @@ Build each chapter as a **single self-contained `.html` file** (Tailwind CDN `ht
 4. **Git & Large-File Guardrails:** Never stage, commit, or push `references/`, `*.pdf`, `*_audit.md`, temporary build or verify scripts, or any file >25 MB. Always verify `git status` before pushing to `main`.
 
 5. **Pre-Push QA:** Check that every relative `href` resolves to a real file, then open the `.html` file in a browser, confirm **zero JS console errors**, verify clean responsive layout on phone (`375px`), iPad Air (`768–1024px`), and desktop (`1280px+`), test Light & Night contrast (WCAG ≥4.5:1), focus rings, keyboard shortcuts, SVGs, Safe Drug Picker, and Exam grading before pushing.
+
+6. **Study map (`brain/`):** One map of every drug and term in every chapter.
+
+   * **Rebuild it every time:** run `node brain/build.js` after adding a chapter or editing a chapter's text, glossary or drug table, and commit the three files it makes with the chapter. `node brain/build.js --check` says whether they are up to date. Run it before every push that touches a chapter.
+
+   * **Read its report.** Every chapter must be listed with its full module count. Fix any line starting with `!` before pushing. It means a chapter was not read properly.
+
+   * **What a chapter needs:** the shared layout already gives it everything: `<section class="mod" id="m3" data-m="3">`, headings with ids like `m3-loop-diuretics`, a `GLOSS` array of `[term, definition]`, and a `PF` drug table with the name first. To have the map describe a new chapter's drugs, add its columns to `DESCRIBE` in `build.js`. Every module must open from a link such as `#m3`.
+
+   * **Names:** other spellings, everyday words that cause false matches, and conditions no glossary lists go in `brain/names.js`.
+
+   * **Automatic links** mean only that two names share a sentence or a table row. Never word one as a medical claim.
+
+   * **Explained links (`brain/bridges.js`)** are the "why are these connected?" cards: two names, one of five types, a question, a causal chain and a pearl. Write each one from the chapter sections that teach it, never from memory, and put no doses in it. `build.js` checks the file, finds the chapter sentences for each card, and never writes to it. If no single sentence names both ends, find the fact in the chapter and mark the card `seen: true`. If no chapter teaches it yet, mark it `std: true`, and the card says "Standard teaching". When a chapter ships, add cards for its real links to other chapters. There is no quota: a weak card is worse than none.
+
+   * **Map view (`brain/web.js`):** every book, module and name has a fixed place worked out from the data, so nothing is laid out by hand. Motion is silk ease-out only and stops under reduced motion. Only explained links are coloured; automatic ones stay grey.
+
+   * **Look:** the map and the hub's **Connections** band follow the root hub's bookshelf style, not the chapters' glass. Names missed in the self-test are saved in `brain_missed`, a list of names.
+
+   * **On the hub:** the Map link in the top bar, the Connections band under the shelf, the Connections list in each book's details, and "On the map" in Jump all read `brain/home.js`. The band keeps a fixed height, and the shelf does not turn while someone is reading it.
 
 ## 8. Pathology Chapter Rules (`pathology/`)
 

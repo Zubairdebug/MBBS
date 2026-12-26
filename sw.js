@@ -16,8 +16,8 @@ const HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'cdn.tailwindcss.com
 
 const inScope = (url) => url.href.startsWith(registration.scope);
 const isAsset = (url) => HOSTS.includes(url.hostname) || (inScope(url) && !isPage(url) && !url.pathname.endsWith('/sw.js'));
-// sync.js goes with the pages: a saved copy older than the page calling it would break.
-const isPage = (url) => inScope(url) && /(\/|\.html|\/sync\.js)$/.test(url.pathname);
+// sync.js and the map's data go with the pages: a saved copy older than the page calling it would break.
+const isPage = (url) => inScope(url) && /(\/|\.html|\/sync\.js|\/brain\/\w+\.js)$/.test(url.pathname);
 
 // One entry per page: a folder and its index.html are the same page, whatever the query.
 function pageKey(url) {
