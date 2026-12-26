@@ -1208,7 +1208,7 @@
     // ── Turning by itself ─────────────────────────────────────────────
     // One book at a time: a slow turn, a rest, the next book. It waits while you touch, point, type or
     // read a dossier, while the shelf is out of view, and for good once you press Pause.
-    const GLIDE = 2600, REST = 2800, WAIT = 7000, TURNING = 'mbbs_shelf_turning';
+    const GLIDE = 4500, REST = 5000, WAIT = 9000, TURNING = 'mbbs_shelf_turning';
     let turning = read(TURNING) !== 'off', heldUntil = 0, nextTurn = 0, onScreen = true, way = 1;
     const hold = (ms = WAIT) => { heldUntil = Math.max(heldUntil, performance.now() + ms); };
     const free = () => geo && geo.n > 1 && onScreen && !document.hidden && !drag && !wheeling && !ticking
