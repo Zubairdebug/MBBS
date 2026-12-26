@@ -137,6 +137,8 @@ Modelled on the Stripe Press catalogue: one screen of large 3D hardcovers agains
 
 * **Touch first:** Everything works by tap and drag; nothing may depend on hover. Drag or flick to browse, tap a side book to bring it to the middle, tap the middle book for its dossier. Up and down always scrolls the page. The shelf loops, unless fewer than six books are showing. Arrow keys and the round arrow button on each side of the shelf do the same job.
 
+* **Turning by itself:** The shelf turns slowly on its own, one book at a time with a rest between. It waits while the student touches, points, types or has a dialog open, and while the shelf is out of view. The Pause button in the status bar stops it for good (`mbbs_shelf_turning`), and it never runs under reduced motion.
+
 * **Light from the books, faint grain:** Each book near the middle throws a soft glow of its own colour on the page behind. The light moves only when the books move: no drifting, no timers, no light from anything else. Use only the book's hue: `--lit` fixes the brightness for each theme, so text stays at `4.5:1` or better over any book. A very faint speckled grain (`--grain`) lies on top, never linen or any weave. Only the books are cloth.
 
 * **No light outlines:** No frames on covers, no borders around cards or dialogs, no rim lines. Focus rings appear only for people using Tab.
@@ -153,7 +155,7 @@ Modelled on the Stripe Press catalogue: one screen of large 3D hardcovers agains
 
 * **Section headers:** Use `Instrument Serif` titles with a short count on the right, never small bracketed labels. **Library index** is the main one: a very large title under a strip of book cloth, each subject's colour as wide as its share of the modules. **Shaky queue** stays quiet: a small crimson title (`--crimson`) under a thin crimson rule, with no filled band.
 
-* **Library index:** Phase, then subject, then chapter, and each level opens with a tap. An open chapter shows its scope, counts, a link to it and **Show on shelf**. Filters (All, In progress, Unread, Done, Shaky) and a search box narrow the list. Subjects and chapters not written yet get one quiet line inside their phase, never a section of their own.
+* **Library index:** Phase, then subject, then chapter, and each level opens with a tap. Every phase starts closed on each visit. An open chapter shows its scope, counts, a link to it and **Show on shelf**. Filters (All, In progress, Unread, Done, Shaky) and a search box narrow the list. Subjects and chapters not written yet get one quiet line inside their phase, never a section of their own.
 
 * **Performance:** The shelf must hold 60 fps. Move books with transforms only, write a style only when it changes, and never put a large image inside a CSS variable as text.
 

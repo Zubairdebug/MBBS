@@ -297,6 +297,9 @@
 
     .bar { position: relative; z-index: 3; flex: none; display: flex; align-items: center; justify-content: space-between; gap: 6px 28px; min-height: 58px; padding-bottom: calc(6px + env(safe-area-inset-bottom)); }
     .bar > div { display: flex; align-items: center; gap: 4px 18px; min-width: 0; }
+    #turning { flex: none; margin-left: -14px; }
+    #turning[hidden] { display: none; }
+    #turning .icon { width: 20px; height: 20px; }
     .bar .now { color: var(--ink-secondary); font: 400 13px/1.35 var(--mono); font-variant-numeric: tabular-nums; }
     .act { position: relative; padding: 0 2px; }
     .act::after { content: '[+]'; content: '[+]' / ''; }
@@ -632,6 +635,7 @@
       </div>
       <div class="bar wrap">
         <div>
+          <button type="button" class="ctl" id="turning"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path/></svg></button>
           <p class="now" id="now"></p>
         </div>
         <div>
@@ -982,7 +986,7 @@
     // a flick, a tap and the keyboard all turn the same thing. With enough books it has no ends:
     // slot 11 is the first book again.
     const mod = (a, n) => ((a % n) + n) % n;
-    let geo = null, pos = 0, to = 0, speed = 0, ticking = 0, lastTick = 0, drag = null, wheeling = 0, over = null;
+    let geo = null, pos = 0, to = 0, speed = 0, ticking = 0, lastTick = 0, drag = null, wheeling = 0, over = null, glide = null;
     const placed = new Map(), spare = new Map(), named = new Map(), spareNames = new Map();
     const slotVol = (j) => geo.shown[mod(j, geo.n)];
     const bookAt = () => placed.get(Math.round(to))?.book;
@@ -1121,7 +1125,13 @@
       const dt = Math.min(0.034, (t - lastTick) / 1000 || 0.016);
       lastTick = t;
       let moving = Boolean(drag && drag.moved) || wheeling;
-      if (!moving) {
+      if (moving) glide = null;
+      if (glide) {
+        // Turning by itself: one book across, easing off and easing in.
+        glide.t = Math.min(1, glide.t + dt / (GLIDE / 1000));
+        pos = glide.from + (to - glide.from) * (0.5 - Math.cos(glide.t * Math.PI) / 2);
+        if (glide.t === 1) { pos = to; glide = null; } else moving = true;
+      } else if (!moving) {
         // A critically damped spring: quick to start, no bounce at the end.
         const stiff = 9.5;
         for (let i = 0; i < 2; i++) { speed += (stiff * stiff * (to - pos) - 2 * stiff * speed) * (dt / 2); pos += speed * (dt / 2); }
@@ -1145,10 +1155,13 @@
       const id = slotVol(geo.loop ? Math.round(pos) : clamp(0, Math.round(pos), geo.n - 1)).id;
       if (id !== active) { active = id; browsed = true; caption(); }
     }
-    function goTo(j) {
+    function goTo(j, slowly) {
+      glide = slowly ? { from: pos, t: 0 } : null;
       to = geo.loop ? j : clamp(0, j, geo.n - 1);
       const id = slotVol(to).id, changed = id !== active;
       active = id;
+      // A shelf turning by itself is not read aloud.
+      $('active-title').setAttribute('aria-live', slowly ? 'off' : 'polite');
       if (changed) caption();
       wake();
       return id;
@@ -1158,7 +1171,7 @@
       const i = geo.shown.findIndex((c) => c.id === id), here = Math.round(to);
       goTo(geo.loop ? here + mod(i - here + Math.floor(geo.n / 2), geo.n) - Math.floor(geo.n / 2) : i);
     }
-    function jumpThere() { pos = to; speed = 0; draw(); }
+    function jumpThere() { glide = null; pos = to; speed = 0; draw(); }
 
     const actionOf = (c) => (c.pct === 1 ? 'Revisit' : c.done || c.id === read('pharma_hub_last_opened') ? 'Resume' : 'Start');
     const progressOf = (c) => (c.pct === 1 ? `All ${c.modules} modules done` : `${c.done} of ${c.modules} modules`);
@@ -1191,6 +1204,54 @@
       browsed = true;
       return goTo(j);
     }
+
+    // ── Turning by itself ─────────────────────────────────────────────
+    // One book at a time: a slow turn, a rest, the next book. It waits while you touch, point, type or
+    // read a dossier, while the shelf is out of view, and for good once you press Pause.
+    const GLIDE = 2600, REST = 2800, WAIT = 7000, TURNING = 'mbbs_shelf_turning';
+    let turning = read(TURNING) !== 'off', heldUntil = 0, nextTurn = 0, onScreen = true, way = 1;
+    const hold = (ms = WAIT) => { heldUntil = Math.max(heldUntil, performance.now() + ms); };
+    const free = () => geo && geo.n > 1 && onScreen && !document.hidden && !drag && !wheeling && !ticking
+      && !document.querySelector('dialog[open]') && !('keys' in root.dataset && deck.contains(document.activeElement));
+    function keepTurning(after = REST) {
+      clearTimeout(nextTurn);
+      if (!turning || calm()) return;
+      nextTurn = setTimeout(() => {
+        const left = heldUntil - performance.now();
+        if (left > 0) return keepTurning(left);
+        if (!free()) return keepTurning(800);
+        const at = Math.round(to);
+        // A short shelf has ends, so it turns back there.
+        if (!geo.loop && (at + way < 0 || at + way >= geo.n)) way = -way;
+        over = null;
+        browsed = true;
+        goTo(at + way, true);
+        keepTurning(GLIDE + REST);
+      }, after);
+    }
+    function paintTurning() {
+      const b = $('turning');
+      b.hidden = calm();
+      b.setAttribute('aria-label', turning ? 'Pause the turning shelf' : 'Let the shelf turn by itself');
+      b.firstElementChild.firstElementChild.setAttribute('d', turning ? 'M9 6v12M15 6v12' : 'M8 5.5v13l10.5-6.5z');
+    }
+    $('turning').addEventListener('click', () => {
+      turning = !turning;
+      try { localStorage.setItem(TURNING, turning ? 'on' : 'off'); } catch (e) { /* storage is off: remembered until you leave */ }
+      paintTurning();
+      heldUntil = 0;
+      keepTurning(200);
+    });
+    const hero = document.querySelector('.hero');
+    ['pointerdown', 'wheel'].forEach((k) => hero.addEventListener(k, () => hold(), { passive: true }));
+    hero.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') hold(3000); }, { passive: true });
+    addEventListener('keydown', () => hold());
+    document.addEventListener('close', () => hold(), true);
+    new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; }, { threshold: 0.4 }).observe(shelf);
+    matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', () => { paintTurning(); keepTurning(); });
+    paintTurning();
+    hold(1500);
+    keepTurning();
 
     function setFilter(f) {
       filter = f;
@@ -1551,10 +1612,10 @@
       shaky: ['Shaky', (c) => c.shaky_n > 0]
     };
     let show = 'all';
-    // What you have closed or opened yourself, so a repaint leaves it that way. Folded phases and subjects
-    // are remembered between visits; until you fold something, only phases with nothing written start closed.
+    // What you have closed or opened yourself, so a repaint leaves it that way. Every phase
+    // starts closed on each visit; subjects folded inside one are remembered.
     const FOLDS = 'mbbs_index_folds';
-    const closed = new Set(read(FOLDS) === null ? PHASES.map(([n]) => n).filter((n) => !FIELDS.some((s) => s.phase === n && s.status === 'Live')).map((n) => `phase-${n}`) : list(FOLDS)), unfolded = new Set();
+    const closed = new Set([...list(FOLDS), ...PHASES.map(([n]) => `phase-${n}`)]), unfolded = new Set();
     function fold(k, shut) {
       if (closed.has(k) === shut) return;
       if (shut) closed.add(k); else closed.delete(k);
