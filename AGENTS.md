@@ -159,7 +159,7 @@ Modelled on the Stripe Press catalogue: one screen of large 3D hardcovers agains
 
 * **Logo:** The MP monogram (MBBS Press): the M with a P growing from its right leg. It is one symbol, `#i-mark`, used in the header, on spines and on covers. The favicon and `icons/` repeat it, so change them together.
 
-* **Section headers:** Use `Instrument Serif` titles with a short count on the right, never small bracketed labels. **Library index** is the main one: a very large title under a strip of book cloth, each subject's colour as wide as its share of the modules. **Shaky queue** stays quiet: a small crimson title (`--crimson`) under a thin crimson rule, with no filled band.
+* **Section headers:** Use `Instrument Serif` titles with a short count on the right, never small bracketed labels. **Library index** is the main one: a very large title under a strip of book cloth, each subject's colour as wide as its share of the modules, blending only where two meet, with the subject names below it. There is no Shaky queue section: the Shaky count in the top bar opens the index with its Shaky filter on.
 
 * **Library index:** Phase, then subject, then chapter, and each level opens with a tap. Every phase starts closed on each visit. An open chapter shows its scope, counts, a link to it and **Show on shelf**. Filters (All, In progress, Unread, Done, Shaky) and a search box narrow the list. Subjects and chapters not written yet get one quiet line inside their phase, never a section of their own.
 
@@ -402,7 +402,7 @@ Build each chapter as a **single self-contained `.html` file** (Tailwind CDN `ht
 
    * **Look:** the map and the hub's **Connections** band follow the root hub's bookshelf style, not the chapters' glass. Names missed in the self-test are saved in `brain_missed`, a list of names.
 
-   * **On the hub:** the Map link in the top bar, the Connections band under the shelf, the Connections list in each book's details, and "On the map" in Jump all read `brain/home.js`. The band keeps a fixed height, and the shelf does not turn while someone is reading it.
+   * **On the hub:** the Map link in the top bar, the Connections band under the shelf, the Connections list in each book's details, and "On the map" in Jump all read `brain/home.js`. The band keeps a fixed height and never changes by itself: it opens on the book in the middle, and **Show another** moves it to the next book, with three different neighbours each time round.
 
 ## 8. Pathology Chapter Rules (`pathology/`)
 
