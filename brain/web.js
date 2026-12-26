@@ -357,12 +357,12 @@
         if (space[2] < 0 || space[0] > w || space[3] < 0 || space[1] > h) return false;
         if (!force && taken.some((t) => space[0] < t[2] && space[2] > t[0] && space[1] < t[3] && space[3] > t[1])) return false;
         taken.push(space);
-        g.globalAlpha = 1; g.lineWidth = 3.5; g.strokeText(text, x, y); g.fillStyle = fill; g.fillText(text, x, y);
+        g.globalAlpha = 1; g.lineWidth = 4.5; g.strokeText(text, x, y); g.fillStyle = fill; g.fillText(text, x, y);
         return true;
       };
       const centre = focus?.centre;
-      if (centre && shown(dots[centre.i])) write(centre.name, sx(dots[centre.i].x), sy(dots[centre.i].y) - 18, '600 14px Inter, sans-serif', colour.hot, 'center', true);
-      if (focus?.ends && !intro) focus.set.forEach((i) => { const d = dots[i]; write(d.n.name, sx(d.x), sy(d.y) - d.size * scale * 1.3 - 11, '600 13px Inter, sans-serif', colour.ink, 'center', true); });
+      if (centre && shown(dots[centre.i])) write(centre.name, sx(dots[centre.i].x), sy(dots[centre.i].y) - 18, "600 14px 'Source Serif 4', Georgia, serif", colour.hot, 'center', true);
+      if (focus?.ends && !intro) focus.set.forEach((i) => { const d = dots[i]; write(d.n.name, sx(d.x), sy(d.y) - d.size * scale * 1.3 - 11, "600 13.5px 'Source Serif 4', Georgia, serif", colour.ink, 'center', true); });
 
       // Book titles sit just outside their cluster.
       books.forEach((b) => {
@@ -377,16 +377,32 @@
       });
       if (intro || focus?.ends) return;
       if (centre) {
-        centre.links.forEach((l) => { const d = dots[other(l, centre).i]; if (shown(d)) write(d.n.name, sx(d.x), sy(d.y) + 11, '500 12px Inter, sans-serif', colour.ink); });
+        centre.links.forEach((l) => { const d = dots[other(l, centre).i]; if (shown(d)) write(d.n.name, sx(d.x), sy(d.y) + 11, "400 12px 'Source Serif 4', Georgia, serif", colour.ink); });
         return;
       }
       const named = hubs.find((u) => u.mod && u.mod.i === (hoverMod ?? preview?.mod ?? keep.sel?.mod));
-      if (named) write(`${named.mod.m}. ${named.mod.title.length > 56 ? `${named.mod.title.slice(0, 54)}…` : named.mod.title}`, Math.max(150, Math.min(w - 150, sx(named.x))), sy(named.y) - 22, '600 13px Inter, sans-serif', colour.ink, 'center', true);
+      if (named) write(`${named.mod.m}. ${named.mod.title.length > 56 ? `${named.mod.title.slice(0, 54)}…` : named.mod.title}`, Math.max(150, Math.min(w - 150, sx(named.x))), sy(named.y) - 22, "600 13.5px 'Source Serif 4', Georgia, serif", colour.ink, 'center', true);
+      // A whole book lit up from afar: its main names stand round the outside, each on a fine leader.
+      const vol = preview?.vol ?? keep.sel?.vol ?? (preview?.mod !== undefined ? vols.findIndex((v) => v.parts.includes(mods[preview.mod].c)) : undefined);
+      if (focus && k <= 0.6 && vol !== undefined) {
+        const b = books[vol], cx = sx(b.x), cy = sy(b.y), rim = (b.r + 12) * k, small = w < 620;
+        const main = dots.filter((d) => shown(d) && d.hub.book === b && focus.set.has(d.n.i)).sort((x, y) => y.n.links.length - x.n.links.length || y.n.n - x.n.n).slice(0, 60);
+        let put = 0;
+        for (const d of main) {
+          if (put >= (small ? 6 : 10)) break;
+          const a = Math.atan2(d.y - b.y, d.x - b.x), c = Math.cos(a), n = Math.sin(a), x = cx + c * (rim + 12), y = cy + n * (rim + 12);
+          if (!write(d.n.name, x + (c < 0 ? -4 : 4), y, `${d.n.drug ? 500 : 400} ${small ? 11 : 12}px 'Source Serif 4', Georgia, serif`, d.n.drug ? b.tone : colour.soft, c < 0 ? 'right' : 'left')) continue;
+          g.strokeStyle = b.tone; g.lineWidth = 0.8; g.globalAlpha = 0.35;
+          g.beginPath(); g.moveTo(sx(d.x), sy(d.y)); g.lineTo(x, y); g.stroke();
+          g.strokeStyle = colour.bg; put++;
+        }
+        return;
+      }
       if (k > 0.6 || focus) {
         const pool = dots.filter((d) => shown(d) && (!focus || focus.set.has(d.n.i))).filter((d) => { const x = sx(d.x), y = sy(d.y); return x > 0 && x < w && y > 0 && y < h; });
         pool.sort((a, b) => b.n.links.length - a.n.links.length || b.n.n - a.n.n);
         let written = 0;
-        for (const d of pool) { if (written > 140) break; if (write(d.n.name, sx(d.x), sy(d.y) + d.size * scale + 7, `${d.n.drug ? 600 : 400} 12px Inter, sans-serif`, colour.ink)) written++; }
+        for (const d of pool) { if (written > 140) break; if (write(d.n.name, sx(d.x), sy(d.y) + d.size * scale + 7, `${d.n.drug ? 600 : 400} 12.5px 'Source Serif 4', Georgia, serif`, d.n.drug ? colour.ink : colour.soft)) written++; }
       }
     }
 

@@ -174,6 +174,18 @@
     .slim { display: none; }
     .tools { display: flex; align-items: center; gap: 22px; }
 
+    /* The way into the study map: a pill in book cloth and foil, at the end of the bar */
+    .to-map { position: relative; isolation: isolate; flex: none; gap: 9px; height: 44px; padding: 0 20px 0 15px; border-radius: 999px; overflow: hidden; color: #FFE3AE; background: radial-gradient(circle at 32% 24%, rgba(255,255,255,.24), transparent 46%), linear-gradient(135deg, #0C4A47, #14586A 48%, #7E1B3A); box-shadow: 0 8px 16px -8px var(--cast); font: 400 19px/1 var(--disp); letter-spacing: 0.07em; transition: transform var(--silk), box-shadow var(--silk); }
+    .to-map::before { content: ''; position: absolute; inset: 3px; border: 1px solid #FFE3AE; border-radius: 999px; opacity: 0.6; }
+    .to-map::after { content: ''; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 38%, rgba(255, 236, 196, 0.5) 50%, transparent 62%) no-repeat 160% 0 / 260% 100%; }
+    .to-map svg { width: 20px; height: 20px; fill: #FFE3AE; stroke: #FFE3AE; stroke-width: 1; transition: transform 600ms var(--ease); }
+    .to-map path { fill: none; stroke-opacity: 0.6; }
+    @media (hover: hover) {
+      .to-map:hover { transform: scale(1.04); box-shadow: 0 12px 22px -8px var(--cast); }
+      .to-map:hover::after { background-position: -60% 0; transition: background-position 800ms var(--ease); }
+      .to-map:hover svg { transform: rotate(72deg); }
+    }
+
     /* ── Hero: one screen, the shelf in the middle of it ───────────────── */
     .hero { position: relative; isolation: isolate; display: flex; flex-direction: column; height: calc(100vh - 60px); height: calc(100svh - 60px - env(safe-area-inset-top)); min-height: 520px; max-height: 1080px; overflow: hidden; }
     .strip { position: relative; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
@@ -606,6 +618,7 @@
     }
     @media (max-width: 760px) { .find input { font-size: 19px; } }
     /* Five controls in a phone's width: the brackets go, so a three-figure shaky count still fits */
+    @media (max-width: 760px) { .to-map { gap: 6px; padding: 0 12px 0 10px; font-size: 17px; } .to-map svg { width: 17px; height: 17px; } }
     @media (max-width: 430px) { .tools .br::before, .tools .br::after { display: none; } }
 
     @media (prefers-reduced-motion: reduce) {
@@ -630,9 +643,9 @@
       <nav class="tools" aria-label="Hub">
         <a class="ctl br" href="#catalogue"><span><span class="wide">Full catalogue</span><span class="slim">Catalogue</span></span></a>
         <a class="ctl br" href="#shaky"><span>Shaky (<span id="shaky-n">0</span>)</span></a>
-        <a class="ctl br" href="brain/index.html"><span>Map</span></a>
         <button type="button" class="ctl br" id="btn-search" aria-haspopup="dialog" aria-keyshortcuts="/ Control+K Meta+K"><span>Jump<span class="wide" aria-hidden="true" id="jump-key"> Ctrl K</span></span></button>
         <button type="button" class="ctl br" id="btn-theme"><span><span class="vh">Switch to </span><span id="theme-label">Dark</span><span class="vh"> mode</span></span></button>
+        <a class="ctl to-map" href="brain/index.html#map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12 5 6M12 12l8-5M12 12l5 7M12 12l-7 5M5 6l15 1M5 17l12 2"/><circle cx="12" cy="12" r="3"/><circle cx="5" cy="6" r="1.9"/><circle cx="20" cy="7" r="1.9"/><circle cx="17" cy="19" r="1.9"/><circle cx="5" cy="17" r="1.9"/></svg><span>Map</span></a>
       </nav>
     </div>
   </header>
