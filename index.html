@@ -39,7 +39,6 @@
       --cta-ink: #FDF7EB;
       --scrim: rgba(48, 32, 14, 0.36);
       --cast: rgba(72, 46, 14, 0.4);
-      --crimson: #A8122A;
       --grain: 0.02;
       /* How bright and how strong the moving colour may be, so ink stays readable over any of it */
       --lit: 0.85;
@@ -79,7 +78,6 @@
       --cta-ink: #0E0E10;
       --scrim: rgba(0, 0, 0, 0.6);
       --cast: rgba(0, 0, 0, 0.8);
-      --crimson: #FF9AA2;
       --grain: 0.022;
       --lit: 0.375;
       --lit-c: 0.115;
@@ -324,20 +322,7 @@
     .head p { font: 400 clamp(23px, 2.5vw, 34px)/1.15 var(--disp); }
     .head p:empty { display: none; }
 
-    /* ── Shaky queue ───────────────────────────────────────────────────── */
-    /* Kept small: a thin crimson rule and a crimson title, so the index below stays the main event */
-    .band { margin-top: 40px; }
-    .band .wrap { padding-top: 18px; border-top: 2px solid var(--crimson); }
-    .band .head { color: var(--crimson); }
-    .band .head h2 { font-size: clamp(34px, 3.3vw, 46px); line-height: 1.05; letter-spacing: -0.018em; }
-    .band .head p { font-size: 22px; }
-    .band.quiet .cols { grid-template-columns: minmax(0, 1fr); margin-top: 6px; }
-    .band .cols { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 28px 64px; margin-top: 16px; }
-    .band p.lede { max-width: 46ch; color: var(--ink-secondary); font-size: 16px; line-height: 1.5; }
-    .band li a { display: grid; grid-template-columns: 8px 3.2em minmax(0, 1fr) auto; align-items: center; gap: 14px; min-height: 52px; border-bottom: 1px solid var(--hairline); }
-    .band li a .serif { font-size: 19px; line-height: 1.2; }
-
-    /* ── Connections: what the book in the middle shares with the others ── */
+    /* ── Connections: what one book shares with three others ── */
     .ties { margin-top: 44px; }
     .ties .head { padding-top: 18px; border-top: 1px solid var(--ink-primary); }
     .ties .head h2 { font-size: clamp(34px, 3.3vw, 46px); line-height: 1.05; letter-spacing: -0.018em; }
@@ -348,7 +333,7 @@
     .ties h3 .mono { flex: none; margin-left: auto; color: var(--ink-secondary); }
     /* The books' own cloth, as a small swatch */
     .tab-cloth { width: 11px; height: 16px; flex: none; background: var(--cloth); box-shadow: inset 2px 0 rgba(255, 255, 255, 0.2), 0 0 0 1px color-mix(in oklab, var(--ink-primary) 22%, transparent); }
-    /* Always two rows tall, so the page below never moves as the shelf turns */
+    /* Always two rows tall, so the page below never moves as the names change */
     .ties .names { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 0 18px; height: 88px; overflow: hidden; color: var(--ink-secondary); }
     .ties .names a { display: inline-flex; align-items: center; min-height: 44px; }
     .ties .go { display: flex; flex-wrap: wrap; gap: 0 26px; margin-top: 12px; }
@@ -360,9 +345,12 @@
     .d-ties li small { grid-column: 2 / -1; font-size: 14.5px; line-height: 1.45; color: var(--ink-secondary); }
 
     .sect { margin-top: 84px; }
-    /* The index opens on a strip of book cloth: every subject's colour, as wide as its share of the modules */
-    .cloths { display: flex; height: 14px; margin-bottom: 30px; }
+    /* The index opens on a strip of book cloth: every subject's colour, as wide as its share of the modules,
+       melting into the next only where they meet. The names sit under their own ends. */
+    .cloths { --melt: 72px; display: flex; height: 14px; }
     .cloths i { background: var(--linen), var(--dye); }
+    .cloths i + i { margin-left: calc(var(--melt) * -1); -webkit-mask: linear-gradient(90deg, transparent, #000 var(--melt)); mask: linear-gradient(90deg, transparent, #000 var(--melt)); }
+    .cloth-names { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 20px; margin: 8px 0 24px; color: var(--ink-secondary); }
     .is-hit { animation: hit 1600ms ease-out; }
     @keyframes hit { 0%, 55% { background-color: color-mix(in oklab, var(--ink-primary) 12%, transparent); } }
 
@@ -446,7 +434,7 @@
       #next:hover .icon { transform: translateX(3px); }
       .phase > summary:hover > .pm { background: color-mix(in srgb, var(--ink-primary) 15%, transparent) !important; }
       .ch:not([open]) > summary:hover { background: color-mix(in oklab, var(--sys) 9%, transparent); }
-      .band li a:hover .serif, .soon a:hover, :is(.phase, .subject) > summary:hover :is(h3, h4) > span { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+      .soon a:hover, :is(.phase, .subject) > summary:hover :is(h3, h4) > span { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
     }
 
     /* ── Volume dossier ────────────────────────────────────────────────── */
@@ -544,7 +532,6 @@
 
     /* ── iPad ──────────────────────────────────────────────────────────── */
     @media (max-width: 1080px) {
-      .band .cols { gap: 32px 40px; }
       .chs { grid-template-columns: minmax(0, 1fr); }
       .ties ul { gap: 24px 32px; }
       .scope-line { height: 3.1em; line-height: 1.5; white-space: normal; text-wrap: balance; }
@@ -579,10 +566,11 @@
       .bar { flex-direction: column; align-items: stretch; gap: 0; }
       .bar > div { justify-content: space-between; }
       .bar .now { font-size: 12.5px; letter-spacing: -0.02em; text-align: right; text-wrap: balance; }
-      .band, .ties { margin-top: 32px; }
+      .ties { margin-top: 32px; }
+      .ties .head p { width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 20px; }
       .ties ul { grid-template-columns: minmax(0, 1fr); gap: 14px; }
-      .band .cols { grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 8px; }
-      .cloths { height: 11px; margin-bottom: 22px; }
+      .cloths { --melt: 28px; height: 11px; }
+      .cloth-names { margin-bottom: 16px; }
       .sect { margin-top: 56px; }
       .label { flex-wrap: wrap; gap: 4px 16px; }
       .totals { gap: 2px 20px; }
@@ -642,7 +630,7 @@
       </div>
       <nav class="tools" aria-label="Hub">
         <a class="ctl br" href="#catalogue"><span><span class="wide">Full catalogue</span><span class="slim">Catalogue</span></span></a>
-        <a class="ctl br" href="#shaky"><span>Shaky (<span id="shaky-n">0</span>)</span></a>
+        <a class="ctl br" id="to-shaky" href="#catalogue"><span>Shaky (<span id="shaky-n">0</span>)</span></a>
         <button type="button" class="ctl br" id="btn-search" aria-haspopup="dialog" aria-keyshortcuts="/ Control+K Meta+K"><span>Jump<span class="wide" aria-hidden="true" id="jump-key"> Ctrl K</span></span></button>
         <button type="button" class="ctl br" id="btn-theme"><span><span class="vh">Switch to </span><span id="theme-label">Dark</span><span class="vh"> mode</span></span></button>
         <a class="ctl to-map" href="brain/index.html#map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12 5 6M12 12l8-5M12 12l5 7M12 12l-7 5M5 6l15 1M5 17l12 2"/><circle cx="12" cy="12" r="3"/><circle cx="5" cy="6" r="1.9"/><circle cx="20" cy="7" r="1.9"/><circle cx="17" cy="19" r="1.9"/><circle cx="5" cy="17" r="1.9"/></svg><span>Map</span></a>
@@ -689,21 +677,12 @@
     <section class="ties wrap" id="ties" aria-labelledby="ties-title" hidden>
       <div class="head"><h2 id="ties-title">Connections</h2><p id="ties-where"></p></div>
       <ul id="ties-list"></ul>
-      <p class="go"><a class="ctl br" href="brain/index.html#map">Whole map</a><a class="ctl br" href="brain/index.html">Test yourself</a></p>
-    </section>
-
-    <section class="band" id="shaky" aria-labelledby="shaky-title" tabindex="-1">
-      <div class="wrap">
-        <div class="head"><h2 id="shaky-title">Shaky queue</h2><p id="shaky-where"></p></div>
-        <div class="cols">
-          <p class="lede" id="shaky-lede"></p>
-          <ul id="shaky-list"></ul>
-        </div>
-      </div>
+      <p class="go"><button type="button" class="ctl br" id="ties-next">Show another</button><a class="ctl br" href="brain/index.html#map">Whole map</a><a class="ctl br" href="brain/index.html">Test yourself</a></p>
     </section>
 
     <section class="sect wrap" id="catalogue" aria-labelledby="cat-title" tabindex="-1">
       <div class="cloths" id="cloths" aria-hidden="true"></div>
+      <p class="cloth-names mono" id="cloth-names" aria-hidden="true"></p>
       <div class="head"><h2 id="cat-title">Library index</h2><p id="ix-count" role="status"></p></div>
       <dl class="totals" id="totals"></dl>
       <div class="finder">
@@ -1224,7 +1203,7 @@
 
     // ── Study map ──────────────────────────────────────────────────────
     // brain/home.js is made by brain/build.js: every name, and what each volume shares with the others.
-    let MAP = null, tiesLater = 0;
+    let MAP = null, tiesFrom = null;
     const onMap = (key, value) => `brain/index.html#${key}=${encodeURIComponent(value)}`;
     const swatch = (id) => `<i class="tab-cloth" style="--cloth:${dressOf(vols.get(id).c).cloth}" aria-hidden="true"></i>`;
     // The volumes tied to this one, closest first. Empty until the map has loaded, or for a chapter it has not met yet.
@@ -1232,20 +1211,30 @@
       const at = MAP ? MAP.vols.findIndex((v) => v.id === id) : -1;
       return at < 0 ? [] : MAP.vols[at].ties.filter(([o]) => vols.has(MAP.vols[o].id)).map(([o, n, names]) => ({ id: MAP.vols[o].id, title: MAP.vols[o].title, n, names, href: onMap('t', `${Math.min(at, o)}-${Math.max(at, o)}`) }));
     }
-    // Waits for the shelf to settle, so a quick flick past five books paints once.
-    function paintTies() {
-      clearTimeout(tiesLater);
-      tiesLater = setTimeout(() => {
-        const ties = tiesOf(active);
-        $('ties').hidden = !MAP;
-        $('ties-where').textContent = ties.length ? `From ${now(active).title}` : `${now(active).title} is not on the map yet`;
-        $('ties-list').innerHTML = ties.slice(0, 3).map((t) => `<li><h3><a href="${t.href}">${swatch(t.id)}<span>${esc(t.title)}</span><span class="mono">${t.n}</span></a></h3><div class="names">${t.names.map((n) => `<a href="${onMap('n', n)}">${esc(n)}</a>`).join('')}</div></li>`).join('');
-      }, 260);
+    // Each time a book comes round it shows its next three neighbours, so the band rarely repeats.
+    // It opens on the book in the middle and then changes only when you press Show another.
+    const tiesSeen = new Map();
+    function showTies(id) {
+      const ties = tiesOf(id), k = tiesSeen.get(id) || 0;
+      tiesFrom = id;
+      tiesSeen.set(id, k + 1);
+      const three = ties.length > 3 ? [0, 1, 2].map((i) => ties[(k * 3 + i) % ties.length]) : ties;
+      $('ties').hidden = !MAP;
+      $('ties-where').textContent = ties.length ? `From ${now(id).title}` : `${now(id).title} is not on the map yet`;
+      $('ties-list').innerHTML = three.map((t) => `<li><h3><a href="${t.href}">${swatch(t.id)}<span>${esc(t.title)}</span><span class="mono">${t.n}</span></a></h3><div class="names">${t.names.map((n) => `<a href="${onMap('n', n)}">${esc(n)}</a>`).join('')}</div></li>`).join('');
+      if (!calm()) [$('ties-where'), $('ties-list')].forEach((el) => el.animate({ opacity: [0, 1] }, { duration: 700, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }));
     }
+    // On to the next book along that has connections.
+    function nextTies() {
+      const at = SHELF.findIndex((c) => c.id === tiesFrom);
+      const next = [...SHELF.slice(at + 1), ...SHELF.slice(0, at + 1)].find((c) => tiesOf(c.id).length);
+      if (next) showTies(next.id);
+    }
+    $('ties-next').addEventListener('click', nextTies);
     {
       const file = document.createElement('script');
       file.src = 'brain/home.js';
-      file.onload = () => { MAP = window.BRAIN_HOME || null; if (MAP) MAP.find = MAP.names.map(([name, , , also]) => ' ' + plain(`${name} ${also}`)); paintTies(); };
+      file.onload = () => { MAP = window.BRAIN_HOME || null; if (MAP) MAP.find = MAP.names.map(([name, , , also]) => ' ' + plain(`${name} ${also}`)); if (MAP) showTies(active); };
       document.head.append(file);
     }
 
@@ -1254,7 +1243,6 @@
       const c = now(active), scope = $('active-scope');
       if (scope.textContent !== c.scope) { scope.textContent = c.scope; scope.classList.remove('swap'); void scope.offsetWidth; scope.classList.add('swap'); }
       clearTimeout(sayLater);
-      paintTies();
       sayLater = setTimeout(() => { $('active-title').textContent = `${c.title}, ${partsText(c) ? `volume ${c.code} in ${partsText(c)}` : `chapter ${c.code}`}`; }, 350);
       status();
     }
@@ -1286,7 +1274,7 @@
     let turning = read(TURNING) !== 'off', heldUntil = 0, nextTurn = 0, onScreen = true, way = 1;
     const hold = (ms = WAIT) => { heldUntil = Math.max(heldUntil, performance.now() + ms); };
     const free = () => geo && geo.n > 1 && onScreen && !document.hidden && !drag && !wheeling && !ticking
-      && !document.querySelector('dialog[open]') && !$('ties').matches(':hover, :focus-within') && !('keys' in root.dataset && deck.contains(document.activeElement));
+      && !document.querySelector('dialog[open]') && !('keys' in root.dataset && deck.contains(document.activeElement));
     function keepTurning(after = REST) {
       clearTimeout(nextTurn);
       if (!turning || calm()) return;
@@ -1657,20 +1645,13 @@
       $('cue').setAttribute('aria-label', `${cue}: ${next.title}`);
       $('cue-text').textContent = cue !== 'Start here' && partsText(now(resume)) ? `${cue} ${next.code}` : cue;
 
-      const weak = state.filter((c) => c.shaky_n).sort((a, b) => b.shaky_n - a.shaky_n);
-      const shaky = sum(weak, (c) => c.shaky_n);
-      $('shaky-n').textContent = count(shaky);
-      $('shaky-lede').textContent = shaky
-        ? 'Questions and cards you marked Shaky, heaviest chapter first. Clear them inside the chapter once they hold.'
-        : 'Mark any question or card Shaky inside a chapter and it will be waiting here.';
-      $('shaky-where').textContent = shaky ? `${count(shaky)} to revisit in ${plural(weak.length, 'chapter')}` : 'Nothing flagged';
-      $('shaky').classList.toggle('quiet', !shaky);
-      $('shaky-list').hidden = !shaky;
-      $('shaky-list').innerHTML = weak.map((c) => `<li><a href="${hrefOf(c)}" data-tone="${c.tone}"><span class="dot" aria-hidden="true"></span><span class="mono soft">${c.code}</span><span class="serif">${esc(c.title)}</span><span class="mono soft">${c.shaky_n} shaky</span></a></li>`).join('');
+      $('shaky-n').textContent = count(sum(state, (c) => c.shaky_n));
 
       $('totals').innerHTML = [[SHELF.length, 'volumes'], [total, 'modules'], [sum(state, (c) => c.sba), 'SBAs'], [sum(state, (c) => c.cards), 'flashcards']]
         .map(([n, word]) => `<div><dt>${word}</dt><dd>${count(n)}</dd></div>`).join('');
-      $('cloths').innerHTML = FIELDS.filter((s) => s.status === 'Live').map((s) => `<i data-tone="${s.tone}" style="flex:${sum(state.filter((c) => subjectOf(c) === s.title), (c) => c.modules)}"></i>`).join('');
+      const live = FIELDS.filter((s) => s.status === 'Live');
+      $('cloths').innerHTML = live.map((s) => `<i data-tone="${s.tone}" style="flex:${sum(state.filter((c) => subjectOf(c) === s.title), (c) => c.modules)}"></i>`).join('');
+      $('cloth-names').innerHTML = live.map((s) => `<span>${s.title}</span>`).join('');
       paintIndex();
 
       if (geo) { if (!browsed && slotVol(Math.round(to)).id !== active) activate(active); caption(); }
@@ -1747,6 +1728,8 @@
       paintIndex();
       $('ix-tabs').querySelector(`[data-show="${show}"]`).focus({ preventScroll: true });
     });
+    // The Shaky count in the top bar opens the index with only those chapters showing.
+    $('to-shaky').addEventListener('click', () => { show = 'shaky'; $('ix-q').value = ''; paintIndex(); });
     $('ix-q').addEventListener('input', paintIndex);
     $('ix-reset').addEventListener('click', () => { resetIndex(); $('ix-q').focus({ preventScroll: true }); });
     // toggle does not bubble, so listen on the way down.
