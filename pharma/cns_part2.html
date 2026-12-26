@@ -3460,6 +3460,10 @@ addEventListener('pageshow',function(e){var n=e.persisted&&get();if(n)dispatchEv
     // Boot Application
     updateChrome();
     renderActiveModule();
+    // A link such as #m3 opens that module.
+    const openLinked = () => { const id = location.hash.slice(1); if (id !== state.activeModule) setActiveModule(id); };
+    window.addEventListener('hashchange', openLinked);
+    openLinked();
   </script>
 <script>if ('serviceWorker' in navigator) { window.addEventListener('load', () => navigator.serviceWorker.register('../sw.js').catch(() => {})); }</script>
 </body>

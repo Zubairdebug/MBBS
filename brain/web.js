@@ -1,0 +1,792 @@
+/* The Map view: a web of dots and lines where everything has a fixed place.
+   Books stand clockwise in shelf order. Inside a book, each module takes its own slice, in module
+   order, and its names fan out from it. A name always sits in the module that says most about it.
+   The layout is worked out from the data, so a new chapter finds its own place.
+
+   Two layers are drawn. The lower one holds the dots and is redrawn only when something changes.
+   The upper one holds everything that moves: the explained links (bridges.js) with a bead running
+   along each, the links of the chosen name, a found path, and the amber pulse on shaky modules.
+
+   window.brainWeb(host, ctx) draws into `host` and returns { destroy() }. */
+(() => {
+  'use strict';
+  const TAU = Math.PI * 2, STEP = 15, MOD_R = 62, FIRST = 92;
+  // Kinds of explained link: label, light colour, dark colour, dash.
+  const TYPES = {
+    phys: ['Physiology foundation', '#0369A1', '#38BDF8', []],
+    mech: ['Mechanism or pathway', '#6D28D9', '#A78BFA', [9, 5]],
+    bridge: ['Drug and pathology', '#B45309', '#FBBF24', [2, 5]],
+    clin: ['Clinical overlap', '#3F6212', '#A3E635', [13, 4, 2, 4]],
+    tox: ['Toxicity or interaction', '#BE123C', '#FB7185', [5, 5]]
+  };
+  const built = new Map();         // positions, made once for each shape of screen
+  const keep = { view: null, sel: null, only: false, all: false, shape: 0, intro: false, off: new Set() };   // survives leaving and coming back
+  const ease = (t) => 1 - (1 - t) ** 3;
+
+  function layout(ctx, shape) {
+    const { names, vols, chs, mods } = ctx;
+    const books = vols.map((v, i) => {
+      const own = names.filter((n) => n.vol === i);
+      const groups = v.parts.flatMap((c) => mods.filter((m) => m.c === c)).map((m) => ({ mod: m, list: [] }));
+      const spare = { mod: null, list: [] };
+      own.forEach((n) => {
+        const place = n.places.find((p) => chs[mods[p[0]].c].vol === i);
+        (groups.find((g) => place && g.mod.i === place[0]) || spare).list.push(n);
+      });
+      const used = [...groups, spare].filter((g) => g.list.length);
+      // Each slice is as wide as its share of the names, with a little air between slices.
+      const total = used.reduce((s, g) => s + g.list.length + 3, 0);
+      let at = -Math.PI / 2, radius = FIRST;
+      used.forEach((g) => {
+        const span = (g.list.length + 3) / total * TAU, air = Math.min(0.05, span * 0.18), mid = at + span / 2;
+        g.x = Math.cos(mid) * MOD_R; g.y = Math.sin(mid) * MOD_R;
+        g.list.sort((a, b) => b.drug - a.drug || b.links.length - a.links.length);
+        g.spots = []; g.from = at + air * 0.6; g.till = at + span - air * 0.6;
+        let r = FIRST, k = 0;
+        while (k < g.list.length) {
+          const room = Math.max(1, Math.floor((span - air * 2) * r / STEP)), here = Math.min(room, g.list.length - k);
+          for (let j = 0; j < here; j++, k++) {
+            const a = room === 1 ? mid : at + air + (span - air * 2) * (j + 0.5) / here;
+            g.spots.push([g.list[k], Math.cos(a) * r, Math.sin(a) * r]);
+          }
+          radius = Math.max(radius, r);
+          r += STEP;
+        }
+        g.rim = r - STEP + 11;
+        at += span;
+      });
+      return { v, i, groups: used, r: radius + 12 };
+    });
+
+    // The books stand round one large ring, stretched to the shape of the screen. Each gets as much
+    // of it as it needs, and the ring grows until no two clusters touch.
+    const need = books.map((b) => b.r * 2 + 70), round = need.reduce((x, y) => x + y, 0);
+    const path = [[0, -1, 0]];
+    for (let i = 1; i <= 720; i++) {
+      const a = -Math.PI / 2 + (i / 720) * TAU, p = [Math.cos(a) * shape, Math.sin(a)], last = path[i - 1];
+      path.push([p[0], p[1], last[2] + Math.hypot(p[0] - last[0], p[1] - last[1])]);
+    }
+    const length = path[720][2], along = (f) => path.find((p) => p[2] >= (((f % 1) + 1) % 1) * length);
+    const fractions = [];
+    let at = -need[0] / round / 2;
+    need.forEach((x) => { fractions.push(at + x / round / 2); at += x / round; });
+    let R = round / length;
+    const place = () => books.forEach((b, i) => { const p = along(fractions[i]); b.x = p[0] * R; b.y = p[1] * R; b.angle = Math.atan2(b.y, b.x); });
+    const touching = () => books.some((b, i) => books.some((c, j) => j > i && Math.hypot(b.x - c.x, b.y - c.y) < b.r + c.r + 34));
+    for (place(); touching(); place()) R *= 1.03;
+
+    // x and y are where a thing is drawn now. hx and hy are where it belongs.
+    const dots = new Array(names.length), hubs = [];
+    books.forEach((b) => b.groups.forEach((g) => {
+      const hub = { x: b.x + g.x, y: b.y + g.y, hx: b.x + g.x, hy: b.y + g.y, book: b, mod: g.mod, list: g.list, slice: g };
+      hubs.push(hub);
+      g.spots.forEach(([n, x, y]) => { dots[n.i] = { n, x: b.x + x, y: b.y + y, hx: b.x + x, hy: b.y + y, hub, size: 2.6 + Math.min(4.4, Math.sqrt(n.n) * 0.34) }; });
+    }));
+    const reachX = Math.max(...books.map((b) => Math.abs(b.x) + b.r)), reachY = Math.max(...books.map((b) => Math.abs(b.y) + b.r));
+    return { books, dots, hubs, reachX, reachY, ringX: R * shape, ringY: R };
+  }
+
+  window.brainWeb = (host, ctx) => {
+    const { names, vols, chs, mods, ties, bridges, texts, byName, done, shaky, esc, to, hrefOf, quote } = ctx;
+    // Wide screens get a wide ring, phones a tall one.
+    const box = host.getBoundingClientRect(), side = box.width >= 860 ? 290 : 0;
+    const shape = box.width - side > 900 ? 1.75 : box.width - side > 560 ? 1.3 : 0.72;
+    if (!built.has(shape)) built.set(shape, layout(ctx, shape));
+    if (keep.shape !== shape) { keep.shape = shape; keep.view = null; }
+    const { books, dots, hubs, reachX, reachY, ringX, ringY } = built.get(shape);
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const learned = new Set(names.filter((n) => n.places.some((p) => done.has(p[0]))).map((n) => n.i));
+    const unsure = new Set(shaky.map((x) => mods.find((m) => m.c === x.c && m.m === x.m)?.i).filter((i) => i !== undefined));
+    // Every book gets its own shade, kept inside its subject's family: greens to blues for Pharmacology,
+    // rose to wine for Pathology. A new book takes the next step along.
+    const FAMILY = { Pharmacology: [142, 222], Pathology: [328, 366], Microbiology: [255, 285], Physiology: [196, 216] };
+    const hex = (hue, sat, light) => `#${[0, 8, 4].map((n) => { const k = (n + (hue % 360) / 30) % 12, a = sat * Math.min(light, 1 - light); return Math.round(255 * (light - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)))).toString(16).padStart(2, '0'); }).join('')}`;
+    const tone = (b) => b.tone;
+    function shades() {
+      const dark = document.documentElement.dataset.theme === 'dark';
+      books.forEach((b) => {
+        const kin = books.filter((x) => x.v.subject === b.v.subject), [h0, h1] = FAMILY[b.v.subject] || [30, 50];
+        b.tone = hex(h0 + (h1 - h0) * (kin.length > 1 ? kin.indexOf(b) / (kin.length - 1) : 0.5), dark ? 0.62 : 0.68, dark ? 0.62 : 0.31);
+      });
+    }
+    const other = (l, n) => (l.a === n ? l.b : l.a);
+    books.forEach((b) => {
+      const all = mods.filter((m) => b.v.parts.includes(m.c));
+      b.done = all.length ? all.filter((m) => done.has(m.i)).length / all.length : 0;
+      b.shaky = shaky.some((x) => b.v.parts.includes(x.c));
+    });
+    // Explained links, by the names they join.
+    const explained = new Map();
+    bridges.forEach((b) => [[b.a.i, b.b.i], [b.b.i, b.a.i]].forEach(([x, y]) => explained.set(x, [...(explained.get(x) || []), { to: y, b }])));
+    const between = (i, j) => (explained.get(i) || []).find((x) => x.to === j)?.b;
+    const taughtIn = (m) => names.filter((n) => n.places.some((p) => p[0] === m));
+
+    host.innerHTML = `<div class="web">
+      <nav class="tree" aria-label="Books and modules"><label class="vh" for="web-filter">Filter books and modules</label><input id="web-filter" type="search" placeholder="Filter: a module or a drug" autocomplete="off" spellcheck="false" /><div class="leaves"></div></nav>
+      <div class="pane">
+        <canvas class="back" aria-hidden="true"></canvas>
+        <canvas class="base" tabindex="0" role="application" aria-label="Concept map. Arrow keys move, plus and minus zoom, 0 shows everything. Use the list of books, the search box or the path finder to reach any name."></canvas>
+        <canvas class="over" aria-hidden="true"></canvas>
+        <form class="route" hidden>
+          <label class="vh" for="web-from">Path from</label><input id="web-from" list="web-names" placeholder="From, e.g. NSAID" autocomplete="off" />
+          <label class="vh" for="web-to">Path to</label><input id="web-to" list="web-names" placeholder="To, e.g. Hyperkalaemia" autocomplete="off" />
+          <button type="submit" class="ctl solid">Find path</button>
+          <p class="mono" role="status"></p>
+        </form>
+        <datalist id="web-names">${names.map((n) => `<option value="${esc(n.name)}"></option>`).join('')}</datalist>
+        <div class="sift" role="group" aria-label="What the map shows" hidden>
+          ${Object.entries(TYPES).map(([k, t]) => `<label class="ty-${k}"><input type="checkbox" data-type="${k}"${keep.off.has(k) ? '' : ' checked'} /><i class="ln" aria-hidden="true"></i>${t[0]}</label>`).join('')}
+          <label><input type="checkbox" data-flag="all"${keep.all ? ' checked' : ''} />Every automatic link</label>
+          <label><input type="checkbox" data-flag="only"${keep.only ? ' checked' : ''} />Drugs only</label>
+        </div>
+        <div class="tools" role="toolbar" aria-label="Map controls">
+          <button type="button" class="ctl books-btn" data-act="tree" aria-expanded="false">Books</button>
+          <button type="button" class="ctl" data-act="in" aria-label="Zoom in">+</button>
+          <button type="button" class="ctl" data-act="out" aria-label="Zoom out">−</button>
+          <button type="button" class="ctl" data-act="fit">Fit</button>
+          <button type="button" class="ctl" data-act="sift" aria-expanded="false">Links</button>
+          <button type="button" class="ctl" data-act="route" aria-expanded="false">Path</button>
+          <button type="button" class="ctl" data-act="full" aria-pressed="false">Expand</button>
+        </div>
+        <aside class="peek" aria-live="polite" hidden></aside>
+      </div></div>`;
+
+    const $ = (q) => host.querySelector(q);
+    const web = $('.web'), pane = $('.pane'), canvas = $('.base'), tree = $('.tree'), peek = $('.peek'), routeBox = $('.route'), siftBox = $('.sift');
+    const g = canvas.getContext('2d'), o = $('.over').getContext('2d'), bg = $('.back').getContext('2d');
+    let w = 0, h = 0, frame = 0, glide = 0, loop = 0, moving = 0, intro = false, hover = null, hoverMod = null, hoverBridge = null, focusNow = null, grab = null, preview = null, pointer = null, tint = '', colour = {};
+    const view = keep.view || { x: 0, y: 0, k: 0.3 };
+
+    // ── The side list: books, their modules, progress, and a filter that also finds drugs ──
+    const teach = new Map(), opened = new Set();
+    names.forEach((n) => n.places.forEach((p) => teach.set(p[0], [...(teach.get(p[0]) || []), n])));
+    function leaves() {
+      const term = $('#web-filter').value.trim().toLowerCase();
+      let lastSubject = '';
+      const rows = books.map((b) => {
+        const hits = b.groups.filter((x) => x.mod).map((x) => {
+          if (!term) return [x, ''];
+          const found = term.length > 1 ? (teach.get(x.mod.i) || []).filter((n) => [n.name, ...n.also].some((t) => t.toLowerCase().startsWith(term))) : [];
+          return x.mod.title.toLowerCase().includes(term) || found.length ? [x, found.slice(0, 3).map((n) => n.name).join(', ')] : null;
+        }).filter(Boolean);
+        if (term && !hits.length) return '';
+        const open = term ? true : opened.has(b.i), marks = shaky.filter((x) => b.v.parts.includes(x.c)).reduce((sum, x) => sum + x.n, 0);
+        const kin = books.filter((x) => x.v.subject === b.v.subject), title = b.v.subject === lastSubject ? '' : `<p class="shelf-name" style="--tone:${b.tone}">${esc(b.v.subject)}<small>${kin.length} books</small></p>`;
+        lastSubject = b.v.subject;
+        return `${title}<div class="leaf${open ? ' on' : ''}" style="--tone:${b.tone};--cloth:${b.v.cloth};--foil:${b.v.foil}"><button type="button" class="bk" data-vol="${b.i}" aria-expanded="${open}"><i class="mini" aria-hidden="true">${esc(b.v.code)}</i><span>${esc(b.v.title)}<i class="bar" style="--p:${b.done}" aria-hidden="true"></i></span><small>${marks ? `<i class="dotty" aria-hidden="true"></i>${marks} shaky · ` : ''}${term ? hits.length : b.v.names}</small></button>
+          <ol${open ? '' : ' hidden'}>${hits.map(([x, found]) => `<li><button type="button" data-mod="${x.mod.i}"><small>${b.v.parts.length > 1 ? `${esc(chs[x.mod.c].code)} · ` : ''}${x.mod.m}</small><span>${esc(x.mod.title)}${found ? `<em>${esc(found)}</em>` : ''}</span><small class="marks">${unsure.has(x.mod.i) ? '<i class="dotty" aria-label="shaky"></i>' : ''}${done.has(x.mod.i) ? '<b aria-label="finished">✓</b>' : ''}${x.list.length}</small></button></li>`).join('')}</ol></div>`;
+      }).join('');
+      $('.leaves').innerHTML = rows || '<p class="none">No module or drug matches. <button type="button" class="ctl br" data-clear>Clear</button></p>';
+      markTree();
+    }
+    /** Shows in the list what is chosen on the map, opening its book and bringing its module into view. */
+    function markTree(sel = keep.sel) {
+      const vol = sel?.vol ?? (sel?.name !== undefined ? names[sel.name].vol : sel?.mod !== undefined ? chs[mods[sel.mod].c].vol : undefined);
+      if (vol !== undefined && sel.vol === undefined && !opened.has(vol)) { opened.clear(); opened.add(vol); return leaves(); }
+      tree.querySelectorAll('[aria-current]').forEach((b) => b.removeAttribute('aria-current'));
+      const mod = sel?.mod ?? (sel?.name !== undefined ? dots[sel.name].hub.mod?.i : undefined);
+      const el = (mod !== undefined && tree.querySelector(`[data-mod="${mod}"]`)) || (vol !== undefined && tree.querySelector(`[data-vol="${vol}"]`));
+      if (!el) return;
+      el.setAttribute('aria-current', 'true');
+      if (el.offsetTop < tree.scrollTop + 60 || el.offsetTop > tree.scrollTop + tree.clientHeight - 70) tree.scrollTo({ top: el.offsetTop - tree.clientHeight / 2, behavior: calm ? 'auto' : 'smooth' });
+    }
+
+    function colours() {
+      shades();
+      const s = getComputedStyle(document.documentElement), v = (n) => s.getPropertyValue(n).trim(), dark = document.documentElement.dataset.theme === 'dark';
+      colour = { bg: v('--paper'), ink: v('--ink-primary'), soft: v('--ink-muted'), hot: v('--crimson'), amber: dark ? '#FBBF24' : '#D97706', term: dark ? '#8F8D87' : '#8A7A66' };
+      Object.entries(TYPES).forEach(([k, t]) => { colour[k] = t[dark ? 2 : 1]; });
+    }
+    const sx = (x) => (x - view.x) * view.k + w / 2, sy = (y) => (y - view.y) * view.k + h / 2;
+    const sized = () => Math.max(0.55, Math.min(2.4, view.k * 1.3));
+    const hubSize = () => Math.max(2, Math.min(10.5, 6 * sized())), bookSize = () => Math.max(9, 27 * view.k);
+    const redraw = () => { if (!frame) frame = requestAnimationFrame(draw); };
+    const shown = (d) => d && (!keep.only || d.n.drug);
+    // A link bows towards the middle of the map, more for a long one.
+    const bow = (a, b) => {
+      const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, far = Math.hypot(mx, my) || 1, pull = Math.min(far * 0.9, Math.hypot(a.x - b.x, a.y - b.y) * 0.3);
+      return [mx * (1 - pull / far), my * (1 - pull / far)];
+    };
+    const along = (a, b, u) => { const [cx, cy] = bow(a, b), v = 1 - u; return [sx(v * v * a.x + 2 * v * u * cx + u * u * b.x), sy(v * v * a.y + 2 * v * u * cy + u * u * b.y)]; };
+    const trace = (c, a, b) => { const [cx, cy] = bow(a, b); c.beginPath(); c.moveTo(sx(a.x), sy(a.y)); c.quadraticCurveTo(sx(cx), sy(cy), sx(b.x), sy(b.y)); c.stroke(); };
+
+    /** The names a selection lights up. */
+    function lit(sel) {
+      if (!sel) return null;
+      if (sel.name !== undefined) { const n = names[sel.name]; return { centre: n, set: new Set([n.i, ...n.links.map((l) => other(l, n).i), ...(explained.get(n.i) || []).map((x) => x.to)]) }; }
+      if (sel.bridge !== undefined) return { ends: true, set: new Set([bridges[sel.bridge].a.i, bridges[sel.bridge].b.i]) };
+      if (sel.path) return { ends: true, set: new Set(sel.path) };
+      // A module lights every name it teaches, including those that live in another module or book.
+      const list = sel.mod !== undefined ? taughtIn(sel.mod) : names.filter((n) => n.vol === sel.vol);
+      return { set: new Set(list.map((n) => n.i)), hub: sel.mod !== undefined ? hubs.find((u) => u.mod && u.mod.i === sel.mod) : null };
+    }
+
+    // ── The lower layer ──
+    function draw() {
+      frame = 0;
+      if (!w) return;
+      const chosen = hover !== null ? null : preview || keep.sel;
+      const focus = focusNow = lit(hover !== null ? { name: hover } : chosen), k = view.k, scale = sized();
+      // Zoomed in, the page takes a little of the nearest book's colour.
+      const near = k > fitted() * 1.5 ? books.reduce((a, b) => (Math.hypot(b.x - view.x, b.y - view.y) < Math.hypot(a.x - view.x, a.y - view.y) ? b : a)).tone : '';
+      if (near !== tint) { tint = near; pane.style.setProperty('--tint', tint || 'transparent'); }
+      g.clearRect(0, 0, w, h);
+      g.lineCap = 'round';
+      const line = (a, b, cx, cy) => { g.beginPath(); g.moveTo(sx(a.x), sy(a.y)); if (cx === undefined) g.lineTo(sx(b.x), sy(b.y)); else g.quadraticCurveTo(sx(cx), sy(cy), sx(b.x), sy(b.y)); g.stroke(); };
+
+      // Orbits: the ring the books stand on, with others inside and outside it. Then a field of points
+      // that drifts more slowly than the map, which gives it depth.
+      g.strokeStyle = g.fillStyle = colour.ink; g.lineWidth = 1;
+      [[0.34, 0.1, [1, 7]], [0.66, 0.1, [2, 10]], [1, 0.2, []], [1.42, 0.1, [1, 9]]].forEach(([f, alpha, dash]) => {
+        g.globalAlpha = alpha; g.setLineDash(k < fitted() * 2 ? dash : []);
+        g.beginPath(); g.ellipse(sx(0), sy(0), ringX * f * k, ringY * f * k, 0, 0, TAU); g.stroke();
+      });
+      g.setLineDash([]);
+      const gap = 44, drift = (v) => (((-v * k * 0.35) % gap) + gap) % gap;
+      g.globalAlpha = 0.09;
+      for (let x = drift(view.x); x < w; x += gap) for (let y = drift(view.y); y < h; y += gap) g.fillRect(x, y, 1.5, 1.5);
+
+      // Each module's slice is a petal in its book's shade, inside two fine rings.
+      hubs.forEach((u) => {
+        const b = u.book, x = sx(b.x), y = sy(b.y), open = Math.hypot(u.x - b.x, u.y - b.y) / MOD_R, inner = (MOD_R + 14) * k * open, rim = u.slice.rim * k * open;
+        if (rim <= inner || x + rim < 0 || y + rim < 0 || x - rim > w || y - rim > h) return;
+        const picked = chosen && (chosen.vol === b.i || (u.mod && chosen.mod === u.mod.i));
+        const fill = g.createRadialGradient(x, y, inner, x, y, rim);
+        fill.addColorStop(0, `${b.tone}0d`); fill.addColorStop(1, b.tone);
+        g.globalAlpha = picked ? 0.36 : focus ? 0.06 : b.groups.indexOf(u.slice) % 2 ? 0.17 : 0.27;
+        g.fillStyle = fill;
+        g.beginPath(); g.arc(x, y, rim, u.slice.from, u.slice.till); g.arc(x, y, inner, u.slice.till, u.slice.from, true); g.closePath(); g.fill();
+        g.globalAlpha = picked ? 0.9 : focus ? 0.12 : 0.5; g.strokeStyle = b.tone; g.lineWidth = picked ? 2 : 1.1;
+        g.beginPath(); g.arc(x, y, rim, u.slice.from, u.slice.till); g.stroke();
+      });
+      books.forEach((b) => {
+        const x = sx(b.x), y = sy(b.y);
+        g.strokeStyle = b.tone; g.lineWidth = 1; g.globalAlpha = focus ? 0.12 : 0.45;
+        g.beginPath(); g.arc(x, y, (MOD_R + 14) * k, 0, TAU); g.stroke();
+        g.setLineDash([1, 5]); g.beginPath(); g.arc(x, y, (b.r + 9) * k, 0, TAU); g.stroke(); g.setLineDash([]);
+      });
+
+      // Books that share the most names, joined through the middle.
+      const most = Math.max(...ties.filter((t) => t.main).map((t) => t.n));
+      g.strokeStyle = colour.soft;
+      ties.forEach((t) => {
+        if (!t.main) return;
+        const mine = chosen && (chosen.vol === t.a || chosen.vol === t.b);
+        g.globalAlpha = mine ? 0.8 : focus ? 0.06 : 0.3;
+        g.lineWidth = 1 + 5 * (t.n / most) ** 1.6;
+        const [p, q] = [books[t.a], books[t.b]], blend = g.createLinearGradient(sx(p.x), sy(p.y), sx(q.x), sy(q.y));
+        blend.addColorStop(0, p.tone); blend.addColorStop(1, q.tone); g.strokeStyle = blend;
+        line(books[t.a], books[t.b], (books[t.a].x + books[t.b].x) * 0.18, (books[t.a].y + books[t.b].y) * 0.18);
+      });
+
+      if (keep.all && !focus && !intro) {
+        g.globalAlpha = 0.045; g.lineWidth = 0.6; g.strokeStyle = colour.ink; g.beginPath();
+        names.forEach((n) => n.links.forEach((l) => {
+          if (l.a !== n || !shown(dots[l.a.i]) || !shown(dots[l.b.i])) return;
+          g.moveTo(sx(dots[l.a.i].x), sy(dots[l.a.i].y)); g.lineTo(sx(dots[l.b.i].x), sy(dots[l.b.i].y));
+        }));
+        g.stroke();
+      }
+
+      // The skeleton: book to module, module to its names. The chosen book or module keeps its own.
+      const mine = (u) => chosen && (chosen.vol === u.book.i || (u.mod && chosen.mod === u.mod.i));
+      g.lineWidth = Math.min(1.2, 0.35 + k * 0.6);
+      hubs.forEach((u) => {
+        g.strokeStyle = tone(u.book);
+        g.globalAlpha = mine(u) ? 0.55 : focus ? 0.07 : 0.3;
+        line(u.book, u);
+        g.globalAlpha = mine(u) ? 0.32 : focus ? 0.05 : 0.17;
+        g.beginPath();
+        u.list.forEach((n) => { const d = dots[n.i]; if (shown(d)) { g.moveTo(sx(u.x), sy(u.y)); g.lineTo(sx(d.x), sy(d.y)); } });
+        g.stroke();
+      });
+      if (focus?.hub) {
+        g.strokeStyle = tone(focus.hub.book); g.lineWidth = 1; g.globalAlpha = 0.45;
+        focus.set.forEach((i) => { const d = dots[i]; if (shown(d) && d.hub !== focus.hub) trace(g, focus.hub, d); });
+      }
+
+      dots.forEach((d) => {
+        if (!shown(d)) return;
+        const x = sx(d.x), y = sy(d.y);
+        if (x < -20 || y < -20 || x > w + 20 || y > h + 20) return;
+        const on = !focus || focus.set.has(d.n.i), r = d.size * scale * 0.82 * (focus?.ends && on ? 1.5 : 1);
+        g.globalAlpha = on ? 1 : 0.13;
+        g.fillStyle = focus?.centre === d.n ? colour.hot : d.n.drug ? tone(d.hub.book) : colour.term;
+        g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+        if (learned.has(d.n.i) && k > 0.55) { g.strokeStyle = colour.ink; g.lineWidth = 1; g.beginPath(); g.arc(x, y, r + 2, 0, TAU); g.stroke(); }
+      });
+
+      // Numbered module hubs: filled once finished, ringed in amber if marked shaky.
+      const r = hubSize();
+      hubs.forEach((u) => {
+        const x = sx(u.x), y = sy(u.y), finished = u.mod && done.has(u.mod.i);
+        g.globalAlpha = !focus || mine(u) ? 1 : 0.35;
+        g.fillStyle = finished && r >= 8 ? tone(u.book) : colour.bg; g.strokeStyle = tone(u.book); g.lineWidth = 1.6;
+        g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); g.stroke();
+        if (finished && r < 8) { g.fillStyle = tone(u.book); g.beginPath(); g.arc(x, y, r * 0.55, 0, TAU); g.fill(); }
+        if (u.mod && unsure.has(u.mod.i)) { g.strokeStyle = colour.amber; g.lineWidth = 2; g.beginPath(); g.arc(x, y, r + 3, 0, TAU); g.stroke(); }
+        if (u.mod && r >= 8) { g.fillStyle = finished ? colour.bg : colour.ink; g.font = "500 10px 'Geist Mono', monospace"; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(u.mod.m, x, y + 0.5); }
+      });
+      // Book hubs, each with a ring that fills as its modules are finished.
+      books.forEach((b) => {
+        const x = sx(b.x), y = sy(b.y), size = bookSize();
+        g.globalAlpha = 1; g.fillStyle = b.v.cloth;
+        g.beginPath(); g.arc(x, y, size, 0, TAU); g.fill();
+        g.strokeStyle = b.v.foil; g.lineWidth = Math.max(0.8, size * 0.045); g.globalAlpha = 0.9;
+        g.beginPath(); g.arc(x, y, size * 0.84, 0, TAU); g.stroke();
+        g.fillStyle = b.v.foil; g.globalAlpha = 1; g.font = `${Math.round(size * 0.98)}px 'Instrument Serif', Georgia, serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(b.v.code, x, y + size * 0.05);
+        g.strokeStyle = b.tone; g.lineWidth = 1.2; g.globalAlpha = 0.6;
+        g.beginPath(); g.arc(x, y, size + 3.5, 0, TAU); g.stroke();
+        if (b.done) { g.globalAlpha = 1; g.lineWidth = 2.5; g.beginPath(); g.arc(x, y, size + 3.5, -Math.PI / 2, -Math.PI / 2 + TAU * b.done); g.stroke(); }
+      });
+
+      labels(focus, scale);
+      g.globalAlpha = 1;
+      if (!loop) paint(performance.now());
+    }
+
+    // Words, most important first. One that would sit on another waits until you zoom in.
+    function labels(focus, scale) {
+      const taken = [], k = view.k;
+      g.lineJoin = 'round'; g.strokeStyle = colour.bg;
+      const write = (text, x, y, font, fill, align = 'center', force = false) => {
+        g.font = font; g.textAlign = align; g.textBaseline = 'middle';
+        const wide = g.measureText(text).width, size = parseFloat(/(\d+(\.\d+)?)px/.exec(font)[1]);
+        const left = align === 'center' ? x - wide / 2 : align === 'right' ? x - wide : x;
+        const space = [left - 3, y - size * 0.62, left + wide + 3, y + size * 0.62];
+        if (space[2] < 0 || space[0] > w || space[3] < 0 || space[1] > h) return false;
+        if (!force && taken.some((t) => space[0] < t[2] && space[2] > t[0] && space[1] < t[3] && space[3] > t[1])) return false;
+        taken.push(space);
+        g.globalAlpha = 1; g.lineWidth = 3.5; g.strokeText(text, x, y); g.fillStyle = fill; g.fillText(text, x, y);
+        return true;
+      };
+      const centre = focus?.centre;
+      if (centre && shown(dots[centre.i])) write(centre.name, sx(dots[centre.i].x), sy(dots[centre.i].y) - 18, '600 14px Inter, sans-serif', colour.hot, 'center', true);
+      if (focus?.ends && !intro) focus.set.forEach((i) => { const d = dots[i]; write(d.n.name, sx(d.x), sy(d.y) - d.size * scale * 1.3 - 11, '600 13px Inter, sans-serif', colour.ink, 'center', true); });
+
+      // Book titles sit just outside their cluster.
+      books.forEach((b) => {
+        const c = Math.cos(b.angle), s = Math.sin(b.angle), out = b.r * k + 14;
+        let x = sx(b.x) + c * out;
+        const align = c > 0.35 ? 'left' : c < -0.35 ? 'right' : 'center';
+        g.font = `${w < 620 ? 13 : 19}px 'Instrument Serif', Georgia, serif`;
+        const wide = g.measureText(b.v.short).width;
+        // Keep the title on screen when the whole map is in view.
+        if (k < fitted() * 1.15) x = Math.max(align === 'right' ? wide + 6 : align === 'center' ? wide / 2 + 6 : 6, Math.min(align === 'left' ? w - wide - 6 : align === 'center' ? w - wide / 2 - 6 : w - 6, x));
+        write(b.v.short, x, sy(b.y) + s * out, g.font, colour.ink, align);
+      });
+      if (intro || focus?.ends) return;
+      if (centre) {
+        centre.links.forEach((l) => { const d = dots[other(l, centre).i]; if (shown(d)) write(d.n.name, sx(d.x), sy(d.y) + 11, '500 12px Inter, sans-serif', colour.ink); });
+        return;
+      }
+      const named = hubs.find((u) => u.mod && u.mod.i === (hoverMod ?? preview?.mod ?? keep.sel?.mod));
+      if (named) write(`${named.mod.m}. ${named.mod.title.length > 56 ? `${named.mod.title.slice(0, 54)}…` : named.mod.title}`, Math.max(150, Math.min(w - 150, sx(named.x))), sy(named.y) - 22, '600 13px Inter, sans-serif', colour.ink, 'center', true);
+      if (k > 0.6 || focus) {
+        const pool = dots.filter((d) => shown(d) && (!focus || focus.set.has(d.n.i))).filter((d) => { const x = sx(d.x), y = sy(d.y); return x > 0 && x < w && y > 0 && y < h; });
+        pool.sort((a, b) => b.n.links.length - a.n.links.length || b.n.n - a.n.n);
+        let written = 0;
+        for (const d of pool) { if (written > 140) break; if (write(d.n.name, sx(d.x), sy(d.y) + d.size * scale + 7, `${d.n.drug ? 600 : 400} 12px Inter, sans-serif`, colour.ink)) written++; }
+      }
+    }
+
+    // ── The upper layer: everything that moves ──
+    const visible = (b) => !keep.off.has(b.type) && shown(dots[b.a.i]) && shown(dots[b.b.i]);
+    function paint(now) {
+      loop = 0;
+      if (!w) return;
+      const t = calm ? 0 : now / 1000, focus = focusNow, path = hover === null ? keep.sel?.path : null;
+      // The page behind: slow washes of colour, and light from each book that breathes. All of it is soft,
+      // so it is drawn on a canvas a fifth of the size and stretched.
+      bg.clearRect(0, 0, w + 10, h + 10);   // its pixels are large, so clear past the edge
+      if (w > 0) {
+        const wash = (x, y, r, tint, alpha) => { const fill = bg.createRadialGradient(x, y, 0, x, y, r); fill.addColorStop(0, tint); fill.addColorStop(1, `${tint}00`); bg.globalAlpha = alpha; bg.fillStyle = fill; bg.fillRect(0, 0, w + 10, h + 10); };
+        const far = Math.max(w, h), s = (v) => Math.sin(t * 0.09 + v);
+        wash(w * (0.18 + 0.08 * s(0)), h * (0.2 + 0.1 * s(2)), far * 0.5, '#E0A33A', 0.13);
+        wash(w * (0.84 + 0.07 * s(4)), h * (0.26 + 0.12 * s(1)), far * 0.46, '#2F8FA8', 0.14);
+        wash(w * (0.55 + 0.1 * s(3)), h * (0.95 + 0.06 * s(5)), far * 0.5, '#B4436C', 0.12);
+      }
+      const picked = hover === null ? preview || keep.sel : null;
+      const light = (x, y, r, tone, alpha) => {
+        if (x < -r || y < -r || x > w + r || y > h + r) return;
+        const glow = bg.createRadialGradient(x, y, 0, x, y, r);
+        glow.addColorStop(0, tone); glow.addColorStop(1, `${tone}00`);
+        bg.globalAlpha = alpha; bg.fillStyle = glow;
+        bg.beginPath(); bg.arc(x, y, r, 0, TAU); bg.fill();
+      };
+      books.forEach((b, i) => {
+        const on = picked && picked.vol === b.i, breath = calm ? 0 : Math.sin(t * 0.7 + i * 1.3) * 0.12;
+        light(sx(b.x), sy(b.y), b.r * view.k * (1.35 + breath) * (on ? 1.3 : 1), tone(b), on ? 0.3 : focus ? 0.05 : 0.14);
+      });
+      if (pointer && !calm) light(pointer[0], pointer[1], 230, colour.soft, 0.1);   // a soft light under the mouse
+      bg.globalAlpha = 1;
+
+      o.clearRect(0, 0, w, h);
+      o.lineCap = 'round';
+      if (!intro) {
+        const flowing = () => { o.setLineDash([3, 5]); o.lineDashOffset = -t * 14; o.strokeStyle = colour.ink; };
+        // The automatic links of the chosen name flow outwards from it.
+        if (focus?.centre && shown(dots[focus.centre.i])) {
+          const c = dots[focus.centre.i];
+          flowing(); o.lineWidth = 1; o.globalAlpha = 0.45;
+          focus.centre.links.forEach((l) => { const d = dots[other(l, focus.centre).i]; if (shown(d) && !between(c.n.i, d.n.i)) trace(o, c, d); });
+        }
+        const onPath = (b) => path && path.some((x, i) => i && between(path[i - 1], x) === b);
+        bridges.forEach((b, i) => {
+          if (!visible(b)) return;
+          const a = dots[b.a.i], z = dots[b.b.i], chosen = (hover === null && keep.sel?.bridge === i) || hoverBridge === i || onPath(b);
+          const near = focus?.centre && (focus.centre.i === b.a.i || focus.centre.i === b.b.i);
+          o.globalAlpha = chosen || near ? 1 : focus ? 0.1 : 0.62;
+          o.strokeStyle = o.fillStyle = colour[b.type];
+          o.lineWidth = chosen ? 3.2 : near ? 2.2 : 1.5;
+          o.setLineDash(TYPES[b.type][3]); o.lineDashOffset = 0;
+          trace(o, a, z);
+          if (!calm && (chosen || near || !focus)) {   // a bead runs along the link
+            const [x, y] = along(a, z, (t * 0.2 + i * 0.137) % 1);
+            o.setLineDash([]); o.beginPath(); o.arc(x, y, chosen ? 4.2 : 2.6, 0, TAU); o.fill();
+          }
+        });
+        if (path) { flowing(); o.lineWidth = 2.2; o.globalAlpha = 0.9; path.forEach((x, i) => { if (i && !between(path[i - 1], x)) trace(o, dots[path[i - 1]], dots[x]); }); }
+        o.setLineDash([]);
+        const ring = (x, y, r, alpha) => { o.globalAlpha = alpha; o.beginPath(); o.arc(sx(x), sy(y), r, 0, TAU); o.stroke(); };
+        if (!calm) {   // shaky modules, and the books that hold them, pulse in amber
+          const beat = (t % 1.9) / 1.9;
+          o.strokeStyle = colour.amber; o.lineWidth = 2;
+          hubs.forEach((u) => { if (u.mod && unsure.has(u.mod.i)) ring(u.x, u.y, hubSize() + 3 + beat * 13, 1 - beat); });
+          books.forEach((b) => { if (b.shaky) ring(b.x, b.y, bookSize() + 4 + beat * 18, (1 - beat) * 0.8); });
+        }
+        const c = focus?.centre && dots[focus.centre.i];
+        if (c && shown(c)) { o.strokeStyle = colour.hot; o.lineWidth = 1.5; ring(c.x, c.y, c.size * sized() * 0.82 + 5 + (calm ? 0 : Math.sin(t * 3) * 1.6), 0.85); }
+      }
+      o.globalAlpha = 1;
+      if (!calm && !document.hidden) loop = requestAnimationFrame(paint);
+    }
+    const wake = () => { if (!loop && !document.hidden) loop = requestAnimationFrame(paint); };
+    document.addEventListener('visibilitychange', wake);
+
+    // On the first visit, each book opens out from its centre.
+    function bloom() {
+      intro = true;
+      const start = performance.now(), far = Math.max(...books.map((b) => b.r));
+      const tick = (now) => {
+        const t = Math.min(1, (now - start) / 1200);
+        const put = (p, b) => { const e = ease(Math.max(0, Math.min(1, (t - Math.hypot(p.hx - b.x, p.hy - b.y) / far * 0.45) / 0.55))); p.x = b.x + (p.hx - b.x) * e; p.y = b.y + (p.hy - b.y) * e; };
+        hubs.forEach((u) => put(u, u.book)); dots.forEach((d) => put(d, d.hub.book));
+        if (t === 1) { intro = false; keep.intro = true; }
+        draw();
+        moving = t < 1 ? requestAnimationFrame(tick) : 0;
+      };
+      moving = requestAnimationFrame(tick);
+    }
+    const settle = () => { cancelAnimationFrame(moving); intro = false; [...dots, ...hubs].forEach((p) => { p.x = p.hx; p.y = p.hy; }); };
+
+    // ── Moving about ──
+    // Everything in view, leaving room round the edge for the book titles.
+    const fitted = () => Math.max(0.05, Math.min((w - (w < 620 ? 40 : 250)) / (reachX * 2), (h - (w < 620 ? 190 : 110)) / (reachY * 2)));
+    function flyTo(x, y, k) {
+      cancelAnimationFrame(glide);
+      // The card covers the lower half on a phone and the right side elsewhere, so aim clear of it.
+      if (keep.sel) { if (w < 620) y += h * 0.2 / k; else x += Math.min(195, w * 0.16) / k; }
+      const from = { ...view }, start = performance.now();
+      const tick = (now) => {
+        const t = calm ? 1 : Math.min(1, (now - start) / 460), e = ease(t);
+        view.x = from.x + (x - from.x) * e; view.y = from.y + (y - from.y) * e; view.k = from.k * (k / from.k) ** e;
+        redraw();
+        if (t < 1) glide = requestAnimationFrame(tick);
+      };
+      glide = requestAnimationFrame(tick);
+    }
+    // Sits a little high, clear of the buttons along the bottom.
+    const home = () => (w < 620 ? 40 : 18) / fitted();
+    const fit = () => flyTo(0, home(), fitted());
+    /** Brings a set of points into view. */
+    function show(points, most = 2) {
+      const xs = points.map((p) => p.x), ys = points.map((p) => p.y), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+      flyTo((x0 + x1) / 2, (y0 + y1) / 2, Math.max(fitted(), Math.min(most, (w - (w < 620 ? 70 : 600)) / (x1 - x0 || 1), (w < 620 ? h * 0.36 : h - 210) / (y1 - y0 || 1))));
+    }
+    function zoom(by, x = w / 2, y = h / 2) {
+      cancelAnimationFrame(glide);
+      const k = Math.min(3.2, Math.max(fitted() * 0.7, view.k * by));
+      view.x += (x - w / 2) * (1 / view.k - 1 / k);
+      view.y += (y - h / 2) * (1 / view.k - 1 / k);
+      view.k = k; redraw();
+    }
+
+    // ── Finding a path between two names ──
+    // Explained links first. If they do not reach, automatic links fill in, avoiding words found everywhere.
+    function pathBetween(from, goal) {
+      const walk = (next) => {
+        const came = new Map([[from, -1]]), queue = [from];
+        for (const i of queue) {
+          if (i === goal) { const out = []; for (let j = goal; j !== -1; j = came.get(j)) out.unshift(j); return out; }
+          next(i).forEach((j) => { if (!came.has(j)) { came.set(j, i); queue.push(j); } });
+        }
+        return null;
+      };
+      const sure = (i) => (explained.get(i) || []).map((x) => x.to);
+      return walk(sure) || walk((i) => [...sure(i), ...names[i].links.map((l) => other(l, names[i]).i).filter((j) => j === goal || names[j].n < 110)]);
+    }
+    const guess = (text) => {
+      const t = text.trim().toLowerCase();
+      return !t ? null : byName.get(t) || names.filter((n) => [n.name, ...n.also].some((s) => s.toLowerCase().startsWith(t))).sort((a, b) => b.n - a.n)[0] || null;
+    };
+    routeBox.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const a = guess($('#web-from').value), b = guess($('#web-to').value), say = routeBox.querySelector('p');
+      if (!a || !b || a === b) { say.textContent = 'Choose two different names from the list.'; return; }
+      const path = pathBetween(a.i, b.i);
+      if (!path) { say.textContent = `No path found from ${a.name} to ${b.name}.`; return; }
+      $('#web-from').value = a.name; $('#web-to').value = b.name; say.textContent = '';
+      if (w < 620) panel('', false);   // on a phone the form would cover the path
+      select({ path });
+    });
+
+    // ── The card ──
+    const kind = (b) => `<p class="mono kind ty-${b.type}"><i class="ln" aria-hidden="true"></i>${TYPES[b.type][0]}</p>`;
+    const where = (n) => n.places.slice(0, 2).map(([m, anchor]) => `<a href="${hrefOf(mods[m].c, anchor)}">${esc(chs[mods[m].c].short)}, module ${mods[m].m} →</a>`).join('');
+    function card(sel) {
+      const close = '<button type="button" class="ctl br" data-act="close">Close</button>';
+      if (sel.bridge !== undefined) {
+        const b = bridges[sel.bridge];
+        return `${kind(b)}<h2>${esc(b.a.name)} and ${esc(b.b.name)}</h2><p class="why">${esc(b.q)}</p>
+          <div class="acts"><button type="button" class="ctl solid" data-act="reveal" aria-expanded="false">Show answer</button>${close}</div>
+          <div class="answer ty-${b.type}" hidden><ol class="chain">${b.chain.map((s, i) => `<li style="--i:${i}">${esc(s)}</li>`).join('')}</ol>
+            <p class="pearl" style="--i:${b.chain.length}"><b>Pearl.</b> ${esc(b.pearl)}</p>
+            ${b.quotes.length ? `<h3>Your chapters say</h3>${b.quotes.map((id) => quote(id, b.a, b.b)).join('')}` : ''}
+            <h3>${b.std ? 'Standard teaching. Not yet in a chapter' : 'Taught in'}</h3><p class="taught">${where(b.a)}${where(b.b)}</p>
+            <div class="names"><button type="button" class="name" data-name="${b.a.i}">${esc(b.a.name)}</button><button type="button" class="name" data-name="${b.b.i}">${esc(b.b.name)}</button></div></div>`;
+      }
+      if (sel.path) {
+        const hops = sel.path.slice(1).map((j, i) => [names[sel.path[i]], names[j]]), sure = hops.filter(([a, b]) => between(a.i, b.i)).length;
+        return `<p class="mono">${hops.length === 1 ? 'One step' : `${hops.length} steps`} · ${sure} explained, ${hops.length - sure} automatic</p><h2>${esc(hops[0][0].name)} to ${esc(hops[hops.length - 1][1].name)}</h2>
+          <ol class="hops">${hops.map(([a, b]) => {
+    const link = between(a.i, b.i), auto = a.links.find((l) => other(l, a) === b);
+    return link ? `<li><button type="button" class="ty-${link.type}" data-bridge="${link.i}"><i class="ln" aria-hidden="true"></i><span><b>${esc(a.name)} → ${esc(b.name)}</b>${esc(link.q)}</span></button></li>`
+      : `<li><a href="${to(a)}"><i class="ln auto" aria-hidden="true"></i><span><b>${esc(a.name)} → ${esc(b.name)}</b>${esc(auto ? texts[auto.ids[0]][0] : '')}</span></a></li>`;
+  }).join('')}</ol>
+          <p class="mono">A grey step is automatic: the two names share a sentence. Read it before trusting it.</p><div class="acts">${close}</div>`;
+      }
+      if (sel.name !== undefined) {
+        const n = names[sel.name], d = dots[n.i], why = explained.get(n.i) || [], linked = n.links.slice(0, 10).map((l) => other(l, n)).filter((x) => !between(n.i, x.i));
+        return `<p class="mono">${n.drug ? 'Drug' : 'Term'} · ${esc(vols[n.vol].short)}${d.hub.mod ? `, module ${d.hub.mod.m}` : ''}</p><h2>${esc(n.name)}</h2>${n.def ? `<p class="def">${esc(n.def)}</p>` : ''}
+          ${why.length ? `<h3>Explained links</h3><ol class="hops">${why.map((x) => `<li><button type="button" class="ty-${x.b.type}" data-bridge="${x.b.i}"><i class="ln" aria-hidden="true"></i><span><b>${esc(names[x.to].name)}</b>${esc(x.b.q)}</span></button></li>`).join('')}</ol>` : ''}
+          ${linked.length ? `<h3>Appears with</h3><div class="names">${linked.map((x) => `<button type="button" class="name ${x.drug ? 'drug' : 'term'}" data-name="${x.i}">${esc(x.name)}</button>`).join('')}</div>` : why.length ? '' : '<p class="def">No links found for this name.</p>'}
+          <div class="acts"><a class="ctl solid" href="${to(n)}">Read sentences</a><button type="button" class="ctl line" data-act="from" data-from="${n.i}">Path from here</button>${close}</div>`;
+      }
+      if (sel.mod !== undefined) {
+        const m = mods[sel.mod], all = taughtIn(sel.mod).sort((a, b) => b.drug - a.drug || b.links.length - a.links.length);
+        return `<p class="mono">${esc(chs[m.c].short)}, module ${m.m} · teaches ${all.length} names</p><h2>${esc(m.title)}</h2>
+          <div class="names">${all.slice(0, 14).map((x) => `<button type="button" class="name ${x.drug ? 'drug' : 'term'}" data-name="${x.i}">${esc(x.name)}</button>`).join('')}</div>
+          <div class="acts"><a class="ctl solid" href="${hrefOf(m.c, m.a)}">Open module</a>${close}</div>`;
+      }
+      const b = books[sel.vol], inside = bridges.filter((x) => x.a.vol === sel.vol || x.b.vol === sel.vol).length;
+      return `<p class="mono">${b.v.names} names · ${b.groups.filter((x) => x.mod).length} modules · ${inside} explained links</p><h2>${esc(b.v.title)}</h2>
+        <div class="acts"><a class="ctl solid" href="#v=${encodeURIComponent(b.v.id)}">Read as a list</a>${close}</div>`;
+    }
+    function select(sel, move = true) {
+      keep.sel = sel; hover = hoverMod = hoverBridge = null;
+      preview = null;
+      markTree();
+      if (!sel) { peek.hidden = true; redraw(); return; }
+      peek.innerHTML = card(sel);
+      peek.hidden = false;
+      peek.classList.remove('in'); void peek.offsetWidth; peek.classList.add('in');
+      peek.scrollTop = 0;
+      if (move) {
+        if (sel.bridge !== undefined) show([dots[bridges[sel.bridge].a.i], dots[bridges[sel.bridge].b.i]], 1.3);
+        else if (sel.path) show(sel.path.map((i) => dots[i]), 1.3);
+        else if (sel.name !== undefined) flyTo(dots[sel.name].x, dots[sel.name].y, Math.max(view.k, w < 620 ? 0.7 : 0.9));
+        else if (sel.mod !== undefined) { const u = hubs.find((x) => x.mod && x.mod.i === sel.mod); if (u) show([u.book, u, ...u.list.map((n) => dots[n.i])]); }
+        else flyTo(books[sel.vol].x, books[sel.vol].y, Math.min(2, Math.min(w, h) / (books[sel.vol].r * 2.3)));
+      }
+      redraw();
+    }
+    function openBook(i, force) {
+      if (force || !opened.has(i)) { opened.clear(); opened.add(i); } else opened.delete(i);
+      leaves();
+    }
+    // The three things that open over the map: the list of books, the link filter and the path finder.
+    const panels = { tree: [web, null], sift: [null, siftBox], route: [null, routeBox] };
+    function panel(name, on) {
+      Object.entries(panels).forEach(([k, [, el]]) => {
+        const open = k === name && on;
+        if (k === 'tree') web.classList.toggle('open', open); else el.hidden = !open;
+        $(`[data-act="${k}"]`).setAttribute('aria-expanded', open);
+      });
+    }
+    const isOpen = (name) => $(`[data-act="${name}"]`).getAttribute('aria-expanded') === 'true';
+
+    tree.addEventListener('click', (e) => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      if ('clear' in b.dataset) { $('#web-filter').value = ''; leaves(); $('#web-filter').focus(); }
+      else if (b.dataset.vol) { const i = Number(b.dataset.vol); openBook(i); select({ vol: i }); tree.querySelector(`[data-vol="${i}"]`)?.focus({ preventScroll: true }); }
+      else { select({ mod: Number(b.dataset.mod) }); panel('tree', false); }
+    });
+    $('#web-filter').addEventListener('input', leaves);
+    // Pointing at a book or module lights it on the map before you choose it.
+    const peekAt = (el) => {
+      const b = el?.closest?.('button[data-vol], button[data-mod]'), next = !b ? null : b.dataset.vol ? { vol: Number(b.dataset.vol) } : { mod: Number(b.dataset.mod) };
+      if (JSON.stringify(next) !== JSON.stringify(preview)) { preview = next; redraw(); }
+    };
+    tree.addEventListener('pointerover', (e) => { if (e.pointerType === 'mouse') peekAt(e.target); });
+    tree.addEventListener('pointerleave', () => peekAt(null));
+    tree.addEventListener('focusin', (e) => { if (e.target.matches(':focus-visible')) peekAt(e.target); });
+    tree.addEventListener('focusout', () => peekAt(null));
+    tree.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && e.target.id === 'web-filter' && e.target.value) { e.target.value = ''; leaves(); e.stopPropagation(); return; }
+      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+      const stops = [...tree.querySelectorAll('input, button')].filter((x) => x.offsetParent), i = stops.indexOf(document.activeElement);
+      e.preventDefault();
+      stops[Math.max(0, Math.min(stops.length - 1, i + (e.key === 'ArrowDown' ? 1 : -1)))]?.focus();
+    });
+    function full(on) {
+      web.classList.toggle('full', on);
+      document.documentElement.classList.toggle('web-full', on);
+      const b = $('[data-act="full"]');
+      b.setAttribute('aria-pressed', on); b.textContent = on ? 'Shrink' : 'Expand';
+    }
+    pane.addEventListener('click', (e) => {
+      const b = e.target.closest('button');
+      if (!b || b.type === 'submit') return;
+      const act = b.dataset.act;
+      if (b.dataset.bridge) select({ bridge: Number(b.dataset.bridge) });
+      else if (b.dataset.name) select({ name: Number(b.dataset.name) });
+      else if (act === 'in') zoom(1.4);
+      else if (act === 'out') zoom(1 / 1.4);
+      else if (act === 'fit') { select(null); fit(); }
+      else if (act === 'full') full(!web.classList.contains('full'));
+      else if (act === 'tree' || act === 'sift' || act === 'route') { panel(act, !isOpen(act)); if (act === 'route' && isOpen(act)) $('#web-from').focus(); }
+      else if (act === 'from') { panel('route', true); $('#web-from').value = names[b.dataset.from].name; $('#web-to').value = ''; $('#web-to').focus(); }
+      else if (act === 'reveal') { const a = peek.querySelector('.answer'); a.hidden = false; b.setAttribute('aria-expanded', 'true'); b.hidden = true; a.querySelector('li').scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' }); }
+      else if (act === 'close') { select(null); canvas.focus({ preventScroll: true }); }
+    });
+    siftBox.addEventListener('change', (e) => {
+      const { type, flag } = e.target.dataset;
+      if (type) keep.off[e.target.checked ? 'delete' : 'add'](type); else keep[flag] = e.target.checked;
+      redraw();
+    });
+
+    const at = (e) => { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+    /** The book, dot, module or explained link under the finger. */
+    function pickAt(x, y, slack) {
+      let best = null, near = slack;
+      const test = (px, py, what) => { const d = Math.hypot(sx(px) - x, sy(py) - y); if (d < near) { near = d; best = what; } };
+      const book = books.find((b) => Math.hypot(sx(b.x) - x, sy(b.y) - y) < Math.max(22, bookSize()));
+      if (book) return { vol: book.i };
+      dots.forEach((d) => { if (shown(d)) test(d.x, d.y, { name: d.n.i }); });
+      hubs.forEach((u) => { if (u.mod) test(u.x, u.y, { mod: u.mod.i }); });
+      if (best) return best;
+      near = Math.max(7, slack * 0.6);
+      bridges.forEach((b, i) => { if (visible(b)) for (let u = 0.04; u < 1; u += 0.04) { const [px, py] = along(dots[b.a.i], dots[b.b.i], u), d = Math.hypot(px - x, py - y); if (d < near) { near = d; best = { bridge: i }; } } });
+      if (best) return best;
+      // Zoomed far out, a tap anywhere on a cluster means that book.
+      if (view.k < fitted() * 1.6) { const b = books.find((c) => Math.hypot(sx(c.x) - x, sy(c.y) - y) < c.r * view.k + 4); if (b) return { vol: b.i }; }
+      return null;
+    }
+
+    const fingers = new Map();
+    let travelled = 0;
+    canvas.addEventListener('pointerdown', (e) => {
+      canvas.setPointerCapture(e.pointerId);
+      cancelAnimationFrame(glide);
+      const p = at(e), got = fingers.size || e.pointerType === 'touch' || intro ? null : pickAt(...p, 9);
+      // With a mouse or pen, a dot can be pulled aside to see what is tied to it. It goes home when let go.
+      grab = got && got.name !== undefined && view.k > fitted() * 1.6 ? dots[got.name] : null;
+      travelled = fingers.size ? 99 : 0;
+      fingers.set(e.pointerId, p);
+      panel('', false);
+    });
+    canvas.addEventListener('pointermove', (e) => {
+      const p = at(e), was = fingers.get(e.pointerId);
+      if (!was) {
+        if (e.pointerType !== 'mouse' || intro) return;
+        pointer = p;
+        const got = pickAt(...p, 10), name = got?.name ?? null, module = got?.mod ?? null, link = got?.bridge ?? null;
+        canvas.style.cursor = got ? 'pointer' : 'grab';
+        if (name !== hover || module !== hoverMod || link !== hoverBridge) { hover = name; hoverMod = module; hoverBridge = link; redraw(); }
+        return;
+      }
+      if (fingers.size === 2) {
+        const [, q] = [...fingers].find(([id]) => id !== e.pointerId);
+        const before = Math.hypot(was[0] - q[0], was[1] - q[1]), after = Math.hypot(p[0] - q[0], p[1] - q[1]);
+        fingers.set(e.pointerId, p);
+        if (before) zoom(after / before, (p[0] + q[0]) / 2, (p[1] + q[1]) / 2);
+        return;
+      }
+      travelled += Math.hypot(p[0] - was[0], p[1] - was[1]);
+      const dx = (p[0] - was[0]) / view.k, dy = (p[1] - was[1]) / view.k;
+      if (grab) { grab.x += dx; grab.y += dy; } else { view.x -= dx; view.y -= dy; }
+      fingers.set(e.pointerId, p); redraw();
+    });
+    function goHome(d) {
+      const from = [d.x, d.y], start = performance.now();
+      const tick = (now) => {
+        const t = calm ? 1 : Math.min(1, (now - start) / 380), e = ease(t);
+        d.x = from[0] + (d.hx - from[0]) * e; d.y = from[1] + (d.hy - from[1]) * e;
+        redraw();
+        if (t < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }
+    const lift = (e) => {
+      if (!fingers.delete(e.pointerId)) return;
+      const held = grab;
+      grab = null;
+      if (held && travelled > 8) return goHome(held);
+      if (e.type !== 'pointerup' || fingers.size || travelled > 8 || intro) return;
+      const got = pickAt(...at(e), e.pointerType === 'mouse' ? 12 : 22);
+      if (got?.vol !== undefined) openBook(got.vol, true);
+      select(got);
+    };
+    canvas.addEventListener('pointerup', lift);
+    canvas.addEventListener('pointercancel', lift);
+    canvas.addEventListener('pointerleave', () => { pointer = null; if (hover !== null || hoverMod !== null || hoverBridge !== null) { hover = hoverMod = hoverBridge = null; redraw(); } });
+    canvas.addEventListener('wheel', (e) => { e.preventDefault(); zoom(Math.exp(-e.deltaY * 0.0016), ...at(e)); }, { passive: false });
+    canvas.addEventListener('keydown', (e) => {
+      const step = 80 / view.k, move = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[e.key];
+      if (move) { e.preventDefault(); view.x += move[0]; view.y += move[1]; redraw(); }
+      else if (e.key === '+' || e.key === '=') zoom(1.3);
+      else if (e.key === '-') zoom(1 / 1.3);
+      else if (e.key === '0') { select(null); fit(); }
+    });
+    const escape = (e) => {
+      if (e.key !== 'Escape' || e.target.closest?.('#q')) return;
+      if (['tree', 'sift', 'route'].some(isOpen)) panel('', false); else if (keep.sel) select(null); else if (web.classList.contains('full')) full(false);
+    };
+    document.addEventListener('keydown', escape);
+
+    const theme = new MutationObserver(() => { colours(); leaves(); redraw(); });
+    theme.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    let first = true;
+    const size = new ResizeObserver(() => {
+      w = pane.clientWidth; h = pane.clientHeight;
+      if (!w || !h) return;
+      const ratio = Math.min(2, devicePixelRatio || 1);
+      [[canvas, ratio], [$('.over'), ratio], [$('.back'), 0.2]].forEach(([c, r]) => { c.width = Math.ceil(w * r); c.height = Math.ceil(h * r); c.getContext('2d').setTransform(r, 0, 0, r, 0, 0); });
+      if (first) {
+        first = false;
+        if (!keep.view) { view.x = 0; view.k = fitted(); view.y = home(); }
+        keep.view = view;
+        if (keep.sel) { if (keep.sel.vol !== undefined) openBook(keep.sel.vol, true); select(keep.sel, false); }
+        if (!keep.intro && !calm) bloom();
+      }
+      draw();
+    });
+    colours();
+    leaves();
+    size.observe(pane);
+    document.fonts?.ready.then(redraw);
+
+    return {
+      destroy() {
+        cancelAnimationFrame(frame); cancelAnimationFrame(glide); cancelAnimationFrame(loop);
+        settle();
+        size.disconnect(); theme.disconnect();
+        document.removeEventListener('keydown', escape);
+        document.removeEventListener('visibilitychange', wake);
+        document.documentElement.classList.remove('web-full');
+      }
+    };
+  };
+})();

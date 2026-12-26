@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Study Map | MBBS Press</title>
+  <meta name="description" content="Every drug and term from every chapter: test yourself, see how the chapters connect, and find your weak spots." />
+  <meta name="theme-color" content="#F6ECDA" />
+  <link rel="manifest" href="../manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%23121211'/%3E%3Cpath d='M6 22V10l6.5 7.5L19 10v12M19 10h3.2a3.8 3.8 0 0 1 0 7.6H19' stroke='%23FDF7EB' stroke-width='2.2' stroke-linejoin='round' stroke-linecap='round' fill='none'/%3E%3C/svg%3E" />
+  <script>
+    /* Theme boot, shared by every MBBS Hub page: pharma_theme is the source, mbbs_theme its mirror. Runs before first paint. */
+    (function () {
+      var t = null, get = function () { try { return localStorage.getItem('pharma_theme') || localStorage.getItem('mbbs_theme'); } catch (e) { return null; } };
+      t = get(); if (t !== 'dark' && t !== 'light') t = null;
+      document.documentElement.dataset.theme = t || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      try { if (t) { localStorage.setItem('pharma_theme', t); localStorage.setItem('mbbs_theme', t); } } catch (e) {}
+      addEventListener('pageshow', function (e) { var n = e.persisted && get(); if (n) dispatchEvent(new StorageEvent('storage', { key: 'pharma_theme', newValue: n })); });
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400..600&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400..600&display=swap" rel="stylesheet" />
+  <style>
+    /* The bookshelf look of the root hub: same colours, same type, same press controls. */
+    :root {
+      color-scheme: light;
+      --canvas-bg: #F6ECDA; --paper: #FDF7EB;
+      --ink-primary: #1D150D; --ink-secondary: #42362A; --ink-muted: #584A3B;
+      --hairline: rgba(74, 48, 18, 0.18); --cta-bg: #231A11; --cta-ink: #FDF7EB;
+      --cast: rgba(72, 46, 14, 0.3); --crimson: #A8122A; --good: #0B5F58;
+      --disp: 'Instrument Serif', 'Iowan Old Style', Georgia, serif;
+      --serif: 'Source Serif 4', 'Iowan Old Style', Georgia, serif;
+      --sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      --mono: 'Geist Mono', ui-monospace, 'SFMono-Regular', Consolas, monospace;
+      --silk: 260ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --canvas-bg: #0A0A0C; --paper: #17171B;
+      --ink-primary: #F4F3EE; --ink-secondary: #D2D0C8; --ink-muted: #BEBCB4;
+      --hairline: rgba(255, 255, 255, 0.16); --cta-bg: #F4F3EE; --cta-ink: #0E0E10;
+      --cast: rgba(0, 0, 0, 0.7); --crimson: #FF9AA2; --good: #2DD4BF;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    * { margin: 0; }
+    html { background: var(--canvas-bg); -webkit-text-size-adjust: 100%; scrollbar-gutter: stable; overflow-x: clip; }
+    body { min-height: 100vh; overflow-x: clip; color: var(--ink-primary); font: 400 16px/1.65 var(--sans); -webkit-font-smoothing: antialiased; }
+    h1, h2, h3 { font-weight: 400; text-wrap: balance; }
+    ul, ol { padding: 0; list-style: none; }
+    a { color: inherit; text-decoration: none; }
+    button, input, select { font: inherit; color: inherit; }
+    button { background: none; border: 0; padding: 0; cursor: pointer; text-align: inherit; }
+    button, a { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+    [hidden] { display: none !important; }
+    :focus { outline: none; }
+    :focus-visible { outline: 2px solid var(--ink-primary); outline-offset: 3px; }
+    .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .wrap { width: calc(100% - 48px); max-width: 1280px; margin-inline: auto; }
+    .mono { font: 400 13px/1.4 var(--mono); font-variant-numeric: tabular-nums; color: var(--ink-secondary); }
+
+    .ctl { display: inline-flex; align-items: center; justify-content: center; gap: 0.6em; min-width: 44px; min-height: 44px; font: 500 13px/1.2 var(--mono); text-transform: uppercase; white-space: nowrap; }
+    .br::before { content: '['; content: '[' / ''; }
+    .br::after { content: ']'; content: ']' / ''; }
+    .solid { min-height: 48px; padding: 0 22px; background: var(--cta-bg); color: var(--cta-ink); }
+    .line { min-height: 48px; padding: 0 20px; background: var(--paper); }
+    .ctl:active { opacity: 0.6; }
+
+    /* ── Masthead ── */
+    .mast { position: sticky; top: 0; z-index: 20; padding-top: env(safe-area-inset-top); background: var(--canvas-bg); }
+    .mast-in { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 24px; min-height: 60px; border-bottom: 1px solid var(--ink-primary); }
+    .views { display: flex; gap: 4px; }
+    .views a { padding: 0 11px; color: var(--ink-muted); }
+    .views a[aria-current] { color: var(--ink-primary); text-decoration: underline; text-underline-offset: 6px; }
+    /* A strip of book cloth runs under the masthead, one colour for each book on the map */
+    .mast::after { content: ''; display: block; height: 4px; background: linear-gradient(90deg, #0C4A47, #0F766E, #14586A, #1F7A68, #0B3440, #17806F, #0E4A3A, #176A72 78%, #5A1027 84%, #9F1239); }
+    .mast-in { border-bottom: 0; min-height: 66px; }
+    .home { gap: 10px; font-size: 14px; }
+    .logo { width: 36px; height: 27px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linejoin: round; stroke-linecap: round; }
+    .views a { position: relative; }
+    .views a[aria-current] { text-decoration: none; }
+    .views a::after { content: ''; position: absolute; left: 11px; right: 11px; bottom: 6px; height: 2px; background: var(--crimson); transform: scaleX(0); transition: transform var(--silk); }
+    .views a[aria-current]::after { transform: scaleX(1); }
+    @media (hover: hover) { .views a:hover::after { transform: scaleX(1); } .home span:first-child { transition: transform var(--silk); } .home:hover span:first-child { transform: translateX(-4px); } }
+    .lens { position: absolute; left: 13px; top: 14px; width: 16px; height: 16px; fill: none; stroke: var(--ink-muted); stroke-width: 1.7; stroke-linecap: round; pointer-events: none; }
+    .slash { position: absolute; right: 12px; top: 12px; font: 500 12px/20px var(--mono); color: var(--ink-muted); pointer-events: none; }
+    .find:focus-within .slash { opacity: 0; }
+    .find input[type="search"] { padding: 0 34px 0 38px; }
+    /* The map's own title */
+    .title { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 4px 40px; margin-bottom: 12px; }
+    .title h1 { font: 400 clamp(36px, 3.9vw, 56px)/1 var(--disp); letter-spacing: -0.025em; }
+    .title h1 em { color: var(--crimson); }
+    .stats { display: flex; gap: 26px; }
+    .stats div { display: flex; flex-direction: column-reverse; }
+    .stats dd { margin: 0; font: 400 28px/1 var(--disp); font-variant-numeric: lining-nums; }
+    .stats dt { margin-top: 3px; font: 400 12px/1.2 var(--mono); color: var(--ink-secondary); }
+    .find { position: relative; flex: 0 1 290px; }
+    .find input { width: 100%; height: 44px; padding: 0 14px; border: 0; border-radius: 0; background: var(--paper); font-size: 16px; }
+    .find input::placeholder { color: var(--ink-muted); opacity: 1; }
+    .hits { position: absolute; z-index: 5; top: 50px; right: 0; width: max(100%, 320px); max-width: calc(100vw - 32px); max-height: 60vh; overflow: auto; padding: 6px 0; background: var(--paper); box-shadow: 0 24px 48px -16px var(--cast); }
+    .hits li[role] { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 4px 16px; cursor: pointer; }
+    .hits li[aria-selected="true"] { background: color-mix(in oklab, var(--ink-primary) 9%, transparent); }
+    .hits small { margin-left: auto; font: 400 12px/1.2 var(--mono); color: var(--ink-muted); text-align: right; }
+    .hits .none { padding: 12px 16px; }
+
+    /* The colour of the book a name belongs to */
+    .chip { width: 10px; height: 14px; flex: none; background: var(--cloth, var(--ink-muted)); box-shadow: inset 2px 0 rgba(255, 255, 255, 0.2), 0 0 0 1px color-mix(in oklab, var(--ink-primary) 22%, transparent); }
+
+    main { padding: 34px 0 80px; }
+    main:focus { outline: none; }
+    .head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 40px; }
+    .head h1 { font: 400 clamp(46px, 6.4vw, 92px)/0.96 var(--disp); letter-spacing: -0.028em; }
+    .head p { font: 400 clamp(20px, 2.2vw, 28px)/1.2 var(--disp); color: var(--ink-secondary); }
+    .lede { max-width: 62ch; margin-top: 14px; color: var(--ink-secondary); }
+    h2 { margin: 48px 0 4px; font: 400 clamp(28px, 3vw, 38px)/1.1 var(--disp); letter-spacing: -0.015em; }
+
+    .rows li { border-bottom: 1px solid var(--hairline); }
+    .rows :is(a, button).row { display: flex; width: 100%; align-items: center; gap: 14px; min-height: 52px; padding: 8px 0; }
+    .rows .t { flex: 1; min-width: 0; font: 400 18px/1.3 var(--serif); }
+    .rows .mono { flex: none; max-width: 45%; text-align: right; }
+    @media (hover: hover) { .row:hover .t, .name:hover { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; } }
+    .acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+
+    /* ── Test ── */
+    .setup { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; margin-top: 18px; }
+    .setup label { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; max-width: 100%; }
+    .setup select { flex: 0 1 300px; min-width: 0; height: 44px; max-width: 300px; padding: 0 10px; border: 0; border-radius: 0; background: var(--paper); font-size: 16px; }
+    .setup input { width: 20px; height: 20px; accent-color: var(--cta-bg); }
+    .ask { margin-top: 26px; padding: clamp(24px, 4.5vw, 60px); background: var(--paper); box-shadow: 0 30px 60px -40px var(--cast); min-height: 380px; display: flex; flex-direction: column; }
+    .ask .q { margin: auto 0; padding: 26px 0; font: 400 clamp(27px, 3.5vw, 46px)/1.24 var(--disp); letter-spacing: -0.012em; max-width: 26em; text-wrap: pretty; }
+    .gap { display: inline-block; min-width: 4.2em; border-bottom: 2px solid currentColor; line-height: 1; text-align: center; }
+    .gap.shown { min-width: 0; border: 0; line-height: inherit; font-style: italic; color: var(--good); }
+    .track { display: flex; gap: 4px; }
+    .track i { flex: 1; height: 3px; background: var(--hairline); }
+    .track .yes { background: var(--good); }
+    .track .no { background: var(--crimson); }
+    .track .now { background: var(--ink-primary); }
+    .told { max-width: 62ch; color: var(--ink-secondary); }
+    .keys { margin-top: 12px; }
+    @media (pointer: coarse) { .keys { display: none; } }
+
+    /* ── The web ── */
+    main.wide { max-width: 1680px; padding-top: 14px; padding-bottom: 14px; }
+    .web { display: grid; grid-template-columns: 290px minmax(0, 1fr); height: clamp(440px, calc(100vh - 176px), 960px); background: var(--paper); box-shadow: 0 30px 60px -40px var(--cast); }
+    .web.full { position: fixed; inset: 0; z-index: 40; height: auto; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+    html.web-full { overflow: hidden; }
+    .tree { overflow: auto; overscroll-behavior: contain; padding: 10px 0 8px; border-right: 1px solid var(--hairline); background: var(--paper); }
+    .tree { position: relative; }
+    .tree input { position: sticky; z-index: 1; top: 0; display: block; width: calc(100% - 20px); height: 44px; margin: 0 10px 8px; padding: 0 12px; border: 0; border-radius: 0; background: var(--canvas-bg); box-shadow: 0 0 0 10px var(--paper); font-size: 16px; }
+    .tree input::placeholder { color: var(--ink-muted); opacity: 1; }
+    .tree ol { margin: 0 0 8px; }
+    .tree ol:not([hidden]) { animation: rise 280ms cubic-bezier(0.22, 1, 0.36, 1); }
+    .tree button { transition: background-color var(--silk), padding-left var(--silk), box-shadow var(--silk); box-shadow: inset 0 0 0 var(--ink-primary); }
+    .tree [aria-current] { box-shadow: inset 3px 0 0 var(--ink-primary); }
+    @media (hover: hover) { .tree ol button:hover { padding-left: 40px; } }
+    .tree .bk span { display: block; }
+    .bar { display: block; height: 2px; margin-top: 6px; background: var(--hairline); overflow: hidden; }
+    .bar::after { content: ''; display: block; height: 100%; background: var(--ink-primary); transform: scaleX(var(--p, 0)); transform-origin: left; }
+    .tree em { display: block; margin-top: 2px; font-style: normal; font-size: 12.5px; color: var(--ink-muted); }
+    .tree .marks { display: inline-flex; align-items: center; gap: 6px; }
+    .dotty { display: inline-block; width: 7px; height: 7px; margin-right: 5px; border-radius: 50%; background: #D97706; }
+    .tree .none { padding: 8px 14px; color: var(--ink-secondary); }
+    .pane { background-color: color-mix(in oklab, var(--tint, transparent) 9%, var(--paper)); transition: background-color 700ms cubic-bezier(0.22, 1, 0.36, 1); }
+    .pane canvas.back { pointer-events: none; }
+    /* Each book in the list wears its cloth, foil and the shade it has on the map */
+    .tree { background: linear-gradient(200deg, color-mix(in oklab, #E0A33A 9%, var(--paper)), var(--paper) 34%, color-mix(in oklab, #2F8FA8 8%, var(--paper)) 70%, color-mix(in oklab, #B4436C 9%, var(--paper))); }
+    .shelf-name { display: flex; align-items: baseline; justify-content: space-between; margin: 12px 14px 4px; padding-bottom: 4px; border-bottom: 1px solid var(--tone); font: 400 23px/1.1 var(--disp); }
+    .leaf { margin: 3px 8px; background: linear-gradient(90deg, color-mix(in oklab, var(--tone) 15%, transparent), transparent 85%); transition: background-color var(--silk); }
+    .leaf.on { background-color: color-mix(in oklab, var(--tone) 9%, transparent); }
+    .tree .bk { gap: 12px; min-height: 58px; padding: 6px 10px 6px 8px; font-size: 16px; }
+    .mini { position: relative; flex: none; display: grid; place-items: center; width: 32px; height: 43px; padding-left: 4px; background: linear-gradient(90deg, rgba(0,0,0,.34), rgba(0,0,0,.04) 14%, rgba(255,255,255,.14) 18%, transparent 30%), var(--cloth); color: var(--foil); font: 400 17px/1 var(--disp); box-shadow: 2px 4px 9px -3px var(--cast); transition: transform var(--silk); }
+    .mini::after { content: ''; position: absolute; inset: 4px 3px 4px 8px; border: solid var(--foil); border-width: 1px 0; opacity: 0.55; }
+    .leaf.on .mini { transform: translateX(3px) rotate(-3deg); }
+    @media (hover: hover) { .bk:hover .mini { transform: translateX(3px) rotate(-3deg); } }
+    .bar { height: 3px; background: color-mix(in oklab, var(--tone) 24%, transparent); }
+    .bar::after { background: var(--tone); }
+    .tree .leaf button:hover { background: color-mix(in oklab, var(--tone) 14%, transparent); }
+    .tree .leaf [aria-current] { background: color-mix(in oklab, var(--tone) 20%, transparent); box-shadow: inset 3px 0 0 var(--tone); }
+    /* Modules hang on a thread in the book's shade */
+    .tree ol { position: relative; padding-bottom: 6px; }
+    .tree ol::before { content: ''; position: absolute; left: 23px; top: 0; bottom: 18px; width: 2px; background: color-mix(in oklab, var(--tone) 45%, transparent); }
+    .tree ol button { position: relative; }
+    .tree ol button::before { content: ''; position: absolute; left: 19px; top: 16px; width: 10px; height: 10px; border: 2px solid var(--tone); border-radius: 50%; background: var(--paper); transition: background-color var(--silk); }
+    .tree ol button:is(:hover, [aria-current])::before { background: var(--tone); }
+    .tree ol button { padding-left: 40px; }
+    .tree ol small { font-size: 10.5px; white-space: nowrap; }
+    .tree ol button { gap: 7px; }
+    @media (hover: hover) { .tree ol button:hover { padding-left: 45px; } }
+    .tree button { display: flex; width: 100%; align-items: center; gap: 10px; min-height: 44px; padding: 4px 14px; font: 400 15px/1.3 var(--serif); }
+    .tree button span { flex: 1; min-width: 0; }
+    .tree small { flex: none; font: 400 11px/1.2 var(--mono); color: var(--ink-muted); }
+    .tree ol button { align-items: baseline; padding: 11px 10px 11px 34px; font: 400 13.5px/1.35 var(--sans); color: var(--ink-secondary); }
+    .tree ol small { min-width: 2.2em; }
+    .tree [aria-current], .tree button:hover { background: color-mix(in oklab, var(--ink-primary) 7%, transparent); }
+    .pane { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+    .pane canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+    .web .tools { position: absolute; left: 8px; right: 8px; bottom: 8px; display: flex; flex-wrap: wrap; gap: 4px; pointer-events: none; }
+    .web .tools .ctl { pointer-events: auto; padding: 0 11px; background: var(--canvas-bg); }
+    .web .tools .ctl[aria-pressed="true"] { background: var(--cta-bg); color: var(--cta-ink); }
+    .books-btn { display: none; }
+    .peek { position: absolute; z-index: 2; top: 10px; right: 10px; width: min(370px, calc(100% - 20px)); max-height: calc(100% - 80px); overflow: auto; overscroll-behavior: contain; padding: 16px 18px; background: var(--canvas-bg); box-shadow: 0 24px 48px -20px var(--cast); }
+    .peek h2 { margin: 0 0 4px; font-size: 27px; }
+    .peek .def { margin-top: 8px; font-size: 14.5px; line-height: 1.55; }
+    .peek .names { margin: 8px 0 0; }
+    .peek .name { font-size: 14px; }
+    .peek .acts { margin-top: 12px; }
+    .peek.in { animation: rise 280ms cubic-bezier(0.22, 1, 0.36, 1); }
+    @keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+    .peek h3 { margin: 18px 0 2px; font: 500 12px/1.4 var(--mono); text-transform: uppercase; color: var(--ink-secondary); }
+    .pane canvas.over { pointer-events: none; }
+    /* One colour and one dash for each kind of explained link. The canvas uses the same. */
+    .ty-phys { --ty: #0369A1; --dash: solid; } .ty-mech { --ty: #6D28D9; --dash: dashed; } .ty-bridge { --ty: #B45309; --dash: dotted; } .ty-clin { --ty: #3F6212; --dash: double; } .ty-tox { --ty: #BE123C; --dash: dashed; }
+    html[data-theme="dark"] .ty-phys { --ty: #38BDF8; } html[data-theme="dark"] .ty-mech { --ty: #A78BFA; } html[data-theme="dark"] .ty-bridge { --ty: #FBBF24; } html[data-theme="dark"] .ty-clin { --ty: #A3E635; } html[data-theme="dark"] .ty-tox { --ty: #FB7185; }
+    .ln { flex: none; width: 26px; border-top: 3px var(--dash, solid) var(--ty, var(--ink-muted)); }
+    .ty-clin .ln { border-top-width: 5px; }
+    .ln.auto { border-top: 2px dotted var(--ink-muted); }
+    .kind { display: flex; align-items: center; gap: 10px; }
+    .why { margin: 10px 0 4px; font: 400 20px/1.35 var(--serif); }
+    .chain { margin-top: 14px; counter-reset: step; }
+    .chain li { position: relative; padding: 9px 0 9px 32px; border-bottom: 1px solid var(--hairline); font-size: 15px; line-height: 1.5; counter-increment: step; }
+    .chain li::before { content: counter(step, decimal-leading-zero); position: absolute; left: 0; top: 12px; font: 500 11px/1.4 var(--mono); color: var(--ty); }
+    .chain li, .pearl { animation: rise 360ms cubic-bezier(0.22, 1, 0.36, 1) backwards; animation-delay: calc(var(--i) * 110ms); }
+    .pearl { margin-top: 14px; padding: 2px 0 2px 14px; border-left: 3px solid var(--ty); font-size: 15px; line-height: 1.5; }
+    .taught a { display: inline-flex; align-items: center; min-height: 44px; margin-right: 16px; font: 400 13px/1.3 var(--mono); text-decoration: underline; text-underline-offset: 4px; }
+    .hops li { border-bottom: 1px solid var(--hairline); }
+    .hops :is(button, a) { display: flex; width: 100%; align-items: flex-start; gap: 12px; min-height: 48px; padding: 10px 0; font-size: 14.5px; line-height: 1.45; color: var(--ink-secondary); }
+    .hops .ln { margin-top: 9px; }
+    .hops b { display: block; font-weight: 600; color: var(--ink-primary); }
+    .route { position: absolute; z-index: 3; top: 10px; left: 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; width: min(560px, calc(100% - 20px)); padding: 10px; background: var(--canvas-bg); box-shadow: 0 24px 48px -20px var(--cast); }
+    .route input { flex: 1 1 150px; min-width: 0; height: 44px; padding: 0 12px; border: 0; border-radius: 0; background: var(--paper); font-size: 16px; }
+    .route p { flex: 1 0 100%; }
+    .route p:empty { display: none; }
+    .sift { position: absolute; z-index: 3; left: 8px; bottom: 60px; padding: 6px 16px; background: var(--canvas-bg); box-shadow: 0 24px 48px -20px var(--cast); }
+    .sift label { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 14.5px; }
+    .sift input { width: 20px; height: 20px; accent-color: var(--cta-bg); }
+
+    /* ── One volume ── */
+    .mod { padding: 20px 0; border-bottom: 1px solid var(--hairline); }
+    .mod h3 { display: flex; align-items: baseline; gap: 14px; }
+    .mod h3 a { font: 400 21px/1.25 var(--serif); min-height: 44px; display: inline-flex; align-items: center; }
+    .mod h3 .mono { flex: none; width: 3.2em; }
+    .names { display: flex; flex-wrap: wrap; gap: 0 6px; margin: 4px 0 0 calc(3.2em * 0.8125 + 14px); }
+    .name { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 10px 0 0; font-size: 16px; }
+    .name.term { color: var(--ink-secondary); }
+    .name b { font-weight: 400; }
+    .name.drug b { font-weight: 600; }
+    .name.far::after { content: '↗'; content: '↗' / ', also in other books'; font-size: 12px; color: var(--ink-muted); margin-left: -4px; }
+    .more { padding: 0 6px; }
+    .sort { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 16px; }
+    .sort button { padding: 0 11px; color: var(--ink-muted); }
+    .sort button[aria-pressed="true"] { color: var(--ink-primary); text-decoration: underline; text-underline-offset: 6px; }
+
+    /* ── One name ── */
+    .pair { display: grid; gap: 28px 44px; margin-top: 22px; }
+    @media (min-width: 980px) { .pair { grid-template-columns: minmax(0, 1fr) 400px; align-items: start; } .pair .stage { position: sticky; top: 84px; } }
+    .stage { position: relative; height: clamp(460px, 64vh, 640px); background: var(--paper); overflow: hidden; }
+    .stage svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .stage line { stroke: var(--ink-primary); stroke-opacity: 0.28; }
+    .stage .side { stroke-opacity: 0.09; }
+    .stage .on { stroke: var(--crimson); stroke-opacity: 1; }
+    .node { position: absolute; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 8px; width: max-content; max-width: min(172px, 47%); min-height: 44px; padding: 6px 11px; background: var(--canvas-bg); font: 500 14px/1.25 var(--sans); overflow-wrap: break-word; }
+    .node span { min-width: 0; }
+    .node.on { background: var(--crimson); color: var(--paper); }
+    .node.mid { max-width: 172px; background: var(--cta-bg); color: var(--cta-ink); font: 400 24px/1.05 var(--disp); text-align: center; }
+    .alone { position: absolute; left: 24px; right: 24px; top: calc(50% + 50px); text-align: center; color: var(--ink-secondary); }
+    .card h2 { margin-top: 0; }
+    .card h3 { margin: 28px 0 2px; font: 500 13px/1.4 var(--mono); text-transform: uppercase; }
+    .quote { padding: 14px 0 6px; border-bottom: 1px solid var(--hairline); }
+    .quote mark { background: none; color: inherit; font-weight: 600; }
+    .quote a { display: inline-flex; align-items: center; min-height: 44px; font: 400 13px/1.3 var(--mono); color: var(--ink-secondary); text-decoration: underline; text-underline-offset: 4px; }
+
+    footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 40px; padding: 20px 0 40px; border-top: 1px solid var(--hairline); font: 400 13px/1.6 var(--mono); color: var(--ink-secondary); }
+    footer span:last-child { max-width: 62ch; }
+    @media (max-width: 860px) {
+      .wrap { width: calc(100% - 32px); }
+      .find { order: 5; flex: 1 0 100%; padding-bottom: 8px; }
+      .slash { display: none; }
+      .title { margin-bottom: 10px; }
+      .stats { gap: 22px; }
+      .stats dd { font-size: 23px; }
+      .views a::after { left: 6px; right: 6px; }
+      .hits { left: 0; right: 0; width: auto; }
+      .long { display: none; }
+      .views a { padding: 0 8px; }
+      main { padding-top: 24px; }
+      .web { grid-template-columns: minmax(0, 1fr); position: relative; height: clamp(430px, calc(100vh - 250px), 900px); }
+      .web.full { position: fixed; height: auto; }
+      .tree { display: none; position: absolute; z-index: 3; inset: 0 auto 0 0; width: min(320px, 88%); box-shadow: 0 0 40px var(--cast); }
+      .web.open .tree { display: block; }
+      .books-btn { display: inline-flex; }
+      .web .tools .ctl { padding: 0 6px; font-size: 12px; min-width: 44px; }
+      .web .tools { justify-content: center; }
+      .peek { top: auto; bottom: 108px; right: 8px; left: 8px; width: auto; max-height: 50%; }
+      .sift { bottom: 108px; }
+    }
+    @media (max-width: 420px) { .views { gap: 0; } .views a { padding: 0 6px; font-size: 12px; min-width: 0; } .mast-in { gap: 0 8px; } #theme { min-width: 44px; } .names { margin-left: 0; } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+  </style>
+  <script src="../sync.js" defer></script>
+</head>
+<body>
+  <header class="mast"><div class="wrap mast-in">
+    <a class="ctl home" href="../index.html" aria-label="Back to MBBS Hub"><span aria-hidden="true">←</span><svg class="logo" viewBox="0 0 32 24" aria-hidden="true"><path d="M4 20V5l8 9 8-9v15M8 20v-5M16 20v-5M20 5h3.6a4.7 4.7 0 0 1 0 9.4H20"/></svg><span class="long">MBBS Press</span></a>
+    <nav class="views" aria-label="Map views">
+      <a class="ctl" href="#test">Test</a><a class="ctl" href="#map">Map</a><a class="ctl" href="#weak">Weak<span class="long">&nbsp;spots</span></a>
+    </nav>
+    <div class="find">
+      <label class="vh" for="q">Find a drug or term</label><svg class="lens" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><kbd class="slash" aria-hidden="true">/</kbd>
+      <input id="q" type="search" placeholder="Find a drug or term" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" role="combobox" aria-expanded="false" aria-controls="hits" aria-autocomplete="list" aria-keyshortcuts="/ Control+K Meta+K" />
+      <ul class="hits" id="hits" role="listbox" aria-label="Names" hidden></ul>
+    </div>
+    <button type="button" class="ctl br" id="theme"><span class="vh">Switch to </span><span id="theme-label">Dark</span></button>
+  </div></header>
+
+  <main class="wrap" id="view" tabindex="-1"></main>
+  <p class="vh" id="say" role="status"></p>
+  <footer class="wrap"><span>© 2026 MBBS · BY ZUBAIRDEBUG</span><span>Grey links are automatic: two names share a sentence or a table row, so read the sentence before trusting one. Coloured links are explained.</span></footer>
+
+  <script src="./graph.js"></script>
+  <script src="./sentences.js"></script>
+  <script src="./bridges.js"></script>
+  <script src="./web.js"></script>
+  <script>
+  (() => {
+    'use strict';
+    const G = window.BRAIN, T = window.BRAIN_TEXT, $ = (id) => document.getElementById(id), view = $('view');
+    if (!G || !T) { view.innerHTML = '<div class="head"><h1>The map did not load</h1></div><p class="lede">Reload the page. If you are offline, open it once with a connection first.</p>'; return; }
+
+    const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+    const count = (n) => n.toLocaleString('en-US'), plural = (n, w) => `${count(n)} ${w}${n === 1 ? '' : 's'}`;
+    const read = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+    const list = (k) => { try { const v = JSON.parse(read(k) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } };
+    const num = (v) => Number(/\d+/.exec(v)?.[0]);
+    const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const vols = G.volumes, chs = G.chapters, mods = G.modules.map((m, i) => ({ ...m, i }));
+    const names = G.names.map(([name, drug, def, vol, n, places, also, quiz, listed], i) => ({ i, name, drug, def, vol, n, places, also, quiz, listed, links: [] }));
+    G.links.forEach(([a, b, score, n, ids]) => { const l = { a: names[a], b: names[b], score, n, ids }; l.a.links.push(l); l.b.links.push(l); });
+    names.forEach((n) => n.links.sort((x, y) => y.score - x.score));
+    const byName = new Map(names.map((n) => [n.name.toLowerCase(), n]));
+    const other = (l, n) => (l.a === n ? l.b : l.a);
+    const volsOf = (n) => new Set(n.places.filter((p) => p[2] > 1).map((p) => chs[mods[p[0]].c].vol));
+    const modOf = (c, anchor) => mods.find((m) => m.c === c && m.m === num(anchor));
+    const hrefOf = (c, anchor) => `../${chs[c].path}${anchor ? `#${encodeURIComponent(anchor)}` : ''}`;
+    const to = (n) => `#n=${encodeURIComponent(n.name)}`, toVol = (v) => `#v=${encodeURIComponent(vols[v].id)}`;
+    const chip = (v) => `<i class="chip" style="--cloth:${vols[v].cloth}" aria-hidden="true"></i>`;
+    const short = (v) => vols[v].short;
+
+    // ── What this browser knows: finished modules, shaky marks, and names missed here ──
+    const MISSED = 'brain_missed';
+    let done = new Set(), shaky = [], missed = [];
+    function progress() {
+      done = new Set(); shaky = [];
+      chs.forEach((c, i) => {
+        if (c.build && read(c.build[0]) !== c.build[1]) return; // the chapter will clear these when it opens
+        list(c.key).forEach((v) => { const m = modOf(i, String(v)); if (m) done.add(m.i); });
+        const at = new Map();
+        ['sbas', 'cards', 'viva'].forEach((k) => list(c.shaky + k).forEach((id) => { const m = c.items[id] || 0; at.set(m, (at.get(m) || 0) + 1); }));
+        at.forEach((n, m) => shaky.push({ c: i, m, n }));
+      });
+      shaky.sort((a, b) => b.n - a.n);
+      missed = list(MISSED).map((n) => byName.get(String(n).toLowerCase())).filter(Boolean);
+    }
+    const learned = (n) => n.places.some((p) => done.has(p[0]));
+    function remember(n, wrong) {
+      const keep = list(MISSED).filter((x) => String(x).toLowerCase() !== n.name.toLowerCase());
+      if (wrong) keep.push(n.name);
+      try { localStorage.setItem(MISSED, JSON.stringify(keep)); } catch (e) { /* storage is off: this round still works */ }
+      progress();
+    }
+
+    // ── Test ──
+    // A sentence from a chapter with one name taken out. You decide whether you knew it.
+    const test = { scope: 'all', only: false, round: [], at: 0, shown: false, hint: false };
+    const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const allowed = (id) => {
+      const [, c, anchor] = T[id];
+      return (test.scope === 'all' || vols[test.scope].parts.includes(c)) && (!test.only || done.has(modOf(c, anchor)?.i));
+    };
+    function deal(from) {
+      const can = (n) => n.quiz.some(allowed);
+      const pool = (from || names).filter(can), due = from ? [] : shuffle(missed.filter(can)).slice(0, 4);
+      const rest = shuffle(pool.filter((n) => !due.includes(n)));
+      test.round = shuffle([...due, ...rest].slice(0, 10)).map((n) => { const ok = n.quiz.filter(allowed); return { n, id: ok[Math.floor(Math.random() * ok.length)], got: null }; });
+      test.at = 0; test.shown = test.hint = false;
+    }
+    /** Cuts every spelling of a name out of a sentence. */
+    function around(text, n) {
+      const alt = [n.name, ...n.also].flatMap((s) => [s, s.replace(/oe/g, 'e').replace(/ae/g, 'e'), s.replace(/-/g, ' '), s.replace(/ /g, '-')]);
+      const re = new RegExp(`(?<![\\p{L}\\p{N}])((?:${[...new Set(alt)].sort((a, b) => b.length - a.length).map((s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(?:es|s)?)(?![\\p{L}\\p{N}])`, 'giu');
+      return text.split(re);
+    }
+    function setup() {
+      return `<div class="setup"><label>From <select id="scope" aria-label="Questions from"><option value="all">all books</option>${vols.map((v, i) => `<option value="${i}"${String(test.scope) === String(i) ? ' selected' : ''}>${esc(v.title)}</option>`).join('')}</select></label>
+        <label><input type="checkbox" id="only"${test.only ? ' checked' : ''} /> Only modules I have finished</label></div>`;
+    }
+    function drawTest(focus) {
+      const r = test.round, q = r[test.at], right = r.filter((x) => x.got === true).length;
+      let body;
+      if (!r.length) {
+        body = `<p class="q">${test.only ? 'No finished modules here yet.' : 'No sentences to test here.'}</p><p class="told">${test.only ? 'Tick a module as finished inside a chapter, or test yourself on everything.' : 'Choose another book.'}</p><div class="acts"><button type="button" class="ctl solid" data-do="reset">Use all books</button></div>`;
+      } else if (!q) {
+        const bad = r.filter((x) => x.got === false);
+        body = `<p class="q">You knew ${right} of ${r.length}.</p>${bad.length ? `<p class="told">Read these again. They come back in later rounds until you know them.</p><ul class="rows">${bad.map((x) => `<li><a class="row" href="${hrefOf(T[x.id][1], T[x.id][2])}">${chip(chs[T[x.id][1]].vol)}<span class="t">${esc(x.n.name)}</span><span class="mono">Open section →</span></a></li>`).join('')}</ul>` : '<p class="told">Nothing to repeat from this round.</p>'}
+          <div class="acts"><button type="button" class="ctl solid" data-do="again">Next ten</button>${bad.length ? '<button type="button" class="ctl line" data-do="redo">Repeat the missed</button>' : ''}</div>`;
+      } else {
+        const [text, c, anchor] = T[q.id], parts = around(text, q.n), m = modOf(c, anchor);
+        body = `<div class="track" aria-hidden="true">${r.map((x, i) => `<i class="${x.got === true ? 'yes' : x.got === false ? 'no' : i === test.at ? 'now' : ''}"></i>`).join('')}</div>
+          <p class="mono" style="margin-top:14px">${test.at + 1} of ${r.length} · ${esc(chs[c].short)}${m ? `, module ${m.m}` : ''}</p>
+          <p class="q">${parts.map((p, i) => (i % 2 ? (test.shown ? `<span class="gap shown">${esc(p)}</span>` : '<span class="gap"><span class="vh">blank</span>&nbsp;</span>') : esc(p))).join('')}</p>
+          ${test.shown ? `<p class="told"><strong>${esc(q.n.name)}.</strong> ${esc(q.n.def || '')}</p>
+            <div class="acts"><button type="button" class="ctl solid" data-do="yes">I knew it</button><button type="button" class="ctl line" data-do="no">I missed it</button><a class="ctl" href="${hrefOf(c, anchor)}">Open section →</a><a class="ctl" href="${to(q.n)}">See connections →</a></div><p class="mono keys">1 knew it · 2 missed it</p>`
+    : `${test.hint ? `<p class="told">${q.n.drug ? 'A drug' : 'A term'} starting with “${esc([...q.n.name][0])}”, ${plural([...q.n.name].length, 'character')} long.</p>` : ''}
+            <div class="acts"><button type="button" class="ctl solid" data-do="show">Show answer</button>${test.hint ? '' : '<button type="button" class="ctl line" data-do="hint">Hint</button>'}</div><p class="mono keys">Space shows the answer</p>`}`;
+      }
+      view.innerHTML = `<div class="head"><h1>Fill the gap</h1><p>${count(names.filter((n) => n.quiz.length).length)} names to test</p></div>
+        <p class="lede">A sentence from your own chapters with one name missing. Say it aloud, then check.</p>${setup()}<section class="ask" aria-label="Question">${body}</section>`;
+      if (focus) view.querySelector('.ask .solid')?.focus({ preventScroll: true });
+    }
+    function act(what) {
+      const q = test.round[test.at];
+      if (what === 'show' && q) { test.shown = true; $('say').textContent = `Answer: ${q.n.name}. ${q.n.def || ''}`; }
+      else if (what === 'hint') test.hint = true;
+      else if ((what === 'yes' || what === 'no') && q && test.shown) {
+        q.got = what === 'yes';
+        remember(q.n, !q.got);
+        test.at++; test.shown = test.hint = false;
+        $('say').textContent = test.round[test.at] ? `Question ${test.at + 1}` : 'Round finished';
+      } else if (what === 'again') deal();
+      else if (what === 'redo') deal(test.round.filter((x) => x.got === false).map((x) => x.n));
+      else if (what === 'reset') { test.scope = 'all'; test.only = false; deal(); }
+      else return;
+      drawTest(true);
+    }
+
+    // ── Whole map: an ordered web of every name (web.js) ──
+    // Explained links: the cards are written by hand in bridges.js, and build.js found their ends and sentences.
+    const bridges = (window.BRAIN_BRIDGES || []).map((b, i) => (G.bridges[i] ? { ...b, a: names[G.bridges[i][0]], b: names[G.bridges[i][1]], quotes: G.bridges[i][2] } : null)).filter(Boolean);
+    bridges.forEach((b, i) => { b.i = i; });
+    const tieList = G.ties.map(([a, b, n, shared, main]) => ({ a, b, n, shared: shared.map((i) => names[i]), main }));
+    let web = null;
+    function drawMap() {
+      view.innerHTML = `<header class="title"><h1>The <em>connected</em> library</h1><dl class="stats">${[[vols.length, 'books'], [names.length, 'names'], [bridges.length, 'explained'], [`${Math.round(done.size / mods.length * 100)}%`, 'finished']].map(([n, t]) => `<div><dt>${t}</dt><dd>${typeof n === 'number' ? count(n) : n}</dd></div>`).join('')}</dl></header><div id="web"></div>`;
+      web = window.brainWeb($('web'), { names, vols, chs, mods, ties: tieList, bridges, texts: T, byName, done, shaky, esc, to, hrefOf, quote });
+    }
+    const nameLink = (n, here) => `<a class="name ${n.drug ? 'drug' : 'term'}${here !== undefined && [...volsOf(n)].some((v) => v !== here) ? ' far' : ''}" href="${to(n)}"><b>${esc(n.name)}</b></a>`;
+    function drawTie(t) {
+      view.innerHTML = `<div class="head"><h1>${esc(short(t.a))} and ${esc(short(t.b))}</h1><p>${plural(t.n, 'shared name')}</p></div>
+        <p class="lede">Both books use these more than in passing. The most telling come first${t.n > t.shared.length ? `, and the top ${t.shared.length} are shown` : ''}. Drugs are in bold.</p>
+        <div class="names" style="margin:20px 0 0">${t.shared.map((n) => nameLink(n)).join('')}</div>
+        <div class="acts"><a class="ctl line" href="${toVol(t.a)}">${esc(short(t.a))}</a><a class="ctl line" href="${toVol(t.b)}">${esc(short(t.b))}</a><a class="ctl" href="#map">Whole map</a></div>`;
+    }
+
+    // ── One volume, module by module ──
+    let sort = 'all', unfolded = new Set();
+    function drawVol(v) {
+      const vol = vols[v], mine = vol.parts.flatMap((c) => mods.filter((m) => m.c === c)), at = new Map(mine.map((m) => [m.i, []])), loose = [];
+      const pass = (n) => sort === 'all' || (sort === 'drug') === Boolean(n.drug);
+      names.forEach((n) => { // each name appears once, in the module that says most about it
+        const best = n.places.filter((p) => at.has(p[0]))[0];
+        if (best && (n.vol === v || best[2] > 1)) at.get(best[0]).push([n, best[2]]);
+        else if (!best && n.listed.some((c) => vol.parts.includes(c)) && pass(n)) loose.push(n);
+      });
+      const ties = tieList.filter((t) => t.a === v || t.b === v).sort((a, b) => b.n - a.n);
+      const row = (m) => {
+        const all = at.get(m.i).filter(([n]) => pass(n)).sort((a, b) => b[1] - a[1]).map(([n]) => n), few = unfolded.has(m.i) || all.length <= 16 ? all : all.slice(0, 14);
+        if (!all.length) return '';
+        return `<section class="mod"><h3><span class="mono">${String(m.m).padStart(2, '0')}${done.has(m.i) ? ' ✓' : ''}</span><a href="${hrefOf(m.c, m.a)}" aria-label="Open module ${m.m}: ${esc(m.title)}">${esc(m.title)}</a></h3>
+          <div class="names">${few.map((n) => nameLink(n, v)).join('')}${few.length < all.length ? `<button type="button" class="ctl br more" data-more="${m.i}">${all.length - few.length} more</button>` : ''}</div></section>`;
+      };
+      view.innerHTML = `<div class="head"><h1>${esc(vol.title)}</h1><p>${vol.subject} · ${vol.code}</p></div>
+        <p class="lede">Every name in this book, under the module that says most about it. Drugs are in bold. An arrow marks a name other books use too.</p>
+        <div class="acts"><button type="button" class="ctl solid" data-test="${v}">Test me on this book</button>${vol.parts.map((c) => `<a class="ctl line" href="${hrefOf(c)}">Open ${esc(vol.parts.length > 1 ? chs[c].code : 'chapter')} →</a>`).join('')}</div>
+        <div class="sort" role="group" aria-label="Show">${[['all', 'All'], ['drug', 'Drugs'], ['term', 'Terms']].map(([k, t]) => `<button type="button" class="ctl" data-sort="${k}" aria-pressed="${sort === k}">${t}</button>`).join('')}</div>
+        ${vol.parts.map((c) => `${vol.parts.length > 1 ? `<h2>${esc(chs[c].title)}</h2>` : ''}${mine.filter((m) => m.c === c && !m.skip).map(row).join('') || '<p class="lede">None of these in this part.</p>'}`).join('')}
+        ${loose.length ? `<section class="mod"><h3><span class="mono"></span>Only in the glossary or a drug table</h3><div class="names">${loose.map((n) => nameLink(n, v)).join('')}</div></section>` : ''}
+        <h2>Where it leads</h2><ul class="rows">${ties.map((t) => { const o = t.a === v ? t.b : t.a; return `<li><a class="row" href="#t=${t.a}-${t.b}">${chip(o)}<span class="t">${esc(vols[o].title)}</span><span class="mono">${count(t.n)} shared</span></a></li>`; }).join('')}</ul>`;
+    }
+
+    // ── One name and its neighbours ──
+    let mid = null, picked = null, watch = null;
+    function drawName(n) {
+      mid = n; picked = null;
+      view.innerHTML = `<div class="head"><h1>${esc(n.name)}</h1><p>${n.drug ? 'Drug' : 'Term'} · ${esc(vols[n.vol].title)}</p></div>
+        <div class="pair"><section class="stage" id="stage" aria-label="Names that appear with ${esc(n.name)}"></section><aside class="card" id="card" aria-live="polite"></aside></div>`;
+      drawCard();
+      watch?.disconnect();
+      watch = new ResizeObserver(drawStage);
+      watch.observe($('stage'));
+    }
+    function drawStage() {
+      const el = $('stage');
+      if (!el || !mid) return;
+      const w = el.clientWidth, h = el.clientHeight, narrow = w < 760, links = mid.links.slice(0, narrow ? 8 : 10);
+      // Narrow stages use five even rows: two above the middle, two below, nothing able to collide.
+      const top = 44, step = (h - 88) / 4, cx = w / 2, cy = h / 2;
+      const spots = links.map((l, i) => {
+        if (narrow) { const row = Math.floor(i / 2); return [w * (i % 2 ? 0.75 : 0.25), top + (row < 2 ? row : row + 1) * step]; }
+        const a = -Math.PI / 2 + ((i + 0.5) / links.length) * Math.PI * 2;
+        return [cx + Math.cos(a) * (cx - 98), cy + Math.sin(a) * (cy - 40)];
+      });
+      const where = new Map(links.map((l, i) => [other(l, mid), spots[i]]));
+      let lines = '';
+      where.forEach((p, n) => n.links.forEach((l) => { const o = other(l, n), q = where.get(o); if (q && o.i > n.i) lines += `<line class="side" x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}"/>`; }));
+      links.forEach((l, i) => { lines += `<line class="${picked === l ? 'on' : ''}" stroke-width="${(1 + 3 * Math.sqrt(l.score / links[0].score)).toFixed(1)}" x1="${cx}" y1="${cy}" x2="${spots[i][0]}" y2="${spots[i][1]}"/>`; });
+      el.innerHTML = `<svg aria-hidden="true">${lines}</svg>${links.length ? '' : '<p class="alone">No links found. The list beside this shows where it is taught.</p>'}
+        <button type="button" class="node mid" data-n="${mid.i}" style="left:${cx}px;top:${cy}px">${esc(mid.name)}</button>
+        ${links.map((l, i) => { const n = other(l, mid); return `<button type="button" class="node${picked === l ? ' on' : ''}" data-n="${n.i}" aria-label="${esc(n.name)}: why it is linked" style="left:${spots[i][0]}px;top:${spots[i][1]}px">${chip(n.vol)}<span>${esc(n.name)}</span></button>`; }).join('')}`;
+    }
+    const quote = (id, ...marks) => {
+      const [text, c, anchor] = T[id];
+      let html = [text];
+      marks.forEach((n) => { html = html.flatMap((p) => (typeof p === 'string' ? around(p, n).map((x, i) => (i % 2 ? { x } : x)) : [p])); });
+      const m = modOf(c, anchor);
+      return `<div class="quote"><p>${html.map((p) => (typeof p === 'string' ? esc(p) : `<mark>${esc(p.x)}</mark>`)).join('')}</p><a href="${hrefOf(c, anchor)}">${esc(chs[c].short)}${m ? `, module ${m.m}` : ''} →</a></div>`;
+    };
+    function drawCard() {
+      const n = mid;
+      if (picked) {
+        const o = other(picked, n);
+        $('card').innerHTML = `<h2 tabindex="-1">${esc(n.name)} and ${esc(o.name)}</h2><p class="mono">Together ${plural(picked.n, 'time')}</p>${picked.ids.map((id) => quote(id, n, o)).join('')}
+          <div class="acts"><a class="ctl solid" href="${to(o)}">Go to ${esc(o.name.length > 22 ? 'it' : o.name)}</a><button type="button" class="ctl line" data-back>Back</button></div>`;
+        return;
+      }
+      const seen = n.places.slice(0, 8), first = n.quiz[0] ?? n.links[0]?.ids[0];
+      const hidden = n.listed.filter((c) => !n.places.some((p) => mods[p[0]].c === c));
+      $('card').innerHTML = `${n.def ? `<p>${esc(n.def)}</p>` : first !== undefined ? `<p class="mono">No glossary entry. Your chapter says:</p>${quote(first, n)}` : '<p>No one-line definition in your glossaries.</p>'}
+        ${n.also.length ? `<p class="mono" style="margin-top:10px">Also written ${esc(n.also.slice(0, 4).join(', '))}</p>` : ''}
+        ${n.quiz.length ? `<div class="acts"><button type="button" class="ctl line" data-drill="${n.i}">Test me on this</button></div>` : ''}
+        <h3>Taught in</h3><ul class="rows">${seen.map(([m, anchor]) => `<li><a class="row" href="${hrefOf(mods[m].c, anchor)}">${chip(chs[mods[m].c].vol)}<span class="t">${esc(mods[m].title)}</span><span class="mono">${esc(chs[mods[m].c].short)} ${mods[m].m}${done.has(m) ? ' ✓' : ''}</span></a></li>`).join('')}${hidden.map((c) => `<li><a class="row" href="${hrefOf(c)}">${chip(chs[c].vol)}<span class="t">${esc(chs[c].title)}</span><span class="mono">Glossary</span></a></li>`).join('')}</ul>
+        ${n.links.length ? `<h3>Appears with</h3><ul class="rows">${n.links.slice(0, 20).map((l) => `<li><button type="button" class="row" data-n="${other(l, n).i}">${chip(other(l, n).vol)}<span class="t">${esc(other(l, n).name)}</span><span class="mono">${plural(l.n, 'time')}</span></button></li>`).join('')}</ul>` : ''}`;
+    }
+    function pick(i) {
+      picked = mid.i === i ? null : mid.links.find((l) => other(l, mid).i === i) || null;
+      drawStage(); drawCard();
+      const card = $('card');
+      if (picked) card.querySelector('h2').focus({ preventScroll: true });
+      if (card.getBoundingClientRect().top > innerHeight * 0.75 || card.getBoundingClientRect().top < 60) card.scrollIntoView({ block: innerWidth < 980 ? 'center' : 'nearest', behavior: calm() ? 'auto' : 'smooth' });
+    }
+
+    // ── Weak spots ──
+    function drawWeak() {
+      const begun = chs.map((c, i) => { const all = mods.filter((m) => m.c === i && !m.skip); return { c, i, all, left: all.filter((m) => !done.has(m.i)) }; }).filter((x) => x.left.length && x.left.length < x.all.length);
+      const none = !missed.length && !shaky.length && !begun.length;
+      const top = (m) => names.filter((n) => n.places[0]?.[0] === m.i).sort((a, b) => b.n - a.n).slice(0, 4).map((n) => n.name).join(', ');
+      view.innerHTML = `<div class="head"><h1>Weak spots</h1><p>${none ? 'Nothing yet' : [missed.length && `${missed.length} missed`, shaky.length && `${shaky.reduce((s, x) => s + x.n, 0)} shaky`].filter(Boolean).join(', ') || 'Unfinished chapters'}</p></div>
+        <p class="lede">${none ? 'This fills up as you study: names you miss in a test, questions you mark Shaky, and modules left in chapters you have started.' : 'What to look at next, from your tests, your Shaky marks and the chapters you have started.'}</p>
+        ${none ? '<div class="acts"><a class="ctl solid" href="#test">Start a test</a></div>' : ''}
+        ${missed.length ? `<h2>Missed in tests</h2><div class="names" style="margin-left:0">${missed.map((n) => nameLink(n)).join('')}</div><div class="acts"><button type="button" class="ctl solid" data-do-missed>Test these again</button></div>` : ''}
+        ${shaky.length ? `<h2>Marked shaky</h2><ul class="rows">${shaky.map((x) => { const m = mods.find((k) => k.c === x.c && k.m === x.m); return `<li><a class="row" href="${hrefOf(x.c, m?.a)}">${chip(chs[x.c].vol)}<span class="t">${esc(m ? m.title : chs[x.c].title)}</span><span class="mono">${esc(chs[x.c].short)}${m ? ` ${m.m}` : ''} · ${x.n} shaky</span></a></li>`; }).join('')}</ul>` : ''}
+        ${begun.map((x) => `<h2>${esc(x.c.title)}</h2><p class="mono">${plural(x.left.length, 'module')} left</p><ul class="rows">${x.left.slice(0, 5).map((m) => `<li><a class="row" href="${hrefOf(x.i, m.a)}">${chip(x.c.vol)}<span class="t">${esc(m.title)}</span><span class="mono">${esc(top(m))}</span></a></li>`).join('')}</ul>`).join('')}`;
+    }
+
+    // ── Getting around: the address says which view, so Back works ──
+    let shown = null;
+    function route() {
+      const hash = location.hash.slice(1), [key, raw = ''] = hash.split(/=(.*)/s);
+      let val = '';
+      try { val = decodeURIComponent(raw); } catch (e) { /* a broken address opens the test */ }
+      watch?.disconnect(); web?.destroy(); web = null; mid = null; progress();
+      const vol = key === 'v' ? vols.findIndex((v) => v.id === val) : -1, name = key === 'n' && byName.get(val.toLowerCase());
+      const tie = key === 't' && tieList.find((t) => `${t.a}-${t.b}` === val);
+      let tab = 'map', title = 'Study Map';
+      view.classList.toggle('wide', key === 'map');
+      if (name) { drawName(name); title = name.name; }
+      else if (vol >= 0) { if (shown !== hash) { unfolded = new Set(); sort = 'all'; } drawVol(vol); title = vols[vol].title; }
+      else if (tie) { drawTie(tie); title = 'Shared names'; }
+      else if (key === 'map') { drawMap(); title = 'The whole map'; }
+      else if (key === 'weak') { drawWeak(); tab = 'weak'; title = 'Weak spots'; }
+      else { if (!test.round.length) deal(); drawTest(); tab = 'test'; title = 'Test yourself'; }
+      document.title = `${title} | MBBS Press`;
+      document.querySelectorAll('.views a').forEach((a) => { if (a.getAttribute('href') === `#${tab}`) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+      if (shown !== null && shown !== hash) view.focus({ preventScroll: true });
+      shown = hash;
+    }
+    const top = () => scrollTo(0, 0);
+    addEventListener('hashchange', () => { route(); top(); });
+
+    view.addEventListener('click', (e) => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      const d = b.dataset;
+      if (d.do) act(d.do);
+      else if (d.n) pick(Number(d.n));
+      else if ('back' in d) { picked = null; drawStage(); drawCard(); $('stage').querySelector('.mid').focus({ preventScroll: true }); }
+      else if (d.more) { unfolded.add(Number(d.more)); const y = scrollY; drawVol(vols.findIndex((v) => toVol(vols.indexOf(v)) === location.hash)); scrollTo(0, y); }
+      else if (d.sort) { sort = d.sort; const y = scrollY; drawVol(vols.findIndex((v) => toVol(vols.indexOf(v)) === location.hash)); scrollTo(0, y); view.querySelector(`[data-sort="${sort}"]`).focus({ preventScroll: true }); }
+      else if (d.test) { test.scope = Number(d.test); test.only = false; deal(); location.hash = '#test'; }
+      else if (d.drill) { test.scope = 'all'; test.only = false; deal([names[d.drill]]); location.hash = '#test'; }
+      else if ('doMissed' in d) { test.scope = 'all'; test.only = false; deal(missed); location.hash = '#test'; }
+    });
+    view.addEventListener('change', (e) => {
+      if (e.target.id === 'scope') test.scope = e.target.value === 'all' ? 'all' : Number(e.target.value);
+      else if (e.target.id === 'only') test.only = e.target.checked;
+      else return;
+      deal(); drawTest(); $(e.target.id).focus();
+    });
+
+    // ── Search ──
+    const q = $('q'), hits = $('hits');
+    let found = [], on = 0;
+    const plain = (s) => s.toLowerCase().replace(/oe|ae/g, 'e').replace(/[-–]/g, ' ');
+    const keys = names.map((n) => [n.name, ...n.also].map(plain));
+    function search() {
+      const t = plain(q.value.trim());
+      if (!t) return shut();
+      const rank = (all) => Math.max(...all.map((s) => (s === t ? 4 : s.startsWith(t) ? 3 : s.includes(` ${t}`) ? 2 : t.length > 2 && s.includes(t) ? 1 : 0)));
+      found = names.map((n, i) => [rank(keys[i]), n]).filter(([r]) => r).sort((a, b) => b[0] - a[0] || b[1].n - a[1].n).slice(0, 9).map(([, n]) => n);
+      on = 0; showHits();
+    }
+    function showHits() {
+      hits.innerHTML = found.map((n, i) => `<li role="option" id="hit-${i}" data-i="${i}" aria-selected="${i === on}">${chip(n.vol)}<span>${esc(n.name)}</span><small>${esc(short(n.vol))}</small></li>`).join('') || `<li class="none">No match for “${esc(q.value.trim())}”. <button type="button" class="ctl br" data-clear>Clear</button></li>`;
+      hits.hidden = false;
+      q.setAttribute('aria-expanded', 'true');
+      if (found.length) q.setAttribute('aria-activedescendant', `hit-${on}`); else q.removeAttribute('aria-activedescendant');
+    }
+    function shut() { hits.hidden = true; q.setAttribute('aria-expanded', 'false'); q.removeAttribute('aria-activedescendant'); }
+    const go = (n) => { if (!n) return; q.value = ''; shut(); q.blur(); if (location.hash === to(n)) route(); else location.hash = to(n); };
+    q.addEventListener('input', search);
+    q.addEventListener('focus', search);
+    q.addEventListener('blur', shut);
+    q.addEventListener('keydown', (e) => {
+      if (e.isComposing) return;
+      if (e.key === 'Escape') { q.value = ''; shut(); q.blur(); } else if (e.key === 'Enter') { e.preventDefault(); go(found[on]); }
+      else if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && found.length) { e.preventDefault(); on = (on + (e.key === 'ArrowDown' ? 1 : found.length - 1)) % found.length; showHits(); }
+    });
+    hits.addEventListener('pointerdown', (e) => e.preventDefault()); // keeps focus in the box while choosing
+    hits.addEventListener('click', (e) => { if (e.target.closest('[data-clear]')) { q.value = ''; shut(); q.focus(); } else go(found[Number(e.target.closest('[data-i]')?.dataset.i)]); });
+
+    document.addEventListener('keydown', (e) => {
+      const typing = e.target.closest?.('input, select, canvas');
+      if ((e.key === '/' && !typing) || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k')) { e.preventDefault(); q.focus(); return; }
+      if (typing || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (view.querySelector('.ask')) {
+        if (e.key === ' ' && !test.shown && test.round[test.at] && !e.target.closest('button, a')) { e.preventDefault(); act('show'); }
+        else if (test.shown && (e.key === '1' || e.key === '2')) act(e.key === '1' ? 'yes' : 'no');
+      } else if (e.key === 'Escape' && picked) { picked = null; drawStage(); drawCard(); }
+    });
+
+    // ── Theme ──
+    function theme(t) {
+      document.documentElement.dataset.theme = t;
+      $('theme-label').textContent = t === 'dark' ? 'Light' : 'Dark';
+      document.querySelector('meta[name="theme-color"]').content = t === 'dark' ? '#0A0A0C' : '#F6ECDA';
+    }
+    $('theme').addEventListener('click', () => {
+      const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      theme(t);
+      try { localStorage.setItem('pharma_theme', t); localStorage.setItem('mbbs_theme', t); } catch (e) { /* storage is off: the page still switches */ }
+    });
+    addEventListener('storage', (e) => { if (e.key === 'pharma_theme') { if (e.newValue) theme(e.newValue); } else progress(); });
+    theme(document.documentElement.dataset.theme);
+
+    route();
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') addEventListener('load', () => navigator.serviceWorker.register('../sw.js').catch(() => {}));
+  })();
+  </script>
+</body>
+</html>
