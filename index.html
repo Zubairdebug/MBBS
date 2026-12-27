@@ -539,11 +539,17 @@
       .chs { grid-template-columns: minmax(0, 1fr); }
       .ties ul { gap: 24px 32px; }
       .scope-line { height: 3.1em; line-height: 1.5; white-space: normal; text-wrap: balance; }
-    }
-    @media (max-width: 900px) {
       .tools { gap: 12px; }
       .tools .wide { display: none; }
       .tools .slim { display: inline; }
+    }
+    @media (max-width: 860px) {
+      .mast-in { gap: 6px 12px; }
+      .brand { gap: 10px; }
+      .tools { gap: 6px; }
+      .tools .ctl { gap: 0.3em; }
+      .tools .to-map { gap: 6px; padding: 0 12px 0 10px; font-size: 17px; }
+      .tools .to-map svg { width: 17px; height: 17px; }
     }
     /* ── Phone and narrow split view ───────────────────────────────────── */
     @media (max-width: 760px) {
@@ -558,9 +564,6 @@
       .brand h1 { font-size: 17px; }
       .tools { justify-content: space-between; gap: 4px; height: 47px; }
       .tools .ctl { gap: 0.25em; }
-      .tools > a[href="#catalogue"] { display: none; }
-      .tools .to-map { width: 44px; padding-inline: 0; }
-      .tools .to-map span { display: none; }
       .tabs .wide { display: none; }
       .slim { display: inline; }
       .cue::before, .cue::after { display: none; }
@@ -612,9 +615,15 @@
       .hit .code, .keys { display: none; }
     }
     @media (max-width: 760px) { .find input { font-size: 19px; } }
-    /* Five controls in a phone's width: the brackets go, so a three-figure shaky count still fits */
+    /* Six controls in a phone's width: the brackets go, so a three-figure shaky count still fits */
     @media (max-width: 760px) { .to-map { gap: 6px; padding: 0 12px 0 10px; font-size: 17px; } .to-map svg { width: 17px; height: 17px; } }
-    @media (max-width: 430px) { .tools .br::before, .tools .br::after { display: none; } }
+    @media (max-width: 520px) {
+      .tools { gap: 2px; }
+      .tools .br::before, .tools .br::after { display: none; }
+      .tools .ctl { font-size: 12px; }
+      .tools .to-map { gap: 4px; padding: 0 10px 0 8px; font-size: 16px; }
+      .tools .to-map svg { width: 15px; height: 15px; }
+    }
 
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -636,7 +645,7 @@
         <p class="mono"><span class="vh">Overall progress: </span><span id="all-done">0</span><span aria-hidden="true"> / </span><span class="vh">of</span> <span id="all-total">0</span> modules</p>
       </div>
       <nav class="tools" aria-label="Hub">
-        <a class="ctl br" href="#catalogue"><span><span class="wide">Full catalogue</span><span class="slim">Catalogue</span></span></a>
+        <a class="ctl br" href="#catalogue"><span><span class="wide">Full catalogue</span><span class="slim">Index</span></span></a>
         <a class="ctl br" id="to-shaky" href="#catalogue"><span>Shaky (<span id="shaky-n">0</span>)</span></a>
         <button type="button" class="ctl br" id="btn-search" aria-haspopup="dialog" aria-keyshortcuts="/ Control+K Meta+K"><span>Jump<span class="wide" aria-hidden="true" id="jump-key"> Ctrl K</span></span></button>
         <button type="button" class="ctl br" id="btn-sync" aria-label="Sync devices" aria-haspopup="dialog">Sync</button>
