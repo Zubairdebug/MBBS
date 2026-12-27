@@ -59,9 +59,17 @@ const chapters = literal(hub, 'CHAPTERS').map((c, i) => {
 });
 // Volumes are bound exactly as the hub's shelf binds them.
 const byCode = (a, b) => a.code.localeCompare(b.code, 'en', { numeric: true });
+const volSlug = (subject, code) => `${subject.toLowerCase().slice(0, 6)}_vol${String(parseInt(code, 10)).padStart(2, '0')}`;
 const volumes = [...new Set(chapters.map((c) => c.group))].map((group) => {
   const parts = chapters.filter((c) => c.group === group).sort(byCode), [c] = parts, many = parts.length > 1;
-  return { id: many ? `vol ${group}` : c.id, title: (many && BINDINGS[group]?.title) || c.title, subject: c.subject, code: many ? c.code.replace(/\D+$/, '') : c.code, parts };
+  return {
+    id: many ? volSlug(c.subject, c.code) : c.id,
+    clothKey: many ? `vol ${group}` : c.id,
+    title: (many && BINDINGS[group]?.title) || c.title,
+    subject: c.subject,
+    code: many ? c.code.replace(/\D+$/, '') : c.code,
+    parts
+  };
 }).sort((a, b) => b.subject.localeCompare(a.subject) || byCode(a, b));
 volumes.forEach((v, i) => v.parts.forEach((c) => { c.vol = i; }));
 
@@ -75,8 +83,8 @@ const VOID = new Set(['br', 'hr', 'img', 'input', 'meta', 'link', 'source', 'wbr
 const BLOCK = new Set(['p', 'li', 'tr', 'h2', 'h3', 'h4', 'h5', 'dd', 'dt', 'div', 'summary', 'figcaption', 'article', 'section', 'ul', 'ol', 'table', 'details', 'aside', 'header', 'figure', 'dl', 'tbody', 'blockquote']);
 const DROP = new Set(['script', 'style', 'svg', 'button', 'select', 'textarea', 'thead', 'label', 'nav']);
 const QUIET = /(^| )(src|micro|ly-n|done-row|mono|m3-eyebrow|chip-[\w-]+)( |$)/;
-// Revision, exam and contents modules repeat the whole chapter, so they would link everything to everything.
-const SKIP = /can i close|^recall|exam room|exam (&|and) |exam vault|exam suite|question bank|mastery room|practice room|^write it, order it|^defend it|^search|^outline|^keyboard|cheat sheet/i;
+// Revision, exam, bedside-lab and contents modules repeat the whole chapter, so they would link everything to everything.
+const SKIP = /can i close|^recall|exam room|exam (&|and) |exam vault|exam suite|question bank|mastery room|practice room|^write it, order it|^defend it|^search|^outline|^keyboard|cheat sheet|^at the bedside|^the bedside:|prescriber\b|\bward lab\b/i;
 const digits = (s) => Number(/\d+/.exec(s)?.[0]);
 
 /** Turns markup into modules and sentences. A table row counts as one sentence. */
@@ -160,6 +168,11 @@ function readRendered(source) {
   return { modules, sentences };
 }
 
+const ITEM_BANKS = [
+  ['SBA', 'q'], ['SBAS', 'q'], ['SBA_BANK', 'q'], ['QUESTIONS', 'q'],
+  ['CARDS', 'fc'], ['FLASHCARDS', 'fc'], ['VIVA', 'v'], ['VIVA_CARDS', 'v'], ['CHK', 'ck']
+];
+
 const books = chapters.map((c) => {
   const source = fs.readFileSync(path.join(ROOT, c.path), 'utf8');
   const start = source.search(/<(section|article)[^>]*class="mod(ule)?[ "]/);
@@ -170,28 +183,102 @@ const books = chapters.map((c) => {
   if (read.modules.length !== c.modules) problems.push(`${c.path}: found ${read.modules.length} modules, but the hub says ${c.modules}`);
   // Which module each question and card belongs to, so a shaky mark can point somewhere.
   const items = {};
-  ['SBA', 'CARDS', 'VIVA'].forEach((n) => { const rows = literal(source, n); if (Array.isArray(rows)) rows.forEach((x) => { if (x && x.id && x.m) items[x.id] = digits(x.m); }); });
+  ITEM_BANKS.forEach(([bank, prefix]) => {
+    const rows = literal(source, bank);
+    if (!Array.isArray(rows)) return;
+    rows.forEach((x, idx) => {
+      if (!x || typeof x !== 'object') return;
+      const modVal = x.m ?? x.mod ?? x.module ?? x.moduleId;
+      const modNum = modVal !== undefined ? digits(String(modVal)) : NaN;
+      const id = x.id || (Number.isFinite(modNum) ? `${prefix}${idx + 1}` : null);
+      if (id && Number.isFinite(modNum)) items[id] = modNum;
+    });
+  });
   if (/const BANK = SBAS\.map/.test(source)) [...source.matchAll(/^\s*Q\((\d+),/gm)].forEach((m, n) => { items[`q${n + 1}`] = Number(m[1]); });
   return { c, source, items, ...read };
 });
 
 // ── Names ──────────────────────────────────────────────────────────
-const tidy = (s) => decode(String(s ?? '').replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ').replace(/\s+\d+(\.\d+)?%$/, '').trim();
+const SUB_SUP = {
+  '₀': '0', '₁': '1', '₂': '2', '₃': '3', '₄': '4', '₅': '5', '₆': '6', '₇': '7', '₈': '8', '₉': '9',
+  '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9',
+  '⁺': '+', '⁻': '-', '′': "'", '−': '-'
+};
+const foldSub = (s) => s.replace(/[₀-₉⁰-⁹⁺⁻′−]/g, (c) => SUB_SUP[c] || c);
+// Preserve numeric % ranges in definitions (do not strip trailing "50%").
+const tidy = (s) => decode(String(s ?? '').replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ').trim();
 // British and American spellings of one word share a key.
-const SPELLING = [[/oe/g, 'e'], [/ae/g, 'e'], [/our\b/g, 'or'], [/sulph/g, 'sulf'], [/isation/g, 'ization']];
-const keyOf = (s) => SPELLING.reduce((v, [a, b]) => v.replace(a, b), tidy(s).toLowerCase()).replace(/[’']/g, '').replace(/[-–]/g, ' ').replace(/^the /, '');
-const STOP = new Set(WORDS.stop.map(keyOf)), QUIET_NAMES = new Set(WORDS.quiet.map(keyOf)), ALSO = new Map(WORDS.also.map(([n, ...rest]) => [keyOf(n), rest])), ORDINARY = new Set(WORDS.ordinary);
+const SPELLING = [[/oe/g, 'e'], [/ae/g, 'e'], [/our\b/g, 'or'], [/sulph/g, 'sulf'], [/isation/g, 'ization'], [/grey/g, 'gray']];
+const keyOf = (s) => SPELLING.reduce((v, [a, b]) => v.replace(a, b), foldSub(tidy(s)).toLowerCase())
+  .replace(/[’']/g, '')
+  .replace(/[-–—]/g, ' ')
+  .replace(/\s+/g, ' ')
+  .replace(/^the /, '')
+  .trim();
+
+const BUILTIN_ALSO = [
+  ['GP IIb/IIIa', 'GPIIb/IIIa'],
+  ['P2Y₁₂', 'P2Y12'],
+  ['PGE₂', 'PGE2'],
+  ['PGF₂α', 'PGF2α'],
+  ['PGI₂', 'PGI2'],
+  ['Phospholipase A₂', 'Phospholipase A2'],
+  ['Thromboxane A₂', 'Thromboxane A2', 'TXA₂', 'TXA2'],
+  ['Vitamin K₁', 'Vitamin K1'],
+  ['Grey baby syndrome', 'Gray baby syndrome'],
+  ['Valproate', 'Valproic acid'],
+  ['Stevens–Johnson syndrome', 'SJS'],
+  ['Heparin-induced thrombocytopenia', 'HIT'],
+  ['Direct oral anticoagulant', 'DOAC'],
+  ['Wolff-Parkinson-White syndrome', 'WPW syndrome'],
+  ['C1 esterase inhibitor', 'C1 inhibitor'],
+  ['Zero-order kinetics', 'Zero-order'],
+  ['TNF-α', 'TNF'],
+  ['Four-factor PCC', '4-factor PCC'],
+  ['Protamine sulfate', 'Protamine'],
+  ['Annexin A1', 'Annexin-1']
+];
+const FALLBACK_DEFS = new Map([
+  ['alirocumab', 'PCSK9 monoclonal antibody: prevents LDL-receptor degradation and lowers LDL by ~50–60%.']
+]);
+
+const STOP = new Set(WORDS.stop.map(keyOf)), QUIET_NAMES = new Set(WORDS.quiet.map(keyOf)), ORDINARY = new Set(WORDS.ordinary);
+const ALSO = new Map();
+const CANON = new Map();
+[...BUILTIN_ALSO, ...(WORDS.also || [])].forEach(([canon, ...rest]) => {
+  const ck = keyOf(canon);
+  ALSO.set(ck, [...new Set([...(ALSO.get(ck) || []), ...rest])]);
+  rest.forEach((alias) => { const ak = keyOf(alias); if (ak !== ck) CANON.set(ak, canon); });
+});
+
 const TERM = 0, DRUG = 1;
 const entities = new Set(), owner = new Map();
 
+function fixCorruptedGloss(name, def) {
+  const d = tidy(def || '');
+  if (name === 'Antifungal' && /^The first, strong phase/i.test(d)) return 'Induction therapy (antifungal)';
+  if (name === 'Malaria' && /^Return from hypnozoites/i.test(d)) return 'Relapse (malaria)';
+  if (name === 'Hereditary' && /C1 inhibitor/i.test(d)) return 'Hereditary angioedema';
+  if (name === 'Floppy' && /^Floppy infant syndrome/i.test(d)) return 'Floppy infant syndrome';
+  if (name === 'Spinal' && /^Spinal = subarachnoid/i.test(d)) return 'Spinal vs epidural';
+  return name;
+}
+
 function add(raw, kind, def, rank, chapter) {
   let name = tidy(raw).replace(/^the /i, '').replace(/[.:;,]+$/, '').replace(/^([^,()]+), ([a-z]+)$/, '$2 $1'); // "Angioedema, hereditary"
-  const extra = [], paren = /^(.*?)\s*\(([^()]*)\)$/.exec(name);
+  name = fixCorruptedGloss(name, def);
+  // Only strip trailing parenthetical when no earlier "(" exists, so "Tet(A), Tet(K), Tet(M)" stays intact.
+  const extra = [], paren = /^([^()]+?)\s*\(([^()]*)\)$/.exec(name);
   if (paren) {
     name = tidy(paren[1]);
     paren[2].split(/[/,]\s*/).forEach((p) => { if (/^[\w⁺²⁻+α-ω-]{2,9}$/.test(p) && /[A-Z]/.test(p)) extra.push(p); });
   }
-  const key = keyOf(name);
+  let key = keyOf(name);
+  if (CANON.has(key)) {
+    extra.push(name);
+    name = CANON.get(key);
+    key = keyOf(name);
+  }
   if (name.length < 2 || name.length > 48 || STOP.has(key) || !/\p{L}/u.test(name)) return;
   let e = owner.get(key) || (key.endsWith('s') && owner.get(key.slice(0, -1))) || owner.get(`${key}s`);
   if (!e) {
@@ -205,6 +292,7 @@ function add(raw, kind, def, rank, chapter) {
     if (owner.get(keyOf(n)) === e) e.names.add(n);
   });
   if (def && rank < e.rank) { e.def = tidy(def); e.rank = rank; }
+  if (!e.def && FALLBACK_DEFS.has(key)) e.def = FALLBACK_DEFS.get(key);
 }
 
 // What a drug table says about a drug, for chapters whose columns are known. Any other table gives names only.
@@ -222,23 +310,23 @@ books.forEach(({ c, source }) => Object.values(literal(source, 'PF') || {}).forE
   const cells = i || !DESCRIBE[c.id] ? '' : DESCRIBE[c.id](p);
   add(n, DRUG, cells, 5 + c.i / 100, c);
 })));
+const KEEP_WHOLE = /^(glove\s+and\s+stocking|culture\s+and\s+sensitivity|spinal\s+vs\.?\s+epidural)$/i;
 books.forEach(({ c, source }) => {
   const g = literal(source, 'GLOSS') || literal(source, 'GLOSSARY_TERMS') || literal(source, 'termDefs');
   const rows = typeof g === 'string' ? g.trim().split('\n').map((l) => l.split('|')) : Array.isArray(g) ? g.map((x) => (x.term ? [x.term, x.def] : x)) : Object.entries(g || {});
   if (!rows.length) problems.push(`${c.path}: no glossary found`);
   // The older chapters set their glossaries in Title Case.
   const calm = (n) => (/^(cns_|thyroid)/.test(c.id) ? n.replace(/(?<=[\p{L})] )[A-Z](?=[a-z]{3,}\b)/gu, (x) => x.toLowerCase()) : n);
-  // "AT1 and AT2 receptors" and "Exudate vs transudate" are two names each. Leave brackets whole.
-  const both = (n) => (/\(.*(?: vs\.? |\/| and ).*\)/.test(n) ? [n] : n.split(/\s+(?:vs\.?|\/)\s+|(?<=^\S+)\s+(?:and|&)\s+(?=\S+$)|(?<=^\S+),\s+(?=\S+$)/));
+  // "AT1 and AT2 receptors" and "Exudate vs transudate" are two names each. Leave brackets and fixed phrases whole.
+  const both = (n) => (KEEP_WHOLE.test(n) || /\(.*(?: vs\.? |\/| and ).*\)/.test(n) ? [n] : n.split(/\s+(?:vs\.?|\/)\s+|(?<=^\S+)\s+(?:and|&)\s+(?=\S+$)|(?<=^\S+),\s+(?=\S+$)/));
   rows.forEach(([term, def]) => both(calm(tidy(term))).forEach((n) => add(n, TERM, def, 1 + c.i / 100, c)));
 });
 WORDS.extra.forEach((n) => add(n, TERM));
 
 // ── Finding names in sentences ─────────────────────────────────────
-const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const longest = (a, b) => b.length - a.length || (a < b ? -1 : 1);
-const spelt = (n) => { // "oedema" also finds "edema", and "beta-blocker" finds "beta blocker"
-  const all = new Set([n]);
+const spelt = (n) => { // "oedema" also finds "edema", "PGE₂" finds "PGE2", and "beta-blocker" finds "beta blocker"
+  const all = new Set([n, foldSub(n)]);
   [...SPELLING, [/-/g, ' '], [/ /g, '-']].forEach(([a, b]) => [...all].forEach((x) => all.add(x.replace(a, b))));
   return [...all];
 };
@@ -253,7 +341,8 @@ spellings.forEach((n) => { const low = n.toLowerCase(), first = WORD.exec(low); 
 const JOINED = /[\p{L}\p{N}⁺⁻]/u;
 /** Calls hit(name, start, end) for each name in the text, taking the longest at each point. */
 function scan(text, hit) {
-  const low = text.toLowerCase();
+  const folded = foldSub(text);
+  const low = folded.toLowerCase();
   let from = 0;
   for (const m of low.matchAll(/[\p{L}\p{N}]+/gu)) {
     if (m.index < from) continue;
@@ -264,7 +353,7 @@ function scan(text, hit) {
       const end = m.index + n.length, tail = ['', 's', 'es'].find((x) => low.startsWith(x, end) && !JOINED.test(low[end + x.length] || ' '));
       if (tail === undefined) continue;
       const only = exact.get(n), e = owner.get(keyOf(n));
-      if (!e || (only && !only.has(text.slice(m.index, end)))) continue;
+      if (!e || (only && !only.has(folded.slice(m.index, end)) && !only.has(text.slice(m.index, end)))) continue;
       hit(e, m.index, from = end + tail.length);
       break;
     }
@@ -380,7 +469,7 @@ const bridges = BRIDGES.map((b, i) => {
 
 const aliases = (e) => [...e.names].filter((n) => keyOf(n) !== keyOf(e.name));
 const graph = {
-  volumes: volumes.map((v, i) => ({ id: v.id, title: v.title, subject: v.subject, code: v.code, cloth: CLOTHS[v.id]?.[0] || (v.subject === 'Pathology' ? '#7E1B3A' : '#0F766E'), foil: CLOTHS[v.id]?.[1] || '#F0D9A8', parts: v.parts.map((c) => c.i), short: v.parts.length > 1 ? v.title : v.parts[0].short, names: homes[i] })),
+  volumes: volumes.map((v, i) => ({ id: v.id, title: v.title, subject: v.subject, code: v.code, cloth: CLOTHS[v.clothKey]?.[0] || CLOTHS[v.id]?.[0] || (v.subject === 'Pathology' ? '#7E1B3A' : '#0F766E'), foil: CLOTHS[v.clothKey]?.[1] || CLOTHS[v.id]?.[1] || '#F0D9A8', parts: v.parts.map((c) => c.i), short: v.parts.length > 1 ? v.title : v.parts[0].short, names: homes[i] })),
   chapters: books.map(({ c, items }) => ({ id: c.id, code: c.code, title: c.title, short: c.short, path: c.path, vol: c.vol, modules: c.modules, key: c.key, shaky: c.shaky, build: c.build, items })),
   modules: modules.map((m) => ({ c: m.c, m: m.m, title: m.title, a: m.anchor, skip: m.skip ? 1 : undefined })),
   // name, drug?, definition, home volume, sentences, places [module, anchor, sentences], other spellings, test sentences, chapters that list it
@@ -398,7 +487,7 @@ const home = {
 const files = { 'graph.js': `window.BRAIN=${JSON.stringify(graph)};`, 'sentences.js': `window.BRAIN_TEXT=${JSON.stringify(texts)};`, 'home.js': `window.BRAIN_HOME=${JSON.stringify(home)};` };
 Object.keys(files).forEach((f) => { files[f] = `/* Built by brain/build.js. Do not edit by hand. */\n${files[f]}\n`; });
 
-// ── Report ─────────────────────────────────────────────────────────
+// ── Report & Audit ─────────────────────────────────────────────────
 books.forEach(({ c, modules: ms, sentences: ss, items }) => {
   const names = nodes.filter((e) => e.listed.has(c.i) || [...e.places.keys()].some((m) => modules[m].c === c.i)).length;
   const empty = ms.filter((m) => !m.skip && !nodes.some((e) => e.places.has(m.i)));
@@ -408,6 +497,14 @@ books.forEach(({ c, modules: ms, sentences: ss, items }) => {
 });
 console.log(`\n${nodes.length} names (${nodes.filter((e) => e.kind).length} drugs; ${listedOnly.length} only in a glossary or drug table), ${links.length} links, ${texts.length} sentences, ${quiz.filter((q) => q.length).length} names can be tested, ${bridges.filter(Boolean).length} explained links, ${volumes.length} volumes`);
 console.log(Object.entries(files).map(([f, s]) => `${f} ${Math.round(Buffer.byteLength(s) / 1024)} KB`).join(', '));
+
+const spacedVols = graph.volumes.filter((v) => /\s/.test(v.id)).length;
+const zeroItemChaps = graph.chapters.filter((c) => !Object.keys(c.items).length).map((c) => c.id);
+const truncDefs = nodes.filter((e) => /\bto\.$/.test(e.def)).length;
+const emptyChapDefs = nodes.filter((e) => e.listed.size && !e.def).length;
+const unmatchedParens = nodes.filter((e) => (e.name.match(/\(/g) || []).length !== (e.name.match(/\)/g) || []).length).length;
+const emptyBridges = bridges.filter((b) => b && !b[2].length).length;
+console.log(`Audit: spacedVols=${spacedVols} | zeroItemChaps=${zeroItemChaps.length ? zeroItemChaps.join(',') : '0'} | truncDefs=${truncDefs} | emptyChapDefs=${emptyChapDefs} | unmatchedParens=${unmatchedParens} | emptyBridges=${emptyBridges}`);
 problems.forEach((p) => console.warn(`! ${p}`));
 
 if (process.argv.includes('--check')) {

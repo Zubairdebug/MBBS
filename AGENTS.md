@@ -455,3 +455,19 @@ These are separate jobs, not chapter rules. Never start one during a chapter ses
 4. **Offline mode:** save pages, styling, icons, and fonts on the device so the site works without a signal, including on iPad Safari. Updated chapters must still reach the student once they are back online.
 
 5. **Mistake page on the hub:** collect every chapter's Mistake Notebook in one place, and extend Export / Import to include the mistake lists.
+
+## Token & Context Hygiene (Mandatory)
+
+- NEVER read full chapter HTML files (`pharma/*.html`, `pathology/*.html`) or `brain/graph.js` directly into context.
+- To inspect any chapter or `graph.js`, run a short Node/Python one-liner or `rg` that prints ONLY the specific snippet, schema keys, or failing items needed (keep stdout under 40 lines).
+- Only open `brain/build.js`, `index.html`, or small helper scripts directly.
+- When editing a large chapter HTML file, inspect only the exact line range needed and apply surgical edits rather than reading the whole file.
+
+
+## MBBS PRESS Chapter Architecture & Style Anchor
+
+- **File & Shell (Offline-First v2 + PWA Sync):** Single self-contained HTML file (`<html lang="en" data-depth="deep">`). Zero external Tailwind or Lucide CDNs—inline all CSS and SVG `ICON` map (following `pharma/cns_part1.html`). Include pre-paint `pharma_theme` boot IIFE (mirrored to `mbbs_theme`, updating `pharma_hub_last_opened`, syncing `pageshow` + `storage`), `<link rel="manifest" href="../manifest.webmanifest">`, Apple meta tags, `<script src="../sync.js" defer></script>`, and `../sw.js` registration.
+- **Visual Tokens & Layout:** Fonts `Newsreader` (display/headings/ledes), `Inter` (body, 68ch measure), `JetBrains Mono` (`.mono`, tabular-nums, citations). `--canvas-bg`: `#F1F0EC` (light) / `#0A0A0C` (dark) with 3 subtle radial washes on `body::before`. Distinct `--sys` accent per Pharmacology chapter (e.g. `#1D4ED8`/`#60A5FA` cobalt for CNS, `#C2410C`/`#FB923C` terracotta for Endocrine); Pathology uses `#9F1239`/`#FB7185` crimson plus histology stain palette (`--he`, `--eo`, `--eo-d`, `--tis`, `--pale`, `--chz`, `--fatt`, `--rim`, `--muc`). Fixed pill `.top.glass` header, `.hero.glass` with `#hero-art` and `#prog`, sticky `.rail`, mobile `#b-out` dialog, lazy `mount(n)`, and `@media print` 3-column monochrome A4 `#cheat` sheet.
+- **Prose & Module Rhythm:** Plain, crisp, mechanism-first prose. Each core module includes `<details class="primer glass">`, numbered `.ly` layers with `.src` citations, `<dfn>` + `.gl-in` inline etymology, interactive SVG `.stage`, Socratic `.why.glass` ending in `<li class="trapli">`, `.note.bd` / `.note.trap` / `.note.fix`, `.vs.glass` 3-column (Classic textbook / Updated guideline / Bangladesh DGHS-BADAS-ward), 12–18 `.deep` blocks for Core/Full depth toggle, `.bridge` cross-links, and 2-question `CHK` checkpoints. Include a `"Can I close the book?"` source-audit module and final exam room (`VIVA`, balanced 5-option `SBA`, `CARDS` with Anki CSV export, `misUI` mistake notebook).
+- **Hard Invariants Before Commit:** No HTML tags (`<sub>`, `<sup>`, `<b>`, `<i>`) inside SVG `<text>` or `tx()` (use Unicode or `<tspan>`), all SVG coordinates inside `viewBox`, balanced A–E `SBA` answer keys, deduplicated `GLOSS`, unique `localStorage` prefix `K` (shared `theme: 'pharma_theme'`), and clean `python scripts/verify_chapter.py <file.html>` + `node brain/build.js`.
+- **Full Schemas & Prompt Template:** Before building a new chapter, read `docs/chapter_blueprint.md` (if present) for exact JS data schemas and track-specific practice modules.

@@ -195,7 +195,7 @@ const BRIDGES = [
     q: 'Why are gentamicin and furosemide a dangerous pair for the ear?',
     chain: ['Aminoglycosides collect in the fluid of the inner ear and kill hair cells.', 'Loop diuretics block a salt carrier that keeps that fluid right.', 'Each harms hearing alone.', 'Together the harm adds, and the loss can be permanent.'],
     pearl: 'Both also threaten the kidney, which raises the aminoglycoside level further.' },
-  { a: 'Linezolid', b: 'Serotonin syndrome', type: 'tox',
+  { a: 'Linezolid', b: 'Serotonin syndrome', type: 'tox', seen: true,
     q: 'Why can an antibiotic cause serotonin syndrome in a patient on an SSRI?',
     chain: ['An SSRI keeps serotonin in the synapse.', 'Monoamine oxidase is the enzyme that breaks serotonin down.', 'Linezolid is a weak blocker of monoamine oxidase.', 'With both drugs, serotonin builds up: agitation, tremor, clonus and fever.'],
     pearl: 'Tramadol, pethidine and the triptans add to the same risk.' },
