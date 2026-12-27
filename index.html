@@ -527,6 +527,10 @@
     #backup :is(th, td) + :is(th, td) { padding-left: 16px; }
     #backup .err { color: var(--ink-primary); padding-left: 14px; border-left: 3px solid #BE123C; }
     #backup :is(input[type="email"], input[type="password"]) { display: block; width: 100%; min-height: 48px; margin-top: 14px; padding: 0 12px; font: 400 16px/1.4 var(--mono); color: var(--ink-primary); background: transparent; border: 1px solid var(--ink-primary); border-radius: 0; }
+    #backup .sync-profile { display: flex; align-items: center; gap: 18px; margin-top: 28px; }
+    #backup .sync-avatar { position: relative; display: grid; place-items: center; flex: none; width: 60px; height: 60px; border-radius: 50%; overflow: hidden; background: color-mix(in srgb, var(--ink-primary) 8%, transparent); color: var(--ink-primary); font: 500 18px/1 var(--mono); }
+    #backup .sync-avatar img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
+    #backup .sync-profile h2 { margin: 0; font: 400 32px/1.1 var(--disp); overflow-wrap: anywhere; }
     .sy-google { min-height: 44px; margin-top: 22px; color-scheme: light; }
     .bk-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; margin-top: 26px; }
 
@@ -734,7 +738,7 @@
     <div class="keys" aria-hidden="true"><span>[↑↓] Move</span><span>[Enter] Open</span><span>[Esc] Close</span></div>
   </dialog>
 
-  <script src="sync.js?v=2" data-role="hub"></script>
+  <script src="sync.js?v=4" data-role="hub"></script>
   <script>
     // =========================================================================
     // HUB REGISTRY. When a chapter ships, add it here and in its subject hub.
@@ -2056,21 +2060,27 @@
         sheet.innerHTML = `<h2 id="bk-title">Sync is not configured</h2><p role="status">Cross-device sync is unavailable right now. Your progress remains on this device; use Back up progress to move it manually.</p>`;
         return;
       }
-      const who = hub.user();
+      const profile = hub.profile();
       syncView = true;
       $('bk-kind').textContent = 'Sync';
       const line = note ? `<p class="${wrong ? 'err' : ''}" role="${wrong ? 'alert' : 'status'}">${esc(note)}</p>` : '';
-      sheet.innerHTML = who
-        ? `<h2 id="bk-title">Synced across devices</h2>${line}
-          <p>Signed in as ${esc(who)}. ${hub.at ? `Last synced at ${esc(new Date(hub.at).toLocaleTimeString(undefined, { timeStyle: 'short' }))}.` : 'Not synced yet.'}</p>
-          <div class="bk-acts"><button type="button" class="ctl solid" data-sy="now">Sync now</button><button type="button" class="ctl br" data-sy="out">Sign out</button></div>`
+      sheet.innerHTML = profile?.provider === 'google'
+        ? `<div class="sync-profile" role="group" aria-label="Signed-in profile">
+            <div class="sync-avatar" aria-hidden="true"><span>${esc(profile.name.split(/[\s._-]+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join('').toUpperCase() || '?')}</span>
+              ${/^https:\/\//i.test(profile.photo) ? `<img id="sync-avatar-photo" src="${esc(profile.photo)}" alt="" referrerpolicy="no-referrer" />` : ''}
+            </div>
+            <div><h2 id="bk-title">${esc(profile.name || profile.email || 'Account')}</h2>${profile.email ? `<p>${esc(profile.email)}</p>` : ''}</div>
+          </div>`
+        : profile
+        ? `<p id="bk-title" role="status">Signed in</p>`
         : `<h2 id="bk-title">Sync across devices</h2>${line}
           <p>Sign in with the same account on each device. Progress already on this device is added to it.</p>
           ${picker ? '<div class="bk-acts"><button type="button" class="ctl solid" data-sy="google">Continue with Google</button></div>' : inApp ? '' : '<div class="sy-google" id="sy-google"></div>'}
           ${inApp && !picker ? '' : '<p>Or use an email and password.</p>'}
           <form id="sy-form" novalidate><input type="email" id="sy-email" autocomplete="username" aria-label="Email" placeholder="Email" /><input type="password" id="sy-pass" autocomplete="current-password" aria-label="Password" placeholder="Password" />
           <div class="bk-acts"><button type="submit" class="ctl solid">Sign in</button><button type="button" class="ctl br" data-sy="new">Create account</button><button type="button" class="ctl br" data-sy="forgot">Forgot password</button></div></form>`;
-      if (!who) requestAnimationFrame(googleButton);
+      $('sync-avatar-photo')?.addEventListener('error', (event) => { event.currentTarget.hidden = true; }, { once: true });
+      if (!profile) requestAnimationFrame(googleButton);
     }
     async function syncDo(act) {
       const email = $('sy-email')?.value.trim(), pass = $('sy-pass')?.value;

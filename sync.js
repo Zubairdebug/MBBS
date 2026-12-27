@@ -102,7 +102,7 @@
     const r = await post(`${AUTH}:${how}?key=${CONFIG.apiKey}`, { ...proof, returnSecureToken: true });
     if (!r.idToken) throw fail('EMAIL_EXISTS');
     write(BASE, null);
-    if (!write(SESSION, JSON.stringify({ uid: r.localId, email: r.email, id: r.idToken, refresh: r.refreshToken, until: Date.now() + (r.expiresIn - 60) * 1000 }))) throw fail('STORAGE');
+    if (!write(SESSION, JSON.stringify({ uid: r.localId, email: r.email, name: r.displayName || '', photo: r.photoUrl || '', provider: how === 'signInWithIdp' ? 'google' : 'password', id: r.idToken, refresh: r.refreshToken, until: Date.now() + (r.expiresIn - 60) * 1000 }))) throw fail('STORAGE');
     await run();
   }
   function signOut() { write(SESSION, null); write(BASE, null); tell('status'); }
@@ -196,6 +196,25 @@
   const api = window.hubSync = {
     on, at: 0, error: null, run,
     user: () => json(SESSION)?.email || null,
+    profile() {
+      const s = json(SESSION);
+      if (!s) return null;
+      const email = typeof s.email === 'string' ? s.email : '';
+      let provider = s.provider || '';
+      if (!provider && typeof s.id === 'string') {
+        try {
+          const encoded = s.id.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+          const payload = JSON.parse(atob(encoded.padEnd(Math.ceil(encoded.length / 4) * 4, '=')));
+          if (payload.firebase?.sign_in_provider === 'google.com') provider = 'google';
+        } catch (e) {}
+      }
+      return {
+        name: typeof s.name === 'string' && s.name ? s.name : email.split('@')[0] || email,
+        email,
+        photo: typeof s.photo === 'string' ? s.photo : '',
+        provider
+      };
+    },
     google: CONFIG.google,
     signIn: (email, password) => enter('signInWithPassword', { email, password }),
     signUp: (email, password) => enter('signUp', { email, password }),
