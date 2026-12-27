@@ -554,6 +554,9 @@
       .brand h1 { font-size: 17px; }
       .tools { justify-content: space-between; gap: 4px; height: 47px; }
       .tools .ctl { gap: 0.25em; }
+      .tools > a[href="#catalogue"] { display: none; }
+      .tools .to-map { width: 44px; padding-inline: 0; }
+      .tools .to-map span { display: none; }
       .tabs .wide { display: none; }
       .slim { display: inline; }
       .cue::before, .cue::after { display: none; }
@@ -632,8 +635,9 @@
         <a class="ctl br" href="#catalogue"><span><span class="wide">Full catalogue</span><span class="slim">Catalogue</span></span></a>
         <a class="ctl br" id="to-shaky" href="#catalogue"><span>Shaky (<span id="shaky-n">0</span>)</span></a>
         <button type="button" class="ctl br" id="btn-search" aria-haspopup="dialog" aria-keyshortcuts="/ Control+K Meta+K"><span>Jump<span class="wide" aria-hidden="true" id="jump-key"> Ctrl K</span></span></button>
+        <button type="button" class="ctl br" id="btn-sync" aria-label="Sync devices" aria-haspopup="dialog">Sync</button>
         <button type="button" class="ctl br" id="btn-theme"><span><span class="vh">Switch to </span><span id="theme-label">Dark</span><span class="vh"> mode</span></span></button>
-        <a class="ctl to-map" href="brain/index.html#map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12 5 6M12 12l8-5M12 12l5 7M12 12l-7 5M5 6l15 1M5 17l12 2"/><circle cx="12" cy="12" r="3"/><circle cx="5" cy="6" r="1.9"/><circle cx="20" cy="7" r="1.9"/><circle cx="17" cy="19" r="1.9"/><circle cx="5" cy="17" r="1.9"/></svg><span>Map</span></a>
+        <a class="ctl to-map" href="brain/index.html#map" aria-label="Study map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12 5 6M12 12l8-5M12 12l5 7M12 12l-7 5M5 6l15 1M5 17l12 2"/><circle cx="12" cy="12" r="3"/><circle cx="5" cy="6" r="1.9"/><circle cx="20" cy="7" r="1.9"/><circle cx="17" cy="19" r="1.9"/><circle cx="5" cy="17" r="1.9"/></svg><span>Map</span></a>
       </nav>
     </div>
   </header>
@@ -696,7 +700,7 @@
 
   <footer class="wrap">
     <p>© 2026 MBBS · BY ZUBAIRDEBUG<br>Progress is kept on this device, and uploaded only if you turn on sync. A chapter that is already open keeps working offline.</p>
-    <nav aria-label="Footer"><button type="button" class="ctl br" id="btn-backup" aria-haspopup="dialog">Back up progress</button><button type="button" class="ctl br" id="btn-sync" aria-haspopup="dialog" hidden>Sync devices</button><a class="ctl br" href="https://github.com/zubairdebug/MBBS">GitHub</a></nav>
+    <nav aria-label="Footer"><button type="button" class="ctl br" id="btn-backup" aria-haspopup="dialog">Back up progress</button><a class="ctl br" href="https://github.com/zubairdebug/MBBS">GitHub</a></nav>
   </footer>
 
   <dialog id="dossier" aria-labelledby="d-title">
@@ -2046,6 +2050,12 @@
       try { await hub.signInGoogle(token); showSync('Signed in and synced.'); } catch (error) { showSync(why(error.code), true); }
     }
     function showSync(note, wrong) {
+      if (!hub.on) {
+        syncView = true;
+        $('bk-kind').textContent = 'Sync';
+        sheet.innerHTML = `<h2 id="bk-title">Sync is not configured</h2><p role="status">Cross-device sync is unavailable right now. Your progress remains on this device; use Back up progress to move it manually.</p>`;
+        return;
+      }
       const who = hub.user();
       syncView = true;
       $('bk-kind').textContent = 'Sync';
@@ -2081,7 +2091,6 @@
     }
     if (hub) {
       hub.start([...OURS]);
-      $('btn-sync').hidden = !hub.on;
       $('btn-sync').addEventListener('click', () => { undo = null; incoming = null; showSync(hub.error ? why(hub.error) : '', Boolean(hub.error)); backup.showModal(); });
       sheet.addEventListener('submit', (e) => { e.preventDefault(); syncDo('in'); });
       sheet.addEventListener('click', (e) => { const act = e.target.closest('[data-sy]')?.dataset.sy; if (act) syncDo(act); });
