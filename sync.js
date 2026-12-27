@@ -9,7 +9,7 @@
   // Firebase web keys are browser-visible, but this key has been exposed and must be
   // revoked and replaced from the Firebase/Google Cloud console. Leaving it empty also
   // keeps cross-device sync from running with a key that has not been rotated/restricted.
-  const CONFIG = { apiKey: '', projectId: 'mbbs-press', google: '603404741370-rs67qfm6ol1l32280jc5n0rnl0727tjt.apps.googleusercontent.com' };
+  const CONFIG = { apiKey: 'AIzaSyD0MC3vbhwR-o6a-U63pZRUZub9BbW6QiY', projectId: 'mbbs-press', google: '603404741370-rs67qfm6ol1l32280jc5n0rnl0727tjt.apps.googleusercontent.com' };
   const AUTH = 'https://identitytoolkit.googleapis.com/v1/accounts';
   const TOKEN = 'https://securetoken.googleapis.com/v1/token';
   const STORE = 'https://firestore.googleapis.com/v1';
