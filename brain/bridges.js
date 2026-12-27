@@ -226,6 +226,28 @@ const BRIDGES = [
   { a: 'Amiodarone', b: 'Hypothyroidism', std: true, type: 'tox',
     q: 'Why does a heart drug upset the thyroid?',
     chain: ['Amiodarone is rich in iodine and looks like thyroid hormone.', 'A large iodine load can switch hormone production off.', 'It also blocks the change of T4 into T3.', 'Some patients become hypothyroid, and some overactive instead.'],
-    pearl: 'Check thyroid function before amiodarone and at intervals during it.' }
+    pearl: 'Check thyroid function before amiodarone and at intervals during it.' },
+
+  // ── Synapse, sedatives, alcohols and opioids ──
+  { a: 'Ethanol', b: 'Paracetamol', type: 'tox',
+    q: 'Why can a high ordinary dose of paracetamol injure the liver of a heavy drinker?',
+    chain: ['Chronic ethanol drinking induces CYP2E1 in the liver.', 'More paracetamol is routed through CYP2E1 into the toxic metabolite NAPQI.', 'Glutathione stores are often already low in heavy drinkers.', 'Free NAPQI binds liver proteins and injures centrilobular cells.'],
+    pearl: 'N-acetylcysteine rebuilds glutathione when given early.' },
+  { a: 'Phenobarbital', b: 'Warfarin', type: 'tox',
+    q: 'What happens to the INR when phenobarbitone is added to warfarin, and when it is stopped?',
+    chain: ['Phenobarbitone strongly induces hepatic CYP450 enzymes.', 'Warfarin is cleared faster, so its blood level and INR fall, risking clots.', 'If phenobarbitone is stopped suddenly without reducing warfarin, enzyme activity falls back.', 'Warfarin accumulates and the patient bleeds.'],
+    pearl: 'Enzyme induction also makes oral contraceptives fail, and drives ALA synthase in porphyria.' },
+  { a: 'Methanol', b: 'Anion gap', seen: true, type: 'tox',
+    q: 'Why does methanol poisoning show a high osmolar gap early and a high anion gap late?',
+    chain: ['Early after drinking, unmeasured methanol molecules raise the osmolar gap while pH is still near normal.', 'Alcohol dehydrogenase turns methanol into formaldehyde, then aldehyde dehydrogenase makes formic acid.', 'Formic acid uses up bicarbonate, so the osmolar gap falls while the anion gap rises.', 'Formate inhibits cytochrome oxidase, damaging the retina and optic nerve.'],
+    pearl: 'A normal osmolar gap never excludes late methanol poisoning. Block ADH with fomepizole or ethanol.' },
+  { a: 'Morphine', b: 'Kidney injury', seen: true, type: 'tox',
+    q: 'Why does morphine cause delayed deep sedation and slow breathing in chronic kidney disease?',
+    chain: ['The liver conjugates morphine into morphine-6-glucuronide (M6G), which is more active than morphine itself.', 'M6G leaves the body through the kidney.', 'When GFR falls, M6G accumulates over days even on a modest starting dose.', 'Sedation and respiratory depression follow.'],
+    pearl: 'Switch to fentanyl, buprenorphine or methadone, which avoid active renal metabolites.' },
+  { a: 'Loperamide', b: 'P-glycoprotein', type: 'mech',
+    q: 'Loperamide is a μ opioid agonist. Why does it stop diarrhoea without causing euphoria?',
+    chain: ['Loperamide acts on μ receptors in the gut wall to slow motility.', 'When it reaches brain capillaries, P-glycoprotein actively pumps it straight back into the blood.', 'Too little stays in the brain to cause euphoria or slow breathing at usual doses.', 'In a huge overdose, or with a pump blocker such as quinidine or verapamil, it enters the brain and depresses breathing.'],
+    pearl: 'P-glycoprotein also keeps domperidone and newer antihistamines out of the brain.' }
 ];
 if (typeof module !== 'undefined') module.exports = BRIDGES; else window.BRAIN_BRIDGES = BRIDGES;

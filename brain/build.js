@@ -212,7 +212,7 @@ const stop = (s) => { const t = tidy(s); return /[.!?]$/.test(t) ? t : `${t}.`; 
 const classTargetEffect = (p) => `${stop(`${p[2]}: ${p[3]}`)} ${stop(p[4])}`, classTarget = (a, b) => (p) => (p[b] === 'None' ? stop(p[a]) : `${stop(p[a])} Target: ${stop(p[b])}`);
 const DESCRIBE = {
   cvs_part1: classTargetEffect, cvs_part2: classTargetEffect, autacoids_ch11: classTargetEffect, diabetes_ch08: classTargetEffect,
-  renal_p1: classTarget(1, 2), blood_ch07: classTarget(1, 2), nsaid: classTarget(1, 2), abx_part1: classTarget(6, 7), abx_part2: classTarget(6, 7),
+  renal_p1: classTarget(1, 2), blood_ch07: classTarget(1, 2), nsaid: classTarget(1, 2), cns_part1: classTarget(1, 2), abx_part1: classTarget(6, 7), abx_part2: classTarget(6, 7),
   renal_p2: (p) => `${stop(p[2])} Used for: ${stop(p[1])}`, gen_ch01: (p) => stop(p[1])
 };
 const splitDrug = (s) => tidy(s).split(/,\s+|\s+\+\s+|\s+or\s+|\s+and\s+|\s*\/\s*(?=[A-Za-z]{4})/).map((x) => x.trim()).filter((x) => x.length > 1);
