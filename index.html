@@ -329,7 +329,7 @@
     }
 
     /* ── Forensic desk ────────────────────────────────────────────────── */
-    /* Horizontal swipes belong to the tabs. The rack keeps its own native scroller. */
+    /* The tray and the large slide handle their own horizontal gestures. */
     .desk-bar, .strip, .tray-controls, .specimen, #ties, #catalogue { touch-action: pan-y pinch-zoom; }
     .desk-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 14px 16px; }
     #desk-tabs, #tabs {
@@ -366,7 +366,94 @@
     @media (max-width: 959px) {
       .workbench { max-width: 620px; }
     }
-    .strip { position: relative; z-index: 3; display: flex; }
+    .strip { position: relative; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .desk-quote {
+      display: grid; align-content: center; min-height: 44px;
+      text-align: right; text-wrap: balance; color: var(--ink-primary);
+      font: italic 400 clamp(20px, 1.8vw, 25px)/1.08 var(--disp);
+    }
+    /* Stack all lines in one cell so even the longest quote never moves the tray. */
+    .desk-quote .line {
+      grid-area: 1 / 1; display: grid; align-content: center; justify-items: end; gap: 5px;
+      transition: opacity 240ms ease, visibility 240ms;
+    }
+    .desk-quote .line[aria-hidden="true"] { visibility: hidden; opacity: 0; }
+    .desk-quote small {
+      display: flex; align-items: center; gap: 8px; color: var(--ink-secondary);
+      font: 500 11px/1.2 var(--mono); text-transform: uppercase; letter-spacing: .09em;
+    }
+    .desk-quote small::before { content: ''; width: 22px; height: 1px; background: var(--crimson); }
+    @media (max-width: 600px) {
+      .strip { gap: 8px; margin-bottom: 8px; }
+      .desk-quote { font-size: 17px; }
+      .desk-quote .line { gap: 3px; }
+      .desk-quote small { font-size: 10px; letter-spacing: .05em; }
+      .desk-quote small::before { width: 12px; }
+    }
+    @media (max-width: 364px) {
+      .strip { flex-direction: column; gap: 6px; }
+      .desk-quote .line { text-align: center; justify-items: center; }
+    }
+
+    /* Only the text moves. The sun, dunes and credit stay in place. */
+    .litany {
+      position: relative; isolation: isolate; overflow: hidden; border-radius: var(--r-md);
+      margin-block: clamp(26px, 3vw, 48px) 0; padding: clamp(30px, 3.2vw, 52px) min(5%, 80px);
+      background: radial-gradient(ellipse 54% 124% at 77% 66%, #ffe39b, #e99b48 38%, #ac5025 69%, transparent),
+        linear-gradient(155deg, #251713, #6f341d 65%, #a4552b);
+      color: #fff4da;
+    }
+    .litany::before {
+      content: ''; position: absolute; z-index: -3; top: 49%; left: 77%; transform: translate(-50%, -50%);
+      width: clamp(92px, 9.4vw, 148px); aspect-ratio: 1; border-radius: 50%;
+      background: linear-gradient(#fffbe1, #ffe595); box-shadow: 0 0 60px 14px #ffc46080;
+    }
+    .litany > svg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -2; }
+    .litany::after {
+      content: ''; position: absolute; inset: 0; z-index: -1;
+      background: linear-gradient(90deg, #21110ce8, #2a130dcc 45%, #2a130d93 57%, transparent 72%);
+    }
+    .litany blockquote {
+      width: 61%; font: 400 clamp(26px, 3.15vw, 50px)/1.13 var(--disp); letter-spacing: -.012em;
+      text-wrap: balance;
+    }
+    .litany blockquote.scrolling { display: grid; overflow: hidden; }
+    .litany .scrolling p { grid-area: 1 / 1; align-content: center; padding-block: .08em; }
+    .litany blockquote:not(.scrolling) { font-size: clamp(23px, 2.4vw, 36px); line-height: 1.22; }
+    .litany blockquote:not(.scrolling) p + p { margin-top: .38em; }
+    .litany blockquote::before {
+      content: ''; position: absolute; inset: 0; z-index: -1; opacity: .08;
+      background: var(--speck, none) 0 0 / 150px;
+    }
+    .litany blockquote em { color: #ffda95; }
+    .litany-control {
+      position: absolute; bottom: 8px; right: 10px; width: 44px; height: 44px; border-radius: 50%;
+      display: grid; place-items: center; background: #2712099c; color: #ffedca;
+    }
+    .litany-control svg { width: 16px; height: 16px; fill: currentColor; }
+    html[data-keys] .litany-control:focus-visible { outline-color: #ffedca; }
+    .litany figcaption { display: flex; align-items: center; gap: 14px; margin-top: 16px; color: #f5d6ae; }
+    .litany cite { font: 600 12px/1 var(--sans); text-transform: uppercase; letter-spacing: .42em; }
+    .litany figcaption span {
+      border-left: 1px solid #efbb8070; padding-left: 14px; font: 500 11px/1.3 var(--mono);
+      letter-spacing: .09em; text-transform: uppercase;
+    }
+    @media (max-width: 820px) {
+      .litany blockquote :is(p:first-child, p:last-child) em { display: block; }
+      .litany figcaption { gap: 9px; }
+      .litany figcaption span { padding-left: 9px; letter-spacing: .035em; }
+    }
+    @media (max-width: 590px) {
+      .litany { padding: 24px 18px 116px; background: radial-gradient(ellipse 85% 150px at 77% calc(100% - 32px), #ffda80, #ce722e 48%, transparent), linear-gradient(#251713, #9a4821); }
+      .litany::before { top: calc(100% - 62px); width: 74px; }
+      .litany > svg { top: auto; height: 120px; }
+      .litany::after { background: linear-gradient(180deg, #28110da6 calc(100% - 110px), transparent calc(100% - 70px)); }
+      .litany blockquote { width: 100%; font-size: clamp(24px, 7vw, 30px); }
+      .litany-control { left: 10px; right: auto; }
+      .litany figcaption { margin-top: 12px; }
+      .litany figcaption span { font-size: 10px; letter-spacing: 0; }
+      .litany cite { font-size: 10px; letter-spacing: .28em; }
+    }
     .tabs { display: flex; align-items: center; font: 500 13px/1 var(--mono); text-transform: uppercase; }
     /* Keep muted labels readable where a slat or reflection crosses the tabs. */
     .tabs button {
@@ -509,22 +596,21 @@
       .slide[aria-pressed="true"] { --lead: 2em; }
     }
 
-    /* Borderless dried pigment. Each sample keeps its orientation on the report. */
-    .coverslip { position: absolute; width: 19.5%; aspect-ratio: 1; top: 3.5%; right: 3.6%; }
-    .well {
-      position: absolute; inset: 0; background: var(--sample, none) center / contain no-repeat;
-      transform: scale(var(--size, 1)); filter: brightness(var(--density, 1));
+    /* Keep pigment on the glass even before the fine texture is painted.
+       No image mask or filtered layer to lose when Safari moves a slide. */
+    .coverslip {
+      position: absolute; width: 19.5%; aspect-ratio: 1; top: 3.5%; right: 3.6%;
+      background: radial-gradient(closest-side, #550908, #9a1711 37%, #80100740 69%, transparent 82%);
     }
-    .well::before {
-      content: ''; position: absolute; inset: 0; background: var(--stain); opacity: .8;
-      /* Keep the progress tint invisible until the sample texture is ready. */
-      --stencil: var(--sample, linear-gradient(transparent, transparent));
-      -webkit-mask: var(--stencil) center / contain no-repeat; mask: var(--stencil) center / contain no-repeat;
-      clip-path: inset(var(--empty,100%) 0 0); transition: clip-path 480ms var(--ease);
+    .well, .coverslip::after {
+      position: absolute; inset: 0; margin: auto; width: var(--size); height: var(--size);
     }
-    .done .well { filter: brightness(var(--density, 1)) drop-shadow(0 0 4px color-mix(in srgb,var(--stain) 56%,transparent)); }
-    /* Show a stain from the first paint, then add the fine texture when ready. */
-    .coverslip { --fresh: radial-gradient(closest-side, #550908, #9a1711 76%, #801007 92%, transparent 98%); }
+    .well:not(.textured) { background: radial-gradient(closest-side, #550908, #9a1711 76%, #801007 92%, transparent 98%); }
+    .coverslip::after {
+      content: ''; border-radius: 48% 52% 49% 51%; opacity: .75;
+      background: linear-gradient(transparent var(--empty), var(--stain) var(--empty));
+    }
+    .done .coverslip::after { box-shadow: 0 0 4px color-mix(in srgb, var(--stain) 56%, transparent); }
     /* The neighbouring specimen shares the same space during a swipe. */
     .light-table {
       position: relative; isolation: isolate; padding-block: clamp(22px, 2.3vw, 34px);
@@ -576,8 +662,7 @@
     .slide-counts span { display: block; }
     .slide-notes .rail { height: 3px; background: color-mix(in srgb, currentColor 15%, transparent); }
     .slide-notes .rail i, .slide-tab .subject-code::before { background: var(--sys); }
-    .light-slide .coverslip { top: 50%; right: 3.5%; width: 24%; transform: translateY(-50%); }
-    .light-slide .well { inset: 5%; }
+    .light-slide .coverslip { top: 50%; right: 4.7%; width: 21.6%; transform: translateY(-50%); }
     /* Reserve the clear glass above the sample for the completion stamp. */
     .light-slide.done .coverslip { top: 56%; }
     .light-slide.done::before {
@@ -1425,6 +1510,25 @@
           <button type="button" data-f="Pathology" data-tone="path" aria-pressed="false"><i class="dot" aria-hidden="true"></i><span class="wide">Pathology</span><span class="slim">Patho</span></button>
         </div>
         <p class="vh" id="count" aria-live="polite"></p>
+        <!-- Episode references follow Wikiquote's Dexter season pages. The moon line
+             follows the Springfield! Springfield! transcript of The Getaway. -->
+        <button type="button" class="desk-quote" id="desk-quote" title="Show another Dexter quote" aria-live="off">
+          <span class="line" data-episode="S04E12" aria-hidden="false">“I wonder if Rita’s looking at this same moon at this same moment.”<small>Dexter Morgan</small></span>
+          <span class="line" data-episode="S01E05" aria-hidden="true">“La pasión.”<small>Angel Batista</small></span>
+          <span class="line" data-episode="S03E12" aria-hidden="true">“We all have secrets.”<small>Dexter Morgan</small></span>
+          <span class="line" data-episode="S05E03" aria-hidden="true">“I am capable of independent thought, Dexter.”<small>Debra Morgan</small></span>
+          <span class="line" data-episode="S06E08" aria-hidden="true">“The cat also brought coffee and doughnuts.”<small>Dexter Morgan</small></span>
+          <span class="line" data-episode="S05E04" aria-hidden="true">“What’s the first rule of the code?”<small>Harry Morgan</small></span>
+          <span class="line" data-episode="S01E01" aria-hidden="true">“I’m a very neat monster.”<small>Dexter Morgan</small></span>
+          <span class="line" data-episode="S06E06" aria-hidden="true">“We gotta find some peace in life.”<small>Brother Sam</small></span>
+          <span class="line" data-episode="S03E04" aria-hidden="true">“My life has always felt like an unanswered question.”<small>Dexter Morgan</small></span>
+          <span class="line" data-episode="S01E12" aria-hidden="true">“We love theories!”<small>James Doakes</small></span>
+          <span class="line" data-episode="S06E06" aria-hidden="true">“If there’s light in me, I don’t feel it.”<small>Dexter Morgan</small></span>
+          <span class="line" data-episode="S05E04" aria-hidden="true">“Don’t get caught.”<small>Harry Morgan</small></span>
+          <span class="line" data-episode="S01E01" aria-hidden="true">“I have standards.”<small>Dexter Morgan</small></span>
+          <span class="line" data-episode="S01E02" aria-hidden="true">“Easier said than done.”<small>Rita Bennett</small></span>
+          <span class="vh">Show another Dexter quote</span>
+        </button>
       </div>
       <div class="workbench wrap">
         <div class="case-stage" id="case-stage" role="group" aria-label="Microscope slide box. Browse with the arrow keys. Enter opens the selected chapter.">
@@ -1454,7 +1558,7 @@
                   <path d="M0 0H300V106H0Z" fill="url(#silica)" stroke="#584228" stroke-opacity=".33"/>
                   <path d="M0 0H78V106H0Z" fill="url(#frost)"/>
                   <path d="M78 0V106M299 0V105H1" fill="none" stroke="#fff2d0" stroke-opacity=".67"/>
-                  <circle id="sample-base" cx="240" cy="48" r="42" fill="#94130e"/>
+                  <circle cx="240" cy="48" r="36" fill="#86110c"/>
                   <image id="sample-drop" x="195" y="3" width="90" height="90"/>
                   <path fill="url(#edge)" d="M-4 -4H296L300 0H0Z"/>
                   <path fill="#594c37" opacity=".33" d="M-4 -4L0 0V106L-4 102Z"/>
@@ -1499,6 +1603,38 @@
           </div>
         </div>
       </div>
+      <figure class="litany wrap">
+        <svg viewBox="0 0 1440 220" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="dune-sand" x1="0" y1="0" x2=".88" y2=".4">
+              <stop stop-color="#692913"/><stop offset=".62" stop-color="#c26324"/><stop offset="1" stop-color="#ffbd57"/>
+            </linearGradient>
+            <linearGradient id="dune-ridge" x2="0" y2="1">
+              <stop stop-color="#9f411a"/><stop offset="1" stop-color="#3a170f"/>
+            </linearGradient>
+          </defs>
+          <path fill="#cb783b" opacity=".58" d="M555 160Q743 73 850 111T1014 134L1156 119Q1225 89 1249 93T1440 57V220H555Z"/>
+          <path fill="#cd6d2c" d="M492 163Q621 93 751 99C900 106 908 172 1138 139Q1285 116 1440 86V220H492Z"/>
+          <path fill="url(#dune-sand)" d="M206 184Q533 147 691 125C860 111 936 167 1089 163Q1308 149 1440 107V220H206Z"/>
+          <path fill="url(#dune-ridge)" d="M655 220C927 188 1009 148 1180 124Q1276 108 1348 65C1377 73 1406 95 1440 101V220Z"/>
+          <path fill="#f5993d" d="M801 200Q1004 148 1180 124Q1276 108 1348 65C1274 144 1127 120 949 171Z"/>
+          <path fill="#5b210f" d="M962 220C1062 183 1197 197 1325 157Q1399 140 1440 121V220Z"/>
+          <path fill="#36170e" d="M0 87C468 198 735 73 914 133C1054 181 1077 200 1263 220H0Z"/>
+          <path fill="url(#dune-sand)" d="M691 116C902 108 908 131 1012 165C964 157 899 132 871 129Q797 115 691 116Z"/>
+          <path fill="#261411" d="M0 144C455 111 655 201 858 185S1240 216 1440 165V220H0Z"/>
+        </svg>
+        <blockquote id="litany" aria-label="Litany Against Fear">
+          <p>“I must not fear. <em>Fear is the mind-killer.</em></p>
+          <p>Fear is the little-death that brings <em>total obliteration.</em></p>
+          <p><em>I will face my fear.</em> I will permit it to pass over me and through me.</p>
+          <p>And when it has gone past I will turn the <em>inner eye</em> to see its path.</p>
+          <p>Where the fear has gone there will be nothing. <em>Only I will remain.”</em></p>
+        </blockquote>
+        <figcaption><cite>Dune</cite><span>Lady Jessica · Rebecca Ferguson</span></figcaption>
+        <button type="button" id="litany-control" class="litany-control" aria-controls="litany" aria-label="Pause litany" title="Pause litany" hidden>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3h3v14H5zm7 0h3v14h-3z"/></svg>
+        </button>
+      </figure>
       <noscript><p class="wrap">The tray needs JavaScript. You can still open the <a href="pharma/index.html"><u>Pharmacology hub</u></a> or the <a href="pathology/index.html"><u>Pathology hub</u></a>.</p></noscript>
     </section>
 
@@ -1910,7 +2046,7 @@
           <button type="button" class="slide" data-id="${esc(c.id)}" data-serial="${serial}" tabindex="-1" aria-pressed="false">
             <span class="glass" aria-hidden="true">
               <span class="edge-strip"><b>${serial}</b><span class="subject-code">${esc(subjectCode(c))}</span></span>
-              ${sampleOf(c)}
+              ${sample}
             </span>
           </button>
         </div>`;
@@ -1932,7 +2068,7 @@
             && b.getAttribute('aria-pressed') === String(selected)) return;
         if (b.dataset.progress !== String(c.done)) {
           b.dataset.progress = c.done;
-          b.style.setProperty('--empty', (100 - 100 * c.pct) + '%');
+          paintSample(b, c);
           b.classList.toggle('done', c.pct === 1);
         }
         b.dataset.shaky = c.shaky_n;
@@ -1948,17 +2084,38 @@
       if (moveFocus && document.activeElement !== slideAt()) slideAt().focus({ preventScroll: true });
     }
 
-    // Keep the same sample and density when a slide moves onto its report.
-    function sampleOf(vol) {
-      const i = vols.get(vol.id).i;
-      const size = .84 + (i * 7 % 11) * .014, density = .82 + (i * 5 % 11) * .025;
-      return `<span class="coverslip" style="--sample:var(--drop-${i % 4}, var(--fresh));--size:${size};--density:${density}"><span class="well"></span></span>`;
+    // Keep four in-memory textures. Moving the glass never reloads an image.
+    const stains = [];
+    const sample = '<span class="coverslip" aria-hidden="true"><canvas class="well" width="192" height="192"></canvas></span>';
+    function paintSample(el, vol) {
+      const well = el.querySelector('.well'), i = vols.get(vol.id).i;
+      well.parentElement.style.setProperty('--empty', (100 - 100 * vol.pct) + '%');
+      if (well.dataset.index === String(i)) return;
+      well.dataset.index = i;
+      well.dataset.drop = i % 4;
+      well.parentElement.style.setProperty('--size', (84 + (i * 7 % 11) * 1.4) + '%');
+      drawStain(well);
+    }
+    function drawStain(well) {
+      // The first texture covers every slide while the variations are prepared.
+      const texture = stains[well.dataset.drop] || stains[0], g = well.getContext('2d');
+      if (!g || !texture) return;
+      g.clearRect(0, 0, well.width, well.height);
+      g.drawImage(texture, 0, 0);
+      g.save();
+      g.globalCompositeOperation = 'source-atop';
+      g.fillStyle = `rgba(0,0,0,${.18 - (well.dataset.index * 5 % 11) * .018})`;
+      g.fillRect(0, 0, well.width, well.height);
+      g.restore();
+      well.classList.add('textured');
     }
     // Fine branching channels interrupt a darker centre and a translucent rim.
     function stainTexture(index) {
       const c = document.createElement('canvas'), n = 192, mid = n / 2;
       c.width = c.height = n;
-      const g = c.getContext('2d'), paint = g.createImageData(n, n);
+      const g = c.getContext('2d');
+      if (!g) return;
+      const paint = g.createImageData(n, n);
       let seed = 747 + index * 329;
       const rand = () => (seed = seed * 16807 % 2147483647) / 2147483647;
       const noise = Float32Array.from({ length: 32 * 32 }, rand);
@@ -1993,14 +2150,11 @@
         g.strokeStyle = `rgba(0,0,0,${.44 + rand() * .51})`;
         channel(84 + 7 * rand(), 0, Math.PI, 3 + rand() * 16, 1 + 5 * rand());
       }
-      c.toBlob((blob) => {
-        if (!blob) return;
-        const url = URL.createObjectURL(blob);
-        if (!index) {
-          $('sample-drop').addEventListener('load', () => $('sample-base')?.remove(), { once: true });
-          $('sample-drop').setAttribute('href', url);
-        }
-        root.style.setProperty('--drop-' + index, `url("${url}")`);
+      stains[index] = c;
+      document.querySelectorAll(index ? `.well[data-drop="${index}"]` : '.well[data-drop]').forEach(drawStain);
+      // The decorative stack keeps its solid SVG stain underneath this detail.
+      if (index === 0) c.toBlob(blob => {
+        if (blob) $('sample-drop').setAttribute('href', URL.createObjectURL(blob));
       });
     }
 
@@ -2102,8 +2256,11 @@
         waveFrame = 0;
         const scrubbing = drag?.moved;
         const local = scrubbing || fingerX === null ? geo.vw / 2 : fingerX - rack.getBoundingClientRect().left;
-        const spread = Math.max(44, slideSpacing());
-        const wave = (d) => d < 3 ? 22 * Math.exp(-.78 * d ** 1.2) : 0;
+        const pitch = slideSpacing(), spread = Math.max(44, pitch);
+        // On a narrow tray a full-height step hides the stain behind it.
+        // Spread the lift across adjacent numbered slides as the grooves tighten.
+        const peak = scrubbing ? Math.min(22, pitch * .8) : 22;
+        const wave = (d) => d < 3 ? peak * Math.exp(-.78 * d ** 1.2) : 0;
         if (!coarse.matches && !scrubbing) panes.forEach((p) => {
           const x = geo.vw * p.dataset.centre;
           const lift = Math.round(wave(Math.abs(local - x) / spread) * 1536 / geo.vw);
@@ -2113,8 +2270,7 @@
         });
         geo.shown.forEach(({ id }, i) => {
           const v = vols.get(id);
-          const distance = scrubbing ? Math.abs(i - pos) : Math.abs(local - geo.vw * v.centre) / spread;
-          // At the centre, one slot out and two slots out: 22, 10 and 4 px.
+          const distance = scrubbing ? Math.abs(i - pos) * Math.min(1, pitch / 36) : Math.abs(local - geo.vw * v.centre) / spread;
           const lift = wave(distance);
           setLift(v, Math.round(lift * 10) / 10);
         });
@@ -2184,17 +2340,23 @@
     function paintGlass(el, v) {
       el.className = 'light-slide' + flagsOf(v);
       el.dataset.tone = v.tone;
-      el.style.setProperty('--empty', (100 - 100 * v.pct) + '%');
-      const name = v.parts.length > 1 ? v.short || v.title : v.parts[0].short;
-      el.innerHTML = `<div class="slide-tab">
-          <b>${serialOf(v)}</b><span class="subject-code">${esc(subjectCode(v))}</span>
-          <span class="reading">${Math.round(v.pct * 100)}%</span>
-        </div>
-        <div class="slide-notes">
-          <h3>${esc(name)}</h3>
-          <p class="slide-counts"><span>${plural(v.modules, 'module')}</span><span>${plural(sum(v.parts, p => p.sba), 'SBA')}</span><span>${plural(sum(v.parts, p => p.cards), 'flashcard')}</span></p>
-          <div class="rail" aria-hidden="true"><i style="transform:scaleX(${v.pct})"></i></div>
-        </div>${sampleOf(v)}`;
+      if (!el.firstElementChild) {
+        el.innerHTML = `<div class="slide-tab"><b></b><span class="subject-code"></span><span class="reading"></span></div>
+          <div class="slide-notes"><h3></h3>
+            <p class="slide-counts"><span></span><span></span><span></span></p>
+            <div class="rail" aria-hidden="true"><i></i></div>
+          </div>${sample}`;
+      }
+      el.querySelector('b').textContent = serialOf(v);
+      el.querySelector('.subject-code').textContent = subjectCode(v);
+      el.querySelector('.reading').textContent = Math.round(v.pct * 100) + '%';
+      el.querySelector('h3').textContent = v.parts.length > 1 ? v.short || v.title : v.parts[0].short;
+      const counts = el.querySelector('.slide-counts').children;
+      counts[0].textContent = plural(v.modules, 'module');
+      counts[1].textContent = plural(sum(v.parts, p => p.sba), 'SBA');
+      counts[2].textContent = plural(sum(v.parts, p => p.cards), 'flashcard');
+      el.querySelector('.rail i').style.transform = `scaleX(${v.pct})`;
+      paintSample(el, v);
     }
 
     // The background follows the selected volume and its neighbours.
@@ -2435,6 +2597,7 @@
       const j = Math.round(to) + by;
       if (!geo.loop && (j < 0 || j >= geo.n)) return false;
       browsed = true;
+      if (view === 'tray' && !dossier.open) slideTick();
       return goTo(j);
     }
 
@@ -2475,13 +2638,15 @@
       heldUntil = 0;
       keepTurning(200);
     });
-    // One short glass-on-wood contact, stored as 48 ms of mono PCM16 at 24 kHz.
+    // Two thin pieces of glass settling together, 90 ms of mono PCM16 at 24 kHz.
     // Decode once on a gesture so the first draw stays independent of audio.
-    const tickPCM = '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DgD7/wEADwD2/wAAGQAQAP//AwAWABYA+//z//7/BAADAAEAHQALAAUABAD4/w0ADAABABQAGgAGAPz/9/8SAAwA8//7//3/CgAHAAMABwAIAAMABwAJAPb///8ZAA0ACgAFAPn/BAAEAPj//f8CABAACQAFABQA+f/5/w4A/v/6/wsAEwD+/wIABQADAAMAAQAGAAYAAwAHAA8ACgD+//3/AgAJAP//+P8BAAMACAAMAAEABgANAPr/+f8EABAACwD7/wQADgD9//f/AQANAAsA/P8AAA8ADQD2//3/CQACAPv/AgANAA0AAAD7/woACQD//wAAAwD+////CgAFAP3/AwAGAAEA///+/wIACQAKAAEA/v8CAP7//P///wgACAAAAAAACQD///r//f8FAAMA+/8BAAYAAQD//wIA//8AAAAABwACAAEAAwABAAEAAgAEAP7/AwAFAAEA/v///wUAAgD9/wIABAABAP//AgADAAAAAgAGAAQA///+/wMAAwD//wEAAgACAP3//f8DAAIA//8BAAMAAAABAAMAAgAAAAAA/v///wEA//8AAAMAAgD/////AQAAAP//AAAAAAEAAAAAAAAAAAAAAAAAAgABAAAAAAABAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA';
+    const tickPCM = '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';
     const SOUND = 'mbbs_tray_sound', soundButton = $('tray-sound');
     const AudioEngine = window.AudioContext || window.webkitAudioContext;
     let soundOn = read(SOUND) !== 'off', soundContext, tickBuffer, lastTick = -Infinity;
+    let primed = false, pendingTick = -Infinity;
     function paintSound() {
+      if (!soundOn) pendingTick = -Infinity;
       soundButton.hidden = !AudioEngine;
       soundButton.setAttribute('aria-pressed', String(soundOn));
       soundButton.title = soundOn ? 'Mute slide sounds' : 'Enable slide sounds';
@@ -2489,11 +2654,18 @@
         ? 'M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13'
         : 'M16 9.5l5 5m0-5-5 5');
     }
-    function prepareSound() {
-      if (!soundOn || !AudioEngine) return;
+    function prepareSound(event) {
+      if (!soundOn || !AudioEngine || event?.isTrusted === false) return;
+      if (primed && soundContext.state === 'running') return;
       try {
         if (!soundContext || soundContext.state === 'closed') {
           soundContext = new AudioEngine({ latencyHint: 'interactive' });
+          soundContext.onstatechange = () => {
+            if (soundContext.state !== 'running') { primed = false; return; }
+            // A quick first swipe may have crossed a slide while audio woke up.
+            if (performance.now() - pendingTick < 140) slideTick();
+            pendingTick = -Infinity;
+          };
           const bytes = Uint8Array.from(atob(tickPCM), c => c.charCodeAt(0));
           const pcm = new DataView(bytes.buffer);
           tickBuffer = soundContext.createBuffer(1, bytes.length / 2, 24000);
@@ -2502,17 +2674,28 @@
           lastTick = -Infinity;
         }
         if (soundContext.state !== 'running') soundContext.resume().catch(() => {});
-      } catch { soundButton.hidden = true; }
+        // Start a silent frame synchronously inside the gesture. Some mobile
+        // browsers only let the output device start on touchend or click.
+        const warm = soundContext.createBufferSource();
+        warm.buffer = soundContext.createBuffer(1, 1, soundContext.sampleRate);
+        warm.connect(soundContext.destination);
+        warm.onended = () => { primed = soundContext.state === 'running'; };
+        warm.start();
+      } catch { primed = false; } // Retry on the next trusted interaction.
+    }
+    for (const type of ['pointerdown', 'touchstart', 'pointerup', 'touchend', 'click', 'keydown']) {
+      document.addEventListener(type, prepareSound, { capture: true, passive: true });
     }
     function slideTick() {
-      // Never queue missed clicks after the browser unlocks audio or a fast flick ends.
-      if (!soundOn || !tickBuffer || soundContext.state !== 'running' || document.hidden) return;
-      // The audio clock can pause while the output device wakes up.
+      if (!soundOn || !tickBuffer || document.hidden) return;
       const t = performance.now();
-      if (t - lastTick < 28) return;
+      if (soundContext.state !== 'running') { pendingTick = t; return; }
+      pendingTick = -Infinity;
+      if (t - lastTick < 44) return;
       lastTick = t;
       const hit = soundContext.createBufferSource();
       hit.buffer = tickBuffer;
+      hit.playbackRate.value = .97 + Math.random() * .06;
       hit.connect(soundContext.destination);
       hit.start();
     }
@@ -2525,6 +2708,70 @@
     paintSound();
 
     const hero = document.querySelector('.hero');
+    const quote = $('desk-quote'), lines = quote.querySelectorAll('.line');
+    let quoteIndex = 0, quoteTimer, quoteVisible = false;
+    function scheduleQuote() {
+      clearTimeout(quoteTimer);
+      if (!quoteVisible || document.hidden || calm()) return;
+      quoteTimer = setTimeout(() => {
+        if (drag || quote.matches(':focus-visible') || document.querySelector('dialog[open]')) scheduleQuote();
+        else nextQuote();
+      }, 12000);
+    }
+    function nextQuote() {
+      lines[quoteIndex].setAttribute('aria-hidden', 'true');
+      quoteIndex = (quoteIndex + 1) % lines.length;
+      lines[quoteIndex].setAttribute('aria-hidden', 'false');
+      scheduleQuote();
+    }
+    quote.addEventListener('click', nextQuote);
+    new IntersectionObserver(([entry]) => {
+      quoteVisible = entry.isIntersecting;
+      scheduleQuote();
+    }).observe(quote);
+    document.addEventListener('visibilitychange', scheduleQuote);
+
+    // Keep each passage in the same grid cell. The tallest sets the height,
+    // so wrapped text stays readable without shifting the rest of the page.
+    const litany = $('litany'), litanyControl = $('litany-control');
+    let passages = [], litanyVisible = false, litanyPaused = false;
+    function syncLitany() {
+      const running = litanyVisible && !litanyPaused && !document.hidden;
+      for (const motion of passages) running ? motion.play() : motion.pause();
+    }
+    function setupLitany() {
+      passages.forEach(motion => motion.cancel());
+      passages = [];
+      const scroll = !calm() && !!litany.animate;
+      litanyControl.hidden = !scroll;
+      litany.classList.toggle('scrolling', scroll);
+      if (!scroll) return;
+      const step = 6800, glide = 1100, duration = litany.children.length * step;
+      const still = { transform: 'translateY(0)', opacity: 1 };
+      passages = [...litany.children].map((line, i) => line.animate([
+        { transform: 'translateY(100%)', opacity: 0, easing: 'ease-out' },
+        { ...still, offset: glide / duration },
+        { ...still, offset: step / duration, easing: 'ease-in' },
+        { transform: 'translateY(-100%)', opacity: 0, offset: (step + glide) / duration },
+        { transform: 'translateY(-100%)', opacity: 0 }
+      ], { duration, delay: i * step - glide, iterations: Infinity, fill: 'both' }));
+      syncLitany();
+    }
+    litanyControl.addEventListener('click', () => {
+      litanyPaused = !litanyPaused;
+      litanyControl.title = litanyPaused ? 'Resume litany' : 'Pause litany';
+      litanyControl.setAttribute('aria-label', litanyControl.title);
+      litanyControl.querySelector('path').setAttribute('d', litanyPaused ? 'M5 3l12 7-12 7z' : 'M5 3h3v14H5zm7 0h3v14h-3z');
+      syncLitany();
+    });
+    new IntersectionObserver(([entry]) => {
+      litanyVisible = entry.intersectionRatio >= .5;
+      syncLitany();
+    }, { threshold: .5 }).observe(litany);
+    document.addEventListener('visibilitychange', syncLitany);
+    matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', setupLitany);
+    setupLitany();
+
     const deskTabs = [...$('desk-tabs').children];
     function setView(nextView, { pushHash = true } = {}) {
       const tab = deskTabs.find(b => b.dataset.view === nextView);
@@ -2593,7 +2840,7 @@
     addEventListener('keydown', () => hold());
     document.addEventListener('close', () => hold(), true);
     new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; }, { threshold: 0.4 }).observe(caseStage);
-    matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', () => { restGlass(); paintTurning(); keepTurning(); });
+    matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', () => { restGlass(); paintTurning(); keepTurning(); scheduleQuote(); });
     paintTurning();
     hold(1500);
     keepTurning();
@@ -2619,7 +2866,7 @@
     let suppressClick = false, tapFrame = 0;
     function selectSlide(b) {
       browsed = true;
-      if (b.dataset.id !== active) activate(b.dataset.id);
+      if (b.dataset.id !== active) { activate(b.dataset.id); slideTick(); }
       else if (now(active).parts.length > 1) openDossier(b);
       else $('go').click();
     }
@@ -2661,7 +2908,7 @@
       const hasNext = !preview.hidden;
       const advance = released && hasNext && (Math.abs(offset) >= Math.min(80, span * .2)
         || (Math.abs(offset) >= 18 && -by * velocity > .35));
-      if (advance) { step(by); slideTick(); }
+      if (advance) step(by);
       resetRack();
       if (calm() || !offset) return;
       // After committing, the link contains the incoming slide. Continue
@@ -2687,7 +2934,6 @@
     // Keep taps on their original buttons and leave vertical pans to the page.
     function startDrag(e) {
       if (drag || e.button || !e.isPrimary) return;
-      prepareSound();
       cancelAnimationFrame(tapFrame);
       clearPlateMotion();
       suppressClick = false;
@@ -2761,8 +3007,6 @@
     for (const surface of [rack, lightTable]) {
       surface.addEventListener('click', slideClick);
       surface.addEventListener('pointerdown', startDrag);
-      // Some mobile browsers grant playback only at the end of the first touch.
-      surface.addEventListener('touchend', prepareSound, { passive: true });
       surface.addEventListener('pointermove', moveDrag, { passive: true });
       surface.addEventListener('pointerup', release);
       surface.addEventListener('pointercancel', release);
@@ -2831,8 +3075,8 @@
       const serial = serialOf(vol);
       return `<div class="letterhead">
           <div><span class="eyebrow"><span><span class="brand-name"><b>MED</b> RESURRECTION</span> · FORENSIC LAB REPORT</span></span><h3>Laboratory Report</h3></div>
-          <span class="report-glass" role="img" aria-label="Slide ${serial}" style="--stain:var(--dye);--empty:${100 - 100 * vol.pct}%">
-            <b>${serial}</b>${sampleOf(vol)}
+          <span class="report-glass" role="img" aria-label="Slide ${serial}" style="--stain:var(--dye)">
+            <b>${serial}</b>${sample}
           </span>
         </div>
         <p class="report-meta"><span>${subjectOf(vol)} · Vol. ${esc(vol.code)}</span>
@@ -2879,6 +3123,7 @@
           ${row('Textbooks', esc(refs).replace(/ · /g, '<br>'))}
           ${row('Shelved in', `<a href="${c.dir || 'pharma/'}index.html"><u>${subjectOf(c)} hub</u></a>`)}
         </dl></details>`;
+      if (report) paintSample($('d-body'), vol);
       const i = geo.shown.findIndex((o) => o.id === id);
       $('d-prev').disabled = !geo.loop && i <= 0;
       $('d-next').disabled = !geo.loop && i === geo.n - 1;

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#F1F0EC">
+  <meta name="theme-color" content="#EBECE8">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="MED RESURRECTION">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -21,160 +21,292 @@
     })();
   </script>
   <style>
+    /* Local Latin subsets from Fontsource. Licences are alongside the fonts. */
+    @font-face { font-family: 'Instrument Serif'; font-style: normal; font-weight: 400; font-display: swap; src: url('./fonts/instrument-serif-latin-400-normal.woff2') format('woff2'); }
+    @font-face { font-family: 'Instrument Serif'; font-style: italic; font-weight: 400; font-display: swap; src: url('./fonts/instrument-serif-latin-400-italic.woff2') format('woff2'); }
+    @font-face { font-family: 'Source Serif 4'; font-style: normal; font-weight: 200 900; font-display: swap; src: url('./fonts/source-serif-4-latin-standard-normal.woff2') format('woff2'); }
+    @font-face { font-family: 'Inter'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('./fonts/inter-latin-wght-normal.woff2') format('woff2'); }
+    @font-face { font-family: 'Geist Mono'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('./fonts/geist-mono-latin-wght-normal.woff2') format('woff2'); }
+
     :root {
-      color-scheme:light;
-      --canvas:#f1f0ec; --ink:#121211; --soft:#52534d; --line:#191a171f;
-      --glass:#ffffffa6; --paper:#fcfbf7; --rim:#ffffffcf; --wash:#0f766e10;
-      --accent:#0f6861; --bad:#9f1239; --flag:#945008;
-      --shadow:0 18px 42px -20px #12121121,0 2px 6px #12121108,inset 0 1px #ffffffe8;
-      --serif:"Newsreader",Georgia,serif; --mono:"JetBrains Mono",Consolas,monospace;
+      color-scheme: light;
+      --canvas-bg: #EBECE8;
+      --paper: #F4F5F2;
+      --r-sm: 6px;
+      --r-md: 8px;
+      --r-lg: 10px;
+      --ink-primary: #1A2226;
+      --ink-secondary: #445158;
+      --ink-muted: #55636B;
+      --hairline: rgba(26, 34, 38, 0.16);
+      --crimson: #B81D2A;
+      --brand-red: var(--crimson);
+      --teal-glass: #0E6E6A;
+      --cta-bg: #1A2226;
+      --cta-ink: var(--paper);
+      --scrim: rgba(12, 14, 16, 0.36);
+      --disp: 'Instrument Serif', 'Iowan Old Style', Georgia, serif;
+      --serif: 'Source Serif 4', 'Iowan Old Style', Georgia, serif;
+      --sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      --mono: 'Geist Mono', ui-monospace, 'SFMono-Regular', Consolas, monospace;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --silk: 260ms var(--ease);
+      --gold: #81500A;
+      --positive: var(--teal-glass);
+      --negative: var(--brand-red);
+      --flag: #895006;
+      --mark: #E29A26;
+      --mast-height: 78px;
     }
-    [data-theme=dark] {
-      color-scheme:dark;
-      --canvas:#0a0a0c; --ink:#f4f3ee; --soft:#bcbcb4; --line:#ffffff26;
-      --glass:#18181cce; --paper:#212125; --rim:#ffffff20; --wash:#2dd4bf12;
-      --accent:#5cddc8; --bad:#ff92a3; --flag:#fbbf60;
-      --shadow:0 22px 52px -18px #0009,0 2px 8px #0005,inset 0 1px #ffffff18;
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --canvas-bg: #0C0E10;
+      --paper: #12161A;
+      --ink-primary: #F2EFE9;
+      --ink-secondary: #B8B5AD;
+      --ink-muted: #959EA7;
+      --hairline: #1F2429;
+      --crimson: #C81E2B;
+      --brand-red: #F0444F;
+      --teal-glass: #0F766E;
+      --cta-bg: var(--crimson);
+      --cta-ink: #F7F5F0;
+      --scrim: rgba(0, 0, 0, 0.6);
+      --gold: #E2AC46;
+      --positive: #68C4B8;
+      --negative: #FF747C;
+      --flag: var(--gold);
+      --mark: var(--gold);
     }
     * {box-sizing:border-box}
     [hidden] {display:none!important}
-    body {margin:0; background:var(--canvas); color:var(--ink); font:16px/1.55 Inter,system-ui,sans-serif}
-    body::before {content:""; position:fixed; inset:0; z-index:-1; background:radial-gradient(65% 75% at 88% 10%,var(--wash),transparent),radial-gradient(55% 85% at 0 60%,#b453090d,transparent),radial-gradient(55% 50% at 60% 100%,#2563eb0b,transparent)}
+    html {background:var(--canvas-bg); scroll-padding-top:calc(var(--mast-height) + env(safe-area-inset-top) + 12px)}
+    body {margin:0; color:var(--ink-primary); font:16px/1.55 var(--sans)}
+    .ambience-layer {
+      position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
+      --amb-primary: rgba(14, 110, 106, 0.095);
+      --amb-secondary: rgba(42, 92, 104, 0.055);
+      background:
+        radial-gradient(ellipse 72% 76% at 56% 0%, var(--amb-primary), transparent),
+        radial-gradient(ellipse 64% 72% at 18% 74%, var(--amb-secondary), transparent);
+    }
+    .ambience-layer::before, .ambience-layer::after { position: absolute; inset: 0; }
+
+    /* Miami daylight. Soft shadows between slats fade away from the window. */
+    html[data-theme="light"] .ambience-layer::before {
+      content: ''; opacity: 0.06;
+      background: repeating-linear-gradient(163deg, var(--paper) 0 50px, #456561 61px 82px, var(--paper) 94px);
+      mask-image: linear-gradient(225deg, #000 12%, transparent 84%);
+    }
+    html[data-theme="light"] .ambience-layer::after {
+      content: '';
+      background: radial-gradient(ellipse 68% 82% at 88% 12%, rgba(255, 250, 227, 0.38), rgba(255, 252, 237, 0.16) 50%, transparent);
+    }
+
+    /* NYC overhead lighting */
+    html[data-theme="dark"] .ambience-layer {
+      --amb-primary: rgba(32, 72, 86, 0.22);
+      --amb-secondary: rgba(18, 36, 46, 0.16);
+    }
+    html[data-theme="dark"] .ambience-layer::before {
+      content: ''; opacity: .05;
+      background:
+        linear-gradient(112deg, transparent 5%, #e8f6ff66 17%, #fff9 17.6%, transparent 19%, transparent 29%, #e8f6ff40 34%, transparent 39%),
+        linear-gradient(106deg, transparent 12%, #e8f6ff59 21%, transparent 22.5%, transparent 68%, #fff4 78%, #fffa 79%, transparent 79.8%),
+        linear-gradient(67deg, transparent 52%, #e8f6ff55 66%, transparent 68%, transparent 82%, #fff7 90%, transparent 94%),
+        linear-gradient(151deg, transparent 32%, #fff4 43%, transparent 45%, transparent 72%, #e8f6ff55 80%, transparent 81.5%);
+    }
+    html[data-theme="dark"] .ambience-layer::after {
+      content: '';
+      background: radial-gradient(ellipse farthest-corner at center, transparent 46%, rgba(6, 8, 10, 0.55));
+    }
+
     h1,h2,h3,p,fieldset {margin:0}
-    h1,h2,h3 {font:400 2rem/1.12 var(--serif); letter-spacing:-.035em}
-    h1 {font-size:clamp(2.7rem,7.8vw,5.8rem); letter-spacing:-.055em}
-    h3 {font-size:1.5rem}
+    h1,h2,h3 {font:400 2.15rem/1.1 var(--disp); letter-spacing:-.015em}
+    h1 {font-size:clamp(3.6rem,7.6vw,5.75rem); line-height:1; letter-spacing:-.03em}
+    h3 {font-size:1.8rem}
     p {max-width:68ch; line-height:1.75}
     a,button,input,select,summary {color:inherit; font:inherit; -webkit-tap-highlight-color:transparent; touch-action:manipulation}
     button,summary,select,a {cursor:pointer}
     a,button,summary {display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:44px; min-width:44px}
-    button,select,input {font-size:1rem; border:1px solid var(--line); border-radius:14px; background:var(--paper); padding:0 14px}
-    button {border-radius:999px; font-size:.9rem; font-weight:550; transition:background .26s,color .26s}
-    button:disabled {opacity:.55; cursor:default}
+    button,select,input {border:1px solid var(--hairline); border-radius:var(--r-sm); background:var(--paper); padding:0 14px}
+    button {font-size:.9rem; font-weight:550; transition:background var(--silk),border-color var(--silk)}
+    button:disabled {color:var(--ink-muted); cursor:default}
     .plain {background:transparent; border-color:transparent; padding:0 8px}
-    .primary,.segments input:checked + span {background:var(--ink); color:var(--canvas)}
-    .primary {padding:0 23px; min-height:50px}
-    :focus-visible,.segments input:focus-visible + span {outline:3px solid var(--accent); outline-offset:3px}
-    @media (hover:hover) {button:enabled:hover,select:hover,.segments span:hover,summary:hover,.answer:hover {box-shadow:inset 0 0 0 1px var(--soft)}}
-    svg {width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.65; stroke-linecap:round; stroke-linejoin:round; flex:none}
-    .glass {background:var(--glass); box-shadow:var(--shadow); border:1px solid var(--rim); border-radius:26px; -webkit-backdrop-filter:blur(26px) saturate(185%); backdrop-filter:blur(26px) saturate(185%)}
+    .primary {background:var(--cta-bg); color:var(--cta-ink); padding:0 22px; min-height:48px}
+    .primary:disabled {background:var(--canvas-bg)}
+    :focus-visible,.segments input:focus-visible + span {outline:2px solid var(--brand-red); outline-offset:3px}
+    h1:focus,h2:focus {outline:none}
+    svg:not(#art) {width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.65; stroke-linecap:round; stroke-linejoin:round; flex:none}
+    .paper,dialog {background:var(--paper); border:1px solid var(--hairline); border-radius:var(--r-lg)}
     .row {display:flex; align-items:center; gap:12px; flex-wrap:wrap}
     .spread {justify-content:space-between}
-    .soft,small {color:var(--soft)}
-    .mono,.label,legend,.field,footer {font:500 .78rem/1.45 var(--mono); font-variant-numeric:tabular-nums}
-    .label,legend,.field,footer {text-transform:uppercase; letter-spacing:.115em}
-    .label,legend,.field {color:var(--soft)}
-    .top,main,footer {width:min(1080px,94%); margin-inline:auto}
-    .top {position:sticky; top:12px; z-index:5; margin-top:16px; padding:6px 14px; border-radius:60px; flex-wrap:nowrap; gap:0}
-    .top a,.top button {color:var(--ink); font:500 .8rem var(--mono); text-transform:uppercase; letter-spacing:.06em; text-decoration:none}
-    .top a {padding:0 10px; color:#B81D2A}
-    .wordmark {display:block; width:208px; height:auto}
-    .brand-name {color:#81500A; font-weight:700; white-space:nowrap}
-    .brand-name b {color:#B81D2A; font:italic 900 1.05em Inter,system-ui,sans-serif; letter-spacing:-.04em}
+    .soft {color:var(--ink-secondary)}
+    .mono,.label,legend,.field,footer {font:500 .8rem/1.45 var(--mono); font-variant-numeric:tabular-nums}
+    .label,legend,.field,footer {text-transform:uppercase; letter-spacing:.1em; color:var(--ink-muted)}
+    .brand-name {color:var(--gold); font-weight:700; white-space:nowrap}
+    .brand-name b {color:var(--brand-red); font:italic 900 1.05em var(--sans); letter-spacing:-.04em}
     .brand-name::after {content:""; display:inline-block; width:.95em; height:.7em; margin-left:.17em; background:currentColor; clip-path:polygon(0 0,50% 50%,50% 0,100% 50%,50% 100%,50% 50%,0 100%)}
-    [data-theme=dark] .brand-name {color:#E2AC46}
-    [data-theme=dark] .brand-name b,[data-theme=dark] .top a {color:#F84E57}
-    .top .row {gap:4px; flex-wrap:nowrap}
-    .top .row button+button {margin-left:5px}
-    #clock {font-size:1.1rem; letter-spacing:.04em; margin:auto; white-space:nowrap}
-    main {margin-top:clamp(24px,5vh,68px); min-height:60vh}
-    footer {padding:30px 0 36px; text-align:center; color:var(--soft)}
-    #setup {max-width:920px; margin:auto; padding:clamp(24px,4vw,54px); overflow:hidden}
-    .intro {position:relative; padding:4px 0 clamp(24px,4vw,42px); border-bottom:1px solid var(--line)}
-    .intro .label {color:var(--accent); display:flex; align-items:center; gap:12px}
-    .intro .label::before {content:""; width:34px; height:2px; background:currentColor}
-    .intro h1 {margin:12px 0}
-    #art {position:absolute; right:0; top:-12%; width:30%; height:116%; stroke-width:1.25; color:var(--accent)}
-    #setup h2 {font-size:1.8rem; margin:28px 0 24px}
-    .fields {display:grid; gap:26px 36px; grid-template-columns:repeat(2,minmax(0,1fr))}
+
+    .mast {
+      --ink-muted: #515F66;
+      position: sticky; top: 0; z-index: 20; padding-top: env(safe-area-inset-top);
+      background: color-mix(in srgb, var(--canvas-bg) 86%, transparent);
+      -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
+    }
+    html[data-theme="dark"] .mast { --ink-muted: #969EA7; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06); }
+    .mast-in {display:grid; grid-template-columns:minmax(0,1fr) auto 1fr; column-gap:12px; align-items:center; min-height:var(--mast-height); padding:0 max(3%,env(safe-area-inset-right)) 3px max(3%,env(safe-area-inset-left))}
+    .brand {justify-self:start; max-width:100%; gap:14px; color:var(--ink-secondary)}
+    .wordmark {display:block; min-width:0; width:clamp(206px,18vw,264px); height:auto}
+    #clock {grid-column:2; padding:6px 14px; background:var(--canvas-bg); border:1px solid var(--hairline); border-radius:var(--r-sm); box-shadow:inset 0 2px 5px #0001; font-size:1.15rem; letter-spacing:.07em}
+    #clock.miss {border-color:var(--crimson); color:var(--negative); animation:warning 2s ease-in-out infinite}
+    @keyframes warning {50% {box-shadow:inset 0 0 0 24px rgba(200,30,43,.09)}}
+    .tools {grid-column:3; justify-self:end; flex-wrap:nowrap}
+    #openLabs {font-size:.85rem; white-space:nowrap}
+    kbd {font:500 .75rem var(--mono); color:var(--ink-muted); border:1px solid var(--hairline); border-radius:3px; padding:1px 5px}
+    .theme-switch {
+      gap: 0; padding: 3px; background: color-mix(in srgb, var(--paper) 70%, transparent);
+      font: 600 11px/1 var(--mono); letter-spacing: .04em; color: var(--ink-muted);
+    }
+    .theme-switch span { display: grid; place-items: center; width: 44px; height: 36px; border-radius: 4px; }
+    html[data-theme="dark"] .switch-nyc { background: var(--crimson); color: #F7F5F0; }
+    html[data-theme="light"] .switch-miami { background: var(--teal-glass); color: #F4F1EA; }
+    /* Reveal the ink without stretching the 2px trace or moving its peaks. */
+    .ecg { --remaining: 100%; position: absolute; inset: auto 0 0; height: 3px; pointer-events: none; }
+    .ecg::before, .ecg::after {
+      content: ''; position: absolute; inset: auto 0 0; height: 14px;
+      --trace: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='252' height='14'%3E%3Cpath d='M0 11H37c3 0 3 -2 5 -2s2 2 5 2h4l2 1 3 -11 3 12 2 -2h4c3 0 3 -3 6 -3s3 3 7 3H252' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E");
+      -webkit-mask: var(--trace) 112px 0 repeat-x; mask: var(--trace) 112px 0 repeat-x;
+    }
+    .ecg::before { background: rgba(200, 30, 43, 0.34); }
+    .ecg::after { background: var(--crimson); clip-path: inset(0 var(--remaining, 100%) 0 0); transition: clip-path 700ms var(--ease); }
+    html[data-theme="dark"] .ecg::before { background: rgba(240, 68, 79, 0.38); }
+    html[data-theme="dark"] .ecg::after { background: #F0444F; filter: drop-shadow(0 0 3px rgba(240, 68, 79, 0.55)); }
+
+    main,footer {width:min(1140px,94%); margin-inline:auto}
+    main {margin-top:clamp(24px,5vh,64px); min-height:60vh}
+    footer {padding:28px 0 max(32px,env(safe-area-inset-bottom)); text-align:center; font-size:.7rem}
+    #setup,#results {--pad:clamp(26px,4vw,48px); max-width:920px; margin:auto; padding:var(--pad); overflow:hidden}
+    .intro {position:relative; isolation:isolate; padding-bottom:32px; border-bottom:1px solid var(--hairline)}
+    .intro h1 {margin:14px 0; word-spacing:.06em}
+    .intro .label,#mode,#resultTitle {display:flex; align-items:center; gap:12px}
+    .intro .label::before,#mode::before,#resultTitle::before {content:""; width:28px; height:2px; background:var(--crimson)}
+    #art {position:absolute; z-index:-1; pointer-events:none; right:calc(-1 * var(--pad)); top:calc(-1 * var(--pad)); width:50%; height:calc(100% + var(--pad)); color:var(--ink-primary); opacity:.12; mask-image:linear-gradient(90deg,transparent,#000 32%)}
+    [data-theme=dark] #art {opacity:.14}
+    [data-theme=light] #nyc,[data-theme=dark] #miami {display:none}
+    #setup h2 {margin:26px 0 22px}
+    .fields {display:grid; gap:22px 32px; grid-template-columns:repeat(2,minmax(0,1fr))}
     fieldset {border:none; min-width:0; padding:0}
-    legend,.field {display:block; padding:0; margin-bottom:10px}
-    .segments {display:flex; padding:4px; background:var(--line); border-radius:18px}
+    legend,.field {display:block; padding:0; margin-bottom:8px}
+    .segments {display:flex; padding:3px; background:var(--canvas-bg); border:1px solid var(--hairline); border-radius:var(--r-md)}
     .segments label {flex:1; position:relative; cursor:pointer}
-    .segments input {opacity:0; position:absolute; inset:0; margin:0; width:100%; cursor:pointer}
-    .segments span {display:flex; min-height:46px; align-items:center; justify-content:center; gap:7px; font-size:.94rem; font-weight:550; border-radius:14px; pointer-events:none}
-    select,input[type=search] {width:100%; height:54px; text-overflow:ellipsis; background:var(--paper)}
-    #description {margin:18px 0 26px; font-size:.92rem}
-    .start {border-top:1px solid var(--line); padding-top:24px}
-    #plan {font:400 1.45rem var(--serif)}
-    #pool {margin-top:6px}
-    #start {min-width:185px; gap:28px}
-    #workspace {display:grid; grid-template-columns:292px minmax(0,1fr); gap:24px; align-items:start}
-    #rail {position:sticky; top:92px; max-height:calc(100dvh - 110px); overflow:auto; padding:16px 20px 22px; scrollbar-width:thin}
-    summary {display:flex; justify-content:space-between; list-style:none; border-radius:9px}
+    .segments input {opacity:0; position:absolute; inset:0; margin:0; width:100%; height:100%; cursor:pointer}
+    .segments span {display:flex; min-height:44px; align-items:center; justify-content:center; font-size:.92rem; font-weight:550; border-radius:var(--r-sm); pointer-events:none}
+    input[name=size] + span {font-family:var(--mono)}
+    .segments input:checked + span {background:var(--crimson); color:#F7F5F0}
+    select,input[type=search] {width:100%; height:50px; text-overflow:ellipsis}
+    #description {margin:18px 0 24px; font-size:.92rem; max-width:none}
+    .start {border-top:1px solid var(--hairline); padding-top:24px}
+    #plan {font:450 1.25rem/1.35 var(--serif)}
+    #pool {margin-top:6px; color:var(--ink-muted)}
+    #start {min-width:190px; gap:30px; min-height:52px}
+
+    /* Block navigation and exam paper */
+    #workspace {display:grid; grid-template-columns:302px minmax(0,1fr); gap:24px; align-items:start}
+    #rail {position:sticky; top:calc(var(--mast-height) + env(safe-area-inset-top) + 18px); max-height:calc(100dvh - var(--mast-height) - env(safe-area-inset-top) - 36px); overflow:auto; padding:12px 20px 22px; scrollbar-width:thin}
+    summary {display:flex; justify-content:space-between; list-style:none; border-radius:var(--r-sm)}
     summary::-webkit-details-marker {display:none}
     details[open] summary svg {transform:rotate(180deg)}
-    #grid {display:grid; grid-template-columns:repeat(5,1fr); gap:5px; margin:14px 0}
-    #grid button {position:relative; border-radius:11px; padding:0; font:500 .86rem var(--mono)}
-    #grid [aria-current] {outline:2px solid var(--ink); outline-offset:0}
-    #grid .right::before,#grid .wrong::before {position:absolute; top:1px; left:4px; font:700 12px system-ui}
+    #grid {display:grid; grid-template-columns:repeat(5,minmax(44px,1fr)); gap:7px; margin:14px 0}
+    #grid button {position:relative; padding:0; font:500 .86rem var(--mono)}
+    #grid [aria-current] {box-shadow:0 0 0 1px var(--paper),0 0 0 3px var(--brand-red)}
+    #grid button:focus-visible {outline-color:var(--ink-primary)}
+    #grid .right::before,#grid .wrong::before {position:absolute; top:0; left:3px; font:700 11px system-ui}
     #grid .right::before {content:"✓"}
     #grid .wrong::before {content:"×"}
-    #grid .marked::after {content:""; position:absolute; top:3px; right:4px; width:8px; height:10px; background:var(--flag); clip-path:polygon(0 0,100% 0,100% 100%,50% 73%,0 100%)}
-    .answered,.right {background:var(--wash); color:var(--accent); border-color:var(--accent)}
-    .wrong {color:var(--bad); background:#be123c0b; border-color:var(--bad)}
-    .flagged {color:var(--flag)}
+    #grid .marked::after {content:""; position:absolute; top:0; right:4px; width:8px; height:11px; background:var(--mark); clip-path:polygon(0 0,100% 0,100% 100%,50% 73%,0 100%)}
+    #grid .answered,#grid .right,.answered .letter,.right .letter {background:var(--teal-glass); color:#fff; border-color:var(--teal-glass)}
+    #grid .wrong,.wrong .letter {color:#fff; background:var(--crimson); border-color:var(--crimson)}
+    .flagged {color:var(--flag); border-color:currentColor}
     .flagged svg {fill:currentColor}
     #legend {font-size:.82rem; margin-top:10px}
     #railAction {width:100%; margin-top:16px}
-    article,#results {padding:clamp(22px,3.4vw,44px); min-width:0; overflow-wrap:anywhere}
-    #question {scroll-margin-top:94px}
-    #question h2 {font-size:clamp(1.55rem,3vw,2rem)}
-    #stem {margin:20px 0 24px; font-size:1.08rem; white-space:pre-line}
-    .answer {display:flex; align-items:stretch; border:1px solid var(--line); border-radius:16px; margin:10px 0; overflow:hidden}
-    .answer button {background:none; color:inherit; border:0; border-radius:0; min-height:56px; padding:0}
+    #question,#results {min-width:0; overflow-wrap:anywhere}
+    #question {padding:clamp(22px,3.3vw,44px)}
+    #question h2 {margin-top:6px; font-size:clamp(2rem,3.3vw,2.65rem)}
+    #stem {margin:20px 0 24px; font:450 1.06rem/1.72 var(--serif); white-space:pre-line; max-width:68ch}
+    .answer {display:flex; align-items:stretch; border:1px solid var(--hairline); border-radius:var(--r-md); margin:10px 0; overflow:hidden; transition:border-color var(--silk)}
+    .answer.answered,.answer.right {border-color:var(--teal-glass); background:color-mix(in srgb,var(--teal-glass) 8%,var(--paper))}
+    .answer.wrong {border-color:var(--crimson); background:color-mix(in srgb,var(--crimson) 7%,var(--paper))}
+    .answer button {background:none; color:inherit; border:0; border-radius:0; min-height:56px}
     .answer :focus-visible {outline-offset:-4px}
-    .choice {display:flex; align-items:center; gap:14px; padding:12px 14px!important; text-align:left; font:inherit; justify-content:start; flex:1; min-width:0}
-    .letter {display:grid; place-items:center; flex:none; border:1px solid var(--line); border-radius:100%; width:32px; height:32px; font:500 .94rem var(--mono)}
-    .answered .letter,.right .letter,.wrong .letter {background:var(--ink); color:var(--canvas)}
-    .strike {color:var(--soft)!important; min-width:50px}
-    .out .text {text-decoration:line-through 2px; color:var(--soft)}
-    .out .strike {background:var(--line)}
+    .choice {display:flex; align-items:center; gap:14px; padding:12px 14px; text-align:left; font:inherit; justify-content:start; flex:1; min-width:0}
+    .letter {display:grid; place-items:center; flex:none; border:1px solid var(--hairline); border-radius:var(--r-sm); width:32px; height:32px; font:500 .94rem var(--mono)}
+    .answer .strike {color:var(--ink-muted); padding:0; width:50px}
+    .out .text {text-decoration:line-through 2px var(--crimson); color:var(--ink-muted)}
+    .out .strike {background:var(--canvas-bg); color:var(--negative)}
     #hint {margin-top:16px; font-size:.85rem}
     #controls {margin-top:26px; gap:8px}
-    .explanation {margin-top:24px; border-top:1px solid var(--line); padding-top:24px}
-    .explanation h3 {margin:16px 0 10px}
-    .explanation p {margin:10px 0}
-    .explanation a {justify-content:start; text-underline-offset:4px; font-size:.92rem}
-    .verdict {font-weight:600; color:var(--accent)}
-    .miss {color:var(--bad)}
-    #results {max-width:860px; margin:auto}
-    #results h1 {margin:6px 0}
-    #results h2 {font-size:1.8rem; margin:32px 0 8px}
+
+    /* Explanations and debrief */
+    #explanation {margin-top:24px; border-top:1px solid var(--hairline); padding-top:24px}
+    #explanation h3 {margin:20px 0 10px}
+    #explanation p {margin:12px 0}
+    #explanation .reason {padding-left:14px; border-left:2px solid var(--hairline); color:var(--ink-secondary)}
+    #explanation .reason b {color:var(--ink-primary)}
+    #explanation .reason.key {border-color:var(--teal-glass)}
+    #explanation a {justify-content:start; margin-top:8px; padding:8px 12px; border:1px solid var(--hairline); border-radius:var(--r-sm); font-size:.9rem; text-decoration:none}
+    .verdict {display:flex; align-items:center; flex-wrap:wrap; gap:8px; font:500 .85rem/1.6 var(--mono); --status:var(--positive)}
+    .verdict.miss,.cleared.miss {--status:var(--negative)}
+    .verdict.skipped {--status:var(--flag)}
+    .verdict strong,.cleared {color:var(--status); border:1px solid currentColor; padding:6px 9px; border-radius:3px; font:600 .78rem/1.2 var(--mono); letter-spacing:.055em}
+    .verdict strong {background:color-mix(in srgb,currentColor 5%,transparent)}
+    .cleared {--status:var(--positive); transform:rotate(-3deg); font-size:clamp(.8rem,1.6vw,1.1rem); padding:9px 14px}
+    .scoreline {margin:14px 0}
+    #counts {color:var(--ink-secondary); text-wrap:balance}
+    #results h2 {margin:32px 0 8px}
     table {width:100%; border-collapse:collapse; font-size:.94rem; text-align:left}
-    th,td {padding:12px 0; border-bottom:1px solid var(--line); font-weight:400}
-    td {font-family:var(--mono); font-size:.89rem}
+    th,td {padding:12px 0; border-bottom:1px solid var(--hairline); font-weight:400}
+    td {font:450 .87rem/1.5 var(--mono); font-variant-numeric:tabular-nums}
     #scores td {width:16%; text-align:right; white-space:nowrap; padding-left:8px}
     #scores tr.group th {font-weight:650}
-    #scores tr.group {background:var(--wash)}
+    #scores tr.group {background:var(--canvas-bg)}
     #scores th {padding-left:8px}
+    #scores thead th {font:500 .78rem var(--mono); color:var(--ink-muted); text-transform:uppercase}
     #scores thead th:not(:first-child) {text-align:right; white-space:nowrap}
-    #scores th:last-child,#scores td:last-child {padding-right:6px}
+    #scores th:last-child,#scores td:last-child {padding-right:8px}
     .bottom {margin-top:24px}
-    dialog {padding:26px; width:min(450px,94%); background:var(--paper); color:var(--ink); box-shadow:var(--shadow); border:0; border-radius:24px}
-    dialog::backdrop {background:#080b0d63}
+    dialog {padding:26px; width:min(450px,94%); color:var(--ink-primary)}
+    dialog::backdrop {background:var(--scrim)}
     body:has(dialog[open]) {overflow:hidden}
-    #labs {position:fixed; inset:0 0 0 auto; margin:0; width:min(490px,100%); max-width:100%; max-height:100%; height:100%; padding:0; border-radius:22px 0 0 22px}
-    #labs[open] {animation:slide .26s cubic-bezier(.22,1,.36,1)}
+    #labs {position:fixed; inset:0 0 0 auto; margin:0; width:min(490px,100%); max-width:100%; max-height:100%; height:100%; padding:0; border-radius:var(--r-lg) 0 0 var(--r-lg)}
+    #labs[open] {animation:slide var(--silk)}
     @keyframes slide {from {transform:translateX(100%)}}
-    .labtop {position:sticky; top:0; z-index:1; background:var(--paper); padding:18px 24px; border-bottom:1px solid var(--line)}
-    .labtop h2 {font-size:1.8rem}
+    .labtop {position:sticky; top:0; z-index:1; background:var(--paper); padding:calc(18px + env(safe-area-inset-top)) 24px 18px; border-bottom:1px solid var(--hairline)}
     #query {margin-top:12px}
-    #query::placeholder {color:var(--soft); opacity:1}
+    #query:focus {outline:2px solid var(--brand-red); outline-offset:2px}
+    #query::placeholder {color:var(--ink-muted); opacity:1}
     #lablist,.citation {padding:14px 24px}
-    #lablist caption {text-align:left; font:400 1.4rem var(--serif); color:var(--accent); margin:18px 0 6px}
+    #lablist caption {text-align:left; font:500 1.35rem var(--serif); color:var(--positive); margin:18px 0 6px}
     #lablist td {width:47%; white-space:pre-line}
     #lablist th {padding-right:12px}
-    .citation {font-size:.85rem; color:var(--soft)}
+    .citation {font-size:.85rem; color:var(--ink-secondary); padding-bottom:max(24px,env(safe-area-inset-bottom))}
     .citation a {text-underline-offset:3px}
     #confirmText {margin-top:16px}
+    @media (hover:hover) {
+      button:enabled:hover,select:hover,#explanation a:hover,.answer:has(button:hover) {border-color:var(--brand-red)}
+      .primary:enabled:hover {box-shadow:inset 0 0 0 1px var(--brand-red)}
+      summary:hover,.answer .strike:hover,.brand:hover {color:var(--negative)}
+      .segments label:hover input:not(:checked) + span {background:var(--paper)}
+    }
     @media(min-width:681px) and (max-height:860px) {
       main {margin-top:24px}
-      #setup {padding:28px 36px}
-      .intro {padding-bottom:24px}
+      #setup {--pad:28px}
+      .intro {padding-bottom:22px}
       .intro h1 {font-size:clamp(3rem,7.3vw,4.5rem)}
-      #setup h2 {margin:20px 0}
-      .fields {row-gap:18px}
+      #setup h2 {margin:18px 0}
+      .fields {row-gap:16px}
       #description {margin:14px 0 18px}
       .start {padding-top:16px}
     }
@@ -184,42 +316,66 @@
       #grid {grid-template-columns:repeat(auto-fit,minmax(44px,1fr))}
       #railAction {margin-bottom:12px}
       .fields {column-gap:18px}
+      kbd {display:none}
     }
     @media(max-width:680px) {
+      :root {--mast-height:66px}
       main {margin-top:18px}
       .fields {grid-template-columns:minmax(0,1fr); gap:18px}
-      .top {padding:4px 6px; top:6px; margin-top:8px}
-      .top a,.top button {padding:0 6px; font-size:.74rem; letter-spacing:0; gap:5px}
-      .top .row {gap:0}
-      .wordmark {width:clamp(110px,100vw - 235px,180px)}
-      #clock {font-size:1rem}
-      .wide,#art {display:none}
-      #setup,article,#results {padding:20px 16px}
-      .intro h1 {font-size:clamp(2.6rem,11.6vw,4rem)}
-      #bankInfo,.label,legend,.field {font-size:.74rem; letter-spacing:.06em}
-      #setup h2 {margin:22px 0 18px}
+      .brand,.tools {gap:6px}
+      .mast-in {grid-template-columns:minmax(0,1fr) auto auto; column-gap:8px}
+      .wordmark {width:190px}
+      #openLabs {padding:0 8px; gap:5px}
+      #clock {font-size:1rem; padding:6px 9px}
+      #setup,#results {--pad:18px}
+      #question,#confirm {padding:20px 16px}
+      .intro {padding:4px 0 20px}
+      .intro h1 {font-size:clamp(2.8rem,12vw,4rem); margin:12px 0}
+      #art {width:44%; mask-image:linear-gradient(90deg,transparent,#000 62%)}
+      #bankInfo,.label,legend,.field,#progress {font-size:.73rem; letter-spacing:.045em}
+      #bankInfo {letter-spacing:0; text-wrap:balance}
+      #counts {font-size:.88rem}
+      #plan {font-size:1.13rem; text-wrap:balance}
+      .intro .label {gap:6px; font-size:.68rem}
+      .intro .label::before {width:14px}
+      #setup h2 {margin:20px 0 16px}
       #description {margin:12px 0 18px}
       .start {padding-top:18px}
       #start {width:100%}
-      .segments span {font-size:.85rem}
-      #controls button,#confirm button {padding-inline:12px}
+      .segments span {font-size:.86rem}
+      #controls button,.bottom button {padding-inline:12px; font-size:.85rem}
       #controls {gap:4px}
       #controls .plain {padding-inline:4px}
-      .choice {gap:10px; padding:10px!important}
-      #stem {font-size:1rem}
+      .choice {gap:10px; padding:10px}
+      .answer .strike {width:44px}
       #labs {border-radius:0}
       .labtop,#lablist,.citation {padding-inline:16px}
-      #scores {font-size:.86rem}
-      #scores td {font-size:.8rem}
-      #question {scroll-margin-top:70px}
+      #scores {font-size:.85rem}
+      #scores td,#scores thead th {font-size:.76rem}
+      .cleared {padding:6px 9px}
+      footer {font-size:.65rem; letter-spacing:.04em}
     }
-    @media(max-width:480px) {
-      #clock:not([hidden]) + .row #openLabs span {display:none}
+    @media(max-width:525px) {
+      #clock:not([hidden]) + .tools #openLabs span {display:none}
+      #art {height:calc(100% + var(--pad) - 40px); mask-image:linear-gradient(110deg,transparent 12%,#000 74%)}
+      .theme-switch span {width:40px}
+    }
+    @media(max-width:430px) {
+      #openLabs span {display:none}
+      html[data-theme="dark"] #clock:not([hidden]) + .tools .switch-miami,
+      html[data-theme="light"] #clock:not([hidden]) + .tools .switch-nyc {display:none}
     }
     @media(max-width:360px) {
-      .top:has(#clock:not([hidden])) a svg {display:none}
+      .brand {gap:2px}
+      #clock {padding:6px 5px; letter-spacing:0}
+      .tools {gap:3px}
+      #controls button,.bottom button {padding-inline:7px; font-size:.8rem}
+      #rail {padding-inline:10px}
+      #question h2 {font-size:1.75rem}
     }
-    @media(prefers-reduced-motion:reduce) {* {animation:none!important; transition:none!important}}
+    @media(prefers-reduced-motion:reduce) {
+      *,*::before,*::after {animation:none!important; transition:none!important}
+    }
   </style>
   <script src="./brain/qbank.js" defer></script>
   <script src="./sync.js" defer></script>
@@ -229,47 +385,71 @@
     <symbol id="i-next" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
     <symbol id="i-prev" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol>
     <symbol id="i-lab" viewBox="0 0 24 24"><path d="M8 3h8m-6 0v7L4 19q-1 2 2 2h12q3 0 2-2l-6-9V3M8 14h8"/></symbol>
-    <symbol id="i-night" viewBox="0 0 24 24"><path d="M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z"/></symbol>
-    <symbol id="i-day" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/></symbol>
     <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4q4-2 7 0t7 0v10q-4 2-7 0t-7 0"/></symbol>
     <symbol id="i-strike" viewBox="0 0 24 24"><path d="M4 12h16M17 7c-1-5-13-4-9 2m8 6c3 5-8 7-10 2"/></symbol>
     <symbol id="i-close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
     <symbol id="i-down" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></symbol>
   </svg>
-  <header class="top glass row spread">
-    <a href="./index.html" aria-label="Back to Resurrection Medicine"><svg aria-hidden="true"><use href="#i-prev"/></svg><img class="wordmark" src="./assets/med-resurrection.svg" width="392" height="60" alt="Resurrection Medicine"></a>
-    <span class="mono" id="clock" role="timer" hidden></span>
-    <div class="row">
-      <button class="plain" id="openLabs" aria-label="Lab values" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-lab"/></svg><span>Lab values</span></button>
-      <button class="plain" id="theme"></button>
+  <div class="ambience-layer" aria-hidden="true"></div>
+  <header class="mast">
+    <div class="mast-in">
+      <a class="brand" href="./index.html" aria-label="Back to Resurrection Medicine hub">
+        <svg aria-hidden="true"><use href="#i-prev"/></svg>
+        <img class="wordmark" src="./assets/med-resurrection.svg" width="392" height="60" alt="Resurrection Medicine">
+      </a>
+      <span class="mono" id="clock" role="timer" hidden></span>
+      <div class="row tools">
+        <button id="openLabs" aria-label="Lab values" aria-haspopup="dialog" aria-keyshortcuts="/">
+          <svg aria-hidden="true"><use href="#i-lab"/></svg><span>Lab values</span><kbd aria-hidden="true">/</kbd>
+        </button>
+        <button class="theme-switch" id="theme" aria-label="Switch to NYC dark mode">
+          <span class="switch-nyc">NYC</span><span class="switch-miami">Miami</span>
+        </button>
+      </div>
     </div>
+    <div class="ecg" id="ecg" aria-hidden="true"></div>
   </header>
   <main>
-    <form class="glass" id="setup">
+    <form class="paper" id="setup">
       <div class="intro">
-        <div class="label"><span class="brand-name"><b>MED</b> RESURRECTION</span> / USMLE</div>
-        <h1>Step 1 QBank</h1>
+        <div class="label">MED RESURRECTION · USMLE STEP 1</div>
+        <h1>Step 1 <i>QBank</i></h1>
         <p id="bankInfo" class="soft mono" role="status">Loading questions…</p>
-        <svg id="art" viewBox="0 0 250 210" aria-hidden="true">
+        <svg id="art" viewBox="0 0 380 224" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
           <defs>
-            <g id="bubbles"><circle r="4"/><circle cx="17" r="4"/><circle cx="34" r="4"/><circle cx="51" r="4"/><circle cx="68" r="4"/></g>
-          </defs>
-          <g transform="translate(43 18) rotate(-12 65 88)">
-            <rect width="130" height="174" rx="4" fill="var(--wash)"/>
-            <path d="M10 15h36M10 20h20M10 34h110M10 45h110M10 57h110M10 69h110M10 81h110M10 93h110M10 105h110M10 117h110M10 129h110M10 141h110M10 153h110" opacity=".6"/>
-          </g>
-          <g transform="translate(76 17) rotate(9 65 88)">
-            <rect width="130" height="174" rx="4" fill="var(--paper)"/>
-            <path d="M13 15h21m-21 5h42m-42 6h33m-33 10h104M13 150h104" />
-            <path d="M84 14h3m3 0h2m3 0h1m3 0h5m2 0h1m4 0h4" stroke-width="10" stroke-linecap="butt" transform="translate(0 6)"/>
-            <path d="M15 53h8m-8 17h8m-8 17h8m-8 17h8m-8 17h8m-8 17h8" stroke-width="2.5"/>
-            <g transform="translate(39 53)">
-              <use href="#bubbles"/><use href="#bubbles" y="17"/><use href="#bubbles" y="34"/><use href="#bubbles" y="51"/><use href="#bubbles" y="68"/><use href="#bubbles" y="85"/>
-              <g fill="currentColor"><circle cx="17" r="4"/><circle cx="51" cy="17" r="4"/><circle cy="34" r="4"/><circle cx="34" cy="51" r="4"/></g>
+            <pattern id="streets" width="15" height="7" patternUnits="userSpaceOnUse">
+              <path d="M0 7V0H15" stroke="currentColor" stroke-width="1.3" fill="none"/>
+            </pattern>
+            <pattern id="avenues" width="24" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(7)">
+              <path d="M24 0H0V16M0 8H24M12 0V16" stroke="currentColor" stroke-width=".65" fill="none"/>
+            </pattern>
+            <g id="locator" fill="currentColor" stroke="none">
+              <path fill-rule="evenodd" d="M0 0Q-13-14-13-22a13 13 0 1 1 26 0Q13-14 0 0M-5-22a5 5 0 1 0 10 0 5 5 0 1 0-10 0"/>
+              <ellipse rx="8" ry="3" fill="none" stroke="currentColor" stroke-width="1.5"/>
             </g>
+          </defs>
+          <g id="nyc" stroke="currentColor" stroke-linejoin="round" stroke-width="1.4">
+            <!-- Hudson and East River shorelines, the park and Broadway -->
+            <g transform="rotate(29 190 112)" fill="url(#streets)">
+              <path d="M141-70H225L229 48 219 65 219 110 229 119 227 138 213 164 217 181 205 200 194 204 185 228 164 248 156 239 158 205 147 179 142 138 145 100 138 86Z"/>
+              <path d="M171-23H203V52H171Z" fill="var(--paper)"/>
+              <path d="M148-62 155 18 171 52 179 75 177 112 189 147 179 177 175 213 165 242M143 77H220M144 112H219M142 140H225" fill="none" stroke-width="2.2"/>
+              <path d="M0-50H101L108 46 98 85 104 99 99 144 105 167 98 196 108 226 94 259H0Z" opacity=".6"/>
+              <path d="M216 308 214 257 209 242 225 225 221 212 244 190 234 179 251 151 250 129 273 120 260 110 247 104 249 61 261 34 264-40H430V308Z" opacity=".65"/>
+              <path d="M219 172 276 173M196 197 241 218M204 188 250 200M223 50 269 26M234 25l5 26 4-46Z" fill="none"/>
+              <path d="M143 94h-8m8 6h-7m7 6h-7m7 6h-8m8 6h-6m6 6h-6m6 6h-6m6 6h-8"/>
+            </g>
+            <use href="#locator" x="205" y="75" color="var(--brand-red)"/>
           </g>
-          <g transform="translate(156 137) rotate(38)" fill="var(--paper)">
-            <path d="M0 0-6-21V-131Q0-136 6-131V-21Z"/><path d="M-6-21H6M0-21V-117M-6-117H6M-6-122H6"/><path d="m0 0-2-8h4Z" fill="currentColor"/>
+          <g id="miami" fill="url(#avenues)" stroke="currentColor" stroke-linejoin="round" stroke-width="1.4">
+            <!-- Biscayne Bay, the causeways and the barrier islands -->
+            <path d="M-5-8H188L176 23 179 35 165 52 171 63 166 82 171 93 159 102 163 116 149 128 153 145 133 149 124 167 105 169 99 181 75 198 65 220 54 237H-5Z"/>
+            <path d="M323-8 314 21 306 36 310 47 297 76 300 83 293 100 302 107 291 126 292 137 284 147 303 144 312 129 318 101 318 82 325 58 328 28 341-8ZM293 155 302 151 293 170 282 178 258 175 252 165 278 167Z"/>
+            <path d="M174 112 209 106 219 110 236 105 253 111 244 121 192 124ZM233 200 236 184 249 193 267 194 276 214 264 234H249L250 220 238 218Z"/>
+            <path d="M193 56l8-18 14-8 3 7-17 17ZM275 25l11-8 7 4-4 19-7 3ZM259 82l10-12 9 7-11 10ZM207 145l18 3 8 8-21-4Z"/>
+            <path d="M118-10 103 70 108 85 100 124 73 155 71 169 50 186 29 230M103 71 165 78 197 78 246 94 305 93M105 100 166 107 191 99 229 99 275 126 304 130M139 161 155 160 185 177 208 177 245 200M194 0 230 14 282 9 319 23" fill="none" stroke-width="2"/>
+            <path d="M159 87 184 91 190 89 230 92 258 106 273 106 292 111" fill="none" stroke-width="3" stroke-dasharray="11 3"/>
+            <use href="#locator" x="169" y="97" color="var(--teal-glass)"/>
           </g>
         </svg>
       </div>
@@ -300,16 +480,19 @@
         <button class="primary" id="start" disabled>Start block <svg aria-hidden="true"><use href="#i-next"/></svg></button>
       </div>
     </form>
-    <section class="glass" id="results" hidden>
+    <section class="paper" id="results" hidden>
       <div class="label" id="resultTitle"></div>
-      <h1 id="score" tabindex="-1"></h1>
+      <div class="row spread scoreline">
+        <h1 id="score" tabindex="-1"></h1>
+        <span class="cleared" id="stamp"></span>
+      </div>
       <p id="counts"></p>
       <div class="row bottom"><button id="review" class="primary">Review answers</button><button id="new">New block</button></div>
       <h2>Results by chapter</h2>
       <table id="scores"><thead><tr><th scope="col">Subject / chapter</th><th scope="col">Correct</th><th scope="col">Score</th></tr></thead><tbody></tbody></table>
     </section>
     <section id="workspace" hidden>
-      <aside class="glass" id="rail">
+      <aside class="paper" id="rail">
         <details id="navigation">
           <summary><span class="label">Navigator</span><span class="mono" id="progress"></span><svg aria-hidden="true"><use href="#i-down"/></svg></summary>
           <nav id="grid" aria-label="Question navigator"></nav>
@@ -317,7 +500,7 @@
           <button id="railAction"></button>
         </details>
       </aside>
-      <article id="question" class="glass">
+      <article id="question" class="paper">
         <div class="row spread">
           <div><div id="mode" class="label"></div><h2 id="number" tabindex="-1"></h2></div>
           <button id="flag" aria-pressed="false"><svg aria-hidden="true"><use href="#i-flag"/></svg>Flag</button>
@@ -362,10 +545,8 @@
   function theme(value) {
     const dark = value === 'dark';
     document.documentElement.dataset.theme = value;
-    document.querySelector('meta[name=theme-color]').content = dark ? '#0A0A0C' : '#F1F0EC';
-    const label = dark ? 'Day' : 'Night';
-    $('theme').innerHTML = icon(label.toLowerCase()) + '<span class="wide">' + label + '</span>';
-    $('theme').ariaLabel = 'Switch to ' + (dark ? 'light' : 'dark') + ' mode';
+    document.querySelector('meta[name=theme-color]').content = dark ? '#0C0E10' : '#EBECE8';
+    $('theme').ariaLabel = dark ? 'Switch to Miami light mode' : 'Switch to NYC dark mode';
   }
   theme(document.documentElement.dataset.theme);
   $('theme').onclick = () => {
@@ -465,6 +646,7 @@
   function screen(id) {
     for (const section of [form, $('workspace'), $('results')]) section.hidden = section.id !== id;
     $('clock').hidden = !block?.end || block.done;
+    if (id !== 'workspace') $('ecg').style.setProperty('--remaining', id === 'results' ? '0%' : '100%');
   }
   function updateSetup() {
     const subject = $('subject').value;
@@ -557,7 +739,9 @@
     $('flag').classList.toggle('flagged', current().flag);
     $('flag').hidden = done && !current().flag;
     $('flag').disabled = done;
-    $('progress').textContent = entries.filter(answered).length + '/' + entries.length + ' answered';
+    const count = entries.filter(answered).length;
+    $('progress').textContent = count + '/' + entries.length + ' answered';
+    $('ecg').style.setProperty('--remaining', done ? '0%' : (100 - 100 * count / entries.length) + '%');
     $('legend').textContent = entries.filter(x => x.flag).length + ' flagged · ' +
       (done ? '✓ Correct · × Incorrect · Blank squares were skipped.' : 'Filled squares are answered.');
     $('grid').innerHTML = entries.map((entry, i) => {
@@ -585,11 +769,12 @@
     panel.hidden = !show;
     panel.replaceChildren();
     if (!show) return;
-    const result = !answered(entry) ? 'Unanswered' : correct(entry) ? 'Correct' : 'Incorrect';
+    const [result, status] = !answered(entry) ? ['UNANSWERED', 'skipped']
+      : correct(entry) ? ['CONFIRMED', ''] : ['MISSED LEAD', 'miss'];
     const picked = answered(entry) ? ' · You chose ' + letter(entry.answer) : '';
-    panel.innerHTML = `<div class="verdict ${correct(entry) ? '' : 'miss'}" role="status">${result}${picked} · Answer ${letter(q.a)}</div>
+    panel.innerHTML = `<div class="verdict ${status}" role="status"><strong>${result}</strong><span>${picked} · Answer ${letter(q.a)}</span></div>
       <h3>Explanation</h3><p>${prose(q.e)}</p>
-      ${q.o.map(([, why], i) => why ? `<p><b>${letter(i)}${i === q.a ? ' · Correct' : ''}.</b> ${prose(why)}</p>` : '').join('')}
+      ${q.o.map(([, why], i) => why ? `<p class="reason${i === q.a ? ' key' : ''}"><b>${letter(i)}${i === q.a ? ' · Correct' : ''}.</b> ${prose(why)}</p>` : '').join('')}
       <a href="${esc(q.chapter.href)}" target="_blank" rel="noopener">${esc(q.chapter.title)} · Module ${q.m} ↗</a>`;
   }
   function choose(index, strike = false) {
@@ -642,6 +827,9 @@
     const total = entries.length, hits = entries.filter(correct).length, skipped = total - entries.filter(answered).length;
     $('resultTitle').textContent = block.expired ? 'Time expired · Submitted automatically' : 'Block complete';
     $('score').textContent = percent(hits, total) + ' correct';
+    const cleared = hits / total >= .7;
+    $('stamp').textContent = cleared ? 'CLEARED' : 'REVIEW REQUIRED';
+    $('stamp').classList.toggle('miss', !cleared);
     $('counts').textContent = `${hits} of ${total} correct · ${total - hits - skipped} incorrect · ${skipped} unanswered`;
     const bySubject = new Map();
     for (const entry of entries) {
