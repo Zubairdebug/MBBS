@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Pathology: General Pathology Roadmap | MBBS Study Hub</title>
+  <title>Pathology · MED RESURRECTION</title>
   <meta name="description" content="General Pathology roadmap for Bangladesh MBBS and USMLE Step 1: six chapters built from Robbins, Pathoma and First Aid." />
-  <meta name="theme-color" content="#F1F0EC" />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%239F1239'/%3E%3Ccircle cx='16' cy='16' r='8.5' stroke='%23F8F8F5' stroke-width='1.8' fill='none'/%3E%3Ccircle cx='18' cy='15' r='3' fill='%23F8F8F5'/%3E%3C/svg%3E" />
+  <meta name="theme-color" content="#EBECE8" />
+  <link rel="icon" type="image/svg+xml" href="../icons/mark.svg" />
   <script>
-    /* Theme boot, shared by every MBBS Hub page: pharma_theme is the source, mbbs_theme its mirror. Runs before first paint. */
+    /* Theme boot, shared by every MED RESURRECTION page: pharma_theme is the source, mbbs_theme its mirror. Runs before first paint. */
     (function () {
       var t = null, get = function () { try { return localStorage.getItem('pharma_theme') || localStorage.getItem('mbbs_theme'); } catch (e) { return null; } };
       t = get(); if (t !== 'dark' && t !== 'light') t = null;
@@ -17,109 +17,17 @@
       addEventListener('pageshow', function (e) { var n = e.persisted && get(); if (n) dispatchEvent(new StorageEvent('storage', { key: 'pharma_theme', newValue: n })); });
     })();
   </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400..500;1,6..72,400..500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/desk.css" />
   <style>
-    /* ── Tokens (AGENTS.md §4) ─────────────────────────────────────────── */
-    :root {
-      color-scheme: light;
-      --canvas-bg: #F1F0EC;
-      --wash-1: rgba(194, 65, 12, 0.06);
-      --wash-2: rgba(37, 99, 235, 0.06);
-      --wash-3: rgba(15, 118, 110, 0.07);
-      --glass-surface: rgba(255, 255, 255, 0.64);
-      --glass-elevated: rgba(255, 255, 255, 0.84);
-      --glass-pill: rgba(255, 255, 255, 0.68);
-      --glass-pill-hover: rgba(255, 255, 255, 0.92);
-      --glass-blur: blur(26px) saturate(185%);
-      --glass-border: rgba(255, 255, 255, 0.82);
-      --glass-outer: rgba(18, 18, 17, 0.08);
-      --glass-specular: inset 0 1px 0 rgba(255, 255, 255, 0.96), inset 0 -1px 0 rgba(18, 18, 17, 0.04);
-      --glass-shadow: 0 18px 42px -20px rgba(18, 18, 17, 0.12), 0 2px 6px rgba(18, 18, 17, 0.04);
-      --ink-primary: #121211;
-      --ink-secondary: #43423E;
-      --ink-muted: #66645F;
-      --hairline: rgba(18, 18, 17, 0.09);
-      --cta-bg: #121211;
-      --cta-ink: #F8F8F5;
-      --scrim: rgba(18, 18, 17, 0.28);
-
-      /* Subject accents */
-      --s-pharma: #0F766E;
-      --s-path: #9F1239;
-      --s-micro: #6D28D9;
-      --s-forensic: #B45309;
-      --s-community: #3F6212;
-      --s-physio: #0369A1;
-      /* Organ-system accents, for pharmacology chapters */
-      --c-endocrine: #C2410C;
-      --c-cns: #1D4ED8;
-      --c-antimicrobials: #0F766E;
-      --c-autacoids: #BE123C;
-      --c-ans: #4338CA;
-      --c-cvs: #B91C1C;
-      --c-gi: #15803D;
-
-      --serif: 'Newsreader', 'Iowan Old Style', Georgia, serif;
-      --sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
-      --mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Consolas, monospace;
-      --silk: 260ms cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    html[data-theme="dark"] {
-      color-scheme: dark;
-      --canvas-bg: #0A0A0C;
-      --wash-1: rgba(251, 146, 60, 0.09);
-      --wash-2: rgba(96, 165, 250, 0.10);
-      --wash-3: rgba(45, 212, 191, 0.08);
-      --glass-surface: rgba(24, 24, 28, 0.68);
-      --glass-elevated: rgba(34, 34, 40, 0.84);
-      --glass-pill: rgba(34, 34, 40, 0.68);
-      --glass-pill-hover: rgba(48, 48, 56, 0.88);
-      --glass-border: rgba(255, 255, 255, 0.14);
-      --glass-outer: rgba(255, 255, 255, 0.08);
-      --glass-specular: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 -1px 0 rgba(0, 0, 0, 0.42);
-      --glass-shadow: 0 22px 52px -18px rgba(0, 0, 0, 0.65), 0 2px 8px rgba(0, 0, 0, 0.35);
-      --ink-primary: #F4F3EE;
-      --ink-secondary: #C0BEB6;
-      --ink-muted: #8E8C85;
-      --hairline: rgba(255, 255, 255, 0.10);
-      --cta-bg: #F4F3EE;
-      --cta-ink: #0E0E10;
-      --scrim: rgba(0, 0, 0, 0.56);
-
-      --s-pharma: #2DD4BF;
-      --s-path: #FB7185;
-      --s-micro: #A78BFA;
-      --s-forensic: #FBBF24;
-      --s-community: #A3E635;
-      --s-physio: #38BDF8;
-      --c-endocrine: #FB923C;
-      --c-cns: #60A5FA;
-      --c-antimicrobials: #2DD4BF;
-      --c-autacoids: #FB7185;
-      --c-ans: #818CF8;
-      --c-cvs: #F87171;
-      --c-gi: #4ADE80;
-    }
+    :root { --s-path: #9F1239; --sys: var(--s-path); }
+    html[data-theme="dark"] { --s-path: #FB7185; }
 
     /* ── Base ──────────────────────────────────────────────────────────── */
     *, *::before, *::after { box-sizing: border-box; }
     * { margin: 0; }
-    html { overflow-x: clip; -webkit-text-size-adjust: 100%; scrollbar-gutter: stable; background: var(--canvas-bg); scroll-padding-top: 104px; }
+    html { overflow-x: clip; -webkit-text-size-adjust: 100%; scrollbar-gutter: stable; background: var(--canvas-bg); }
     html:has(dialog[open]) { overflow: hidden; }
     body { min-height: 100vh; overflow-x: clip; color: var(--ink-primary); font: 400 15px/1.6 var(--sans); -webkit-font-smoothing: antialiased; }
-    body::before {
-      content: '';
-      position: fixed;
-      inset: 0;
-      z-index: -1;
-      background:
-        radial-gradient(60vw 60vh at 8% 4%, var(--wash-1), transparent 70%),
-        radial-gradient(70vw 70vh at 96% 30%, var(--wash-2), transparent 70%),
-        radial-gradient(70vw 60vh at 30% 100%, var(--wash-3), transparent 70%),
-        var(--canvas-bg);
-    }
     h1, h2, h3 { font-weight: 400; text-wrap: balance; }
     ul, ol, dl, dd { padding: 0; list-style: none; }
     a { color: inherit; text-decoration: none; }
@@ -143,7 +51,7 @@
     .glass {
       background: var(--glass-surface);
       border: 1px solid var(--glass-border);
-      box-shadow: 0 0 0 1px var(--glass-outer), var(--glass-specular), var(--glass-shadow);
+      box-shadow: var(--glass-shadow);
       -webkit-backdrop-filter: var(--glass-blur);
       backdrop-filter: var(--glass-blur);
     }
@@ -155,13 +63,13 @@
       min-height: 44px;
       padding: 0 18px;
       border: 1px solid transparent;
-      border-radius: 999px;
+      border-radius: var(--r-sm);
       font-size: 14px;
       white-space: nowrap;
       transition: background-color var(--silk), color var(--silk), border-color var(--silk), opacity var(--silk);
     }
     .pill-ink { background: var(--cta-bg); color: var(--cta-ink); padding: 0 22px; }
-    .pill-glass { background: var(--glass-pill); border-color: var(--glass-border); box-shadow: 0 0 0 1px var(--glass-outer); }
+    .pill-glass { background: var(--glass-pill); border-color: var(--glass-border); box-shadow: var(--glass-shadow); }
     .badge { display: inline-flex; align-items: center; gap: 7px; font: 500 11px/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-secondary); white-space: nowrap; }
 
     /* Line art: ln quiet line, ac accent line, fa accent fill, fl faint fill */
@@ -170,11 +78,6 @@
     .art .ac { fill: none; stroke: var(--sys); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
     .art .fa { fill: var(--sys); }
     .art .fl { fill: var(--sys); fill-opacity: 0.07; }
-
-    /* ── Masthead ──────────────────────────────────────────────────────── */
-    .mast { position: sticky; top: 14px; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 14px; padding: 6px 6px 6px 24px; border-radius: 999px; background: var(--glass-elevated); }
-    .mast-tools { display: flex; align-items: center; gap: 4px; }
-    .mast .pill { font-size: 13px; padding: 0 16px; }
 
     footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px 40px; margin-top: 104px; padding: 26px 0 48px; border-top: 1px solid var(--hairline); color: var(--ink-secondary); font: 400 12px/1.7 var(--mono); }
     footer p { max-width: 62ch; }
@@ -185,26 +88,18 @@
     @media (hover: hover) {
       .pill-glass:hover { background: var(--glass-pill-hover); }
       .pill-ink:hover { opacity: 0.84; }
-      .mast .pill:not(.pill-glass):hover { background: var(--glass-pill-hover); }
       footer a:hover { text-decoration-color: currentColor; }
     }
     .pill:active { opacity: 0.7; }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation: none !important; transition: none !important; }
     }
-    :root { --sys: var(--s-path); }
-
-    /* ── Masthead ──────────────────────────────────────────────────────── */
-    .mast { padding-left: 14px; }
-    .crumbs { display: flex; align-items: center; gap: 4px; font-size: 14px; }
-    .crumbs a { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; padding: 0 10px; border-radius: 999px; color: var(--ink-secondary); transition: color var(--silk); }
-    .crumbs [aria-current] { padding: 0 10px; font: 400 21px/1 var(--serif); letter-spacing: -0.01em; }
 
     /* ── Hero ──────────────────────────────────────────────────────────── */
-    .hero { position: relative; margin-top: 22px; padding: 60px 48px 40px; border-radius: 26px; overflow: hidden; }
+    .hero { position: relative; margin-top: 22px; padding: 60px 48px 40px; border-radius: var(--r-lg); overflow: hidden; }
     .hero::before { content: ''; position: absolute; inset: 0; background: radial-gradient(60% 80% at 100% 0%, color-mix(in srgb, var(--sys) 13%, transparent), transparent); pointer-events: none; }
     .hero > * { position: relative; }
-    .hero h1 { font-size: clamp(52px, 8vw, 104px); line-height: 0.96; letter-spacing: -0.035em; }
+    .hero h1 { font-family: var(--disp); font-size: clamp(52px, 8vw, 104px); line-height: 0.96; letter-spacing: -0.035em; }
     .hero .say { max-width: 34ch; margin-top: 22px; color: var(--ink-secondary); font: 400 clamp(20px, 2.2vw, 27px)/1.34 var(--serif); }
     .death { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px; margin-top: 60px; padding-top: 30px; border-top: 1px solid var(--hairline); }
     .death .art { width: 100%; max-width: 124px; height: auto; }
@@ -215,8 +110,8 @@
     /* ── Roadmap ───────────────────────────────────────────────────────── */
     .part { margin-top: 96px; }
     .part-head { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; margin-bottom: 22px; }
-    .part h2 { font: 400 clamp(34px, 4vw, 48px)/1.05 var(--serif); letter-spacing: -0.024em; }
-    .map { border-radius: 22px; padding: 0 32px; }
+    .part h2 { font: 400 clamp(34px, 4vw, 48px)/1.05 var(--disp); letter-spacing: -0.024em; }
+    .map { border-radius: var(--r-lg); padding: 0 32px; }
     .map > li + li { border-top: 1px solid var(--hairline); }
     .map summary { display: grid; grid-template-columns: 44px 76px minmax(0, 1fr) auto 20px; align-items: center; gap: 24px; padding: 26px 0; cursor: pointer; list-style: none; }
     .map summary::-webkit-details-marker { display: none; }
@@ -247,11 +142,10 @@
     .rows dt, .rows strong { font: 400 20px/1.3 var(--serif); }
     .rows dd, .rows span { display: block; max-width: 56ch; margin-top: 4px; color: var(--ink-secondary); }
     .sys { display: flex; flex-wrap: wrap; gap: 8px; }
-    .sys li { display: inline-flex; align-items: center; min-height: 38px; padding: 0 16px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--hairline); color: var(--ink-secondary); font-size: 14px; }
+    .sys li { display: inline-flex; align-items: center; min-height: 38px; padding: 0 16px; border-radius: var(--r-sm); box-shadow: inset 0 0 0 1px var(--hairline); color: var(--ink-secondary); font-size: 14px; }
     .part .note { max-width: 62ch; margin-bottom: 24px; color: var(--ink-secondary); }
 
     @media (hover: hover) {
-      .crumbs a:hover { color: var(--ink-primary); }
       .map summary:hover h3 { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
       .more .links a:hover b { text-decoration-color: currentColor; }
     }
@@ -263,10 +157,6 @@
     }
     @media (max-width: 760px) {
       .wrap { width: calc(100% - 24px); }
-      .mast { top: 10px; margin-top: 10px; padding-left: 6px; }
-      .mast .pill { flex: none; width: 44px; padding: 0; }
-      .crumbs a { padding: 0 8px; }
-      .mast .pill .lbl { display: none; }
       .hero, .map { -webkit-backdrop-filter: none; backdrop-filter: none; }
       .hero { margin-top: 14px; padding: 40px 22px 26px; }
       .death { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 18px; margin-top: 44px; }
@@ -289,26 +179,48 @@
   <link rel="manifest" href="../manifest.webmanifest" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="MBBS Hub" />
+  <meta name="apple-mobile-web-app-title" content="MED RESURRECTION" />
   <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png" />
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
-    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
-    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
     <symbol id="i-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
-    <symbol id="i-left" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
-    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
     <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
   </svg>
-  <header class="mast glass wrap">
-    <nav class="crumbs" aria-label="Breadcrumb">
-      <a href="../index.html"><svg class="icon" aria-hidden="true"><use href="#i-left"/></svg>MBBS Hub</a>
-      <span class="muted" aria-hidden="true">/</span>
-      <span aria-current="page">Pathology</span>
-    </nav>
-    <button type="button" class="pill" id="btn-theme"><svg class="icon" aria-hidden="true"><use id="theme-icon" href="#i-moon"/></svg><span class="lbl" id="theme-label">Night</span><span class="vh"> mode</span></button>
+  <header class="mast">
+    <div class="mast-in">
+      <a class="mast-logo" href="../index.html" aria-label="MED RESURRECTION home">
+        <svg class="wordmark" viewBox="0 0 328 152" aria-hidden="true" focusable="false">
+          <g fill="var(--brand-red)">
+            <path d="M3 112 20 15H48L62 71 96 15H132L115 112H90L101 51 64 112H45L31 53 21 112Z"/>
+            <path d="M120 112 137 15H143Q157 15 163 1H167L164 15H218L215 32H161L157 54H201L198 71H154L150 94H207L204 112Z"/>
+            <path fill-rule="evenodd" d="M209 112 226 15H273C309 15 330 33 324 64S293 112 256 112ZM239 94H255C278 94 293 82 297 63S290 33 269 33H250Z"/>
+          </g>
+          <g fill="currentColor" transform="translate(4 127) scale(1 1.1)">
+            <path id="mr-r" fill-rule="evenodd" d="M0 20V0H13Q22 0 22 7Q22 12 16 13L23 20H15L9 13H6V20ZM6 4.5V9H13Q16 9 16 6.75T13 4.5Z"/>
+            <defs><path id="mr-e" d="M0 0H20V4.5H6V8H18V12H6V15.5H20V20H0Z"/></defs>
+            <use href="#mr-e" x="26"/>
+            <path d="M70 3 67 7Q63 4 58 4Q54 4 54 5.6C54 8 71 5.5 71 14Q71 20.5 60 20.5Q52 20.5 48 17L51 13Q55 16 61 16Q65 16 65 14.4C65 11.6 49 14.5 49 6Q49 -.5 59 -.5Q66 -.5 70 3Z"/>
+            <path d="M74 0H80V11Q80 15.5 85 15.5T90 11V0H96V11Q96 20.5 85 20.5T74 11Z"/>
+            <use href="#mr-r" x="100"/>
+            <use href="#mr-r" x="126"/>
+            <use href="#mr-e" x="152"/>
+            <path d="M198 5 193 8Q191 4.5 187 4.5Q181 4.5 181 10T187 15.5Q191 15.5 193 12L198 15Q195 20.5 187 20.5Q175 20.5 175 10T187 -.5Q195 -.5 198 5Z"/>
+            <path d="M200 0H222V5H214V20H208V5H200ZM225 0H231V20H225Z"/>
+            <path fill-rule="evenodd" d="M234 10Q234 -.5 246.5 -.5T259 10 246.5 20.5 234 10ZM240 10Q240 15.5 246.5 15.5T253 10 246.5 4.5 240 10Z"/>
+            <path d="M262 20V0H268L280 11.5V0H286V20H280L268 8.5V20Z"/>
+            <path d="M292 0 306 10 292 20ZM306 0 320 10 306 20Z"/>
+          </g>
+        </svg>
+      </a>
+      <a class="crumbs" href="../index.html" aria-label="Back to the desk from Pathology">
+        <span class="hub-back">← Desk</span><span class="divider" aria-hidden="true">/</span><span>Pathology</span>
+      </a>
+      <button type="button" class="theme-button" id="btn-theme" aria-label="Switch to NYC dark mode">
+        <span class="theme-switch" aria-hidden="true"><span class="switch-nyc">NYC</span><span class="switch-miami">Miami</span></span>
+      </button>
+    </div>
+    <div class="ecg" aria-hidden="true"></div>
   </header>
 
   <main class="wrap">
@@ -413,8 +325,8 @@
   </main>
 
   <footer class="wrap">
-    <p>© 2026 MBBS · BY ZUBAIRDEBUG</p>
-    <nav aria-label="Footer"><a href="../index.html">MBBS Hub</a><a href="../pharma/index.html">Pharmacology</a><a href="https://github.com/zubairdebug/MBBS">GitHub</a></nav>
+    <p>© 2026 <span class="brand-name"><b>MED</b> RESURRECTION</span> · BY ZUBAIRDEBUG</p>
+    <nav aria-label="Footer"><a href="../index.html">Back to desk</a><a href="../pharma/index.html">Pharmacology</a><a href="https://github.com/zubairdebug/MBBS">GitHub</a></nav>
   </footer>
 
   <script>
@@ -425,9 +337,8 @@
     function applyTheme(theme) {
       const dark = theme === 'dark';
       root.dataset.theme = dark ? 'dark' : 'light';
-      $('theme-icon').setAttribute('href', dark ? '#i-sun' : '#i-moon');
-      $('theme-label').textContent = dark ? 'Light' : 'Night';
-      document.querySelector('meta[name="theme-color"]').content = dark ? '#0A0A0C' : '#F1F0EC';
+      $('btn-theme').setAttribute('aria-label', dark ? 'Switch to Miami light mode' : 'Switch to NYC dark mode');
+      document.querySelector('meta[name="theme-color"]').content = dark ? '#0C0E10' : '#EBECE8';
     }
     $('btn-theme').addEventListener('click', () => {
       const next = root.dataset.theme === 'dark' ? 'light' : 'dark';

@@ -269,7 +269,7 @@ const stop = (s) => { const t = tidy(s); return /[.!?]$/.test(t) ? t : `${t}.`; 
 const classTargetEffect = (p) => `${stop(`${p[2]}: ${p[3]}`)} ${stop(p[4])}`, classTarget = (a, b) => (p) => (p[b] === 'None' ? stop(p[a]) : `${stop(p[a])} Target: ${stop(p[b])}`);
 const DESCRIBE = {
   cvs_part1: classTargetEffect, cvs_part2: classTargetEffect, autacoids_ch11: classTargetEffect, diabetes_ch08: classTargetEffect,
-  renal_p1: classTarget(1, 2), blood_ch07: classTarget(1, 2), nsaid: classTarget(1, 2), cns_part1: classTarget(1, 2), cns_part2: classTarget(1, 2), abx_part1: classTarget(6, 7), abx_part2: classTarget(6, 7),
+  renal_p1: classTarget(1, 2), blood_ch07: classTarget(1, 2), nsaid: classTarget(1, 2), cns_part1: classTarget(1, 2), cns_part2: classTarget(1, 2), cns_part3: classTarget(1, 2), abx_part1: classTarget(6, 7), abx_part2: classTarget(6, 7),
   renal_p2: (p) => `${stop(p[2])} Used for: ${stop(p[1])}`, gen_ch01: (p) => stop(p[1])
 };
 const splitDrug = (s) => tidy(s).split(/,\s+|\s+\+\s+|\s+or\s+|\s+and\s+|\s*\/\s*(?=[A-Za-z]{4})/).map((x) => x.trim()).filter((x) => x.length > 1);
@@ -449,9 +449,63 @@ const graph = {
   bridges,
   ties: ties.map((t) => [t.a, t.b, t.n, t.names, drawn.includes(t) ? 1 : 0]),
 };
+// Only reviewed explanations make a clinical claim. A shared sentence or a graph
+// location can supply a missing destination, never a diagnosis or a rationale.
+function endpoint(ref, node, quotes) {
+  const [id, anchor] = (ref || '').split('#');
+  const chapter = id && chapters.find((c) => c.id === id);
+  if (id && !chapter) return null;
+  const matches = (c) => chapter ? c === chapter.i : chapters[c].vol === node[3];
+  const place = node[5].map(([i]) => graph.modules[i]).find((m) => matches(m.c));
+  const quote = quotes.map((i) => texts[i]).find(([, c]) => matches(c));
+  const c = chapter || chapters[place?.c ?? quote?.[1]];
+  if (!c || (anchor && !books[c.i].modules.some((m) => m.anchor === anchor))) return null;
+  const section = anchor || place?.a || quote?.[2];
+  const v = volumes[c.vol];
+  return { vol: c.vol, book: `${v.title} · Vol. ${v.code}`, href: './' + c.path + (section ? '#' + section : '') };
+}
+
+const connections = volumes.map(() => []);
+BRIDGES.forEach((b, i) => {
+  const h = b.home;
+  if (!h || !bridges[i]) return;
+  const [a, z, quotes] = bridges[i];
+  const left = endpoint(h.from, graph.names[a], quotes), right = endpoint(h.to, graph.names[z], quotes);
+  if (!left || !right || left.vol === right.vol || !['mechanism', 'toxicity', 'pharma_patho'].includes(h.type)
+      || !h.why || !/[.!]$/.test(h.why) || h.why.split(/\s+/).length < 6 || b.std) {
+    problems.push(`bridges.js card ${i + 1}: check the clinical type, explanation and cross-volume destinations`);
+    return;
+  }
+  function add(from, to, fromLabel, toLabel) {
+    connections[from.vol].push({
+      fromLabel, toLabel, sourceBook: from.book, sourceHref: from.href,
+      targetId: volumes[to.vol].id, targetBook: to.book, targetHref: to.href,
+      type: h.type, why: h.why, puzzle: h.puzzle || `What connects ${fromLabel} to ${toLabel} (${to.book})?`
+    });
+  }
+  const x = h.fromLabel || b.a, y = h.toLabel || b.b;
+  add(left, right, x, y);
+  add(right, left, y, x);
+});
+
+// Give different topics and destinations a turn before repeating a bucket.
+function varied(cards) {
+  const pool = cards.slice(), result = [];
+  while (pool.length) {
+    const group = result.slice(result.length - result.length % 3);
+    const score = (c) => Number(group.some((g) => g.type === c.type)) + 2 * Number(group.some((g) => g.targetId === c.targetId));
+    const next = pool.reduce((best, c) => score(c) < score(best) ? c : best);
+    result.push(pool.splice(pool.indexOf(next), 1)[0]);
+  }
+  return result;
+}
 const home = {
   names: nodes.map((e) => [e.name, e.vol, e.kind, aliases(e).join(' ')]),
-  vols: volumes.map((v, i) => ({ id: v.id, title: v.title, n: homes[i], ties: tiesOf(i).map((t) => [t.a === i ? t.b : t.a, t.n, t.names.slice(0, 6).map((n) => nodes[n].name)]) }))
+  vols: volumes.map((v, i) => ({
+    id: v.id, title: v.title, code: v.code, n: homes[i],
+    parts: v.parts.map((c) => ({ id: c.id, path: c.path })),
+    bridges: varied(connections[i])
+  }))
 };
 const files = { 'graph.js': `window.BRAIN=${JSON.stringify(graph)};`, 'sentences.js': `window.BRAIN_TEXT=${JSON.stringify(texts)};`, 'home.js': `window.BRAIN_HOME=${JSON.stringify(home)};` };
 Object.keys(files).forEach((f) => { files[f] = `/* Built by brain/build.js. Do not edit by hand. */\n${files[f]}\n`; });
@@ -479,5 +533,6 @@ problems.forEach((p) => console.warn(`! ${p}`));
 if (process.argv.includes('--check')) {
   const old = Object.keys(files).filter((f) => { try { return fs.readFileSync(path.join(__dirname, f), 'utf8').replace(/\r\n/g, '\n') !== files[f]; } catch (e) { return true; } });
   console.log(old.length ? `\nOut of date: ${old.join(', ')}. Run: node brain/build.js` : '\nUp to date.');
-  process.exitCode = old.length ? 1 : 0;
-} else Object.entries(files).forEach(([f, s]) => fs.writeFileSync(path.join(__dirname, f), s));
+  process.exitCode = old.length || problems.length ? 1 : 0;
+} else if (problems.length) process.exitCode = 1;
+else Object.entries(files).forEach(([f, s]) => fs.writeFileSync(path.join(__dirname, f), s));

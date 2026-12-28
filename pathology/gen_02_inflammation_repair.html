@@ -17,6 +17,94 @@ try{if(t){localStorage.setItem('pharma_theme',t);localStorage.setItem('mbbs_them
 addEventListener('pageshow',function(e){var n=e.persisted&&get();if(n)dispatchEvent(new StorageEvent('storage',{key:'pharma_theme',newValue:n}))});
 })();
 </script>
+<script>
+// Case File Shutter: consume the hub's one-use stamp before the first chapter paint.
+(() => {
+  const key = 'mbbs_case_shutter';
+  let entry;
+  try {
+    const pending = sessionStorage.getItem(key);
+    if (!pending) return;
+    sessionStorage.removeItem(key);
+    entry = JSON.parse(pending);
+  } catch { return; }
+  if (entry?.href !== location.href || Date.now() - entry.at > 15000 ||
+      matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  // The 560ms close includes loading time. Older hubs have already closed.
+  const elapsed = () => entry.started ? Math.max(0, Date.now() - entry.started) : 560;
+  const cover = document.createElement('div');
+  cover.id = 'case-reveal';
+  cover.setAttribute('aria-hidden', 'true');
+  cover.innerHTML = `<style>
+    #case-reveal { position:fixed; inset:0; width:100vw; z-index:9999; display:grid; place-items:center; pointer-events:none; overflow:hidden;
+      --glide:cubic-bezier(0.16, 1, 0.3, 1); --mat:#F7F5F0; --edge:#D8D4CA; color:#14171A }
+    #case-reveal[data-night] { --mat:#0C0E10; --edge:#1F2429; color:#F2EFE9 }
+    #case-reveal i, #case-reveal span { will-change:transform, opacity }
+    #case-reveal i { position:absolute; inset:0 0 50%; background:var(--mat); border-bottom:1px solid var(--edge);
+      transform:scaleY(1); transform-origin:top }
+    #case-reveal i+i { inset:calc(50% - 1px) 0 0; border:0; border-top:1px solid var(--edge); transform-origin:bottom }
+    #case-reveal span { position:relative; box-sizing:border-box; max-width:calc(100% - 32px); padding:8px 14px; background:var(--mat);
+      font:500 12px/1.5 ui-monospace,Consolas,monospace; letter-spacing:.08em; text-align:center; text-transform:uppercase; text-wrap:balance; overflow-wrap:anywhere }
+    #case-reveal span::before { content:''; display:inline-block; width:6px; height:6px; margin-right:10px; vertical-align:.1em; border-radius:50%; background:#C81E2B }
+    #case-reveal span::after { content:''; position:absolute; inset:auto 14px 0; height:1px; background:#C81E2B; transform-origin:left }
+    /* Keep chapter content covered while the last few pixels of the hub's glide finish. */
+    #case-reveal:not([data-open]) { background:var(--mat) }
+    #case-reveal[data-closing] i { animation:case-close 460ms var(--glide) calc(0ms - var(--elapsed)) }
+    #case-reveal[data-closing] span { animation:case-stamp 320ms var(--glide) calc(120ms - var(--elapsed)) }
+    #case-reveal[data-closing] span::after { animation:case-sweep 360ms var(--glide) calc(160ms - var(--elapsed)) }
+    @keyframes case-close { from { transform:scaleY(0) } to { transform:scaleY(1) } }
+    @keyframes case-stamp { from { opacity:0; transform:translateY(6px) } to { opacity:1; transform:translateY(0) } }
+    @keyframes case-sweep { from { transform:scaleX(0) } to { transform:scaleX(1) } }
+    #case-reveal[data-open] span { animation:case-lift 240ms ease-out both }
+    #case-reveal[data-open] i { animation:case-open 540ms var(--glide) 80ms both }
+    @keyframes case-lift { from { opacity:1; transform:translateY(0) } to { opacity:0; transform:translateY(-4px) } }
+    @keyframes case-open { from { transform:scaleY(1) } to { transform:scaleY(0) } }
+  </style><i></i><i></i><span></span>`;
+  cover.querySelector('span').textContent = entry.stamp;
+  cover.toggleAttribute('data-night', entry.dark);
+  document.documentElement.append(cover);
+
+  // Resume at the first painted frame, even if parsing took most of the close.
+  const handoff = requestAnimationFrame(() => {
+    const ms = elapsed();
+    if (ms < 520) {
+      cover.style.setProperty('--elapsed', ms + 'ms');
+      cover.setAttribute('data-closing', '');
+    }
+  });
+  let frame, settle;
+  const fallback = setTimeout(clear, 5000);
+  function clear() {
+    clearTimeout(fallback);
+    clearTimeout(settle);
+    cancelAnimationFrame(handoff);
+    cancelAnimationFrame(frame);
+    removeEventListener('pagehide', clear);
+    document.removeEventListener('DOMContentLoaded', reveal);
+    cover.remove();
+  }
+  function open() {
+    cover.removeAttribute('data-closing');
+    cover.setAttribute('data-open', '');
+  }
+  function reveal() {
+    // Wait for content and the original deadline in parallel, never add a second pause.
+    frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => {
+        const remaining = 560 - elapsed();
+        if (remaining > 0) settle = setTimeout(open, remaining);
+        else open();
+      });
+    });
+  }
+  addEventListener('pagehide', clear);
+  cover.querySelector('i').addEventListener('animationend', event => {
+    if (event.animationName === 'case-open') clear();
+  });
+  document.addEventListener('DOMContentLoaded', reveal, {once:true});
+})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400..500;1,6..72,400..500&display=swap" rel="stylesheet" />
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>

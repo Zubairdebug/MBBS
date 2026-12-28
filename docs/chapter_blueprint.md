@@ -1,12 +1,12 @@
 # MBBS PRESS — Chapter Creation Blueprint & `AGENTS.md` Style Anchor
 
-Reverse-engineered from your four flagship chapters (`cns_part1.html`, `diabetes_pharmacology.html`, `gen_01_cell_injury.html`, and `gen_02_inflammation_repair.html`). It unifies the newer **v2 offline-first engine** from `cns_part1.html` (zero Tailwind/Lucide CDN, inline `ICON` map, per-module `CHK` checkpoints, mistake notebook `misUI`, written-answer trainer `writeUI`, sequence trainer `orderUI`, and the `"Can I close the book?"` source audit) with the **PWA + cloud-sync shell** (`../sync.js`, `manifest.webmanifest`, Apple meta tags) present in `diabetes_pharmacology.html` and both Pathology chapters.
+Use the existing offline chapter engine and PWA shell. For chapter typography, colour, anatomy and motion, follow [Visual and SVG animation standards](#visual-and-svg-animation-standards). These rules apply to every subject and leave the hub designs independent.
 
 ---
 
 ## Part 1 — Drop-In `AGENTS.md` Style-Anchor Block
 
-Paste this block into `C:\Users\zubai\Documents\MBBS\AGENTS.md` so both **Google Antigravity** (Gemini 4 Carbon) and **Claude** follow the exact same rules on every chapter without needing re-explanation.
+The repository’s `AGENTS.md` already points here. Include the following guidance when handing a chapter to another author.
 
 ```markdown
 ## MBBS PRESS Chapter Architecture & Style Anchor
@@ -14,7 +14,7 @@ Paste this block into `C:\Users\zubai\Documents\MBBS\AGENTS.md` so both **Google
 ### 1. File & Runtime Shell (Offline-First v2 + PWA Sync)
 - Every chapter is a **single self-contained HTML file** (`<html lang="en" data-depth="deep">`).
 - **Zero external UI CDNs**: Do NOT load Tailwind CDN or Lucide CDN. Inline all CSS and put all needed Lucide SVG paths in `const ICON = { ... }` (following `cns_part1.html`) so the Android TWA works 100% offline.
-- **Fonts**: Load `Newsreader` (display/headings/ledes), `Inter` (body prose), and `JetBrains Mono` (`.mono`, tabular-nums, eyebrows, citations).
+- Embed Instrument Serif regular and italic for display titles, Newsreader for introductions and questions, Inter for prose and labels, and JetBrains Mono for technical metadata. Include the licences and test both themes offline.
 - **Mandatory shell hooks**:
   - Pre-paint theme boot IIFE reading `pharma_theme` (mirrored to `mbbs_theme`), setting `document.documentElement.dataset.theme`, writing `pharma_hub_last_opened`, and syncing `pageshow` + `storage`.
   - PWA `<link rel="manifest">`, Apple meta tags, `<script src="../sync.js" defer></script>`, and `../sw.js` service-worker registration.
@@ -46,13 +46,116 @@ Paste this block into `C:\Users\zubai\Documents\MBBS\AGENTS.md` so both **Google
 
 ### 3. Hard Technical Invariants (Check Before Every Commit)
 1. **No HTML tags inside SVG `<text>`**: Never emit `<sub>`, `<sup>`, `<b>`, or `<i>` inside SVG strings or `tx()`. Use Unicode (`Gᵢ`, `α₁`, `β₂`, `Ca²⁺`, `Cl⁻`, `Na⁺`, `K⁺`) or `<tspan>`.
-2. **SVG `viewBox` bounds**: Every `#hero-art` and `STAGES` SVG coordinate must stay strictly inside its declared `viewBox` with safe padding.
+2. Apply the visual and SVG animation standards in `docs/chapter_blueprint.md`. Use `viewBox="0 0 840 380"` for `STAGES`, 24 px outer padding, ≥10 px label clearance, uncrossed leaders, mathematically mirrored symmetric features and gapped membranes. Keep hero artwork inside its own viewBox.
 3. **Recall mode compatibility**: Keep label text inside `<text>` nodes so `html[data-recall="1"]` blanks and tap-reveals them cleanly.
 4. **Balanced SBA answer key**: Every 5-option `SBA` bank must have an even A–E distribution (e.g., 16/16/16/16/16 for 80 questions), and every distractor must explain *why* it is wrong.
 5. **Deduplicated `GLOSS`**: Case- and hyphen-insensitive unique terms only.
 6. **Unique `localStorage` keys (`K`)**: Use a unique chapter prefix (`mods`, `sbas`, `cards`, `viva`, `mis`), keeping `theme: 'pharma_theme'` shared across all chapters.
-7. **Always run `scripts/verify_chapter.py <file.html>`** (includes `node --check`) before committing or updating `brain/build.js`.
+7. Run `python scripts/verify_chapter.py <chapter.html>` after each chapter edit. Verify every rendered stage, pin, card and player in both themes using the browser checks in the blueprint.
 ```
+
+---
+
+## Visual and SVG animation standards
+
+These standards apply to every subject. Use `pharma/cns_part3.html` as a reference for the combination of type, colour and biological motion. Keep each chapter self-contained. Do not import another chapter at runtime. The reference illustrates the approach. Use the checks below for new work even if an older example falls short.
+
+### Chapter typography and colour
+
+| Role | Typeface and treatment |
+| --- | --- |
+| Chapter title, module title, major section heading | Instrument Serif regular, balanced lines and generous spacing. Use its real italic for a short phrase in the hero. |
+| Introductions, teaching subheads, figure titles, viva and flashcard questions | Newsreader regular or medium. Keep long questions readable. |
+| Clinical prose, controls, tables and SVG labels | Inter, with a 68ch measure and 1.75 line height for prose. |
+| Chapter and layer numbers, provenance, doses, units, timers and axis ticks | JetBrains Mono with tabular numerals. Keep capitals for short navigation or metadata. |
+
+Embed licensed WOFF2 faces with their notices in the chapter. Keep fallback fonts and test Unicode symbols and superscripts. Let headings wrap naturally. Keep critical clinical text in high-contrast ink. Use the chapter accent for orientation. Add supporting colours consistently across the hero, prose cues, model, legend and chart.
+
+| Meaning | Colour | Second cue |
+| --- | --- | --- |
+| Normal flow or excitation | Cobalt or teal | Directional arrow, named route |
+| Inhibition or block | Crimson | Blunt terminal or stop symbol at the target |
+| Caution or toxicity | Amber, with crimson reserved for danger | Explicit warning or labelled threshold |
+| Distinct target, binding site or comparison route | Violet or a second restrained hue | Label, shape or line pattern |
+
+Keep the meaning stable when switching themes. Distinguish the selected curve by weight or dash pattern as well as hue. Use the appropriate stain palette for histology. Keep text at ≥4.5:1 on its actual background. Avoid glow on labels, glass edges and static tissue.
+
+### Plan the drawing before the animation
+
+1. State the change a student should be able to predict. Sketch the normal state, the intervention and the observable result. Use a specimen, cross-section, circuit or plot suited to that question. A purely quantitative monitor can stand alone.
+2. Open the relevant figure or source page. Draw original contours and the landmarks that distinguish the structure. Check orientation, attachments, compartments and relative sizes. Vesicles fit within a terminal, red cells within the vessel lumen and a gate within the pore mouth. Keep cristae inside the inner mitochondrial membrane. Identify schematics and mark deliberate changes of scale.
+3. Use `width="100%"`, `viewBox="0 0 840 380"` and `vb:[840,380]` for interactive stages. Reserve 24 px on all four sides in native coordinates. Keep visible artwork inside x = 24–816 and y = 24–356, including arrowheads, selected rings and the extremes of motion. Give hero art and stand-alone specimens their own appropriate viewBox.
+4. Lay out labels using the rendered font bounds. Leave ≥10 px to nearby edges, arrows, pins and other labels. A label inside a structure needs the same inset from the contour. Reserve separate lanes for leaders and keep them from crossing one another or passing through text. Split a crowded lesson into steps or companion stages before shrinking type.
+5. Use `stroke-width="2"` for anatomical outlines, 1.2–1.5 for internal details, gyri, cristae, leaders and arrows, and 1 at low opacity for reference axes and grids. Use subtle linear gradients with stop opacities from .06 to .28. Only a current, ion or active binding hotspot may glow. Give each figure’s gradients, markers, filters and clips unique IDs.
+
+### Reusable geometry
+
+Keep the helpers inside the chapter’s stage closure. Author a half in local coordinates with x = 0 on the midline. Mirror geometry only. Place labels, pins, arrowheads and asymmetric features separately. Keep the midline open on the stroked half so it leaves no seam. Never duplicate element IDs in mirrored fragments.
+
+```js
+const mirror = (cx, halfSvg) =>
+  `<g transform="translate(${cx} 0)">${halfSvg}<g transform="scale(-1 1)">${halfSvg}</g></g>`;
+
+function bouton(cx, topY, neckW, bulbW, h, fill, stroke) {
+  const a = neckW / 2, r = bulbW / 2;
+  const d = `M${a} 0 C${a} ${.29*h} ${r} ${.22*h} ${r} ${.65*h}
+    C${r} ${.91*h} ${.82*r} ${h} ${.58*r} ${h} H0`;
+  const half = `<path d="${d} V0 Z" fill="${fill}"/>
+    <path d="${d}" fill="none" stroke="${stroke}" stroke-width="2"/>`;
+  return `<g transform="translate(0 ${topY})">${mirror(cx, half)}</g>`;
+}
+```
+
+Use this for bilateral silhouettes, vertebral landmarks, paired walls and symmetric terminal bulbs. Preserve the features that differentiate right and left lungs, the sizes and wall thicknesses of heart chambers, the course of a nephron and any unilateral lesion. Mirror only the shared geometry.
+
+Cut each protein footprint out of both leaflets and the membrane fill. Use the outermost protein edges, including strokes and gate motion. For example, a channel spanning x = 176–246 splits the bilayer into two independently drawn runs. The following helper accepts multiple, overlapping or unsorted gaps. `drawRun(left, right)` draws **only** the fill and complete lipids inside that interval. Skip a run too narrow for a whole head and both tails.
+
+```js
+function membraneWithGaps(left, right, gaps, drawRun) {
+  let cursor = left, svg = '';
+  for (const [a, b] of [...gaps].sort((u, v) => u[0] - v[0])) {
+    if (b <= cursor || b <= a) continue;
+    if (a >= right) break;
+    if (cursor < a) svg += drawRun(cursor, a);
+    cursor = Math.min(right, b);
+  }
+  return svg + (cursor < right ? drawRun(cursor, right) : '');
+}
+```
+
+For a run of width `w` and lipid pitch `p`, choose `n = Math.floor(w / p)`. When `n > 0`, place head centres at `left + (j + .5) * w / n`. Set the pitch to fit the widest part of one lipid plus its stroke. Apply the same gap to a plain membrane path or a curved membrane at the insertion site. Do not hide a continuous membrane behind an opaque protein.
+
+### Motion that teaches
+
+Use the existing declarative `STAGES` player. Keep the reference anatomy stationary. Place moving structures in the response group, with landmarks above both. Keep IDs and SVG node order stable during redraws. Use chapter-local CSS and inline SVG. Bind motion to the player's `--play` state and respect `prefers-reduced-motion`. A short, user-triggered landmark focus cue is allowed. Use a static ring under reduced motion.
+
+| Mechanism | What the student should see |
+| --- | --- |
+| Channel or carrier | The gate pivots from its attachment. Particles travel through the opening. A blocker seats at its target and changes flux. |
+| Vesicle release | The vesicle docks, fuses with the membrane and releases transmitter toward the receptor. Bound proteins remain attached. |
+| Circuit | Trace the selected route. Use a directed tip for excitation and a bar for inhibition. Give activity a consistent visual scale. |
+| Tissue delivery or spread | Follow the actual vessel or catheter. Start spread at the tip and clip it to the selected compartment. Tie tissue shading to the corresponding plotted pool. |
+| Contraction or morphology | Move the participating parts relative to stable landmarks. Preserve lengths and attachments. In pathology show the diagnostic change against normal tissue. |
+| Kinetics or monitor | Label axes and units. Sample the plotted curve at the displayed time. A slider, cursor, shaded range and live value must agree. |
+
+Drive `draw(st)`, `read(st)`, `say(st)`, the cursor and any `clock` or `sweep` from the same model state. Animate physiological change only. Avoid floating organelles, pulsing backgrounds, unrelated jitter, stock box-and-dot networks and repeated decorative motion. Pause must freeze every moving layer. Step, Reset and seeking must restore consistent frames. Provide the same information through static steps under reduced motion.
+
+Use quantitative readouts only where the sources or an explicitly labelled illustrative model support them. Include units, map bar fractions to the displayed range and distinguish `t-ok`, `t-warn` and `t-bad` with words or symbols. Do not invent numbers to fill a row. Give qualitative changes a clear caption. Preserve current controls, stage keys, hooks, progress, medical content and exam data during visual-only work.
+
+### Verification after each chapter edit
+
+- Run `python scripts/verify_chapter.py <chapter.html>`. Confirm that every inline script passed `node --check`. Check browser console errors separately. Static checks alone cannot verify generated SVGs.
+- Load each module so lazy stages mount. Wait for `document.fonts.ready`. Inspect both themes at 375, 820 and 1280 px, including phone Fit and enlarged views. Keep the page free of horizontal overflow and retain 44 × 44 px hit areas. Check each step, preset, slider extreme and the transition between states. Look for clipping, overlap, crossed leaders, detached moving parts and visible flow through a closed gate.
+- Verify every on-model `ANAT[id].xy` and stage-specific `extras` override against the actual target in every diagram that uses it. Test prose → Show on model → pin and pin → card, keyboard selection, Full Forms, Recall masking and Reveal All / Hide All. Verify the selected ring stays attached after redraws.
+- Exercise Play, Pause, Step, Reset, legend isolation, reduced motion and offline use. Check that every plotted value follows its cursor. Report the themes, widths, stages and pins actually checked, plus any remaining exceptions.
+
+#### Browser geometry check
+
+In a local browser test, load [`scripts/check_stage_geometry.js`](../scripts/check_stage_geometry.js) in the test context and run `await checkStageGeometry()` after mounting each module. Keep this helper out of the shipped HTML. It reads the current frame without changing the chapter. Repeat after switching themes, steps, presets, slider positions and selections.
+
+- Compare `diagrams` and pin counts with the chapter registry, including `extras`. A hidden or unmounted stage is outside the report.
+- Review `issues` for unexpected viewBoxes, stage labels in the safe margin, close labels and pin placement. Text boxes use the loaded fonts and account for nested SVG transforms.
+- To test a pin against a shape, put its matching ID on the actual visible path or ellipse, e.g. `<path data-landmark="thal" …/>`. Never mark a transparent hit area. Check `manualPins` visually, particularly spaces between structures. Inspect all diagrams for arrow and contour clearance, crossed leaders, clipping, anatomical accuracy and intermediate frames. A clean report cannot establish those by itself.
 
 ---
 
@@ -103,7 +206,7 @@ Copy this prompt into **Antigravity** or **Claude**, fill in the `[BRACKETED]` h
 ### Copy-Paste Master Prompt
 
 ```markdown
-Build a complete, self-contained MBBS PRESS chapter HTML file matching the repo's `AGENTS.md` style anchor and existing flagship chapters (`cns_part1.html`, `diabetes_pharmacology.html`, `gen_01_cell_injury.html`, `gen_02_inflammation_repair.html`).
+Build a self-contained MBBS PRESS chapter following `AGENTS.md`. Read “Visual and SVG animation standards” in `docs/chapter_blueprint.md` before drawing. Use `pharma/cns_part3.html` as the visual reference. Carry the four type roles and meaningful theme-aware colours through the reading, practice and exam modules. Preserve subject-specific accents and pathology stains.
 
 For every anatomical, histological, or pathway SVG, apply the Structure Decoder & Model Correlator (`ANAT`) section of docs/chapter_blueprint.md and verify both interaction directions offline.
 
@@ -123,7 +226,7 @@ For every anatomical, histological, or pathway SVG, apply the Structure Decoder 
 1. **Core Teaching Modules (Modules 1 to N)**:
    - Open Module 1 with 3–4 recurring clinical/patient anchors (*"People we will follow"*) referenced across the chapter.
    - Every core module includes: `<details class="primer glass">`, numbered `.ly` layers with `.src` citations, `<dfn>` + `.gl-in` inline etymology, at least one `.why.glass` Socratic chain ending in `<li class="trapli">`, `.note.bd` / `.note.trap` / `.note.fix`, `.vs.glass` 3-column Textbook-vs-Guideline-vs-Bangladesh panels where relevant, `.deep` enrichment blocks (minimum 12–18 across the chapter), `.bridge` links, and a 2-question inline `CHK` panel (`p-chkN`).
-   - Build 10–15 interactive SVG `STAGES` figures using the declarative `morph(svg, parse(S.draw(st)))` engine with `ctrls`, `sl`, `steps`, `read(st)`, `say(st)`, `key`, Play/Pause/Step/Reset, and `Recall` support.
+   - Build as many interactive `STAGES` as the material needs. Choose a mechanism and a visible consequence for each. Use the declarative `morph(svg, parse(S.draw(st)))` player with `ctrls`, `sl`, `steps`, `read(st)`, `say(st)`, `key`, Play/Pause/Step/Reset and Recall. Use an 840 × 380 viewBox with 24 px margins, ≥10 px label clearance, uncrossed leaders, `mirror(cx, halfSvg)` where anatomically correct, and gapped membranes. Keep motion, plots and readouts in sync.
 2. **Track-Specific Practice Room (Penultimate Modules)**:
    - **If Pharmacology**:
      - Drug/Spectrum Explorer (`p-spec`, `PF` table with filter pills)
@@ -170,14 +273,14 @@ For every anatomical, histological, or pathway SVG, apply the Structure Decoder 
   - `TWINS`: `[["Title", "Prompt", ["Entity A","Entity B","Entity C"], [["Feature","Val A","Val B","Val C"], ...]]]`
 
 ### Delivery & Verification
-After writing the HTML file, run `python3 scripts/verify_chapter.py <file.html>`, fix every error or warning until it exits 0 cleanly, and report the final counts (modules, stages, SBAs with A–E split, cards, vivas, `.deep` blocks, glossary terms).
+Run `python scripts/verify_chapter.py <file.html>` after editing. Complete “Verification after each chapter edit” in `docs/chapter_blueprint.md`, including every stage, `ANAT` pin and `extras` placement in both themes. Resolve issues and report what was checked, any limits and the final counts for modules, stages, SBAs with A–E split, cards, vivas, `.deep` blocks and glossary terms.
 ```
 
 ---
 
 ## Part 3 — Pre-Ship Verification Script (`scripts/verify_chapter.py`)
 
-Save this helper once in your repo at `scripts/verify_chapter.py`. It catches every bug class found during the `cns_part1.html` audit and cross-chapter check in under 2 seconds.
+Use the tracked [verification script](../scripts/verify_chapter.py) for the static checks. The example below illustrates its scope. Keep the tracked implementation authoritative. Finish with the [rendered checks](#verification-after-each-chapter-edit).
 
 ```python
 #!/usr/bin/env python3

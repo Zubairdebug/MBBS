@@ -3,9 +3,8 @@
    order, and its names fan out from it. A name always sits in the module that says most about it.
    The layout is worked out from the data, so a new chapter finds its own place.
 
-   Two layers are drawn. The lower one holds the dots and is redrawn only when something changes.
-   The upper one holds everything that moves: the explained links (bridges.js) with a bead running
-   along each, the links of the chosen name, a found path, and the amber pulse on shaky modules.
+   Static coastlines sit behind the canvases. The base holds the dots and only changes on redraw.
+   The overlay carries explained links, the chosen name's links, a path and shaky pulses.
 
    window.brainWeb(host, ctx) draws into `host` and returns { destroy() }. */
 (() => {
@@ -22,6 +21,59 @@
   const built = new Map();         // positions, made once for each shape of screen
   const keep = { view: null, sel: null, only: false, all: false, shape: 0, intro: false, off: new Set() };   // survives leaving and coming back
   const ease = (t) => 1 - (1 - t) ** 3;
+
+  // The paper stays still as the graph moves. The street grids only fill land.
+  const geography = `
+    <svg class="map-geo miami" viewBox="0 0 1200 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+      <defs>
+        <pattern id="miami-streets" patternUnits="userSpaceOnUse" width="64" height="52" patternTransform="rotate(2)">
+          <path d="M0 52V0H64M32 0V52M0 26H64" stroke-width="1" opacity=".6"/>
+          <path d="M16 0V52M48 0V52M0 13H64M0 39H64" stroke-width=".7" opacity=".32"/>
+        </pattern>
+        <pattern id="beach-streets" patternUnits="userSpaceOnUse" width="17" height="10" patternTransform="rotate(12)">
+          <path d="M0 10V0H17" stroke-width="1" opacity=".7"/>
+        </pattern>
+      </defs>
+      <!-- Mainland, downtown waterfront and the Miami River -->
+      <path fill="url(#miami-streets)" d="M-10 -10H494L493 41 478 62 483 81 476 95 486 110 476 133 475 158 490 165 485 177 473 175 470 211 483 219 477 239 468 247 468 274 475 274 476 302 465 316 466 347 479 353 475 374 462 380 462 404 476 404 475 416 462 418 460 437 449 444 458 464 450 481 453 503 433 509 431 527 409 540 405 558 387 557 375 579 350 583 338 610 320 609 313 627 282 636 270 653 258 652 244 682 222 696 221 713 207 720 196 765 169 791 154 822 151 854 128 871 113 910H-10Z"/>
+      <path d="M452 444L429 442 411 431 397 430 383 409 351 399 342 386 320 379 304 360 279 359 264 344 232 342 208 326 168 322 147 297 116 298 104 284 53 283M456 460L472 456 480 467 475 485 464 481Z"/>
+      <!-- Miami Beach and the barrier islands -->
+      <path fill="url(#beach-streets)" d="M806 -8L799 46 793 77 786 84 784 125 765 158 762 188 738 203 739 234 725 246 725 263 708 273 701 301 708 326 690 337 691 352 703 357 685 389 690 409 681 433 692 452 723 456Q746 408 756 361L770 300Q774 253 799 212L814 152Q835 66 847 -8Z"/>
+      <path d="M824 -5Q813 103 783 180L768 221 739 323 716 394 707 448M763 195L771 150 757 140 740 165 748 181ZM694 293L689 323 680 328 675 300ZM718 261L710 251 697 274 703 280Z"/>
+      <!-- Julia Tuttle, Venetian Islands and MacArthur causeways -->
+      <path stroke-width="2.3" d="M370 215L469 219 519 218 560 207 638 202 669 207 733 205 760 195 792 198M420 347L491 347 566 342 643 344 693 345 724 352M399 374L479 376 516 388 557 390 627 408 691 411 735 421"/>
+      <path d="M482 347l2 -14 16 -2 5 12 -3 13 -15 1Z M515 345q3 -18 16 -9l3 12 -5 8 -12 -1Z M551 344q5 -12 14 -8l3 11 -5 6 -11 -1Z M583 343l5 -10 11 1 4 13 -9 7 -10 -4Z M618 343l3 -10 11 2 5 13 -6 5 -11 -1Z M653 344l3 -12 13 3 2 13 -10 8 -8 -4Z"/>
+      <path d="M497 373l23 -12 34 5 12 19 -32 2 -34 -6Z M563 370q16 -14 29 -3l18 12 -24 5Z M606 369q14 -10 22 -1l11 13 -18 7Z M648 379q12 -10 22 2l-2 16 -20 4 -9 -11Z M482 409L516 402 592 421 630 425 630 442 540 438 497 429Z M650 440l20 -7 5 19 -23 4Z"/>
+      <!-- Rickenbacker Causeway, Virginia Key and Key Biscayne -->
+      <path d="M422 518L471 539 510 570 560 580 578 605 601 624 610 681 607 731 621 822" stroke-width="2.4"/>
+      <path d="M548 571L561 537 592 518 622 522 648 546 645 574 630 600 603 617 580 600 564 593 587 570 581 557 560 579Z M597 667Q604 641 625 639Q650 650 648 682L644 737 653 798Q660 831 643 855L629 861 624 828 604 806 591 762 597 738 580 718 593 700Z"/>
+      <path fill="url(#beach-streets)" d="M594 716L639 710 645 784 606 794 596 761Z"/>
+    </svg>
+    <svg class="map-geo nyc" viewBox="0 0 1200 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+      <defs>
+        <pattern id="nyc-streets" patternUnits="userSpaceOnUse" width="24" height="32">
+          <path d="M0 32V0H24" stroke-width="1.5" opacity=".85"/>
+          <path d="M0 8H24M0 16H24M0 24H24" stroke-width="1" opacity=".52"/>
+        </pattern>
+        <pattern id="outer-streets" patternUnits="userSpaceOnUse" width="39" height="60" patternTransform="rotate(-18)">
+          <path d="M0 60V0H39M0 15H39M0 30H39M0 45H39" stroke-width="1" opacity=".52"/>
+        </pattern>
+      </defs>
+      <g transform="rotate(28 600 450)">
+        <!-- Hudson shore, piers, Manhattan and the gap in the grid at Central Park -->
+        <path fill="url(#outer-streets)" d="M-220 -320H367L399 -103 392 29 410 96 386 196 397 299 381 392 392 441 373 513 369 562 381 618 371 646 342 691 344 747 320 804 320 855 283 911 274 972 251 990 240 1240H-220Z"/>
+        <path fill="url(#nyc-streets)" fill-rule="evenodd" d="M537 -153L568 -131 583 -97 579 -58 599 -25 594 24 611 61 650 91 665 125 653 167 661 203 685 253 680 313 696 367 690 404 699 447 685 502 688 543 702 586 721 619 720 651 708 678 688 695 638 722 623 749 616 782 596 828 574 848 549 830 537 794 535 728 521 690 517 643 502 601 505 537 498 504 501 444 495 416 497 380 490 346 491 278 503 208 499 151 508 123 511 48 501 9 515 -42 513 -101Z M552 160H624V352H552Z"/>
+        <path d="M493 370h-13m14 11h-17m17 12h-16m18 11h-12m16 53h-11m11 17h-10m12 48h-15m16 14h-12m13 16h-16m17 15h-11m13 15h-12m24 76h-10m14 11h-13m22 52h-14m17 11h-14m16 15h-15"/>
+        <path d="M575 837L587 770 598 716 587 647 598 592 578 533 576 489 546 418 528 379 531 259 525 161 538 92 544 16 527 -29M583 778L632 700 705 642M544 733L610 698 709 668M516 641L643 601 719 625M506 570H691M500 448H698M494 384H692"/>
+        <!-- Harlem and East River, Randall's and Roosevelt islands -->
+        <path fill="url(#outer-streets)" d="M550 -300L606 -128 615 -38 626 0 634 47 681 79 728 88 765 70 799 90 871 79 899 108 991 91 1023 103 1065 82 1450 90V-300Z"/>
+        <path d="M699 125L734 109 758 123 771 169 735 195 702 185 684 158Z M711 301Q720 294 721 313L731 423 727 455Q722 461 720 436L713 374Z"/>
+        <!-- Queens and Brooklyn -->
+        <path fill="url(#outer-streets)" d="M1450 130L1062 129 1014 154 959 148 906 190 857 183 802 209 791 254 752 302 763 352 746 390 760 456 744 479 733 503 763 527 817 509 863 540 813 519 776 547 782 588 767 625 767 666 737 699 703 713 664 736 647 783 662 813 653 862 677 893 669 968 646 1005 640 1240H1450Z"/>
+        <path d="M496 38L403 49 345 40M655 163L749 159 795 217M672 375L723 367 808 352M692 607L804 608M629 692L777 730M605 729L727 768" stroke-width="2.4"/>
+        <path d="M597 906L624 915 630 954 614 977 593 948 583 923Z M421 889L446 899 436 931 416 918Z"/>
+      </g>
+    </svg>`;
 
   function layout(ctx, shape) {
     const { names, vols, chs, mods } = ctx;
@@ -124,9 +176,11 @@
     host.innerHTML = `<div class="web">
       <nav class="tree" aria-label="Books and modules"><label class="vh" for="web-filter">Filter books and modules</label><input id="web-filter" type="search" placeholder="Filter: a module or a drug" autocomplete="off" spellcheck="false" /><div class="leaves"></div></nav>
       <div class="pane">
+        ${geography}
         <canvas class="back" aria-hidden="true"></canvas>
         <canvas class="base" tabindex="0" role="application" aria-label="Concept map. Arrow keys move, plus and minus zoom, 0 shows everything. Use the list of books, the search box or the path finder to reach any name."></canvas>
         <canvas class="over" aria-hidden="true"></canvas>
+        <div class="map-coords mono" aria-hidden="true"><span class="miami">MIAMI · 25°46'N 80°11'W</span><span class="nyc">NYC · 40°42'N 74°00'W</span></div>
         <form class="route" hidden>
           <label class="vh" for="web-from">Path from</label><input id="web-from" list="web-names" placeholder="From, e.g. NSAID" autocomplete="off" />
           <label class="vh" for="web-to">Path to</label><input id="web-to" list="web-names" placeholder="To, e.g. Hyperkalaemia" autocomplete="off" />
@@ -194,7 +248,10 @@
     function colours() {
       shades();
       const s = getComputedStyle(document.documentElement), v = (n) => s.getPropertyValue(n).trim(), dark = document.documentElement.dataset.theme === 'dark';
-      colour = { bg: v('--paper'), ink: v('--ink-primary'), soft: v('--ink-muted'), hot: v('--crimson'), amber: dark ? '#FBBF24' : '#D97706', term: dark ? '#8F8D87' : '#8A7A66' };
+      colour = {
+        bg: v('--paper'), ink: v('--ink-primary'), soft: v('--ink-secondary'), hot: v('--crimson'), term: v('--ink-muted'),
+        wash: dark ? '#45778C' : v('--teal-glass'), shade: dark ? '#244257' : '#2A5C68'
+      };
       Object.entries(TYPES).forEach(([k, t]) => { colour[k] = t[dark ? 2 : 1]; });
     }
     const sx = (x) => (x - view.x) * view.k + w / 2, sy = (y) => (y - view.y) * view.k + h / 2;
@@ -316,7 +373,7 @@
         if (learned.has(d.n.i) && k > 0.55) { g.strokeStyle = colour.ink; g.lineWidth = 1; g.beginPath(); g.arc(x, y, r + 2, 0, TAU); g.stroke(); }
       });
 
-      // Numbered module hubs: filled once finished, ringed in amber if marked shaky.
+      // Numbered module hubs: filled once finished, ringed in crimson if marked shaky.
       const r = hubSize();
       hubs.forEach((u) => {
         const x = sx(u.x), y = sy(u.y), finished = u.mod && done.has(u.mod.i);
@@ -324,7 +381,7 @@
         g.fillStyle = finished && r >= 8 ? tone(u.book) : colour.bg; g.strokeStyle = tone(u.book); g.lineWidth = 1.6;
         g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); g.stroke();
         if (finished && r < 8) { g.fillStyle = tone(u.book); g.beginPath(); g.arc(x, y, r * 0.55, 0, TAU); g.fill(); }
-        if (u.mod && unsure.has(u.mod.i)) { g.strokeStyle = colour.amber; g.lineWidth = 2; g.beginPath(); g.arc(x, y, r + 3, 0, TAU); g.stroke(); }
+        if (u.mod && unsure.has(u.mod.i)) { g.strokeStyle = colour.hot; g.lineWidth = 2; g.beginPath(); g.arc(x, y, r + 3, 0, TAU); g.stroke(); }
         if (u.mod && r >= 8) { g.fillStyle = finished ? colour.bg : colour.ink; g.font = "500 10px 'Geist Mono', monospace"; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(u.mod.m, x, y + 0.5); }
       });
       // Book hubs, each with a ring that fills as its modules are finished.
@@ -378,6 +435,7 @@
       if (intro || focus?.ends) return;
       if (centre) {
         centre.links.forEach((l) => { const d = dots[other(l, centre).i]; if (shown(d)) write(d.n.name, sx(d.x), sy(d.y) + 11, "400 12px 'Source Serif 4', Georgia, serif", colour.ink); });
+        focus.labels = taken;
         return;
       }
       const named = hubs.find((u) => u.mod && u.mod.i === (hoverMod ?? preview?.mod ?? keep.sel?.mod));
@@ -418,9 +476,9 @@
       if (w > 0) {
         const wash = (x, y, r, tint, alpha) => { const fill = bg.createRadialGradient(x, y, 0, x, y, r); fill.addColorStop(0, tint); fill.addColorStop(1, `${tint}00`); bg.globalAlpha = alpha; bg.fillStyle = fill; bg.fillRect(0, 0, w + 10, h + 10); };
         const far = Math.max(w, h), s = (v) => Math.sin(t * 0.09 + v);
-        wash(w * (0.18 + 0.08 * s(0)), h * (0.2 + 0.1 * s(2)), far * 0.5, '#E0A33A', 0.13);
-        wash(w * (0.84 + 0.07 * s(4)), h * (0.26 + 0.12 * s(1)), far * 0.46, '#2F8FA8', 0.14);
-        wash(w * (0.55 + 0.1 * s(3)), h * (0.95 + 0.06 * s(5)), far * 0.5, '#B4436C', 0.12);
+        wash(w * (0.18 + 0.08 * s(0)), h * (0.2 + 0.1 * s(2)), far * 0.5, colour.wash, 0.065);
+        wash(w * (0.84 + 0.07 * s(4)), h * (0.26 + 0.12 * s(1)), far * 0.46, colour.shade, 0.055);
+        wash(w * (0.55 + 0.1 * s(3)), h * (0.95 + 0.06 * s(5)), far * 0.5, colour.wash, 0.045);
       }
       const picked = hover === null ? preview || keep.sel : null;
       const light = (x, y, r, tone, alpha) => {
@@ -440,11 +498,11 @@
       o.clearRect(0, 0, w, h);
       o.lineCap = 'round';
       if (!intro) {
-        const flowing = () => { o.setLineDash([3, 5]); o.lineDashOffset = -t * 14; o.strokeStyle = colour.ink; };
+        const flowing = (ink) => { o.setLineDash([3, 5]); o.lineDashOffset = -t * 14; o.strokeStyle = ink; };
         // The automatic links of the chosen name flow outwards from it.
         if (focus?.centre && shown(dots[focus.centre.i])) {
           const c = dots[focus.centre.i];
-          flowing(); o.lineWidth = 1; o.globalAlpha = 0.45;
+          flowing(colour.hot); o.lineWidth = 1.25; o.globalAlpha = 0.82;
           focus.centre.links.forEach((l) => { const d = dots[other(l, focus.centre).i]; if (shown(d) && !between(c.n.i, d.n.i)) trace(o, c, d); });
         }
         const onPath = (b) => path && path.some((x, i) => i && between(path[i - 1], x) === b);
@@ -462,12 +520,14 @@
             o.setLineDash([]); o.beginPath(); o.arc(x, y, chosen ? 4.2 : 2.6, 0, TAU); o.fill();
           }
         });
-        if (path) { flowing(); o.lineWidth = 2.2; o.globalAlpha = 0.9; path.forEach((x, i) => { if (i && !between(path[i - 1], x)) trace(o, dots[path[i - 1]], dots[x]); }); }
+        if (path) { flowing(colour.ink); o.lineWidth = 2.2; o.globalAlpha = 0.9; path.forEach((x, i) => { if (i && !between(path[i - 1], x)) trace(o, dots[path[i - 1]], dots[x]); }); }
+        // Reuse the base layer's measured text bounds so the threads pass behind the names.
+        focus?.labels?.forEach(([x, y, right, bottom]) => o.clearRect(x, y, right - x, bottom - y));
         o.setLineDash([]);
         const ring = (x, y, r, alpha) => { o.globalAlpha = alpha; o.beginPath(); o.arc(sx(x), sy(y), r, 0, TAU); o.stroke(); };
-        if (!calm) {   // shaky modules, and the books that hold them, pulse in amber
+        if (!calm) {   // shaky modules and their books pulse in crimson
           const beat = (t % 1.9) / 1.9;
-          o.strokeStyle = colour.amber; o.lineWidth = 2;
+          o.strokeStyle = colour.hot; o.lineWidth = 2;
           hubs.forEach((u) => { if (u.mod && unsure.has(u.mod.i)) ring(u.x, u.y, hubSize() + 3 + beat * 13, 1 - beat); });
           books.forEach((b) => { if (b.shaky) ring(b.x, b.y, bookSize() + 4 + beat * 18, (1 - beat) * 0.8); });
         }

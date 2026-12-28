@@ -3,52 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>PHARMA — USMLE Step 1 &amp; MBBS Prof</title>
+  <title>Pharmacology · MED RESURRECTION</title>
   <meta name="description" content="Interactive pharmacology volumes for MBBS 2nd Prof (Bangladesh) and USMLE Step 1." />
-  <meta name="theme-color" content="#F1F0EC" />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%23121211'/%3E%3Cpath d='M12 24V8h5a4.5 4.5 0 0 1 0 9h-5' stroke='%23F8F8F5' stroke-width='2' fill='none'/%3E%3C/svg%3E" />
+  <meta name="theme-color" content="#EBECE8" />
+  <link rel="icon" type="image/svg+xml" href="../icons/mark.svg" />
   <script>
-/* Theme boot, shared by every MBBS Hub page: pharma_theme is the source, mbbs_theme its mirror. Runs before first paint. */
-(function(){
-var t=null,get=function(){try{return localStorage.getItem('pharma_theme')||localStorage.getItem('mbbs_theme')}catch(e){return null}};
-t=get();if(t!=='dark'&&t!=='light')t=null;
-document.documentElement.dataset.theme=t||(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
-try{if(t){localStorage.setItem('pharma_theme',t);localStorage.setItem('mbbs_theme',t)}}catch(e){}
-addEventListener('pageshow',function(e){var n=e.persisted&&get();if(n)dispatchEvent(new StorageEvent('storage',{key:'pharma_theme',newValue:n}))});
-})();
-</script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400..500;1,6..72,400..500&display=swap" rel="stylesheet" />
-  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+    /* Theme boot, shared by every MED RESURRECTION page: pharma_theme is the source, mbbs_theme its mirror. Runs before first paint. */
+    (function () {
+      var t = null, get = function () { try { return localStorage.getItem('pharma_theme') || localStorage.getItem('mbbs_theme'); } catch (e) { return null; } };
+      t = get(); if (t !== 'dark' && t !== 'light') t = null;
+      document.documentElement.dataset.theme = t || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      try { if (t) { localStorage.setItem('pharma_theme', t); localStorage.setItem('mbbs_theme', t); } } catch (e) {}
+      addEventListener('pageshow', function (e) { var n = e.persisted && get(); if (n) dispatchEvent(new StorageEvent('storage', { key: 'pharma_theme', newValue: n })); });
+    })();
+  </script>
+  <link rel="stylesheet" href="../assets/desk.css" />
   <style>
-    /* ── Tokens (AGENTS.md §4) ─────────────────────────────────────────── */
     :root {
-      color-scheme: light;
-      --canvas-bg: #F1F0EC;
-      --wash-1: rgba(194, 65, 12, 0.06);
-      --wash-2: rgba(37, 99, 235, 0.06);
-      --wash-3: rgba(15, 118, 110, 0.07);
-
-      --glass-surface: rgba(255, 255, 255, 0.56);
-      --glass-elevated: rgba(255, 255, 255, 0.78);
-      --glass-pill: rgba(255, 255, 255, 0.62);
-      --glass-pill-hover: rgba(255, 255, 255, 0.88);
-      --glass-blur: blur(26px) saturate(185%);
-
-      --glass-border: rgba(255, 255, 255, 0.80);
-      --glass-outer: rgba(18, 18, 17, 0.08);
-      --glass-specular: inset 0 1px 0 rgba(255, 255, 255, 0.96), inset 0 -1px 0 rgba(18, 18, 17, 0.04);
-      --glass-shadow: 0 18px 42px -20px rgba(18, 18, 17, 0.12), 0 2px 6px rgba(18, 18, 17, 0.04);
-
-      /* --ink-muted sits below 4.5:1 on this canvas, so it only draws lines and marks, never text. */
-      --ink-primary: #121211;
-      --ink-secondary: #4D4C48;
-      --ink-muted: #7A7872;
-      --hairline: rgba(18, 18, 17, 0.09);
-      --cta-bg: #121211;
-      --cta-ink: #F8F8F5;
-
       --signal-danger: #BE123C;
       --signal-danger-soft: rgba(190, 18, 60, 0.10);
 
@@ -62,38 +33,9 @@ addEventListener('pageshow',function(e){var n=e.persisted&&get();if(n)dispatchEv
       --c-general: #7E22CE;
       --c-physio: #0369A1;
 
-      --field: 20%;
-      --scrim: rgba(18, 18, 17, 0.28);
-      --serif: 'Newsreader', 'Iowan Old Style', Georgia, serif;
-      --sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
-      --mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Consolas, monospace;
-      --silk: 260ms cubic-bezier(0.22, 1, 0.36, 1);
+      --field: 10%;
     }
-
     html[data-theme="dark"] {
-      color-scheme: dark;
-      --canvas-bg: #0A0A0C;
-      --wash-1: rgba(251, 146, 60, 0.09);
-      --wash-2: rgba(96, 165, 250, 0.10);
-      --wash-3: rgba(45, 212, 191, 0.08);
-
-      --glass-surface: rgba(24, 24, 28, 0.58);
-      --glass-elevated: rgba(34, 34, 40, 0.78);
-      --glass-pill: rgba(34, 34, 40, 0.62);
-      --glass-pill-hover: rgba(48, 48, 56, 0.84);
-
-      --glass-border: rgba(255, 255, 255, 0.13);
-      --glass-outer: rgba(255, 255, 255, 0.08);
-      --glass-specular: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 -1px 0 rgba(0, 0, 0, 0.42);
-      --glass-shadow: 0 22px 52px -18px rgba(0, 0, 0, 0.65), 0 2px 8px rgba(0, 0, 0, 0.35);
-
-      --ink-primary: #F4F3EE;
-      --ink-secondary: #AEACA4;
-      --ink-muted: #787670;
-      --hairline: rgba(255, 255, 255, 0.09);
-      --cta-bg: #F4F3EE;
-      --cta-ink: #0E0E10;
-
       --signal-danger: #FB7185;
       --signal-danger-soft: rgba(251, 113, 133, 0.12);
 
@@ -106,13 +48,10 @@ addEventListener('pageshow',function(e){var n=e.persisted&&get();if(n)dispatchEv
       --c-gi: #4ADE80;
       --c-general: #C084FC;
       --c-physio: #38BDF8;
-
-      --field: 20%;
-      --scrim: rgba(0, 0, 0, 0.56);
     }
 
     /* Registered so the light field can fade from one system colour to the next. */
-    @property --sys { syntax: '<color>'; inherits: true; initial-value: #121211; }
+    @property --sys { syntax: '<color>'; inherits: true; initial-value: #1A2226; }
     [data-tone] { --sys: var(--ink-primary); }
     [data-tone="endocrine"] { --sys: var(--c-endocrine); }
     [data-tone="cns"] { --sys: var(--c-cns); }
@@ -137,17 +76,6 @@ addEventListener('pageshow',function(e){var n=e.persisted&&get();if(n)dispatchEv
       font: 400 15px/1.6 var(--sans);
       -webkit-font-smoothing: antialiased;
     }
-    body::before {
-      content: '';
-      position: fixed;
-      inset: 0;
-      z-index: -2;
-      background:
-        radial-gradient(60vw 60vh at 8% 4%, var(--wash-1), transparent 70%),
-        radial-gradient(70vw 70vh at 96% 30%, var(--wash-2), transparent 70%),
-        radial-gradient(70vw 60vh at 30% 100%, var(--wash-3), transparent 70%),
-        var(--canvas-bg);
-    }
     h1, h2, h3, h4 { font-weight: 400; text-wrap: balance; }
     ul, ol, dl, dd { padding: 0; margin: 0; list-style: none; }
     a { color: inherit; text-decoration: none; }
@@ -157,12 +85,13 @@ addEventListener('pageshow',function(e){var n=e.persisted&&get();if(n)dispatchEv
     [hidden] { display: none !important; }
     :focus-visible { outline: 2px solid var(--ink-primary); outline-offset: 3px; }
     ::selection { background: var(--cta-bg); color: var(--cta-ink); }
-    svg.lucide { width: 16px; height: 16px; stroke-width: 1.5; flex: none; }
+    .icon { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 
     .wrap { width: min(1240px, 100% - 48px); margin-inline: auto; }
     .serif { font-family: var(--serif); font-optical-sizing: auto; }
+    h2.serif, .spec-pct.serif, .plate h3.serif, .dlg-body h3.serif { font-family: var(--disp); }
     .mono { font-family: var(--mono); font-size: 12px; font-variant-numeric: tabular-nums; }
-    .micro { font-size: 11px; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; }
+    .micro { font-family: var(--mono); font-size: 11px; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; }
     .soft { color: var(--ink-secondary); }
     .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     .nb { white-space: nowrap; }
@@ -173,7 +102,7 @@ addEventListener('pageshow',function(e){var n=e.persisted&&get();if(n)dispatchEv
     .glass {
       background: var(--glass-surface);
       border: 1px solid var(--glass-border);
-      box-shadow: 0 0 0 1px var(--glass-outer), var(--glass-specular), var(--glass-shadow);
+      box-shadow: var(--glass-shadow);
       -webkit-backdrop-filter: var(--glass-blur);
       backdrop-filter: var(--glass-blur);
     }
@@ -185,12 +114,12 @@ addEventListener('pageshow',function(e){var n=e.persisted&&get();if(n)dispatchEv
       gap: 10px;
       min-height: 44px;
       padding: 0 20px;
-      border-radius: 999px;
+      border-radius: var(--r-sm);
       border: 1px solid transparent;
       white-space: nowrap;
       transition: background-color var(--silk), color var(--silk), border-color var(--silk), opacity var(--silk);
     }
-    .pill-glass { background: var(--glass-pill); border-color: var(--glass-border); box-shadow: 0 0 0 1px var(--glass-outer); }
+    .pill-glass { background: var(--glass-pill); border-color: var(--glass-border); box-shadow: var(--glass-shadow); }
     .pill-ink { background: var(--cta-bg); color: var(--cta-ink); }
     .pill-danger { color: var(--signal-danger); }
     .pill-icon { width: 44px; padding: 0; }
@@ -207,115 +136,43 @@ addEventListener('pageshow',function(e){var n=e.persisted&&get();if(n)dispatchEv
       transition: transform var(--silk);
     }
 
-    /* ── Header ────────────────────────────────────────────────────────── */
-    /* One near-black pill in both themes, so it carries its own dark palette for everything inside it. */
-    .top, .corner {
-      --bar: #16160F;
-      --ink-primary: #EDEAE1;
-      --ink-secondary: #A9A69C;
-      --ink-muted: #8A877D;
-      --hairline: rgba(237, 234, 225, 0.14);
-      --c-endocrine: #FB923C;
-      --c-cns: #60A5FA;
-      --c-antimicrobials: #2DD4BF;
-      --c-autacoids: #FB7185;
-      --c-ans: #818CF8;
-      --c-cvs: #F87171;
-      --c-gi: #4ADE80;
-      --c-general: #C084FC;
-      --c-physio: #38BDF8;
-      position: fixed;
-      top: 22px;
-      z-index: 30;
-      min-height: 56px;
-      border-radius: 999px;
-      color: var(--ink-primary);
-      background: var(--bar);
-      box-shadow: 0 0 0 1px rgba(237, 234, 225, 0.08), 0 14px 34px -16px rgba(0, 0, 0, 0.5);
-    }
-    .top {
-      left: 50%;
-      translate: -50% 0;
-      display: flex;
-      align-items: center;
-      gap: 24px;
-      width: max-content;
-      padding: 0 24px;
-      transition: --sys 1000ms ease;
-    }
-    /* Search sits alone in the corner: top right, or bottom right on phones, under the thumb. */
-    .corner { right: max(22px, calc((100vw - 1240px) / 2 + 12px)); display: grid; place-items: center; width: 56px; height: 56px; transition: background-color var(--silk), color var(--silk); }
-    .corner svg.lucide { width: 18px; height: 18px; }
-    .corner[aria-expanded="true"] { background: var(--ink-primary); color: var(--bar); }
-    .top button, .top .hit { color: inherit; }
-    .bar-link {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      min-width: 24px;
-      min-height: 44px;
-      font: 500 12.5px/1 var(--mono);
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      white-space: nowrap;
-      transition: color 180ms;
-    }
-    /* Icons are drawn small, but tap like full-size buttons. */
-    .bar-link.is-icon::after { content: ''; position: absolute; inset: 0 -10px; }
-    .top .bar-link[aria-expanded="true"] { color: var(--sys); }
-    .top .is-dim { color: var(--ink-muted); }
-    .bar-nav { display: flex; gap: 22px; }
-    #btn-menu { display: none; }
-    #btn-add .dot { width: 6px; height: 6px; }
-    #btn-add svg { display: none; }
-
-    .hub-back { color: var(--ink-secondary); }
-    .hub-word { white-space: pre; }
-    @media (max-width: 920px) { .hub-word { display: none; } }
-    @media (max-width: 760px) { .hub-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .hub-back::after { content: ''; position: absolute; inset: 0 -10px; } }
-
-    .wordmark { flex: none; line-height: 0; }
-    .wordmark a { display: flex; align-items: center; min-height: 44px; }
-    .logo { width: 86px; height: 30px; }
-
+    /* Search and system menus stay attached to the desk. */
+    .top { transition: --sys 1000ms ease; }
+    .mast .mast-actions [aria-expanded="true"] { color: var(--brand-red); }
+    .mast #btn-search { gap: 6px; }
+    .mast #btn-menu { display: none; }
     .drawer {
-      position: absolute;
-      top: calc(100% + 10px);
-      left: 50%;
-      translate: -50% 0;
-      width: min(640px, 100vw - 32px);
-      max-height: calc(100dvh - 104px);
-      overflow-y: auto;
-      overscroll-behavior: contain;
-      padding: 8px 22px 20px;
-      border-radius: 22px;
-      background: color-mix(in srgb, var(--bar) 95%, transparent);
-      -webkit-backdrop-filter: blur(22px);
-      backdrop-filter: blur(22px);
-      box-shadow: 0 0 0 1px rgba(237, 234, 225, 0.1), 0 24px 60px -20px rgba(0, 0, 0, 0.6);
-      animation: drop var(--silk);
+      position: absolute; top: calc(100% + 8px); left: 50%; translate: -50% 0;
+      width: min(640px, 100% - 24px); max-height: calc(100dvh - 126px - env(safe-area-inset-top));
+      overflow-y: auto; overscroll-behavior: contain; padding: 8px 22px 20px;
+      border: 1px solid var(--hairline); border-radius: var(--r-lg);
+      background: var(--paper); box-shadow: 0 18px 50px -24px var(--scrim); animation: drop var(--silk);
     }
+    .drawer .bar-link { gap: 7px; font: 500 12px/1 var(--mono); letter-spacing: .04em; text-transform: uppercase; }
     .drawer-field { display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--hairline); transition: border-color var(--silk); }
     .drawer-field:focus-within { border-color: var(--ink-primary); }
     .drawer-field input { flex: 1; min-width: 0; height: 52px; border: 0; outline: 0; background: none; font: 400 16px/1.2 var(--mono); }
     .drawer-field input::placeholder { color: var(--ink-secondary); opacity: 1; }
     .drawer-field input::-webkit-search-cancel-button { display: none; }
     .drawer-status { padding: 14px 0 10px; }
-    .hit { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 48px; padding: 8px 0; text-align: left; border-top: 1px solid var(--hairline); }
+    .drawer .hit { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 48px; padding: 8px 0; text-align: left; border-top: 1px solid var(--hairline); }
     .hit .serif { flex: 1; min-width: 0; font-size: 18px; line-height: 1.3; }
     .hit .mono { white-space: nowrap; }
     .thumbs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(108px, 1fr); gap: 8px; margin: 0 -22px; padding: 2px 22px; overflow-x: auto; scrollbar-width: none; }
     .thumbs::-webkit-scrollbar { display: none; }
     .thumb { display: block; }
-    .thumb .art { height: 92px; padding: 8px; border-radius: 10px; background: rgba(237, 234, 225, 0.07); -webkit-mask-image: none; mask-image: none; transition: background-color var(--silk); }
+    .thumb .art { height: 92px; padding: 8px; border-radius: 10px; background: var(--canvas-bg); -webkit-mask-image: none; mask-image: none; transition: background-color var(--silk); }
     .thumb span { display: block; margin-top: 8px; font: 500 11px/1.35 var(--mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
     .menu .drawer-status { padding-top: 12px; }
     .chips { display: flex; flex-wrap: wrap; gap: 8px; padding-bottom: 16px; }
-    .chips button { min-height: 44px; padding: 0 16px; border-radius: 999px; background: rgba(237, 234, 225, 0.07); box-shadow: inset 0 0 0 1px var(--hairline); }
-    .menu-row { width: 100%; justify-content: flex-start; min-height: 52px; font-size: 14px; border-top: 1px solid var(--hairline); }
+    .chips .bar-link { padding: 0 14px; border: 1px solid var(--hairline); }
+    .drawer .menu-row { width: 100%; justify-content: flex-start; min-height: 48px; border-top: 1px solid var(--hairline); border-radius: 0; }
+    @media (max-width: 920px) {
+      .mast-actions .wide-only { display: none; }
+      .mast #btn-menu { display: inline-flex; }
+    }
+    @media (max-width: 760px) { .mast-actions { gap: 6px; } }
 
     /* ── Hero ──────────────────────────────────────────────────────────── */
     .stage { position: relative; margin-top: 10px; transition: --sys 1000ms ease; }
@@ -330,8 +187,8 @@ addEventListener('pageshow',function(e){var n=e.persisted&&get();if(n)dispatchEv
       pointer-events: none;
       animation: drift 16s ease-in-out infinite alternate;
     }
-    .hero { position: relative; display: grid; border-radius: 26px; overflow: hidden; }
-    .slide { display: grid; grid-template-columns: minmax(0, 1fr) 328px; gap: 64px; min-height: 640px; padding: 112px 48px 48px; }
+    .hero { position: relative; display: grid; border-radius: var(--r-lg); overflow: hidden; }
+    .slide { display: grid; grid-template-columns: minmax(0, 1fr) 328px; gap: 64px; min-height: 560px; padding: 44px 48px 48px; }
     .hero-copy { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; }
     .hero-eyebrow { display: flex; align-items: center; gap: 12px; }
     .hero h2 { margin-block: auto 0; padding-top: 48px; font-size: clamp(56px, 7.6vw, 104px); line-height: 0.96; letter-spacing: -0.035em; }
@@ -346,7 +203,7 @@ addEventListener('pageshow',function(e){var n=e.persisted&&get();if(n)dispatchEv
       flex-direction: column;
       min-height: 400px;
       padding: 26px;
-      border-radius: 22px;
+      border-radius: var(--r-lg);
       background:
         radial-gradient(120% 70% at 100% 0%, color-mix(in srgb, var(--sys) 13%, transparent), transparent 70%),
         var(--glass-surface);
@@ -389,7 +246,7 @@ addEventListener('pageshow',function(e){var n=e.persisted&&get();if(n)dispatchEv
     @keyframes bob { 50% { transform: translate(4px, -3px); } }
     @keyframes cross { 0% { opacity: 0; } 20%, 70% { opacity: 1; } 100% { transform: translateX(28px); opacity: 0; } }
 
-    .hero .art { position: absolute; top: 92px; right: 28px; width: 620px; }
+    .hero .art { position: absolute; top: 22px; right: 28px; width: 620px; }
     .plate .art { width: 100%; max-width: 380px; height: 160px; margin: 14px 0 0 auto; }
     .is-planned .art { opacity: 0.62; }
     #look-body .art { margin: 0 0 28px; max-height: 190px; }
@@ -427,7 +284,8 @@ addEventListener('pageshow',function(e){var n=e.persisted&&get();if(n)dispatchEv
     .collection { padding-top: 112px; scroll-margin-top: 0; }
     .head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
     .head h2 { font-size: clamp(40px, 4.6vw, 60px); line-height: 1; letter-spacing: -0.028em; }
-    .segmented { display: flex; padding: 4px; border-radius: 999px; background: var(--glass-surface); }
+    .collection .head, #collection, .collection .count { touch-action: pan-y pinch-zoom; }
+    .segmented { display: flex; padding: 4px; border-radius: var(--r-md); background: var(--glass-surface); }
     .segmented .pill { color: var(--ink-secondary); }
     .segmented .pill[aria-pressed="true"] { background: var(--cta-bg); color: var(--cta-ink); }
     .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 36px; }
@@ -446,7 +304,7 @@ addEventListener('pageshow',function(e){var n=e.persisted&&get();if(n)dispatchEv
       flex-direction: column;
       min-height: 408px;
       padding: 26px 26px 14px;
-      border-radius: 22px;
+      border-radius: var(--r-lg);
       transition: background-color var(--silk), transform var(--silk);
     }
     .plate.is-wide { grid-column: span 2; }
@@ -456,7 +314,7 @@ addEventListener('pageshow',function(e){var n=e.persisted&&get();if(n)dispatchEv
     .is-wide h3 { font-size: 44px; line-height: 1.04; letter-spacing: -0.026em; }
     .rest { display: block; max-width: 30ch; margin-top: 10px; font-size: 0.62em; line-height: 1.28; letter-spacing: -0.005em; color: var(--ink-secondary); }
     /* The title link covers the whole plate; Quick look sits above it. */
-    .cover::after { content: ''; position: absolute; inset: 0; border-radius: 22px; }
+    .cover::after { content: ''; position: absolute; inset: 0; border-radius: var(--r-lg); }
     .cover:focus-visible { outline: 0; }
     .cover:focus-visible::after { outline: 2px solid var(--ink-primary); outline-offset: 3px; }
     .plate-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 4px; }
@@ -469,7 +327,7 @@ addEventListener('pageshow',function(e){var n=e.persisted&&get();if(n)dispatchEv
       align-items: center;
       min-height: 24px;
       padding: 0 10px;
-      border-radius: 999px;
+      border-radius: var(--r-sm);
       box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink-muted) 45%, transparent);
       color: var(--ink-secondary);
       font-size: 11px;
@@ -481,13 +339,13 @@ addEventListener('pageshow',function(e){var n=e.persisted&&get();if(n)dispatchEv
     .tag.is-soon { box-shadow: none; outline: 1px dashed color-mix(in srgb, var(--ink-muted) 70%, transparent); outline-offset: -1px; }
     .tag.is-shaky { color: var(--signal-danger); background: var(--signal-danger-soft); box-shadow: none; }
     .tags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
-    .chev { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; color: var(--ink-secondary); transition: color var(--silk), background-color var(--silk); }
-    .chev svg.lucide { transition: transform var(--silk); }
+    .chev { display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--r-sm); color: var(--ink-secondary); transition: color var(--silk), background-color var(--silk); }
+    .chev svg.icon { transition: transform var(--silk); }
     .is-open .chev { color: var(--ink-primary); background: color-mix(in srgb, var(--sys) 14%, transparent); }
-    .is-open .chev svg.lucide { transform: rotate(180deg); }
+    .is-open .chev svg.icon { transform: rotate(180deg); }
     .group .chev { margin-left: 1px; }
-    .group .chev svg.lucide { transform: rotate(-90deg); }
-    .group.is-open .chev svg.lucide { transform: none; }
+    .group .chev svg.icon { transform: rotate(-90deg); }
+    .group.is-open .chev svg.icon { transform: none; }
 
     .is-group .plate-foot { min-height: 44px; }
     .plate.is-group { scroll-margin-top: 96px; }
@@ -495,7 +353,7 @@ addEventListener('pageshow',function(e){var n=e.persisted&&get();if(n)dispatchEv
     .plate.is-open {
       transform: none;
       border-color: color-mix(in srgb, var(--sys) 55%, transparent);
-      box-shadow: 0 0 0 1px color-mix(in srgb, var(--sys) 38%, transparent), var(--glass-specular), var(--glass-shadow);
+      box-shadow: 0 0 0 1px color-mix(in srgb, var(--sys) 38%, transparent), var(--glass-shadow);
     }
 
     .branch { position: relative; }
@@ -504,7 +362,7 @@ addEventListener('pageshow',function(e){var n=e.persisted&&get();if(n)dispatchEv
     .branch-body { position: relative; }
     .branch-body.glass {
       padding: 56px 24px 24px;
-      border-radius: 22px;
+      border-radius: var(--r-lg);
       background: radial-gradient(90% 120% at 50% 0%, color-mix(in srgb, var(--sys) 7%, transparent), transparent 75%), var(--glass-surface);
     }
     .tree { position: absolute; left: 0; width: 100%; height: 1px; overflow: visible; pointer-events: none; }
@@ -527,9 +385,9 @@ addEventListener('pageshow',function(e){var n=e.persisted&&get();if(n)dispatchEv
       flex-direction: column;
       min-height: 252px;
       padding: 18px 20px 6px;
-      border-radius: 16px;
+      border-radius: var(--r-md);
       background-color: var(--glass-elevated);
-      box-shadow: 0 0 0 1px var(--glass-outer), var(--glass-specular);
+      box-shadow: 0 0 0 1px var(--hairline);
       transition: background-color var(--silk), box-shadow var(--silk);
     }
     .leaf h4 { margin: 26px 0 14px; font-size: 26px; line-height: 1.12; letter-spacing: -0.018em; }
@@ -537,7 +395,7 @@ addEventListener('pageshow',function(e){var n=e.persisted&&get();if(n)dispatchEv
     .leaf-ref { font-size: 11px; line-height: 1.65; }
     .leaf .leaf-ref { margin-bottom: 22px; }
     .leaf .rail { margin-top: auto; }
-    .leaf .cover::after { border-radius: 16px; }
+    .leaf .cover::after { border-radius: var(--r-md); }
     .leaf.is-soon { padding-bottom: 18px; background-color: transparent; box-shadow: none; outline: 1px dashed color-mix(in srgb, var(--ink-muted) 75%, transparent); outline-offset: -1px; }
 
     /* Several matches at once: each parent becomes a low, full-width card above its own branch. */
@@ -556,7 +414,7 @@ addEventListener('pageshow',function(e){var n=e.persisted&&get();if(n)dispatchEv
     }
     .is-planned h3 { margin-bottom: 0; font-size: 27px; }
 
-    .archive { border-radius: 22px; padding: 6px 28px; }
+    .archive { border-radius: var(--r-lg); padding: 6px 28px; }
     .row {
       position: relative;
       display: grid;
@@ -570,7 +428,7 @@ addEventListener('pageshow',function(e){var n=e.persisted&&get();if(n)dispatchEv
     .row.is-part + .row.is-part::before { content: ''; position: absolute; top: 0; left: calc(var(--reach) + 12px); right: 0; height: 1px; background: var(--hairline); }
     .row :is(h3, h4) { text-wrap: wrap; font-size: 23px; line-height: 1.2; letter-spacing: -0.012em; }
     .row .rest { display: inline; font-size: 1em; }
-    .row .cover::after { inset: 0 -14px; border-radius: 12px; }
+    .row .cover::after { inset: 0 -14px; border-radius: var(--r-md); }
     .row p { margin-top: 5px; max-width: 62ch; font-size: 14px; line-height: 1.55; }
     .row .rail { margin-top: 8px; }
     .row .link { z-index: 1; justify-self: end; }
@@ -581,7 +439,7 @@ addEventListener('pageshow',function(e){var n=e.persisted&&get();if(n)dispatchEv
     .archive .branch { --rail: 17px; --reach: 78px; --knot: 34px; }
     .archive .branch-body { padding-bottom: 12px; }
 
-    .empty { display: flex; flex-direction: column; align-items: flex-start; gap: 24px; padding: 48px; border-radius: 22px; }
+    .empty { display: flex; flex-direction: column; align-items: flex-start; gap: 24px; padding: 48px; border-radius: var(--r-lg); }
     .empty p { max-width: 26ch; font-size: 32px; line-height: 1.15; letter-spacing: -0.02em; overflow-wrap: anywhere; }
 
     .enter .plate, .enter .row:not(.is-part) { animation: rise 560ms cubic-bezier(0.22, 1, 0.36, 1) backwards; animation-delay: calc(mod(var(--i), 3) * 90ms); }
@@ -589,8 +447,8 @@ addEventListener('pageshow',function(e){var n=e.persisted&&get();if(n)dispatchEv
     @keyframes rise { from { opacity: 0; transform: translateY(12px); } }
     @keyframes drop { from { opacity: 0; transform: translateY(-8px); } }
 
-    .by { display: inline-flex; align-items: center; min-height: 44px; text-transform: none; font-size: 13px; letter-spacing: 0.04em; color: var(--ink-primary); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
-    footer { margin-top: 128px; padding-bottom: 36px; text-align: center; }
+    .by { display: inline-flex; align-items: center; min-height: 44px; text-transform: uppercase; font-size: inherit; letter-spacing: 0.04em; color: var(--ink-primary); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
+    footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 72px; padding: 24px 0 36px; border-top: 1px solid var(--hairline); }
 
     /* ── Dialogs ───────────────────────────────────────────────────────── */
     dialog.glass {
@@ -598,7 +456,7 @@ addEventListener('pageshow',function(e){var n=e.persisted&&get();if(n)dispatchEv
       max-height: min(820px, 100dvh - 32px);
       margin: auto;
       padding: 0;
-      border-radius: 26px;
+      border-radius: var(--r-lg);
       color: var(--ink-primary);
       /* The extra canvas layer keeps the glass bright over the dimmed page. */
       background: linear-gradient(var(--glass-elevated), var(--glass-elevated)), color-mix(in srgb, var(--canvas-bg) 60%, transparent);
@@ -632,14 +490,14 @@ addEventListener('pageshow',function(e){var n=e.persisted&&get();if(n)dispatchEv
       height: 48px;
       padding: 0 16px;
       border: 1px solid var(--ink-muted);
-      border-radius: 14px;
+      border-radius: var(--r-md);
       background-color: var(--glass-pill);
       font-size: 16px;
     }
     .field select option { background: var(--canvas-bg); color: var(--ink-primary); }
     .field input::placeholder { color: var(--ink-secondary); opacity: 1; }
     .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-    .form-error { margin-top: 18px; padding: 12px 16px; border-radius: 14px; background: var(--signal-danger-soft); color: var(--signal-danger); font-size: 14px; }
+    .form-error { margin-top: 18px; padding: 12px 16px; border-radius: var(--r-md); background: var(--signal-danger-soft); color: var(--signal-danger); font-size: 14px; }
     #custom-section { margin-top: 36px; }
     .custom-list li { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 0; border-top: 1px solid var(--hairline); }
     .custom-list li:first-child { margin-top: 12px; }
@@ -668,7 +526,7 @@ addEventListener('pageshow',function(e){var n=e.persisted&&get();if(n)dispatchEv
       max-width: calc(100vw - 32px);
       min-height: 48px;
       padding: 0 24px;
-      border-radius: 26px;
+      border-radius: var(--r-lg);
       background: var(--cta-bg);
       color: var(--cta-ink);
       font-size: 14px;
@@ -681,23 +539,19 @@ addEventListener('pageshow',function(e){var n=e.persisted&&get();if(n)dispatchEv
     @media (hover: hover) {
       .pill-glass:hover { background: var(--glass-pill-hover); }
       .pill-ink:hover { opacity: 0.84; }
-      .segmented .pill:hover, .filters .pill:not([aria-pressed="true"]):hover { color: var(--ink-primary); }
+      .segmented .pill:not([aria-pressed="true"]):hover, .filters .pill:not([aria-pressed="true"]):hover { color: var(--ink-primary); }
       .link:hover::after { transform: scaleX(1); }
-      .corner:not([aria-expanded="true"]):hover { color: rgba(237, 234, 225, 0.62); }
-      .top .bar-link:hover { color: rgba(237, 234, 225, 0.62); }
-      .top .hub-back:hover { color: var(--ink-primary); }
-      .top .is-dim:hover { color: var(--sys); }
-      .thumb:hover .art { background: rgba(237, 234, 225, 0.13); }
+      .thumb:hover .art { background: var(--hairline); }
       .plate:hover { background-color: var(--glass-elevated); }
       .plate:not(.is-open):hover { transform: translateY(-3px); }
-      .leaf:hover { background-color: var(--glass-pill-hover); box-shadow: 0 0 0 1px color-mix(in srgb, var(--sys) 45%, transparent), var(--glass-specular); }
+      .leaf:hover { background-color: var(--glass-pill-hover); box-shadow: 0 0 0 1px color-mix(in srgb, var(--sys) 45%, transparent); }
       .row:hover :is(h3, h4), .hit:hover .serif { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
     }
     :active.pill { opacity: 0.7; }
 
     /* ── iPad ──────────────────────────────────────────────────────────── */
     @media (max-width: 1080px) {
-      .slide { grid-template-columns: minmax(0, 1fr) 280px; gap: 32px; padding: 108px 36px 36px; }
+      .slide { grid-template-columns: minmax(0, 1fr) 280px; gap: 32px; padding: 36px; }
       .hero .art { width: 500px; right: 20px; }
       .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .plate.is-wide { grid-column: auto; }
@@ -722,18 +576,11 @@ addEventListener('pageshow',function(e){var n=e.persisted&&get();if(n)dispatchEv
     @media (max-width: 760px) {
       .wrap { width: calc(100% - 20px); }
       .collection, .ledger, .backup, footer { padding-inline: 6px; }
-      .top { top: 16px; gap: 20px; padding: 0 22px; }
-      .corner { top: auto; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); }
-      .bar-link { font-size: 13.5px; }
-      .top .wide-only { display: none; }
-      #btn-menu { display: inline-flex; }
-      #btn-add svg { display: block; }
-      #btn-add::after { content: ''; position: absolute; inset: 0 -10px; }
       .thumbs { grid-auto-columns: 118px; }
 
       .stage { margin-top: 10px; }
       .stage::before { inset: -160px -120px; }
-      .slide { grid-template-columns: minmax(0, 1fr); grid-template-rows: 1fr auto auto; gap: 0; min-height: 0; padding: 98px 20px 20px; }
+      .slide { grid-template-columns: minmax(0, 1fr); grid-template-rows: 1fr auto auto; gap: 0; min-height: 0; padding: 28px 20px 20px; }
       .hero h2 { padding-top: 40px; }
       .hero-actions { margin-top: 32px; }
       .hero-copy, .spec { padding-inline: 6px; }
@@ -790,12 +637,6 @@ addEventListener('pageshow',function(e){var n=e.persisted&&get();if(n)dispatchEv
       #toast { bottom: calc(84px + env(safe-area-inset-bottom)); }
     }
 
-    @media (max-width: 372px) {
-      .top { gap: 16px; padding: 0 16px; }
-      .bar-link { font-size: 12.5px; }
-      .logo { width: 76px; height: 26.5px; }
-    }
-
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation: none !important; transition: none !important; }
       .plate:hover { transform: none; }
@@ -805,37 +646,73 @@ addEventListener('pageshow',function(e){var n=e.persisted&&get();if(n)dispatchEv
   <link rel="manifest" href="../manifest.webmanifest" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="MBBS Hub" />
+  <meta name="apple-mobile-web-app-title" content="MED RESURRECTION" />
   <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png" />
 </head>
 <body>
 
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-    <symbol id="logo" viewBox="0 0 86 30">
-      <rect x="1" y="1" width="84" height="28" rx="14" fill="#16160F" stroke="#EDEAE1" stroke-width="2"/>
-      <path d="M43 1H15a14 14 0 0 0 0 28h28Z" fill="#EDEAE1"/>
-      <g font-family="Newsreader, Georgia, serif" font-weight="500" font-size="17.5"><text x="10" y="21" textLength="31" lengthAdjust="spacingAndGlyphs" fill="#16160F">PHA</text><text x="45.5" y="21" textLength="31.5" lengthAdjust="spacingAndGlyphs" fill="#EDEAE1">RMA</text></g>
-    </symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M4 15v5h16v-5M12 15V3M6 9l6-6 6 6"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M4 15v5h16v-5M12 3v12M6 9l6 6 6-6"/></symbol>
+    <symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M21 12H3m7-7-7 7 7 7"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 3 20 12 6 21Z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 4v16M16 4v16"/></symbol>
+    <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></symbol>
+    <symbol id="i-trash-2" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></symbol>
   </svg>
 
-  <header class="top" id="top" data-tone="cns">
-    <a class="bar-link hub-back" href="../index.html"><i data-lucide="arrow-left"></i><span class="hub-label">MBBS<span class="hub-word">&nbsp;Hub</span></span></a>
-    <h1 class="wordmark"><a href="#top" aria-label="PHARMA"><svg class="logo" aria-hidden="true" focusable="false"><use href="#logo"/></svg></a></h1>
-    <nav class="bar-nav" aria-label="Main">
-      <button type="button" class="bar-link" data-nav="plates">Volumes</button>
-      <button type="button" class="bar-link wide-only" data-nav="index">Archive</button>
-      <button type="button" class="bar-link wide-only" data-sources aria-haspopup="dialog">Sources</button>
-    </nav>
-    <button type="button" class="bar-link" id="btn-menu" aria-expanded="false" aria-controls="menu">Menu</button>
-    <button type="button" class="bar-link" id="btn-add" aria-haspopup="dialog"><span class="dot wide-only" aria-hidden="true"></span><span class="wide-only">Add (<span id="add-no">01</span>)</span><i data-lucide="plus"></i></button>
-    <button type="button" class="bar-link is-icon is-dim wide-only" data-theme-toggle></button>
-
+  <header class="mast top" id="top" data-tone="cns">
+    <div class="mast-in">
+      <a class="mast-logo" href="../index.html" aria-label="MED RESURRECTION home">
+        <svg class="wordmark" viewBox="0 0 328 152" aria-hidden="true" focusable="false">
+          <g fill="var(--brand-red)">
+            <path d="M3 112 20 15H48L62 71 96 15H132L115 112H90L101 51 64 112H45L31 53 21 112Z"/>
+            <path d="M120 112 137 15H143Q157 15 163 1H167L164 15H218L215 32H161L157 54H201L198 71H154L150 94H207L204 112Z"/>
+            <path fill-rule="evenodd" d="M209 112 226 15H273C309 15 330 33 324 64S293 112 256 112ZM239 94H255C278 94 293 82 297 63S290 33 269 33H250Z"/>
+          </g>
+          <g fill="currentColor" transform="translate(4 127) scale(1 1.1)">
+            <path id="mr-r" fill-rule="evenodd" d="M0 20V0H13Q22 0 22 7Q22 12 16 13L23 20H15L9 13H6V20ZM6 4.5V9H13Q16 9 16 6.75T13 4.5Z"/>
+            <defs><path id="mr-e" d="M0 0H20V4.5H6V8H18V12H6V15.5H20V20H0Z"/></defs>
+            <use href="#mr-e" x="26"/>
+            <path d="M70 3 67 7Q63 4 58 4Q54 4 54 5.6C54 8 71 5.5 71 14Q71 20.5 60 20.5Q52 20.5 48 17L51 13Q55 16 61 16Q65 16 65 14.4C65 11.6 49 14.5 49 6Q49 -.5 59 -.5Q66 -.5 70 3Z"/>
+            <path d="M74 0H80V11Q80 15.5 85 15.5T90 11V0H96V11Q96 20.5 85 20.5T74 11Z"/>
+            <use href="#mr-r" x="100"/>
+            <use href="#mr-r" x="126"/>
+            <use href="#mr-e" x="152"/>
+            <path d="M198 5 193 8Q191 4.5 187 4.5Q181 4.5 181 10T187 15.5Q191 15.5 193 12L198 15Q195 20.5 187 20.5Q175 20.5 175 10T187 -.5Q195 -.5 198 5Z"/>
+            <path d="M200 0H222V5H214V20H208V5H200ZM225 0H231V20H225Z"/>
+            <path fill-rule="evenodd" d="M234 10Q234 -.5 246.5 -.5T259 10 246.5 20.5 234 10ZM240 10Q240 15.5 246.5 15.5T253 10 246.5 4.5 240 10Z"/>
+            <path d="M262 20V0H268L280 11.5V0H286V20H280L268 8.5V20Z"/>
+            <path d="M292 0 306 10 292 20ZM306 0 320 10 306 20Z"/>
+          </g>
+        </svg>
+      </a>
+      <a class="crumbs" href="../index.html" aria-label="Back to the desk from Pharmacology">
+        <span class="hub-back">← Desk</span><span class="divider" aria-hidden="true">/</span><span>Pharmacology</span>
+      </a>
+      <nav class="mast-actions" aria-label="Pharmacology">
+        <button type="button" data-nav="plates">Volumes</button>
+        <button type="button" class="wide-only" data-nav="index">Archive</button>
+        <button type="button" class="wide-only" data-sources aria-haspopup="dialog">Sources</button>
+        <button type="button" id="btn-menu" aria-expanded="false" aria-controls="menu">Menu</button>
+        <button type="button" id="btn-add" aria-haspopup="dialog">Add (<span id="add-no">01</span>)</button>
+        <button type="button" id="btn-search" aria-label="Search" aria-expanded="false" aria-controls="drawer"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>Find</button>
+      </nav>
+      <button type="button" class="theme-button" id="btn-theme" data-theme-toggle aria-label="Switch to NYC dark mode">
+        <span class="theme-switch" aria-hidden="true"><span class="switch-nyc">NYC</span><span class="switch-miami">Miami</span></span>
+      </button>
+    </div>
+    <div class="ecg" aria-hidden="true"></div>
     <div id="drawer" class="drawer" role="search" hidden>
       <div class="drawer-field">
-        <i data-lucide="search"></i>
+        <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
         <input id="search" type="search" aria-label="Search volumes" placeholder="Search drugs or chapters" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" />
         <button type="button" class="bar-link" id="search-clear" hidden>Clear</button>
-        <button type="button" class="bar-link is-icon" id="search-close" aria-label="Close search"><i data-lucide="x"></i></button>
+        <button type="button" class="bar-link is-icon" id="search-close" aria-label="Close search"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
       </div>
       <p id="search-status" class="drawer-status mono soft" role="status"></p>
       <ul id="search-hits"></ul>
@@ -846,17 +723,16 @@ addEventListener('pageshow',function(e){var n=e.persisted&&get();if(n)dispatchEv
       <div class="chips" id="menu-systems"></div>
       <button type="button" class="bar-link menu-row" data-nav="index">Archive</button>
       <button type="button" class="bar-link menu-row" data-sources aria-haspopup="dialog">Sources</button>
-      <button type="button" class="bar-link menu-row is-dim" data-theme-toggle data-label></button>
     </div>
   </header>
-  <button type="button" class="corner" id="btn-search" aria-label="Search" aria-expanded="false" aria-controls="drawer"><i data-lucide="search"></i></button>
 
   <main class="wrap">
+    <h1 class="vh">Pharmacology</h1>
     <section id="stage" class="stage" aria-roledescription="carousel" aria-label="Featured volumes"></section>
     <dl id="ledger" class="ledger" aria-label="Library totals"></dl>
     <div class="backup" role="group" aria-label="Move progress between devices">
-      <button type="button" class="link" id="btn-export"><i data-lucide="download"></i>Export progress</button>
-      <button type="button" class="link" id="btn-import"><i data-lucide="upload"></i>Import progress</button>
+      <button type="button" class="link" id="btn-export"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>Export progress</button>
+      <button type="button" class="link" id="btn-import"><svg class="icon" aria-hidden="true"><use href="#i-upload"/></svg>Import progress</button>
       <input type="file" id="import-file" accept="application/json,.json" aria-label="Progress file" tabindex="-1" hidden />
     </div>
 
@@ -871,18 +747,21 @@ addEventListener('pageshow',function(e){var n=e.persisted&&get();if(n)dispatchEv
       <div id="filters" class="filters" role="group" aria-label="Filter by organ system"></div>
       <div class="count">
         <p id="count-label" class="mono soft" aria-live="polite"></p>
-        <button type="button" class="link micro" id="query-clear" hidden>Clear search<i data-lucide="x"></i></button>
+        <button type="button" class="link micro" id="query-clear" hidden>Clear search<svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
       </div>
       <div id="collection"></div>
     </section>
   </main>
 
-  <footer class="wrap"><p class="micro soft">© 2026 PHARMA · BY <a class="by" href="https://github.com/zubairdebug">zubairdebug</a></p></footer>
+  <footer class="wrap">
+    <p class="mono soft">© 2026 <span class="brand-name"><b>MED</b> RESURRECTION</span> · BY <a class="by" href="https://github.com/zubairdebug">ZUBAIRDEBUG</a></p>
+    <a class="link mono" href="#top" id="to-top">Back to top ↑</a>
+  </footer>
 
   <dialog id="dlg-look" class="glass" aria-labelledby="look-title">
     <div class="dlg-head">
       <p class="micro">Quick look</p>
-      <button type="button" class="pill pill-icon" data-close aria-label="Close"><i data-lucide="x"></i></button>
+      <button type="button" class="pill pill-icon" data-close aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
     </div>
     <div id="look-body" class="dlg-body"></div>
   </dialog>
@@ -890,7 +769,7 @@ addEventListener('pageshow',function(e){var n=e.persisted&&get();if(n)dispatchEv
   <dialog id="dlg-sources" class="glass" aria-labelledby="sources-title">
     <div class="dlg-head">
       <h2 id="sources-title" class="micro">Sources</h2>
-      <button type="button" class="pill pill-icon" data-close aria-label="Close"><i data-lucide="x"></i></button>
+      <button type="button" class="pill pill-icon" data-close aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
     </div>
     <div class="dlg-body">
       <section class="source-group">
@@ -930,7 +809,7 @@ addEventListener('pageshow',function(e){var n=e.persisted&&get();if(n)dispatchEv
   <dialog id="dlg-add" class="glass" aria-labelledby="add-title">
     <div class="dlg-head">
       <h2 id="add-title" class="micro">Add custom volume</h2>
-      <button type="button" class="pill pill-icon" data-close aria-label="Close"><i data-lucide="x"></i></button>
+      <button type="button" class="pill pill-icon" data-close aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
     </div>
     <div class="dlg-body">
       <form id="add-form" novalidate>
@@ -972,7 +851,7 @@ addEventListener('pageshow',function(e){var n=e.persisted&&get();if(n)dispatchEv
   <dialog id="dlg-import" class="glass" aria-labelledby="import-title">
     <div class="dlg-head">
       <p class="micro">Import progress</p>
-      <button type="button" class="pill pill-icon" data-close aria-label="Close"><i data-lucide="x"></i></button>
+      <button type="button" class="pill pill-icon" data-close aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
     </div>
     <div id="import-body" class="dlg-body"></div>
   </dialog>
@@ -1199,6 +1078,21 @@ addEventListener('pageshow',function(e){var n=e.persisted&&get();if(n)dispatchEv
             shakyKeys: ['cns2_shaky_sbas', 'cns2_shaky_cards', 'cns2_shaky_viva'],
             desc: 'Four dopamine pathways, raphe 5-HT, locus coeruleus NE, and NMDA hypofunction from zero, then SSRIs/SNRIs, TCAs & IV NaHCO₃, MAOIs & tyramine crisis, atypicals/esketamine, serotonin syndrome vs NMS; lithium renal handling, amiloride for NDI, valproate/CBZ/lamotrigine; typical & atypical antipsychotics, EPS timeline, clozapine ANC/myocarditis & VMAT2 inhibitors; ADHD stimulants, atomoxetine, Bangladesh Yaba toxicity, and Alzheimer AChEIs/memantine. Includes 10 OSPE prescription cards, 6 emergency sequences, 8 DU Prof written SAQs, 10 Viva chains, 75 balanced SBAs, 80 flashcards, 83 glossary terms, Ward Lab, and A4 cheat sheet.',
             tags: ['8 Modules', '75 Vignette SBAs', '80 Flashcards', '10 Viva Chains', '83 Glossary Terms']
+          },
+          {
+            id: 'cns_part3',
+            title: 'CNS Part 3: Seizures, Movement & Anaesthesia',
+            system: 'CNS',
+            ref: 'Blueprint™ Ch. 10 pp. 772–840 · Katzung 16e Ch. 24–28 · Golan 4e · Lippincott 8e · Stahl 5e · First Aid 2026 · Boron 3e · Costanzo 7e · SNB · AES · ASRA · MHAUS',
+            status: 'live',
+            file: './cns_part3.html',
+            altFile: 'cns_part3.html',
+            icon: 'zap',
+            totalModules: 9,
+            storageKey: 'cns3_app_completed',
+            shakyKeys: ['cns3_shaky_sbas', 'cns3_shaky_cards', 'cns3_shaky_viva'],
+            desc: 'Follow a nerve impulse through seizure circuits, basal ganglia, pain fibres and the motor end plate. Practise status epilepticus, anaesthetic emergencies and reversal decisions.',
+            tags: ['9 Modules', '70 SBAs', '104 Flashcards', '9 Viva Chains', '199 Glossary Terms']
           }
         ]
       },
@@ -1300,6 +1194,7 @@ addEventListener('pageshow',function(e){var n=e.persisted&&get();if(n)dispatchEv
       abx_part2: { code: '13B', scope: 'TB, leprosy, fungi, herpes to hepatitis, HIV, malaria, kala-azar, amoebae and worms.' },
       cns_part1: { code: '10A', scope: 'Synapse and blood-brain barrier, sedative-hypnotics, alcohols and toxic alcohols, pain and opioids.' },
       cns_part2: { code: '10B', scope: 'Dopamine & NMDA neurobiology, antidepressants, lithium & bipolar stabilizers, antipsychotics & EPS, stimulants/Yaba, and Alzheimer cognition.' },
+      cns_part3: { code: '10C', scope: 'Seizures and status, movement disorders, general and local anaesthesia, and skeletal muscle relaxation.' },
       diabetes_ch08: { code: '08A', scope: 'Islet physiology, insulins, every glucose-lowering drug, ketoacidosis, HHS and GDM.' },
       thyroid_adrenal_ch08: { code: '08B', scope: 'Thyroid synthesis, antithyroid drugs, thyroid storm and adrenal steroids.' },
       endo_ch08c: { code: '08C', scope: 'Oestrogens, progestins, androgens, contraceptives, hormone replacement and bone drugs.' },
@@ -1329,7 +1224,6 @@ addEventListener('pageshow',function(e){var n=e.persisted&&get();if(n)dispatchEv
     const root = document.documentElement;
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-    const icons = () => { if (window.lucide) window.lucide.createIcons(); };
     const pad = (n) => String(n).padStart(2, '0');
 
     function readStore(key) {
@@ -1515,6 +1409,7 @@ addEventListener('pageshow',function(e){var n=e.persisted&&get();if(n)dispatchEv
       // EEG: two quiet leads above a 3-per-second spike-and-wave discharge
       cns_part2: () => trace(30, 40, 'q5-8 10 0t10 0t10 0t10 0', 'ln') + trace(64, 44, 'q4-7 8 0t8 0q6-12 14 0t14 0', 'ln')
         + trace(148, 52, 'h10l6-66l7 84l5-18q12-36 24 0', 'ac') + `<path class="ln" d="M0 190H440" stroke-dasharray="1 9"/>`,
+      cns_part3: () => '<path class="ln" d="M20 100H420" stroke-dasharray="2 8"/><path class="ac draw" pathLength="100" d="M20 100H84Q100 99 113 38T137 107Q155 164 184 100H232Q248 99 261 38T285 107Q303 164 332 100H420"/>',
 
       // Insulin time-action curves: rapid, regular, NPH, glargine
       diabetes_ch08: () => `<path class="ln" d="M20 14V176H430"/>` + times(12, (i) => `<path class="ln" d="M${52 + i * 33} 176v6"/>`)
@@ -1598,7 +1493,7 @@ addEventListener('pageshow',function(e){var n=e.persisted&&get();if(n)dispatchEv
               <p class="hero-eyebrow micro"><span class="dot" aria-hidden="true"></span>${c.id === spot.chapter.id ? spot.label : esc(c.systemLabel)}</p>
               <h2 class="serif ${c.lead.length > 14 ? 'is-long' : ''}">${esc(c.lead)}${c.rest ? `<span class="vh">: </span><span class="hero-rest">${restHtml(c)}</span>` : ''}</h2>
               <div class="hero-actions">
-                <a class="pill pill-ink" href="${esc(c.href)}" data-open="${esc(c.id)}">${p.done ? 'Resume' : 'Open chapter'}<i data-lucide="arrow-up-right"></i></a>
+                <a class="pill pill-ink" href="${esc(c.href)}" data-open="${esc(c.id)}">${p.done ? 'Resume' : 'Open chapter'}<svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a>
                 <button type="button" class="pill pill-glass" data-look="${esc(c.id)}" aria-haspopup="dialog">Quick look</button>
               </div>
             </div>
@@ -1631,9 +1526,9 @@ addEventListener('pageshow',function(e){var n=e.persisted&&get();if(n)dispatchEv
             <button type="button" class="mark mono" data-slide="${i}" data-tone="${c.tone}" aria-label="Show ${esc(c.title)}" ${i === current ? 'aria-current="true"' : ''}><span class="mark-line"><i></i></span>${esc(c.mark)}</button>`).join('')}
           </div>
           <div class="reel-keys">
-            <button type="button" class="pill pill-icon" data-step="-1" aria-label="Previous volume"><i data-lucide="arrow-left"></i></button>
+            <button type="button" class="pill pill-icon" data-step="-1" aria-label="Previous volume"><svg class="icon" aria-hidden="true"><use href="#i-arrow-left"/></svg></button>
             <button type="button" class="pill pill-icon" id="btn-roll"></button>
-            <button type="button" class="pill pill-icon" data-step="1" aria-label="Next volume"><i data-lucide="arrow-right"></i></button>
+            <button type="button" class="pill pill-icon" data-step="1" aria-label="Next volume"><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
           </div>
         </div>`;
       setPaused(userPaused);
@@ -1644,8 +1539,7 @@ addEventListener('pageshow',function(e){var n=e.persisted&&get();if(n)dispatchEv
       userPaused = paused;
       $('stage').classList.toggle('is-paused', paused);
       $('btn-roll').setAttribute('aria-label', paused ? 'Play rolling volumes' : 'Pause rolling volumes');
-      $('btn-roll').innerHTML = `<i data-lucide="${paused ? 'play' : 'pause'}"></i>`;
-      icons();
+      $('btn-roll').innerHTML = `<svg class="icon" aria-hidden="true"><use href="#i-${paused ? 'play' : 'pause'}"/></svg>`;
     }
 
     function countUp(el) {
@@ -1797,13 +1691,13 @@ addEventListener('pageshow',function(e){var n=e.persisted&&get();if(n)dispatchEv
           ${artHtml(g)}
           <h3 class="serif">${branchButton(g, titleHtml(g))}</h3>
           ${g.live ? railHtml(g.progress.pct) : ''}
-          <div class="plate-foot"><span class="tags"><span class="mono soft">${g.live ? progressText(g.progress) : 'Planned'}</span>${shakyTag(g)}</span><span class="chev" aria-hidden="true"><i data-lucide="chevron-down"></i></span></div>
+          <div class="plate-foot"><span class="tags"><span class="mono soft">${g.live ? progressText(g.progress) : 'Planned'}</span>${shakyTag(g)}</span><span class="chev" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></span></div>
         </article>${branchHtml(g, leafHtml, true)}`;
 
     const groupRowHtml = (g, i) => `
         <li class="group ${isOpen(g) ? 'is-open' : ''}" id="card-${g.id}" data-tone="${g.tone}">
           <div class="row" style="--i:${i}">
-            <span class="no"><span class="chev" aria-hidden="true"><i data-lucide="chevron-down"></i></span></span>
+            <span class="no"><span class="chev" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></span></span>
             <div class="main"><h3 class="serif">${branchButton(g, esc(g.title))}</h3><p class="soft">${esc(g.overview)}</p><p class="tags">${partsTag(g)}${shakyTag(g)}</p></div>
             <span class="where">${codeHtml(g)}</span>
             <div class="state mono soft">${g.live ? progressText(g.progress) + railHtml(g.progress.pct) : 'Planned'}</div>
@@ -1963,7 +1857,6 @@ addEventListener('pageshow',function(e){var n=e.persisted&&get();if(n)dispatchEv
       box.querySelectorAll('.branch-body').forEach((el) => treeWatcher.observe(el));
       box.classList.remove('enter');
       if (animate) { void box.offsetWidth; box.classList.add('enter'); }
-      icons();
     }
 
     $('filters').innerHTML = SYSTEMS.map((s) =>
@@ -1991,7 +1884,30 @@ addEventListener('pageshow',function(e){var n=e.persisted&&get();if(n)dispatchEv
       goToCollection();
     }));
 
-    document.querySelector('.wordmark a').addEventListener('click', (e) => {
+    // A single horizontal swipe changes tabs. Leave vertical scrolling and pinch zoom native.
+    {
+      const surface = document.querySelector('#collection-section');
+      let start = null;
+      surface.addEventListener('touchstart', e => {
+        start = e.touches.length === 1 && !e.target.closest('.filters, input, select, textarea, [contenteditable]') ? e.touches[0] : null;
+      }, { passive: true });
+      surface.addEventListener('touchcancel', () => { start = null; }, { passive: true });
+      surface.addEventListener('touchend', e => {
+        const from = start;
+        start = null;
+        if (!from || e.touches.length || e.defaultPrevented || !window.getSelection()?.isCollapsed) return;
+        const dx = e.changedTouches[0].clientX - from.clientX;
+        const dy = e.changedTouches[0].clientY - from.clientY;
+        if (Math.abs(dx) < 52 || Math.abs(dx) < 1.6 * Math.abs(dy)) return;
+        const next = dx < 0 ? 'index' : 'plates';
+        if (state.view !== next) {
+          setView(next);
+          if (surface.getBoundingClientRect().top < 0) surface.scrollIntoView();
+        }
+      }, { passive: true });
+    }
+
+    $('to-top').addEventListener('click', (e) => {
       e.preventDefault();
       closePanels();
       window.scrollTo({ top: 0, behavior: reducedMotion.matches ? 'auto' : 'smooth' });
@@ -2098,20 +2014,15 @@ addEventListener('pageshow',function(e){var n=e.persisted&&get();if(n)dispatchEv
       if (state.query) { setQuery(''); searchBox.focus(); } else toggleSearch(false);
     });
     document.addEventListener('pointerdown', (e) => {
-      if (!e.target.closest('.top, .corner') && !e.target.closest('dialog')) closePanels();
+      if (!e.target.closest('.top') && !e.target.closest('dialog')) closePanels();
     });
 
     // ── Theme ──────────────────────────────────────────────────────────
     function applyTheme(theme) {
       const dark = theme === 'dark';
       root.dataset.theme = dark ? 'dark' : 'light';
-      const label = dark ? 'Light mode' : 'Night mode';
-      document.querySelectorAll('[data-theme-toggle]').forEach((b) => {
-        b.innerHTML = `<i data-lucide="${dark ? 'sun' : 'moon'}"></i>` + ('label' in b.dataset ? label : '');
-        b.setAttribute('aria-label', label);
-      });
-      icons();
-      document.querySelector('meta[name="theme-color"]').content = dark ? '#0A0A0C' : '#F1F0EC';
+      $('btn-theme').setAttribute('aria-label', dark ? 'Switch to Miami light mode' : 'Switch to NYC dark mode');
+      document.querySelector('meta[name="theme-color"]').content = dark ? '#0C0E10' : '#EBECE8';
     }
     document.querySelectorAll('[data-theme-toggle]').forEach((b) => b.addEventListener('click', () => {
       const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
@@ -2144,7 +2055,6 @@ addEventListener('pageshow',function(e){var n=e.persisted&&get();if(n)dispatchEv
 
     // ── Dialogs ────────────────────────────────────────────────────────
     function openDialog(dialog) {
-      icons();
       if (!dialog.open) dialog.showModal();
       dialog.scrollTop = 0;
     }
@@ -2180,9 +2090,9 @@ addEventListener('pageshow',function(e){var n=e.persisted&&get();if(n)dispatchEv
         ${c.live && !c.custom && c.tags ? `<p class="ref soft">${c.tags.map(esc).join(', ')}</p>` : ''}
         <p class="ref mono soft">${esc(c.ref)}</p>
         <div class="dlg-actions">
-          ${c.href ? `<a class="pill pill-ink" href="${esc(c.href)}" data-open="${esc(c.id)}">Open chapter<i data-lucide="arrow-up-right"></i></a>` : ''}
+          ${c.href ? `<a class="pill pill-ink" href="${esc(c.href)}" data-open="${esc(c.id)}">Open chapter<svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a>` : ''}
           <button type="button" class="pill pill-glass" data-close>Close</button>
-          ${c.custom ? `<button type="button" class="pill pill-danger push" data-delete="${esc(c.id)}"><i data-lucide="trash-2"></i>Remove volume</button>` : ''}
+          ${c.custom ? `<button type="button" class="pill pill-danger push" data-delete="${esc(c.id)}"><svg class="icon" aria-hidden="true"><use href="#i-trash-2"/></svg>Remove volume</button>` : ''}
         </div>`;
       watch($('look-body'));
       openDialog($('dlg-look'));
@@ -2194,7 +2104,7 @@ addEventListener('pageshow',function(e){var n=e.persisted&&get();if(n)dispatchEv
       $('custom-list').innerHTML = customChapters.map((c) => `
         <li>
           <div><strong>${esc(c.title)}</strong><span class="mono soft">${esc(c.file)}</span></div>
-          <button type="button" class="pill pill-icon pill-danger" data-delete="${esc(c.id)}" aria-label="Remove ${esc(c.title)}"><i data-lucide="trash-2"></i></button>
+          <button type="button" class="pill pill-icon pill-danger" data-delete="${esc(c.id)}" aria-label="Remove ${esc(c.title)}"><svg class="icon" aria-hidden="true"><use href="#i-trash-2"/></svg></button>
         </li>`).join('');
     }
 

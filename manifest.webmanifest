@@ -1,14 +1,14 @@
 {
   "id": "/MBBS/",
-  "name": "MBBS Study Hub — by zubairdebug",
-  "short_name": "MBBS Hub",
+  "name": "MED RESURRECTION",
+  "short_name": "MED RESURRECTION",
   "description": "Interactive study chapters for Bangladesh MBBS and USMLE Step 1.",
   "lang": "en",
   "start_url": "/MBBS/",
   "scope": "/MBBS/",
   "display": "standalone",
-  "theme_color": "#F6ECDA",
-  "background_color": "#F6ECDA",
+  "theme_color": "#EBECE8",
+  "background_color": "#EBECE8",
   "categories": ["education", "medical"],
   "icons": [
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },

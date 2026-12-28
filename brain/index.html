@@ -3,12 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Study Map | MBBS Press</title>
-  <meta name="description" content="Every drug and term from every chapter: test yourself, see how the chapters connect, and find your weak spots." />
-  <meta name="theme-color" content="#F6ECDA" />
+  <title>Evidence Map | MED RESURRECTION</title>
+  <meta name="description" content="Test yourself on the names in your chapters, trace connections on the Evidence Map and review your active leads." />
+  <meta name="theme-color" content="#EBECE8" />
+  <meta name="apple-mobile-web-app-title" content="MED RESURRECTION" />
   <link rel="manifest" href="../manifest.webmanifest" />
   <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png" />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%23121211'/%3E%3Cpath d='M6 22V10l6.5 7.5L19 10v12M19 10h3.2a3.8 3.8 0 0 1 0 7.6H19' stroke='%23FDF7EB' stroke-width='2.2' stroke-linejoin='round' stroke-linecap='round' fill='none'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="../icons/mark.svg" />
   <script>
     /* Theme boot, shared by every MBBS Hub page: pharma_theme is the source, mbbs_theme its mirror. Runs before first paint. */
     (function () {
@@ -19,34 +20,67 @@
       addEventListener('pageshow', function (e) { var n = e.persisted && get(); if (n) dispatchEvent(new StorageEvent('storage', { key: 'pharma_theme', newValue: n })); });
     })();
   </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400..600&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400..600&display=swap" rel="stylesheet" />
   <style>
-    /* The bookshelf look of the root hub: same colours, same type, same press controls. */
+    /* Local Latin subsets from Fontsource. Licences are alongside the fonts. */
+    @font-face { font-family: 'Instrument Serif'; font-style: normal; font-weight: 400; font-display: swap; src: url('../fonts/instrument-serif-latin-400-normal.woff2') format('woff2'); }
+    @font-face { font-family: 'Instrument Serif'; font-style: italic; font-weight: 400; font-display: swap; src: url('../fonts/instrument-serif-latin-400-italic.woff2') format('woff2'); }
+    @font-face { font-family: 'Source Serif 4'; font-style: normal; font-weight: 200 900; font-display: swap; src: url('../fonts/source-serif-4-latin-standard-normal.woff2') format('woff2'); }
+    @font-face { font-family: 'Inter'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('../fonts/inter-latin-wght-normal.woff2') format('woff2'); }
+    @font-face { font-family: 'Geist Mono'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('../fonts/geist-mono-latin-wght-normal.woff2') format('woff2'); }
+
+    /* Miami daylight and NYC lab light share the hub's paper and ink. */
     :root {
       color-scheme: light;
-      --canvas-bg: #F6ECDA; --paper: #FDF7EB;
-      --ink-primary: #1D150D; --ink-secondary: #42362A; --ink-muted: #584A3B;
-      --hairline: rgba(74, 48, 18, 0.18); --cta-bg: #231A11; --cta-ink: #FDF7EB;
-      --cast: rgba(72, 46, 14, 0.3); --crimson: #A8122A; --good: #0B5F58;
+      --canvas-bg: #EBECE8; --paper: #F4F5F2;
+      --r-sm: 6px; --r-md: 8px; --r-lg: 10px;
+      --ink-primary: #1A2226; --ink-secondary: #445158; --ink-muted: #55636B;
+      --hairline: rgba(26, 34, 38, 0.16); --cta-bg: #1A2226; --cta-ink: var(--paper);
+      --cast: rgba(26, 54, 56, 0.26); --crimson: #B81D2A; --teal-glass: #0E6E6A;
+      --good: var(--teal-glass);
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
       --disp: 'Instrument Serif', 'Iowan Old Style', Georgia, serif;
       --serif: 'Source Serif 4', 'Iowan Old Style', Georgia, serif;
       --sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
       --mono: 'Geist Mono', ui-monospace, 'SFMono-Regular', Consolas, monospace;
-      --silk: 260ms cubic-bezier(0.22, 1, 0.36, 1);
+      --silk: 260ms var(--ease);
     }
     html[data-theme="dark"] {
       color-scheme: dark;
-      --canvas-bg: #0A0A0C; --paper: #17171B;
-      --ink-primary: #F4F3EE; --ink-secondary: #D2D0C8; --ink-muted: #BEBCB4;
-      --hairline: rgba(255, 255, 255, 0.16); --cta-bg: #F4F3EE; --cta-ink: #0E0E10;
-      --cast: rgba(0, 0, 0, 0.7); --crimson: #FF9AA2; --good: #2DD4BF;
+      --canvas-bg: #0C0E10; --paper: #12161A;
+      --ink-primary: #F2EFE9; --ink-secondary: #B8B5AD; --ink-muted: #959EA7;
+      --hairline: #1F2429; --cta-bg: #C81E2B; --cta-ink: #F7F5F0;
+      --cast: rgba(0, 0, 0, 0.8); --crimson: #F0444F; --teal-glass: #2DD4BF;
     }
     *, *::before, *::after { box-sizing: border-box; }
     * { margin: 0; }
     html { background: var(--canvas-bg); -webkit-text-size-adjust: 100%; scrollbar-gutter: stable; overflow-x: clip; }
-    body { min-height: 100vh; overflow-x: clip; color: var(--ink-primary); font: 400 16px/1.65 var(--sans); -webkit-font-smoothing: antialiased; }
+    body { isolation: isolate; min-height: 100vh; overflow-x: clip; color: var(--ink-primary); font: 400 16px/1.65 var(--sans); -webkit-font-smoothing: antialiased; }
+    html[data-theme="light"] .nyc, html[data-theme="dark"] .miami { display: none; }
+    .ambience-layer, .ambience-layer::before { position: fixed; inset: 0; pointer-events: none; }
+    .ambience-layer {
+      z-index: -1;
+      background: radial-gradient(ellipse 72% 76% at 56% 0%, rgba(14, 110, 106, 0.095), transparent),
+                  radial-gradient(ellipse 64% 72% at 18% 74%, rgba(42, 92, 104, 0.055), transparent);
+    }
+    .ambience-layer::before {
+      content: ''; opacity: 0.06;
+      background: repeating-linear-gradient(163deg, var(--paper) 0 50px, #456561 61px 82px, var(--paper) 94px);
+      mask-image: linear-gradient(225deg, #000 12%, transparent 84%);
+    }
+    html[data-theme="light"] .ambience-layer::after {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(ellipse 68% 82% at 88% 12%, rgba(255, 250, 227, 0.38), rgba(255, 252, 237, 0.16) 50%, transparent);
+    }
+    html[data-theme="dark"] .ambience-layer {
+      background: radial-gradient(ellipse 72% 76% at 56% 0%, rgba(32, 72, 86, 0.22), transparent),
+                  radial-gradient(ellipse 64% 72% at 18% 74%, rgba(18, 36, 46, 0.16), transparent);
+    }
+    html[data-theme="dark"] .ambience-layer::before {
+      opacity: 0.05; mask-image: none;
+      background: linear-gradient(112deg, transparent 5%, #e8f6ff66 17%, #fff9 17.6%, transparent 19%, transparent 29%, #e8f6ff40 34%, transparent 39%),
+                  linear-gradient(106deg, transparent 12%, #e8f6ff59 21%, transparent 22.5%, transparent 68%, #fff4 78%, #fffa 79%, transparent 79.8%),
+                  linear-gradient(67deg, transparent 52%, #e8f6ff55 66%, transparent 68%, transparent 82%, #fff7 90%, transparent 94%);
+    }
     h1, h2, h3 { font-weight: 400; text-wrap: balance; }
     ul, ol { padding: 0; list-style: none; }
     a { color: inherit; text-decoration: none; }
@@ -61,32 +95,111 @@
     .mono { font: 400 13px/1.4 var(--mono); font-variant-numeric: tabular-nums; color: var(--ink-secondary); }
 
     .ctl { display: inline-flex; align-items: center; justify-content: center; gap: 0.6em; min-width: 44px; min-height: 44px; font: 500 13px/1.2 var(--mono); text-transform: uppercase; white-space: nowrap; }
-    .br::before { content: '['; content: '[' / ''; }
-    .br::after { content: ']'; content: ']' / ''; }
+    main .ctl, main button, input, select, .node, .map-coords { border-radius: var(--r-sm); }
+    .ctl.br, .ctl.plus {
+      min-height: 38px; padding: 0 14px; border: 1px solid var(--hairline); border-radius: var(--r-sm);
+      background: color-mix(in srgb, var(--paper) 70%, transparent);
+      transition: border-color var(--silk), background-color var(--silk);
+    }
+    @media (any-pointer: coarse) { .ctl.br, .ctl.plus { min-height: 44px; } }
+    @media (hover: hover) {
+      .ctl.br:hover, .ctl.plus:hover, .ctl.line:hover { border-color: var(--crimson); background-color: var(--paper); }
+    }
     .solid { min-height: 48px; padding: 0 22px; background: var(--cta-bg); color: var(--cta-ink); }
-    .line { min-height: 48px; padding: 0 20px; background: var(--paper); }
+    .line { min-height: 48px; padding: 0 20px; background: var(--paper); border: 1px solid var(--hairline); }
     .ctl:active { opacity: 0.6; }
+    .ask, .peek, .route, .sift, .stage, .hits, html[data-theme] dialog.ak { border: 1px solid var(--hairline); border-radius: var(--r-lg); }
+    .route, .sift, .hits { border-radius: var(--r-md); }
+    html[data-theme] dialog.ak {
+      --ak-bg: var(--paper); --ak-fg: var(--ink-primary); --ak-muted: var(--ink-secondary);
+      --ak-line: var(--hairline); --ak-mark: var(--teal-glass);
+      --ak-tint: color-mix(in srgb, var(--teal-glass) 8%, transparent);
+      overscroll-behavior: contain;
+    }
+    dialog.ak .ak-title { font-family: var(--disp); }
+    dialog.ak .ak-meta { font-family: var(--mono); }
+    dialog.ak button, dialog.ak summary { border-radius: var(--r-sm); font: 500 13px/1.4 var(--mono); text-transform: uppercase; }
+    dialog.ak button.ak-main, dialog.ak button[aria-pressed="true"] { color: var(--cta-ink); background: var(--cta-bg); border-color: var(--cta-bg); }
 
     /* ── Masthead ── */
-    .mast { position: sticky; top: 0; z-index: 20; padding-top: env(safe-area-inset-top); background: var(--canvas-bg); }
-    .mast-in { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 24px; min-height: 60px; border-bottom: 1px solid var(--ink-primary); }
+    .mast {
+      --ink-muted: #515F66;
+      position: sticky; top: 0; z-index: 20; padding-top: env(safe-area-inset-top);
+      background: color-mix(in srgb, var(--canvas-bg) 86%, transparent);
+      -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
+    }
+    html[data-theme="dark"] .mast { --ink-muted: #969EA7; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06); }
+    .mast-in, .map-nav, .map-tools { display: flex; align-items: center; }
+    .mast-in { justify-content: space-between; gap: 16px; min-height: 66px; }
+    .map-nav { gap: clamp(16px, 4vw, 68px); }
+    .map-tools { flex: 0 1 480px; gap: clamp(8px, .8vw, 14px); }
+    .mast-in .ctl:not(.home) { font-size: 12px; letter-spacing: .045em; }
+    /* Reveal the ink without stretching the 2px trace or moving its peaks. */
+    .ecg { position: relative; height: 4px; pointer-events: none; }
+    .ecg::before, .ecg::after {
+      content: ''; position: absolute; inset: auto 0 0; height: 14px;
+      --trace: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='252' height='14'%3E%3Cpath d='M0 11H37c3 0 3 -2 5 -2s2 2 5 2h4l2 1 3 -11 3 12 2 -2h4c3 0 3 -3 6 -3s3 3 7 3H252' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E");
+      -webkit-mask: var(--trace) repeat-x; mask: var(--trace) repeat-x;
+    }
+    .ecg::before { background: rgba(200, 30, 43, 0.34); }
+    .ecg::after { background: var(--crimson); clip-path: inset(0 var(--remaining, 100%) 0 0); transition: clip-path 700ms var(--ease); }
+    html[data-theme="dark"] .ecg::before { background: rgba(240, 68, 79, 0.38); }
+    html[data-theme="dark"] .ecg::after { background: #F0444F; filter: drop-shadow(0 0 3px rgba(240, 68, 79, 0.55)); }
+    .home { flex: none; gap: 8px; font-size: 18px; color: var(--crimson); }
+    .wordmark { display: block; width: 94px; height: auto; }
+    .brand-name { color: #81500A; font-weight: 700; white-space: nowrap; }
+    .brand-name b { font: italic 900 1.05em var(--sans); letter-spacing: -.04em; color: var(--crimson); }
+    .brand-name::after { content: ""; display: inline-block; width: .95em; height: .7em; margin-left: .17em; background: currentColor; clip-path: polygon(0 0, 50% 50%, 50% 0, 100% 50%, 50% 100%, 50% 50%, 0 100%); }
+    html[data-theme="dark"] .brand-name { color: #E2AC46; }
     .views { display: flex; gap: 4px; }
-    .views a { padding: 0 11px; color: var(--ink-muted); }
-    .views a[aria-current] { color: var(--ink-primary); text-decoration: underline; text-underline-offset: 6px; }
-    /* A strip of book cloth runs under the masthead, one colour for each book on the map */
-    .mast::after { content: ''; display: block; height: 4px; background: linear-gradient(90deg, #0C4A47, #0F766E, #14586A, #1F7A68, #0B3440, #17806F, #0E4A3A, #176A72 78%, #5A1027 84%, #9F1239); }
-    .mast-in { border-bottom: 0; min-height: 66px; }
-    .home { gap: 10px; font-size: 14px; }
-    .logo { width: 36px; height: 27px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linejoin: round; stroke-linecap: round; }
-    .views a { position: relative; }
-    .views a[aria-current] { text-decoration: none; }
+    .nav-ix { font: 500 10px/1 var(--mono); color: var(--ink-muted); }
+    .views a { position: relative; padding: 0 11px; color: var(--ink-secondary); }
+    .views a[aria-current] { color: var(--ink-primary); }
     .views a::after { content: ''; position: absolute; left: 11px; right: 11px; bottom: 6px; height: 2px; background: var(--crimson); transform: scaleX(0); transition: transform var(--silk); }
     .views a[aria-current]::after { transform: scaleX(1); }
     @media (hover: hover) { .views a:hover::after { transform: scaleX(1); } .home span:first-child { transition: transform var(--silk); } .home:hover span:first-child { transform: translateX(-4px); } }
-    .lens { position: absolute; left: 13px; top: 14px; width: 16px; height: 16px; fill: none; stroke: var(--ink-muted); stroke-width: 1.7; stroke-linecap: round; pointer-events: none; }
-    .slash { position: absolute; right: 12px; top: 12px; font: 500 12px/20px var(--mono); color: var(--ink-muted); pointer-events: none; }
+    /* Keep the same compact faces and 44px touch targets as the hub. */
+    .tool-face {
+      display: inline-flex; align-items: center; justify-content: center;
+      height: 34px; border: 1px solid var(--hairline); border-radius: var(--r-sm);
+      transition: border-color var(--silk);
+    }
+    .mast [data-anki-settings] .tool-face { padding: 0 10px; background: color-mix(in srgb, var(--paper) 75%, transparent); }
+    .theme-switch {
+      padding: 3px; background: color-mix(in srgb, var(--paper) 70%, transparent);
+      box-shadow: inset 0 1px 2px rgb(0 0 0 / .06);
+      font: 600 11px/1 var(--mono); letter-spacing: .04em; color: var(--ink-muted);
+    }
+    .theme-switch span { display: grid; place-items: center; width: 44px; height: 100%; border-radius: 4px; }
+    /* Use the hub's deeper red behind type, keeping the map's brighter red for marks. */
+    html[data-theme="dark"] .theme-switch { --crimson: var(--cta-bg); }
+    html[data-theme="dark"] .switch-nyc { background: var(--crimson); color: #F7F5F0; }
+    html[data-theme="light"] .switch-miami { background: var(--teal-glass); color: #F4F1EA; }
+    .find { position: relative; flex: 1; min-width: 0; }
+    .query { position: relative; display: flex; align-items: center; }
+    .query::before {
+      content: ''; position: absolute; inset: 5px 0; pointer-events: none;
+      border: 1px solid var(--hairline); border-radius: var(--r-sm); transition: border-color var(--silk);
+      background: color-mix(in srgb, var(--paper) 82%, transparent); box-shadow: inset 0 1px 2px rgb(0 0 0 / .06);
+    }
+    .lens { position: absolute; left: 11px; width: 13px; height: 13px; fill: none; stroke: var(--ink-secondary); stroke-width: 2; stroke-linecap: round; pointer-events: none; }
+    .slash {
+      position: absolute; right: 8px; padding: 2px 5px; font: 500 10.5px/1.2 var(--mono);
+      color: var(--ink-secondary); background: var(--canvas-bg); border: 1px solid var(--hairline);
+      border-radius: 4px; pointer-events: none;
+    }
     .find:focus-within .slash { opacity: 0; }
-    .find input[type="search"] { padding: 0 34px 0 38px; }
+    #q {
+      position: relative; width: 100%; min-width: 0; height: 44px; padding: 0 35px 0 32px;
+      appearance: none; font-size: 16px; border: 0; background: transparent;
+    }
+    #q::placeholder { color: var(--ink-muted); opacity: 1; }
+    #q:focus-visible { outline-offset: -2px; }
+    .query:focus-within::before { border-color: var(--crimson); }
+    @media (hover: hover) {
+      .query:hover::before, .mast .ctl:hover .tool-face { border-color: var(--crimson); }
+    }
     /* The map's own title */
     .title { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 4px 40px; margin-bottom: 12px; }
     .title h1 { font: 400 clamp(36px, 3.9vw, 56px)/1 var(--disp); letter-spacing: -0.025em; }
@@ -95,22 +208,20 @@
     .stats div { display: flex; flex-direction: column-reverse; }
     .stats dd { margin: 0; font: 400 28px/1 var(--disp); font-variant-numeric: lining-nums; }
     .stats dt { margin-top: 3px; font: 400 12px/1.2 var(--mono); color: var(--ink-secondary); }
-    .find { position: relative; flex: 0 1 290px; }
-    .find input { width: 100%; height: 44px; padding: 0 14px; border: 0; border-radius: 0; background: var(--paper); font-size: 16px; }
-    .find input::placeholder { color: var(--ink-muted); opacity: 1; }
+    .sector { display: block; margin-bottom: 3px; font-size: 11px; letter-spacing: .12em; }
     .hits { position: absolute; z-index: 5; top: 50px; right: 0; width: max(100%, 320px); max-width: calc(100vw - 32px); max-height: 60vh; overflow: auto; padding: 6px 0; background: var(--paper); box-shadow: 0 24px 48px -16px var(--cast); }
     .hits li[role] { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 4px 16px; cursor: pointer; }
     .hits li[aria-selected="true"] { background: color-mix(in oklab, var(--ink-primary) 9%, transparent); }
-    .hits small { margin-left: auto; font: 400 12px/1.2 var(--mono); color: var(--ink-muted); text-align: right; }
+    .hits small { margin-left: auto; font: 400 12px/1.2 var(--mono); color: var(--ink-secondary); text-align: right; }
     .hits .none { padding: 12px 16px; }
 
     /* The colour of the book a name belongs to */
-    .chip { width: 10px; height: 14px; flex: none; background: var(--cloth, var(--ink-muted)); box-shadow: inset 2px 0 rgba(255, 255, 255, 0.2), 0 0 0 1px color-mix(in oklab, var(--ink-primary) 22%, transparent); }
+    .chip { border-radius: 2px; width: 10px; height: 14px; flex: none; background: var(--cloth, var(--ink-muted)); box-shadow: inset 2px 0 rgba(255, 255, 255, 0.2), 0 0 0 1px color-mix(in oklab, var(--ink-primary) 22%, transparent); }
 
     main { padding: 34px 0 80px; }
     main:focus { outline: none; }
     .head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 40px; }
-    .head h1 { font: 400 clamp(46px, 6.4vw, 92px)/0.96 var(--disp); letter-spacing: -0.028em; }
+    .head h1 { font: 400 clamp(36px, 4.2vw, 58px)/1.02 var(--disp); letter-spacing: -0.028em; overflow-wrap: anywhere; }
     .head p { font: 400 clamp(20px, 2.2vw, 28px)/1.2 var(--disp); color: var(--ink-secondary); }
     .lede { max-width: 62ch; margin-top: 14px; color: var(--ink-secondary); }
     h2 { margin: 48px 0 4px; font: 400 clamp(28px, 3vw, 38px)/1.1 var(--disp); letter-spacing: -0.015em; }
@@ -125,7 +236,7 @@
     /* ── Test ── */
     .setup { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; margin-top: 18px; }
     .setup label { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; max-width: 100%; }
-    .setup select { flex: 0 1 300px; min-width: 0; height: 44px; max-width: 300px; padding: 0 10px; border: 0; border-radius: 0; background: var(--paper); font-size: 16px; }
+    .setup select { flex: 0 1 300px; min-width: 0; height: 44px; max-width: 300px; padding: 0 10px; border: 0; background: var(--paper); font-size: 16px; }
     .setup input { width: 20px; height: 20px; accent-color: var(--cta-bg); }
     .ask { margin-top: 26px; padding: clamp(24px, 4.5vw, 60px); background: var(--paper); box-shadow: 0 30px 60px -40px var(--cast); min-height: 380px; display: flex; flex-direction: column; }
     .ask .q { margin: auto 0; padding: 26px 0; font: 400 clamp(27px, 3.5vw, 46px)/1.24 var(--disp); letter-spacing: -0.012em; max-width: 26em; text-wrap: pretty; }
@@ -142,13 +253,15 @@
 
     /* ── The web ── */
     main.wide { max-width: 1680px; padding-top: 14px; padding-bottom: 14px; }
-    .web { display: grid; grid-template-columns: 290px minmax(0, 1fr); height: clamp(440px, calc(100vh - 176px), 960px); background: var(--paper); box-shadow: 0 30px 60px -40px var(--cast); }
-    .web.full { position: fixed; inset: 0; z-index: 40; height: auto; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+    .web { display: grid; grid-template-columns: 290px minmax(0, 1fr); height: clamp(440px, calc(100vh - 176px), 960px); background: var(--paper); box-shadow: 0 30px 60px -40px var(--cast); border-radius: var(--r-lg); overflow: hidden; }
+    .tree { border-radius: var(--r-lg) 0 0 var(--r-lg); }
+    .web.full .tree { border-radius: 0; }
+    .tree button:focus-visible, .pane canvas:focus-visible { outline-offset: -3px; }
+    .web.full { position: fixed; inset: 0; z-index: 40; height: auto; border-radius: 0; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
     html.web-full { overflow: hidden; }
-    .tree { overflow: auto; overscroll-behavior: contain; padding: 10px 0 8px; border-right: 1px solid var(--hairline); background: var(--paper); }
-    .tree { position: relative; }
-    .tree input { position: sticky; z-index: 1; top: 0; display: block; width: calc(100% - 20px); height: 44px; margin: 0 10px 8px; padding: 0 12px; border: 0; border-radius: 0; background: var(--canvas-bg); box-shadow: 0 0 0 10px var(--paper); font-size: 16px; }
-    .tree input::placeholder { color: var(--ink-muted); opacity: 1; }
+    .tree { position: relative; overflow: auto; overscroll-behavior: contain; padding: 10px 0 8px; border: 1px solid var(--hairline); background: var(--paper); }
+    .tree input { position: sticky; z-index: 1; top: 0; display: block; width: calc(100% - 20px); height: 44px; margin: 0 10px 8px; padding: 0 12px; border: 0; background: var(--canvas-bg); box-shadow: 0 0 0 10px var(--paper); font-size: 16px; }
+    .tree input::placeholder, .route input::placeholder { color: var(--ink-secondary); opacity: 1; }
     .tree ol { margin: 0 0 8px; }
     .tree ol:not([hidden]) { animation: rise 280ms cubic-bezier(0.22, 1, 0.36, 1); }
     .tree button { transition: background-color var(--silk), padding-left var(--silk), box-shadow var(--silk); box-shadow: inset 0 0 0 var(--ink-primary); }
@@ -157,19 +270,22 @@
     .tree .bk span { display: block; }
     .bar { display: block; height: 2px; margin-top: 6px; background: var(--hairline); overflow: hidden; }
     .bar::after { content: ''; display: block; height: 100%; background: var(--ink-primary); transform: scaleX(var(--p, 0)); transform-origin: left; }
-    .tree em { display: block; margin-top: 2px; font-style: normal; font-size: 12.5px; color: var(--ink-muted); }
+    .tree em { display: block; margin-top: 2px; font-style: normal; font-size: 12.5px; color: var(--ink-secondary); }
     .tree .marks { display: inline-flex; align-items: center; gap: 6px; }
-    .dotty { display: inline-block; width: 7px; height: 7px; margin-right: 5px; border-radius: 50%; background: #D97706; }
+    .dotty { display: inline-block; width: 7px; height: 7px; margin-right: 5px; border-radius: 50%; background: var(--crimson); }
     .tree .none { padding: 8px 14px; color: var(--ink-secondary); }
     .pane { background-color: color-mix(in oklab, var(--tint, transparent) 9%, var(--paper)); transition: background-color 700ms cubic-bezier(0.22, 1, 0.36, 1); }
-    .pane canvas.back { pointer-events: none; }
+    .pane canvas.back, .map-geo, .map-coords { pointer-events: none; }
+    .map-geo { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+    .map-geo.miami { color: var(--teal-glass); opacity: 0.12; }
+    .map-geo.nyc { color: #6E8FA0; opacity: 0.08; }
+    .map-coords { position: absolute; right: 14px; bottom: 20px; padding: 2px 5px; background: var(--paper); font-size: 11px; letter-spacing: .06em; }
     /* Each book in the list wears its cloth, foil and the shade it has on the map */
-    .tree { background: linear-gradient(200deg, color-mix(in oklab, #E0A33A 9%, var(--paper)), var(--paper) 34%, color-mix(in oklab, #2F8FA8 8%, var(--paper)) 70%, color-mix(in oklab, #B4436C 9%, var(--paper))); }
     .shelf-name { display: flex; align-items: baseline; justify-content: space-between; margin: 12px 14px 4px; padding-bottom: 4px; border-bottom: 1px solid var(--tone); font: 400 23px/1.1 var(--disp); }
     .leaf { margin: 3px 8px; background: linear-gradient(90deg, color-mix(in oklab, var(--tone) 15%, transparent), transparent 85%); transition: background-color var(--silk); }
     .leaf.on { background-color: color-mix(in oklab, var(--tone) 9%, transparent); }
     .tree .bk { gap: 12px; min-height: 58px; padding: 6px 10px 6px 8px; font-size: 16px; }
-    .mini { position: relative; flex: none; display: grid; place-items: center; width: 32px; height: 43px; padding-left: 4px; background: linear-gradient(90deg, rgba(0,0,0,.34), rgba(0,0,0,.04) 14%, rgba(255,255,255,.14) 18%, transparent 30%), var(--cloth); color: var(--foil); font: 400 17px/1 var(--disp); box-shadow: 2px 4px 9px -3px var(--cast); transition: transform var(--silk); }
+    .mini { border-radius: 2px; position: relative; flex: none; display: grid; place-items: center; width: 32px; height: 43px; padding-left: 4px; background: linear-gradient(90deg, rgba(0,0,0,.34), rgba(0,0,0,.04) 14%, rgba(255,255,255,.14) 18%, transparent 30%), var(--cloth); color: var(--foil); font: 400 17px/1 var(--disp); box-shadow: 2px 4px 9px -3px var(--cast); transition: transform var(--silk); }
     .mini::after { content: ''; position: absolute; inset: 4px 3px 4px 8px; border: solid var(--foil); border-width: 1px 0; opacity: 0.55; }
     .leaf.on .mini { transform: translateX(3px) rotate(-3deg); }
     @media (hover: hover) { .bk:hover .mini { transform: translateX(3px) rotate(-3deg); } }
@@ -189,17 +305,20 @@
     @media (hover: hover) { .tree ol button:hover { padding-left: 45px; } }
     .tree button { display: flex; width: 100%; align-items: center; gap: 10px; min-height: 44px; padding: 4px 14px; font: 400 15px/1.3 var(--serif); }
     .tree button span { flex: 1; min-width: 0; }
-    .tree small { flex: none; font: 400 11px/1.2 var(--mono); color: var(--ink-muted); }
+    .tree small { flex: none; font: 400 11px/1.2 var(--mono); color: var(--ink-secondary); }
     .tree ol button { align-items: baseline; padding: 11px 10px 11px 34px; font: 400 13.5px/1.35 var(--sans); color: var(--ink-secondary); }
     .tree ol small { min-width: 2.2em; }
     .tree [aria-current], .tree button:hover { background: color-mix(in oklab, var(--ink-primary) 7%, transparent); }
-    .pane { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+    .pane { position: relative; min-width: 0; min-height: 0; overflow: hidden; container-type: inline-size; }
     .pane canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+    @container (max-width: 600px) { .map-coords { bottom: 60px; } }
     .web .tools { position: absolute; left: 8px; right: 8px; bottom: 8px; display: flex; flex-wrap: wrap; gap: 4px; pointer-events: none; }
     .web .tools .ctl { pointer-events: auto; padding: 0 11px; background: var(--canvas-bg); }
     .web .tools .ctl[aria-pressed="true"] { background: var(--cta-bg); color: var(--cta-ink); }
     .books-btn { display: none; }
-    .peek { position: absolute; z-index: 2; top: 10px; right: 10px; width: min(370px, calc(100% - 20px)); max-height: calc(100% - 80px); overflow: auto; overscroll-behavior: contain; padding: 16px 18px; background: var(--canvas-bg); box-shadow: 0 24px 48px -20px var(--cast); }
+    .peek { position: absolute; z-index: 2; top: 10px; right: 10px; width: min(370px, calc(100% - 20px)); max-height: calc(100% - 80px); overflow: auto; overscroll-behavior: contain; padding: 16px 18px; background: var(--paper); box-shadow: 0 24px 48px -20px var(--cast); }
+    .peek::before { content: 'CASE FILE'; display: block; padding-bottom: 8px; margin-bottom: 10px; font: 600 11px/1.4 var(--mono); letter-spacing: .16em; color: var(--crimson); border-bottom: 1px solid var(--hairline); }
+    .peek .mono { font-size: 12px; }
     .peek h2 { margin: 0 0 4px; font-size: 27px; }
     .peek .def { margin-top: 8px; font-size: 14.5px; line-height: 1.55; }
     .peek .names { margin: 8px 0 0; }
@@ -219,7 +338,7 @@
     .why { margin: 10px 0 4px; font: 400 20px/1.35 var(--serif); }
     .chain { margin-top: 14px; counter-reset: step; }
     .chain li { position: relative; padding: 9px 0 9px 32px; border-bottom: 1px solid var(--hairline); font-size: 15px; line-height: 1.5; counter-increment: step; }
-    .chain li::before { content: counter(step, decimal-leading-zero); position: absolute; left: 0; top: 12px; font: 500 11px/1.4 var(--mono); color: var(--ty); }
+    .chain li::before { content: counter(step, decimal-leading-zero); position: absolute; left: 0; top: 12px; font: 500 11px/1.4 var(--mono); color: color-mix(in srgb, var(--ty) 90%, var(--ink-primary)); }
     .chain li, .pearl { animation: rise 360ms cubic-bezier(0.22, 1, 0.36, 1) backwards; animation-delay: calc(var(--i) * 110ms); }
     .pearl { margin-top: 14px; padding: 2px 0 2px 14px; border-left: 3px solid var(--ty); font-size: 15px; line-height: 1.5; }
     .taught a { display: inline-flex; align-items: center; min-height: 44px; margin-right: 16px; font: 400 13px/1.3 var(--mono); text-decoration: underline; text-underline-offset: 4px; }
@@ -228,7 +347,8 @@
     .hops .ln { margin-top: 9px; }
     .hops b { display: block; font-weight: 600; color: var(--ink-primary); }
     .route { position: absolute; z-index: 3; top: 10px; left: 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; width: min(560px, calc(100% - 20px)); padding: 10px; background: var(--canvas-bg); box-shadow: 0 24px 48px -20px var(--cast); }
-    .route input { flex: 1 1 150px; min-width: 0; height: 44px; padding: 0 12px; border: 0; border-radius: 0; background: var(--paper); font-size: 16px; }
+    .route input { flex: 1 1 150px; min-width: 0; height: 44px; padding: 0 12px; border: 0; background: var(--paper); font-size: 16px; }
+    @container (max-width: 580px) { .route input { flex-basis: 100%; } .route .solid { flex: 1; } }
     .route p { flex: 1 0 100%; }
     .route p:empty { display: none; }
     .sift { position: absolute; z-index: 3; left: 8px; bottom: 60px; padding: 6px 16px; background: var(--canvas-bg); box-shadow: 0 24px 48px -20px var(--cast); }
@@ -245,11 +365,10 @@
     .name.term { color: var(--ink-secondary); }
     .name b { font-weight: 400; }
     .name.drug b { font-weight: 600; }
-    .name.far::after { content: '↗'; content: '↗' / ', also in other books'; font-size: 12px; color: var(--ink-muted); margin-left: -4px; }
-    .more { padding: 0 6px; }
+    .name.far::after { content: '↗'; content: '↗' / ', also in other books'; font-size: 12px; color: var(--ink-secondary); margin-left: -4px; }
     .sort { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 16px; }
-    .sort button { padding: 0 11px; color: var(--ink-muted); }
-    .sort button[aria-pressed="true"] { color: var(--ink-primary); text-decoration: underline; text-underline-offset: 6px; }
+    .sort button { padding: 0 11px; color: var(--ink-secondary); }
+    .sort button[aria-pressed="true"] { color: var(--ink-primary); background: var(--paper); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
 
     /* ── One name ── */
     .pair { display: grid; gap: 28px 44px; margin-top: 22px; }
@@ -271,52 +390,104 @@
     .quote a { display: inline-flex; align-items: center; min-height: 44px; font: 400 13px/1.3 var(--mono); color: var(--ink-secondary); text-decoration: underline; text-underline-offset: 4px; }
 
     footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 40px; padding: 20px 0 40px; border-top: 1px solid var(--hairline); font: 400 13px/1.6 var(--mono); color: var(--ink-secondary); }
-    footer span:last-child { max-width: 62ch; }
+    footer > span:last-child { max-width: 62ch; }
+    @media (max-width: 1020px) {
+      .map-nav { gap: 14px; }
+      .mast-in .ctl:not(.home) { font-size: 11.5px; letter-spacing: .02em; }
+      .views a { padding-inline: 6px; }
+      .views a::after { left: 6px; right: 6px; }
+    }
+    @media (min-width: 861px) and (max-width: 930px), (max-width: 480px) {
+      .home { gap: 4px; font-size: 16px; }
+      .wordmark { width: 86px; }
+    }
     @media (max-width: 860px) {
       .wrap { width: calc(100% - 32px); }
-      .find { order: 5; flex: 1 0 100%; padding-bottom: 8px; }
-      .slash { display: none; }
+      .mast-in { display: block; padding-block: 2px 8px; }
+      .mast .ctl:focus-visible { outline-offset: 0; }
+      .map-nav { justify-content: space-between; }
+      .map-tools { position: relative; }
+      .find { position: static; }
+      .nav-ix, .slash { display: none; }
+      #q { padding-right: 8px; }
       .title { margin-bottom: 10px; }
       .stats { gap: 22px; }
       .stats dd { font-size: 23px; }
-      .views a::after { left: 6px; right: 6px; }
       .hits { left: 0; right: 0; width: auto; }
-      .long { display: none; }
-      .views a { padding: 0 8px; }
       main { padding-top: 24px; }
       .web { grid-template-columns: minmax(0, 1fr); position: relative; height: clamp(430px, calc(100vh - 250px), 900px); }
       .web.full { position: fixed; height: auto; }
       .tree { display: none; position: absolute; z-index: 3; inset: 0 auto 0 0; width: min(320px, 88%); box-shadow: 0 0 40px var(--cast); }
-      .web.open .tree { display: block; }
+      .web.open .tree { display: block; border-radius: var(--r-lg); }
       .books-btn { display: inline-flex; }
       .web .tools .ctl { padding: 0 6px; font-size: 12px; min-width: 44px; }
       .web .tools { justify-content: center; }
+      @container (max-width: 760px) { .map-coords { bottom: 60px; } }
+      @container (max-width: 390px) {
+        .web .tools { left: 2px; right: 2px; gap: 0; }
+        .web .tools .ctl { flex: 1; padding: 0; font-size: 11px; }
+        .web .tools .ctl + .ctl { box-shadow: inset 1px 0 var(--hairline); }
+      }
+      @container (max-width: 311px) {
+        .web .tools .ctl { flex-basis: 25%; }
+        .map-coords { bottom: 108px; }
+      }
       .peek { top: auto; bottom: 108px; right: 8px; left: 8px; width: auto; max-height: 50%; }
       .sift { bottom: 108px; }
     }
-    @media (max-width: 420px) { .views { gap: 0; } .views a { padding: 0 6px; font-size: 12px; min-width: 0; } .mast-in { gap: 0 8px; } #theme { min-width: 44px; } .names { margin-left: 0; } }
+    @media (max-width: 430px) {
+      .map-nav, .map-tools { gap: 6px; }
+      .views { gap: 0; }
+      .mast [data-anki-settings] .tool-face { padding-inline: 7px; }
+      #q::placeholder { font-size: 13px; }
+    }
+    @media (max-width: 420px) {
+      .names { margin-left: 0; }
+      .views .full-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+      .views { gap: 8px; }
+    }
+    @media (max-width: 369px) {
+      .wrap { width: calc(100% - 16px); }
+      .views a { padding-inline: 3px; }
+      .mast-in .ctl:not(.home) { font-size: 11px; }
+      .lens { left: 8px; }
+      #q { padding-inline: 25px 4px; }
+    }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
   </style>
   <script src="../sync.js" defer></script>
 </head>
 <body>
+  <div class="ambience-layer" aria-hidden="true"></div>
   <header class="mast"><div class="wrap mast-in">
-    <a class="ctl home" href="../index.html" aria-label="Back to MBBS Hub"><span aria-hidden="true">←</span><svg class="logo" viewBox="0 0 32 24" aria-hidden="true"><path d="M4 20V5l8 9 8-9v15M8 20v-5M16 20v-5M20 5h3.6a4.7 4.7 0 0 1 0 9.4H20"/></svg><span class="long">MBBS Press</span></a>
-    <nav class="views" aria-label="Map views">
-      <a class="ctl" href="#test">Test</a><a class="ctl" href="#map">Map</a><a class="ctl" href="#weak">Weak<span class="long">&nbsp;spots</span></a>
-    </nav>
-    <div class="find">
-      <label class="vh" for="q">Find a drug or term</label><svg class="lens" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><kbd class="slash" aria-hidden="true">/</kbd>
-      <input id="q" type="search" placeholder="Find a drug or term" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" role="combobox" aria-expanded="false" aria-controls="hits" aria-autocomplete="list" aria-keyshortcuts="/ Control+K Meta+K" />
-      <ul class="hits" id="hits" role="listbox" aria-label="Names" hidden></ul>
+    <div class="map-nav">
+      <a class="ctl home" href="../index.html" aria-label="Back to MED RESURRECTION"><span aria-hidden="true">←</span><img class="wordmark" src="../assets/med-resurrection.svg" width="328" height="152" alt="MED RESURRECTION"></a>
+      <nav class="views" aria-label="Map views">
+        <a class="ctl" href="#test"><span class="nav-ix" aria-hidden="true">01</span>Test</a>
+        <a class="ctl" href="#map"><span class="nav-ix" aria-hidden="true">02</span><span><span class="full-name">Evidence </span>Map</span></a>
+        <a class="ctl" href="#weak"><span class="nav-ix" aria-hidden="true">03</span><span><span class="full-name">Active </span>Leads</span></a>
+      </nav>
     </div>
-    <button type="button" class="ctl" data-anki-settings aria-haspopup="dialog" aria-label="Load AnKing Pack">AnKing</button>
-    <button type="button" class="ctl br" id="theme"><span class="vh">Switch to </span><span id="theme-label">Dark</span></button>
-  </div></header>
+    <div class="map-tools">
+      <div class="find">
+        <label class="query" for="q">
+          <span class="vh">Find a drug or term</span>
+          <svg class="lens" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><kbd class="slash" aria-hidden="true">/</kbd>
+          <input id="q" type="search" placeholder="Drug or term" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" role="combobox" aria-expanded="false" aria-controls="hits" aria-autocomplete="list" aria-keyshortcuts="/ Control+K Meta+K" />
+        </label>
+        <ul class="hits" id="hits" role="listbox" aria-label="Names" hidden></ul>
+      </div>
+      <button type="button" class="ctl" data-anki-settings aria-haspopup="dialog" aria-label="Load AnKing Pack"><span class="tool-face">AnKing</span></button>
+      <button type="button" class="ctl" id="theme" aria-label="Switch to NYC dark mode">
+        <span class="tool-face theme-switch" aria-hidden="true"><span class="switch-nyc">NYC</span><span class="switch-miami">Miami</span></span>
+        <span class="vh" id="theme-label">NYC</span>
+      </button>
+    </div>
+  </div><div class="ecg" id="session-pulse" aria-hidden="true"></div></header>
 
   <main class="wrap" id="view" tabindex="-1"></main>
   <p class="vh" id="say" role="status"></p>
-  <footer class="wrap"><span>© 2026 MBBS · BY ZUBAIRDEBUG</span><span>Grey links are automatic: two names share a sentence or a table row, so read the sentence before trusting one. Coloured links are explained.</span></footer>
+  <footer class="wrap"><span>© 2026 <span class="brand-name"><b>MED</b> RESURRECTION</span> · BY ZUBAIRDEBUG</span><span>Automatic links mean two names share a sentence or table row. They turn red when you focus on a name. Read the passage to check the connection.</span></footer>
 
   <script src="./graph.js"></script>
   <script src="./sentences.js"></script>
@@ -363,6 +534,7 @@
       });
       shaky.sort((a, b) => b.n - a.n);
       missed = list(MISSED).map((n) => byName.get(String(n).toLowerCase())).filter(Boolean);
+      $('session-pulse').style.setProperty('--remaining', `${100 - done.size / mods.length * 100}%`);
     }
     const learned = (n) => n.places.some((p) => done.has(p[0]));
     function remember(n, wrong) {
@@ -443,7 +615,10 @@
     const tieList = G.ties.map(([a, b, n, shared, main]) => ({ a, b, n, shared: shared.map((i) => names[i]), main }));
     let web = null;
     function drawMap() {
-      view.innerHTML = `<header class="title"><h1>The <em>connected</em> library</h1><dl class="stats">${[[vols.length, 'books'], [names.length, 'names'], [bridges.length, 'explained'], [`${Math.round(done.size / mods.length * 100)}%`, 'finished']].map(([n, t]) => `<div><dt>${t}</dt><dd>${typeof n === 'number' ? count(n) : n}</dd></div>`).join('')}</dl></header><div id="web"></div>`;
+      view.innerHTML = `<header class="title">
+        <div><span class="mono sector"><span class="miami">MIAMI METRO</span><span class="nyc">NYC PRECINCT</span> · SECTOR GRAPH</span><h1>Evidence <em>Map</em></h1></div>
+        <dl class="stats">${[[vols.length, 'books'], [names.length, 'names'], [bridges.length, 'explained'], [`${Math.round(done.size / mods.length * 100)}%`, 'finished']].map(([n, t]) => `<div><dt>${t}</dt><dd>${typeof n === 'number' ? count(n) : n}</dd></div>`).join('')}</dl>
+      </header><div id="web"></div>`;
       web = window.brainWeb($('web'), { names, vols, chs, mods, ties: tieList, bridges, texts: T, byName, done, shaky, esc, to, hrefOf, quote });
     }
     const nameLink = (n, here) => `<a class="name ${n.drug ? 'drug' : 'term'}${here !== undefined && [...volsOf(n)].some((v) => v !== here) ? ' far' : ''}" href="${to(n)}"><b>${esc(n.name)}</b></a>`;
@@ -541,13 +716,13 @@
       if (card.getBoundingClientRect().top > innerHeight * 0.75 || card.getBoundingClientRect().top < 60) card.scrollIntoView({ block: innerWidth < 980 ? 'center' : 'nearest', behavior: calm() ? 'auto' : 'smooth' });
     }
 
-    // ── Weak spots ──
+    // ── Active leads ──
     function drawWeak() {
       const begun = chs.map((c, i) => { const all = mods.filter((m) => m.c === i && !m.skip); return { c, i, all, left: all.filter((m) => !done.has(m.i)) }; }).filter((x) => x.left.length && x.left.length < x.all.length);
       const none = !missed.length && !shaky.length && !begun.length;
       const top = (m) => names.filter((n) => n.places[0]?.[0] === m.i).sort((a, b) => b.n - a.n).slice(0, 4).map((n) => n.name).join(', ');
-      view.innerHTML = `<div class="head"><h1>Weak spots</h1><p>${none ? 'Nothing yet' : [missed.length && `${missed.length} missed`, shaky.length && `${shaky.reduce((s, x) => s + x.n, 0)} shaky`].filter(Boolean).join(', ') || 'Unfinished chapters'}</p></div>
-        <p class="lede">${none ? 'This fills up as you study: names you miss in a test, questions you mark Shaky, and modules left in chapters you have started.' : 'What to look at next, from your tests, your Shaky marks and the chapters you have started.'}</p>
+      view.innerHTML = `<div class="head"><h1>Active Leads</h1><p>${none ? 'Clean table. No active leads.' : [missed.length && `${missed.length} missed`, shaky.length && `${shaky.reduce((s, x) => s + x.n, 0)} shaky`].filter(Boolean).join(', ') || 'Unfinished chapters'}</p></div>
+        <p class="lede">${none ? 'Names you miss in tests, questions you mark Shaky and unfinished modules will appear here.' : 'Review names you missed, questions you marked Shaky and chapters you started.'}</p>
         ${none ? '<div class="acts"><a class="ctl solid" href="#test">Start a test</a></div>' : ''}
         ${missed.length ? `<h2>Missed in tests</h2><div class="names" style="margin-left:0">${missed.map((n) => nameLink(n)).join('')}</div><div class="acts"><button type="button" class="ctl solid" data-do-missed>Test these again</button></div>` : ''}
         ${shaky.length ? `<h2>Marked shaky</h2><ul class="rows">${shaky.map((x) => { const m = mods.find((k) => k.c === x.c && k.m === x.m); return `<li><a class="row" href="${hrefOf(x.c, m?.a)}">${chip(chs[x.c].vol)}<span class="t">${esc(m ? m.title : chs[x.c].title)}</span><span class="mono">${esc(chs[x.c].short)}${m ? ` ${m.m}` : ''} · ${x.n} shaky</span></a></li>`; }).join('')}</ul>` : ''}
@@ -568,10 +743,10 @@
       if (name) { drawName(name); title = name.name; }
       else if (vol >= 0) { if (shown !== hash) { unfolded = new Set(); sort = 'all'; } drawVol(vol); title = vols[vol].title; }
       else if (tie) { drawTie(tie); title = 'Shared names'; }
-      else if (key === 'map') { drawMap(); title = 'The whole map'; }
-      else if (key === 'weak') { drawWeak(); tab = 'weak'; title = 'Weak spots'; }
+      else if (key === 'map') { drawMap(); title = 'Evidence Map'; }
+      else if (key === 'weak') { drawWeak(); tab = 'weak'; title = 'Active Leads'; }
       else { if (!test.round.length) deal(); drawTest(); tab = 'test'; title = 'Test yourself'; }
-      document.title = `${title} | MBBS Press`;
+      document.title = `${title} | MED RESURRECTION`;
       document.querySelectorAll('.views a').forEach((a) => { if (a.getAttribute('href') === `#${tab}`) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
       if (shown !== null && shown !== hash) view.focus({ preventScroll: true });
       shown = hash;
@@ -642,9 +817,11 @@
 
     // ── Theme ──
     function theme(t) {
+      const dark = t === 'dark';
       document.documentElement.dataset.theme = t;
-      $('theme-label').textContent = t === 'dark' ? 'Light' : 'Dark';
-      document.querySelector('meta[name="theme-color"]').content = t === 'dark' ? '#0A0A0C' : '#F6ECDA';
+      $('theme-label').textContent = dark ? 'Miami' : 'NYC';
+      $('theme').setAttribute('aria-label', dark ? 'Switch to Miami light mode' : 'Switch to NYC dark mode');
+      document.querySelector('meta[name="theme-color"]').content = dark ? '#0C0E10' : '#EBECE8';
     }
     $('theme').addEventListener('click', () => {
       const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';

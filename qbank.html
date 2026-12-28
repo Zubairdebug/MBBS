@@ -5,11 +5,12 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#F1F0EC">
   <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="MED RESURRECTION">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
-  <link rel="icon" href="./icons/icon-192.png">
-  <title>Step 1 QBank · MBBS Press</title>
+  <link rel="icon" type="image/svg+xml" href="./icons/mark.svg" />
+  <title>Step 1 QBank | MED RESURRECTION</title>
   <script>
     (function () {
       var t = null, get = function () { try { return localStorage.getItem('pharma_theme') || localStorage.getItem('mbbs_theme'); } catch (e) { return null; } };
@@ -66,7 +67,13 @@
     .top,main,footer {width:min(1080px,94%); margin-inline:auto}
     .top {position:sticky; top:12px; z-index:5; margin-top:16px; padding:6px 14px; border-radius:60px; flex-wrap:nowrap; gap:0}
     .top a,.top button {color:var(--ink); font:500 .8rem var(--mono); text-transform:uppercase; letter-spacing:.06em; text-decoration:none}
-    .top a {padding:0 10px}
+    .top a {padding:0 10px; color:#B81D2A}
+    .wordmark {display:block; width:104px; height:auto}
+    .brand-name {color:#81500A; font-weight:700; white-space:nowrap}
+    .brand-name b {color:#B81D2A; font:italic 900 1.05em Inter,system-ui,sans-serif; letter-spacing:-.04em}
+    .brand-name::after {content:""; display:inline-block; width:.95em; height:.7em; margin-left:.17em; background:currentColor; clip-path:polygon(0 0,50% 50%,50% 0,100% 50%,50% 100%,50% 50%,0 100%)}
+    [data-theme=dark] .brand-name {color:#E2AC46}
+    [data-theme=dark] .brand-name b,[data-theme=dark] .top a {color:#F84E57}
     .top .row {gap:4px; flex-wrap:nowrap}
     .top .row button+button {margin-left:5px}
     #clock {font-size:1.1rem; letter-spacing:.04em; margin:auto; white-space:nowrap}
@@ -184,6 +191,7 @@
       .top {padding:4px 6px; top:6px; margin-top:8px}
       .top a,.top button {padding:0 6px; font-size:.74rem; letter-spacing:0; gap:5px}
       .top .row {gap:0}
+      .wordmark {width:88px}
       #clock {font-size:1rem}
       .wide,#art {display:none}
       #setup,article,#results {padding:20px 16px}
@@ -205,6 +213,9 @@
       #scores td {font-size:.8rem}
       #question {scroll-margin-top:70px}
     }
+    @media(max-width:400px) {
+      #clock:not([hidden]) + .row #openLabs span {display:none}
+    }
     @media(prefers-reduced-motion:reduce) {* {animation:none!important; transition:none!important}}
   </style>
   <script src="./brain/qbank.js" defer></script>
@@ -223,17 +234,17 @@
     <symbol id="i-down" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></symbol>
   </svg>
   <header class="top glass row spread">
-    <a href="./index.html"><svg aria-hidden="true"><use href="#i-prev"/></svg>MBBS Hub</a>
+    <a href="./index.html" aria-label="Back to MED RESURRECTION"><svg aria-hidden="true"><use href="#i-prev"/></svg><img class="wordmark" src="./assets/med-resurrection.svg" width="328" height="152" alt="MED RESURRECTION"></a>
     <span class="mono" id="clock" role="timer" hidden></span>
     <div class="row">
-      <button class="plain" id="openLabs" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-lab"/></svg>Lab values</button>
+      <button class="plain" id="openLabs" aria-label="Lab values" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-lab"/></svg><span>Lab values</span></button>
       <button class="plain" id="theme"></button>
     </div>
   </header>
   <main>
     <form class="glass" id="setup">
       <div class="intro">
-        <div class="label">MBBS Press &nbsp; / &nbsp; USMLE</div>
+        <div class="label"><span class="brand-name"><b>MED</b> RESURRECTION</span> / USMLE</div>
         <h1>Step 1 QBank</h1>
         <p id="bankInfo" class="soft mono" role="status">Loading questions…</p>
         <svg id="art" viewBox="0 0 250 210" aria-hidden="true">
@@ -320,7 +331,7 @@
       </article>
     </section>
   </main>
-  <footer>© 2026 MBBS Press · By zubairdebug</footer>
+  <footer>© 2026 <span class="brand-name"><b>MED</b> RESURRECTION</span> · By zubairdebug</footer>
   <dialog id="confirm" aria-labelledby="confirmTitle">
     <h2 id="confirmTitle">Submit block?</h2>
     <p id="confirmText"></p>

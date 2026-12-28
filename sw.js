@@ -10,8 +10,15 @@ const PATIENCE = 5000;
 
 const HOME = new URL('index.html', registration.scope).href;
 const STUDY_TOOLS = ['qbank.html', 'tools/biostats.html', 'tools/ethics.html', 'brain/qbank.js', 'brain/anki.js'];
-const SHELL = ['index.html', 'pharma/index.html', 'pathology/index.html', 'sync.js', ...STUDY_TOOLS];
-const STATIC = ['manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-192.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png'];
+const SHELL = ['index.html', 'brain/home.js', 'pharma/index.html', 'pharma/cns_part3.html', 'pathology/index.html', 'sync.js', ...STUDY_TOOLS];
+const STATIC = [
+  'manifest.webmanifest', 'icons/mark.svg', 'icons/icon-192.png', 'icons/icon-512.png',
+  'icons/icon-maskable-192.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png',
+  'assets/desk.css', 'assets/mahogany-case.png',
+  'fonts/instrument-serif-latin-400-normal.woff2', 'fonts/instrument-serif-latin-400-italic.woff2',
+  'fonts/source-serif-4-latin-standard-normal.woff2', 'fonts/inter-latin-wght-normal.woff2',
+  'fonts/geist-mono-latin-wght-normal.woff2'
+];
 const LIBRARIES = ['https://cdn.tailwindcss.com/3.4.17', 'https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js'];
 const HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'cdn.tailwindcss.com', 'unpkg.com'];
 
@@ -35,8 +42,7 @@ self.addEventListener('install', (event) => {
     // The rest is a head start. One of them failing must not stop the install.
     await Promise.allSettled([
       ...SHELL.slice(1).map((path) => pages.add(new Request(new URL(path, registration.scope), { cache: 'no-cache' }))),
-      ...STATIC.map((path) => keep(new URL(path, registration.scope).href)),
-      ...LIBRARIES.map((href) => keep(href))
+      ...STATIC.map((path) => keep(new URL(path, registration.scope).href, null, true))
     ]);
     await self.skipWaiting();
   })());
@@ -71,7 +77,12 @@ async function save(paths) {
       const response = await fetch(url.href, { cache: 'no-cache' });
       if (!response.ok) continue;
       await cache.put(pageKey(url), response.clone());
-      const sheets = (await response.text()).matchAll(/href="(https:\/\/fonts\.googleapis\.com\/css2[^"]+)"/g);
+      // Only older chapters that actually reference a remote library need its offline copy.
+      const html = await response.text();
+      for (const src of LIBRARIES) {
+        if (html.includes(src)) await keep(src).catch(() => {});
+      }
+      const sheets = html.matchAll(/href="(https:\/\/fonts\.googleapis\.com\/css2[^"]+)"/g);
       for (const [, href] of sheets) {
         const sheet = href.replace(/&amp;/g, '&');
         await letters(sheet, await keep(sheet));
