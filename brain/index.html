@@ -310,6 +310,7 @@
       <input id="q" type="search" placeholder="Find a drug or term" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" role="combobox" aria-expanded="false" aria-controls="hits" aria-autocomplete="list" aria-keyshortcuts="/ Control+K Meta+K" />
       <ul class="hits" id="hits" role="listbox" aria-label="Names" hidden></ul>
     </div>
+    <button type="button" class="ctl" data-anki-settings aria-haspopup="dialog" aria-label="Load AnKing Pack">AnKing</button>
     <button type="button" class="ctl br" id="theme"><span class="vh">Switch to </span><span id="theme-label">Dark</span></button>
   </div></header>
 
@@ -321,6 +322,7 @@
   <script src="./sentences.js"></script>
   <script src="./bridges.js"></script>
   <script src="./web.js"></script>
+  <script src="./anki.js" defer></script>
   <script>
   (() => {
     'use strict';

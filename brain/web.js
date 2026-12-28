@@ -587,7 +587,7 @@
         return `<p class="mono">${n.drug ? 'Drug' : 'Term'} · ${esc(vols[n.vol].short)}${d.hub.mod ? `, module ${d.hub.mod.m}` : ''}</p><h2>${esc(n.name)}</h2>${n.def ? `<p class="def">${esc(n.def)}</p>` : ''}
           ${why.length ? `<h3>Explained links</h3><ol class="hops">${why.map((x) => `<li><button type="button" class="ty-${x.b.type}" data-bridge="${x.b.i}"><i class="ln" aria-hidden="true"></i><span><b>${esc(names[x.to].name)}</b>${esc(x.b.q)}</span></button></li>`).join('')}</ol>` : ''}
           ${linked.length ? `<h3>Appears with</h3><div class="names">${linked.map((x) => `<button type="button" class="name ${x.drug ? 'drug' : 'term'}" data-name="${x.i}">${esc(x.name)}</button>`).join('')}</div>` : why.length ? '' : '<p class="def">No links found for this name.</p>'}
-          <div class="acts"><a class="ctl solid" href="${to(n)}">Read sentences</a><button type="button" class="ctl line" data-act="from" data-from="${n.i}">Path from here</button>${close}</div>`;
+          <div class="acts"><a class="ctl solid" href="${to(n)}">Read sentences</a><button type="button" class="ctl line" data-act="from" data-from="${n.i}">Path from here</button><button type="button" class="ctl line" data-anki-name="${esc(n.name)}" hidden></button>${close}</div>`;
       }
       if (sel.mod !== undefined) {
         const m = mods[sel.mod], all = taughtIn(sel.mod).sort((a, b) => b.drug - a.drug || b.links.length - a.links.length);

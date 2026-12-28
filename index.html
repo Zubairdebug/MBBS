@@ -629,6 +629,20 @@
       *, *::before, *::after { animation: none !important; transition: none !important; }
     }
   </style>
+  <style>
+    @media (max-width: 955px) {
+      .tools .to-map[aria-label] { width: 44px; min-width: 44px; padding-inline: 0; justify-content: center; }
+      .tools .to-map[aria-label] span { display: none; }
+      nav.tools { gap: clamp(0px, 4vw - 24px, 5px); }
+    }
+    @media (min-width: 956px) and (max-width: 1200px) {
+      nav.tools .wide { display: none; }
+      nav.tools .slim { display: inline; }
+    }
+    @media (max-width: 360px) {
+      nav.tools { overflow-x: auto; justify-content: flex-start; }
+    }
+  </style>
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -645,6 +659,7 @@
         <p class="mono"><span class="vh">Overall progress: </span><span id="all-done">0</span><span aria-hidden="true"> / </span><span class="vh">of</span> <span id="all-total">0</span> modules</p>
       </div>
       <nav class="tools" aria-label="Hub">
+        <a class="ctl br" href="./qbank.html" aria-label="Step 1 QBank"><span><span class="wide">Step 1 </span>QBank</span></a>
         <a class="ctl br" href="#catalogue"><span><span class="wide">Full catalogue</span><span class="slim">Index</span></span></a>
         <a class="ctl br" id="to-shaky" href="#catalogue"><span>Shaky (<span id="shaky-n">0</span>)</span></a>
         <button type="button" class="ctl br" id="btn-search" aria-haspopup="dialog" aria-keyshortcuts="/ Control+K Meta+K"><span>Jump<span class="wide" aria-hidden="true" id="jump-key"> Ctrl K</span></span></button>
@@ -713,7 +728,7 @@
 
   <footer class="wrap">
     <p>© 2026 MBBS · BY ZUBAIRDEBUG<br>Progress is kept on this device, and uploaded only if you turn on sync. A chapter that is already open keeps working offline.</p>
-    <nav aria-label="Footer"><button type="button" class="ctl br" id="btn-backup" aria-haspopup="dialog">Back up progress</button><a class="ctl br" href="https://github.com/zubairdebug/MBBS">GitHub</a></nav>
+    <nav aria-label="Footer"><button type="button" class="ctl br" id="btn-backup" aria-haspopup="dialog">Back up progress</button><button type="button" class="ctl br" data-anki-settings aria-haspopup="dialog">Load AnKing Pack</button><a class="ctl br" href="https://github.com/zubairdebug/MBBS">GitHub</a></nav>
   </footer>
 
   <dialog id="dossier" aria-labelledby="d-title">
@@ -732,9 +747,11 @@
   <dialog id="backup" aria-labelledby="bk-title">
     <div class="label"><span class="br ctl" style="min-height:0" id="bk-kind">Backup</span><button type="button" class="ctl" id="bk-close" aria-label="Close backup">[Esc]</button></div>
     <div id="bk-body"></div>
+    <div class="bk-acts"><button type="button" class="ctl br" data-anki-settings aria-haspopup="dialog">Load AnKing Pack</button></div>
     <input type="file" id="bk-file" accept="application/json,.json" aria-label="Backup file" tabindex="-1" hidden />
   </dialog>
 
+  <script src="./brain/anki.js" defer></script>
   <dialog id="jump" aria-label="Quick jump">
     <div class="find">
       <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
@@ -780,9 +797,9 @@
       { id: 'cns_part1', code: '10A', title: 'Central Nervous System, Part 1', short: 'CNS 1', file: 'cns_part1.html', modules: 17, sba: 80, cards: 88, key: 'cns1_app_completed', shaky: 'cns1_shaky_',
         scope: 'Synapse and blood-brain barrier, sedative-hypnotics, alcohols and toxic alcohols, pain and opioids.',
         words: 'cns neurophysiology action potential synapse neurotransmitter glutamate nmda ampa gaba glycine dopamine serotonin noradrenaline orexin endorphin enkephalin dynorphin blood brain barrier p-glycoprotein redistribution sedative hypnotic insomnia anxiety benzodiazepine diazepam lorazepam oxazepam temazepam midazolam alprazolam chlordiazepoxide clonazepam flumazenil barbiturate phenobarbitone phenobarbital thiopental porphyria zolpidem zaleplon eszopiclone buspirone ramelteon suvorexant ethanol alcohol zero order acetaldehyde wernicke korsakoff thiamine delirium tremens ciwa disulfiram naltrexone acamprosate methanol ethylene glycol formic acid oxalic acid fomepizole osmolar gap anion gap yaba methamphetamine varenicline nicotine pain nociceptor dorsal horn periaqueductal grey opioid opiate morphine pethidine meperidine fentanyl remifentanil methadone codeine tramadol tapentadol oxycodone loperamide buprenorphine pentazocine nalbuphine naloxone methylnaltrexone clonidine tolerance withdrawal' },
-      { id: 'cns_part2', code: '10B', title: 'Central Nervous System, Part 2', short: 'CNS 2', file: 'cns_part2.html', modules: 8, sba: 20, cards: 18, key: 'cns2_app_completed', shaky: 'cns2_shaky_',
-        scope: 'Antiepileptics, parkinsonism, general and local anaesthetics, muscle relaxants.',
-        words: 'cns epilepsy seizure phenytoin carbamazepine valproate ethosuximide levetiracetam levodopa carbidopa parkinson anesthesia anaesthesia propofol ketamine thiopental halothane lignocaine lidocaine bupivacaine baclofen dantrolene' },
+      { id: 'cns_part2', code: '10B', title: 'CNS Part 2: Mood, Psychosis, Stimulants & Cognition', short: 'CNS 2', file: 'cns_part2.html', modules: 8, sba: 75, cards: 80, key: 'cns2_app_completed', shaky: 'cns2_shaky_',
+        scope: 'Dopamine & NMDA neurobiology, antidepressants, lithium & bipolar stabilizers, antipsychotics & EPS, stimulants/Yaba, and Alzheimer cognition.',
+        words: 'cns mood depression psychosis schizophrenia dopamine mesolimbic mesocortical nigrostriatal tuberoinfundibular nmda serotonin norepinephrine raphe locus coeruleus ssri snri tca maoi fluoxetine sertraline escitalopram citalopram paroxetine fluvoxamine venlafaxine duloxetine amitriptyline nortriptyline imipramine clomipramine doxepin phenelzine tranylcypromine selegiline bupropion mirtazapine trazodone vortioxetine esketamine cyproheptadine serotonin syndrome linezolid tramadol sodium bicarbonate tyramine cheese bipolar lithium impase gsk-3b amiloride nephrogenic diabetes insipidus ebstein valproate carbamazepine lamotrigine sjs antipsychotic haloperidol fluphenazine chlorpromazine thioridazine clozapine olanzapine quetiapine risperidone ziprasidone aripiprazole pimavanserin valbenazine deutetrabenazine eps dystonia akathisia tardive dyskinesia nms dantrolene bromocriptine agranulocytosis myocarditis procyclidine benztropine trihexyphenidyl stimulant adhd amphetamine methamphetamine yaba methylphenidate lisdexamfetamine atomoxetine guanfacine modafinil alzheimer dementia meynert donepezil rivastigmine galantamine memantine lecanemab donanemab aria' },
       { id: 'autacoids_ch11', code: '11', title: 'Autacoids and Migraine', short: 'Autacoids', file: 'autacoids_pharmacology.html', modules: 20, sba: 122, cards: 91, key: 'autacoids_ch11_completed', shaky: 'autacoids_ch11_shaky_',
         scope: 'Antihistamines, serotonin and migraine drugs, prostaglandins and leukotrienes.',
         words: 'histamine cetirizine loratadine promethazine anaphylaxis adrenaline epinephrine triptan sumatriptan ergot ondansetron 5-ht serotonin syndrome misoprostol montelukast bradykinin angioedema bosentan sildenafil pulmonary hypertension eicosanoid' },
@@ -841,7 +858,7 @@
       diabetes_ch08: { sba: '#m20-exam', refs: 'Blueprint Vol. 2 Ch. 08 (pp. 565–605) · Golan 4e · Katzung 16e · Lippincott 8e · First Aid 2026' },
       thyroid_adrenal_ch08: { sbaIn: 5, refs: 'Blueprint Vol. 2 Ch. 08 (pp. 606–644) · Golan 4e · Katzung 16e · Lippincott 8e · First Aid 2026' },
       cns_part1: { sba: '#m17-exam', refs: 'Blueprint Vol. 2 Ch. 10 (pp. 695–745) · Katzung Ch. 21–23, 31, 32 · Golan Ch. 9, 13, 18 · Lippincott Ch. 16, 21 · Costanzo 7e · Boron 3e · Stahl 5e · First Aid 2026 · WHO 2018 · ASAM 2020 · Beers 2023 · DGHS Methanol 2021' },
-      cns_part2: { place: ['cns2_active_module', 'm8'], refs: 'Blueprint Ch. 10B (pp. 772–840) · Golan 4e · Katzung 16e · Lippincott 8e · Stahl 5e · First Aid 2026 · DGHS STG' },
+      cns_part2: { sba: '#m8-exam', refs: 'Stahl 5e Ch. 4–7, 10–12 · Katzung 16e Ch. 24, 29–30, 32, 60 · Golan 4e Ch. 10, 13–15, 19 · First Aid 2026 · NICE NG222, CG185, CG178, NG10, NG87, NG97 · DGHS STG' },
       autacoids_ch11: { sba: '#p-exam', refs: 'Blueprint Vol. 2 Ch. 11 (pp. 842–876) · Katzung Ch. 16–18, 62 · Golan Ch. 15, 43, 44 · Lippincott Ch. 39–41 · First Aid 2026' },
       nsaid: { sba: '#sba', place: ['nsaid_active_module', 'm7'], sbaIn: 8, refs: 'Blueprint Ch. 12 (pp. 882–907) · Golan Ch. 43, 46, 49 · Katzung Ch. 18, 36, 58 · Lippincott Ch. 40 · Robbins 11e · First Aid 2026' },
       abx_part1: { sba: '#m9-exam', refs: 'Katzung Ch. 43–47, 50–51 · Golan Ch. 33–35 · Lippincott Ch. 28–32 · First Aid 2026 · DGHS, GTFCC and NTP' },
@@ -959,7 +976,7 @@
       'Pharmacology 3': { title: 'Cardiovascular', art: 'cvs_part2', scope: 'Cardiac and vascular physiology, antihypertensives, heart failure, rhythm and ECG, angina, lipids and antithrombotics.' },
       'Pharmacology 4': { title: 'Renal & Electrolytes', art: 'renal_p1', scope: 'Nephron, filtration and every diuretic, then body fluids, electrolytes, acid-base, blood gases and fluid therapy.' },
       'Pharmacology 8': { title: 'Endocrine', art: 'diabetes_ch08', scope: 'Insulins and every glucose-lowering drug, ketoacidosis and HHS, then thyroid drugs, thyroid storm and adrenal steroids.' },
-      'Pharmacology 10': { title: 'Central Nervous System', art: 'cns_part1', scope: 'Synapse, sedatives, alcohols and opioids, then antiepileptics, parkinsonism, anaesthetics and muscle relaxants.' },
+      'Pharmacology 10': { title: 'Central Nervous System', art: 'cns_part1', scope: 'Synapse, sedatives, alcohols and opioids, then mood, psychosis, lithium, stimulants and Alzheimer cognition.' },
       'Pharmacology 13': { title: 'Antimicrobials', art: 'abx_part1', scope: 'Principles, resistance and every antibacterial class, then TB, leprosy, fungi, viruses, malaria, kala-azar and worms.' }
     };
     // The shelf holds volumes. A chapter on its own is a volume of one part and keeps its own id.

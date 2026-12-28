@@ -9,7 +9,8 @@ const ASSETS = `mbbs-assets-${VERSION}`;
 const PATIENCE = 5000;
 
 const HOME = new URL('index.html', registration.scope).href;
-const SHELL = ['index.html', 'pharma/index.html', 'pathology/index.html', 'sync.js'];
+const STUDY_TOOLS = ['qbank.html', 'brain/qbank.js', 'brain/anki.js'];
+const SHELL = ['index.html', 'pharma/index.html', 'pathology/index.html', 'sync.js', ...STUDY_TOOLS];
 const STATIC = ['manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-192.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png'];
 const LIBRARIES = ['https://cdn.tailwindcss.com/3.4.17', 'https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js'];
 const HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'cdn.tailwindcss.com', 'unpkg.com'];
@@ -55,7 +56,7 @@ self.addEventListener('message', (event) => {
   const pages = event.data && Array.isArray(event.data.save) ? event.data.save : [];
   event.waitUntil(Promise.allSettled([
     ...urls.filter((u) => /^https?:/.test(u) && isAsset(new URL(u))).map((u) => keep(u).then((response) => letters(u, response))),
-    save(pages)
+    save(pages.length ? [...new Set([...STUDY_TOOLS, ...pages])] : [])
   ]));
 });
 

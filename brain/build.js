@@ -16,38 +16,7 @@ const ROOT = path.join(__dirname, '..');
 const problems = [];
 
 // ── Reading JavaScript values out of a page ────────────────────────
-/** Index just past the bracket that closes the one at `i`. Knows about strings, templates and comments. */
-function closing(s, i) {
-  let depth = 0;
-  for (; i < s.length; i++) {
-    const c = s[i];
-    if (c === '"' || c === "'") {
-      for (i++; i < s.length && s[i] !== c; i++) if (s[i] === '\\') i++;
-    } else if (c === '`') {
-      for (i++; i < s.length && s[i] !== '`'; i++) {
-        if (s[i] === '\\') i++;
-        else if (s[i] === '$' && s[i + 1] === '{') i = closing(s, i + 1) - 1;
-      }
-    } else if (c === '/' && s[i + 1] === '/') i = s.indexOf('\n', i);
-    else if (c === '/' && s[i + 1] === '*') i = s.indexOf('*/', i) + 1;
-    else if ('[{('.includes(c)) depth++;
-    else if (']})'.includes(c) && !--depth) return i + 1;
-  }
-  return i;
-}
-function literal(source, name) {
-  const m = new RegExp(`(?:const|let|var)\\s+${name}\\s*=\\s*`).exec(source);
-  if (!m) return null;
-  const start = m.index + m[0].length;
-  if (source[start] === '`') return source.slice(start + 1, source.indexOf('`', start + 1));
-  if (!'[{'.includes(source[start])) return null;
-  const end = closing(source, start);
-  const map = /^\s*\.map\(/.exec(source.slice(end, end + 20)); // an array may be reshaped on the spot: [...].map(...)
-  for (const stop of map ? [closing(source, end + map[0].length - 1), end] : [end]) {
-    try { return vm.runInNewContext(`(${source.slice(start, stop)})`); } catch (e) { /* try the plain value */ }
-  }
-  return null;
-}
+const { literal } = require('./literal.js');
 
 // ── What the hub knows ─────────────────────────────────────────────
 const hub = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
@@ -300,7 +269,7 @@ const stop = (s) => { const t = tidy(s); return /[.!?]$/.test(t) ? t : `${t}.`; 
 const classTargetEffect = (p) => `${stop(`${p[2]}: ${p[3]}`)} ${stop(p[4])}`, classTarget = (a, b) => (p) => (p[b] === 'None' ? stop(p[a]) : `${stop(p[a])} Target: ${stop(p[b])}`);
 const DESCRIBE = {
   cvs_part1: classTargetEffect, cvs_part2: classTargetEffect, autacoids_ch11: classTargetEffect, diabetes_ch08: classTargetEffect,
-  renal_p1: classTarget(1, 2), blood_ch07: classTarget(1, 2), nsaid: classTarget(1, 2), cns_part1: classTarget(1, 2), abx_part1: classTarget(6, 7), abx_part2: classTarget(6, 7),
+  renal_p1: classTarget(1, 2), blood_ch07: classTarget(1, 2), nsaid: classTarget(1, 2), cns_part1: classTarget(1, 2), cns_part2: classTarget(1, 2), abx_part1: classTarget(6, 7), abx_part2: classTarget(6, 7),
   renal_p2: (p) => `${stop(p[2])} Used for: ${stop(p[1])}`, gen_ch01: (p) => stop(p[1])
 };
 const splitDrug = (s) => tidy(s).split(/,\s+|\s+\+\s+|\s+or\s+|\s+and\s+|\s*\/\s*(?=[A-Za-z]{4})/).map((x) => x.trim()).filter((x) => x.length > 1);

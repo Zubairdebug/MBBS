@@ -1,0 +1,695 @@
+<!doctype html>
+<html lang="en" data-depth="deep">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#F1F0EC">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <link rel="icon" href="./icons/icon-192.png">
+  <title>Step 1 QBank · MBBS Press</title>
+  <script>
+    (function () {
+      var t = null, get = function () { try { return localStorage.getItem('pharma_theme') || localStorage.getItem('mbbs_theme'); } catch (e) { return null; } };
+      t = get(); if (t !== 'dark' && t !== 'light') t = null;
+      document.documentElement.dataset.theme = t || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      try { if (t) { localStorage.setItem('pharma_theme', t); localStorage.setItem('mbbs_theme', t); } } catch (e) {}
+      addEventListener('pageshow', function (e) { var n = e.persisted && get(); if (n) dispatchEvent(new StorageEvent('storage', { key: 'pharma_theme', newValue: n })); });
+    })();
+  </script>
+  <style>
+    :root {
+      color-scheme:light;
+      --canvas:#f1f0ec; --ink:#121211; --soft:#52534d; --line:#191a171f;
+      --glass:#ffffffa6; --paper:#fcfbf7; --rim:#ffffffcf; --wash:#0f766e10;
+      --accent:#0f6861; --bad:#9f1239; --flag:#945008;
+      --shadow:0 18px 42px -20px #12121121,0 2px 6px #12121108,inset 0 1px #ffffffe8;
+      --serif:"Newsreader",Georgia,serif; --mono:"JetBrains Mono",Consolas,monospace;
+    }
+    [data-theme=dark] {
+      color-scheme:dark;
+      --canvas:#0a0a0c; --ink:#f4f3ee; --soft:#bcbcb4; --line:#ffffff26;
+      --glass:#18181cce; --paper:#212125; --rim:#ffffff20; --wash:#2dd4bf12;
+      --accent:#5cddc8; --bad:#ff92a3; --flag:#fbbf60;
+      --shadow:0 22px 52px -18px #0009,0 2px 8px #0005,inset 0 1px #ffffff18;
+    }
+    * {box-sizing:border-box}
+    [hidden] {display:none!important}
+    body {margin:0; background:var(--canvas); color:var(--ink); font:16px/1.55 Inter,system-ui,sans-serif}
+    body::before {content:""; position:fixed; inset:0; z-index:-1; background:radial-gradient(65% 75% at 88% 10%,var(--wash),transparent),radial-gradient(55% 85% at 0 60%,#b453090d,transparent),radial-gradient(55% 50% at 60% 100%,#2563eb0b,transparent)}
+    h1,h2,h3,p,fieldset {margin:0}
+    h1,h2,h3 {font:400 2rem/1.12 var(--serif); letter-spacing:-.035em}
+    h1 {font-size:clamp(2.7rem,7.8vw,5.8rem); letter-spacing:-.055em}
+    h3 {font-size:1.5rem}
+    p {max-width:68ch; line-height:1.75}
+    a,button,input,select,summary {color:inherit; font:inherit; -webkit-tap-highlight-color:transparent; touch-action:manipulation}
+    button,summary,select,a {cursor:pointer}
+    a,button,summary {display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:44px; min-width:44px}
+    button,select,input {font-size:1rem; border:1px solid var(--line); border-radius:14px; background:var(--paper); padding:0 14px}
+    button {border-radius:999px; font-size:.9rem; font-weight:550; transition:background .26s,color .26s}
+    button:disabled {opacity:.55; cursor:default}
+    .plain {background:transparent; border-color:transparent; padding:0 8px}
+    .primary,.segments input:checked + span {background:var(--ink); color:var(--canvas)}
+    .primary {padding:0 23px; min-height:50px}
+    :focus-visible,.segments input:focus-visible + span {outline:3px solid var(--accent); outline-offset:3px}
+    @media (hover:hover) {button:enabled:hover,select:hover,.segments span:hover,summary:hover,.answer:hover {box-shadow:inset 0 0 0 1px var(--soft)}}
+    svg {width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.65; stroke-linecap:round; stroke-linejoin:round; flex:none}
+    .glass {background:var(--glass); box-shadow:var(--shadow); border:1px solid var(--rim); border-radius:26px; -webkit-backdrop-filter:blur(26px) saturate(185%); backdrop-filter:blur(26px) saturate(185%)}
+    .row {display:flex; align-items:center; gap:12px; flex-wrap:wrap}
+    .spread {justify-content:space-between}
+    .soft,small {color:var(--soft)}
+    .mono,.label,legend,.field,footer {font:500 .78rem/1.45 var(--mono); font-variant-numeric:tabular-nums}
+    .label,legend,.field,footer {text-transform:uppercase; letter-spacing:.115em}
+    .label,legend,.field {color:var(--soft)}
+    .top,main,footer {width:min(1080px,94%); margin-inline:auto}
+    .top {position:sticky; top:12px; z-index:5; margin-top:16px; padding:6px 14px; border-radius:60px; flex-wrap:nowrap; gap:0}
+    .top a,.top button {color:var(--ink); font:500 .8rem var(--mono); text-transform:uppercase; letter-spacing:.06em; text-decoration:none}
+    .top a {padding:0 10px}
+    .top .row {gap:4px; flex-wrap:nowrap}
+    .top .row button+button {margin-left:5px}
+    #clock {font-size:1.1rem; letter-spacing:.04em; margin:auto; white-space:nowrap}
+    main {margin-top:clamp(24px,5vh,68px); min-height:60vh}
+    footer {padding:30px 0 36px; text-align:center; color:var(--soft)}
+    #setup {max-width:920px; margin:auto; padding:clamp(24px,4vw,54px); overflow:hidden}
+    .intro {position:relative; padding:4px 0 clamp(24px,4vw,42px); border-bottom:1px solid var(--line)}
+    .intro .label {color:var(--accent); display:flex; align-items:center; gap:12px}
+    .intro .label::before {content:""; width:34px; height:2px; background:currentColor}
+    .intro h1 {margin:12px 0}
+    #art {position:absolute; right:0; top:-12%; width:30%; height:116%; stroke-width:1.25; color:var(--accent)}
+    #setup h2 {font-size:1.8rem; margin:28px 0 24px}
+    .fields {display:grid; gap:26px 36px; grid-template-columns:repeat(2,minmax(0,1fr))}
+    fieldset {border:none; min-width:0; padding:0}
+    legend,.field {display:block; padding:0; margin-bottom:10px}
+    .segments {display:flex; padding:4px; background:var(--line); border-radius:18px}
+    .segments label {flex:1; position:relative; cursor:pointer}
+    .segments input {opacity:0; position:absolute; inset:0; margin:0; width:100%; cursor:pointer}
+    .segments span {display:flex; min-height:46px; align-items:center; justify-content:center; gap:7px; font-size:.94rem; font-weight:550; border-radius:14px; pointer-events:none}
+    select,input[type=search] {width:100%; height:54px; text-overflow:ellipsis; background:var(--paper)}
+    #description {margin:18px 0 26px; font-size:.92rem}
+    .start {border-top:1px solid var(--line); padding-top:24px}
+    #plan {font:400 1.45rem var(--serif)}
+    #pool {margin-top:6px}
+    #start {min-width:185px; gap:28px}
+    #workspace {display:grid; grid-template-columns:292px minmax(0,1fr); gap:24px; align-items:start}
+    #rail {position:sticky; top:92px; max-height:calc(100dvh - 110px); overflow:auto; padding:16px 20px 22px; scrollbar-width:thin}
+    summary {display:flex; justify-content:space-between; list-style:none; border-radius:9px}
+    summary::-webkit-details-marker {display:none}
+    details[open] summary svg {transform:rotate(180deg)}
+    #grid {display:grid; grid-template-columns:repeat(5,1fr); gap:5px; margin:14px 0}
+    #grid button {position:relative; border-radius:11px; padding:0; font:500 .86rem var(--mono)}
+    #grid [aria-current] {outline:2px solid var(--ink); outline-offset:0}
+    #grid .right::before,#grid .wrong::before {position:absolute; top:1px; left:4px; font:700 12px system-ui}
+    #grid .right::before {content:"✓"}
+    #grid .wrong::before {content:"×"}
+    #grid .marked::after {content:""; position:absolute; top:3px; right:4px; width:8px; height:10px; background:var(--flag); clip-path:polygon(0 0,100% 0,100% 100%,50% 73%,0 100%)}
+    .answered,.right {background:var(--wash); color:var(--accent); border-color:var(--accent)}
+    .wrong {color:var(--bad); background:#be123c0b; border-color:var(--bad)}
+    .flagged {color:var(--flag)}
+    .flagged svg {fill:currentColor}
+    #legend {font-size:.82rem; margin-top:10px}
+    #railAction {width:100%; margin-top:16px}
+    article,#results {padding:clamp(22px,3.4vw,44px); min-width:0; overflow-wrap:anywhere}
+    #question {scroll-margin-top:94px}
+    #question h2 {font-size:clamp(1.55rem,3vw,2rem)}
+    #stem {margin:20px 0 24px; font-size:1.08rem; white-space:pre-line}
+    .answer {display:flex; align-items:stretch; border:1px solid var(--line); border-radius:16px; margin:10px 0; overflow:hidden}
+    .answer button {background:none; color:inherit; border:0; border-radius:0; min-height:56px; padding:0}
+    .answer :focus-visible {outline-offset:-4px}
+    .choice {display:flex; align-items:center; gap:14px; padding:12px 14px!important; text-align:left; font:inherit; justify-content:start; flex:1; min-width:0}
+    .letter {display:grid; place-items:center; flex:none; border:1px solid var(--line); border-radius:100%; width:32px; height:32px; font:500 .94rem var(--mono)}
+    .answered .letter,.right .letter,.wrong .letter {background:var(--ink); color:var(--canvas)}
+    .strike {color:var(--soft)!important; min-width:50px}
+    .out .text {text-decoration:line-through 2px; color:var(--soft)}
+    .out .strike {background:var(--line)}
+    #hint {margin-top:16px; font-size:.85rem}
+    #controls {margin-top:26px; gap:8px}
+    .explanation {margin-top:24px; border-top:1px solid var(--line); padding-top:24px}
+    .explanation h3 {margin:16px 0 10px}
+    .explanation p {margin:10px 0}
+    .explanation a {justify-content:start; text-underline-offset:4px; font-size:.92rem}
+    .verdict {font-weight:600; color:var(--accent)}
+    .miss {color:var(--bad)}
+    #results {max-width:860px; margin:auto}
+    #results h1 {margin:6px 0}
+    #results h2 {font-size:1.8rem; margin:32px 0 8px}
+    table {width:100%; border-collapse:collapse; font-size:.94rem; text-align:left}
+    th,td {padding:12px 0; border-bottom:1px solid var(--line); font-weight:400}
+    td {font-family:var(--mono); font-size:.89rem}
+    #scores td {width:16%; text-align:right; white-space:nowrap; padding-left:8px}
+    #scores tr.group th {font-weight:650}
+    #scores tr.group {background:var(--wash)}
+    #scores th {padding-left:8px}
+    #scores thead th:not(:first-child) {text-align:right; white-space:nowrap}
+    #scores th:last-child,#scores td:last-child {padding-right:6px}
+    .bottom {margin-top:24px}
+    dialog {padding:26px; width:min(450px,94%); background:var(--paper); color:var(--ink); box-shadow:var(--shadow); border:0; border-radius:24px}
+    dialog::backdrop {background:#080b0d63}
+    body:has(dialog[open]) {overflow:hidden}
+    #labs {position:fixed; inset:0 0 0 auto; margin:0; width:min(490px,100%); max-width:100%; max-height:100%; height:100%; padding:0; border-radius:22px 0 0 22px}
+    #labs[open] {animation:slide .26s cubic-bezier(.22,1,.36,1)}
+    @keyframes slide {from {transform:translateX(100%)}}
+    .labtop {position:sticky; top:0; z-index:1; background:var(--paper); padding:18px 24px; border-bottom:1px solid var(--line)}
+    .labtop h2 {font-size:1.8rem}
+    #query {margin-top:12px}
+    #query::placeholder {color:var(--soft); opacity:1}
+    #lablist,.citation {padding:14px 24px}
+    #lablist caption {text-align:left; font:400 1.4rem var(--serif); color:var(--accent); margin:18px 0 6px}
+    #lablist td {width:47%; white-space:pre-line}
+    #lablist th {padding-right:12px}
+    .citation {font-size:.85rem; color:var(--soft)}
+    .citation a {text-underline-offset:3px}
+    #confirmText {margin-top:16px}
+    @media(min-width:681px) and (max-height:860px) {
+      main {margin-top:24px}
+      #setup {padding:28px 36px}
+      .intro {padding-bottom:24px}
+      .intro h1 {font-size:clamp(3rem,7.3vw,4.5rem)}
+      #setup h2 {margin:20px 0}
+      .fields {row-gap:18px}
+      #description {margin:14px 0 18px}
+      .start {padding-top:16px}
+    }
+    @media(max-width:860px) {
+      #workspace {display:block}
+      #rail {position:static; max-height:none; margin-bottom:14px; padding:8px 18px}
+      #grid {grid-template-columns:repeat(auto-fit,minmax(44px,1fr))}
+      #railAction {margin-bottom:12px}
+      .fields {column-gap:18px}
+    }
+    @media(max-width:680px) {
+      main {margin-top:18px}
+      .fields {grid-template-columns:minmax(0,1fr); gap:18px}
+      .top {padding:4px 6px; top:6px; margin-top:8px}
+      .top a,.top button {padding:0 6px; font-size:.74rem; letter-spacing:0; gap:5px}
+      .top .row {gap:0}
+      #clock {font-size:1rem}
+      .wide,#art {display:none}
+      #setup,article,#results {padding:20px 16px}
+      .intro h1 {font-size:clamp(2.6rem,11.6vw,4rem)}
+      #bankInfo,.label,legend,.field {font-size:.74rem; letter-spacing:.06em}
+      #setup h2 {margin:22px 0 18px}
+      #description {margin:12px 0 18px}
+      .start {padding-top:18px}
+      #start {width:100%}
+      .segments span {font-size:.85rem}
+      #controls button,#confirm button {padding-inline:12px}
+      #controls {gap:4px}
+      #controls .plain {padding-inline:4px}
+      .choice {gap:10px; padding:10px!important}
+      #stem {font-size:1rem}
+      #labs {border-radius:0}
+      .labtop,#lablist,.citation {padding-inline:16px}
+      #scores {font-size:.86rem}
+      #scores td {font-size:.8rem}
+      #question {scroll-margin-top:70px}
+    }
+    @media(prefers-reduced-motion:reduce) {* {animation:none!important; transition:none!important}}
+  </style>
+  <script src="./brain/qbank.js" defer></script>
+  <script src="./sync.js" defer></script>
+</head>
+<body>
+  <svg style="display:none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol>
+    <symbol id="i-lab" viewBox="0 0 24 24"><path d="M8 3h8m-6 0v7L4 19q-1 2 2 2h12q3 0 2-2l-6-9V3M8 14h8"/></symbol>
+    <symbol id="i-night" viewBox="0 0 24 24"><path d="M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z"/></symbol>
+    <symbol id="i-day" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/></symbol>
+    <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4q4-2 7 0t7 0v10q-4 2-7 0t-7 0"/></symbol>
+    <symbol id="i-strike" viewBox="0 0 24 24"><path d="M4 12h16M17 7c-1-5-13-4-9 2m8 6c3 5-8 7-10 2"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></symbol>
+  </svg>
+  <header class="top glass row spread">
+    <a href="./index.html"><svg aria-hidden="true"><use href="#i-prev"/></svg>MBBS Hub</a>
+    <span class="mono" id="clock" role="timer" hidden></span>
+    <div class="row">
+      <button class="plain" id="openLabs" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-lab"/></svg>Lab values</button>
+      <button class="plain" id="theme"></button>
+    </div>
+  </header>
+  <main>
+    <form class="glass" id="setup">
+      <div class="intro">
+        <div class="label">MBBS Press &nbsp; / &nbsp; USMLE</div>
+        <h1>Step 1 QBank</h1>
+        <p id="bankInfo" class="soft mono" role="status">Loading questions…</p>
+        <svg id="art" viewBox="0 0 250 210" aria-hidden="true">
+          <defs>
+            <g id="bubbles"><circle r="4"/><circle cx="17" r="4"/><circle cx="34" r="4"/><circle cx="51" r="4"/><circle cx="68" r="4"/></g>
+          </defs>
+          <g transform="translate(43 18) rotate(-12 65 88)">
+            <rect width="130" height="174" rx="4" fill="var(--wash)"/>
+            <path d="M10 15h36M10 20h20M10 34h110M10 45h110M10 57h110M10 69h110M10 81h110M10 93h110M10 105h110M10 117h110M10 129h110M10 141h110M10 153h110" opacity=".6"/>
+          </g>
+          <g transform="translate(76 17) rotate(9 65 88)">
+            <rect width="130" height="174" rx="4" fill="var(--paper)"/>
+            <path d="M13 15h21m-21 5h42m-42 6h33m-33 10h104M13 150h104" />
+            <path d="M84 14h3m3 0h2m3 0h1m3 0h5m2 0h1m4 0h4" stroke-width="10" stroke-linecap="butt" transform="translate(0 6)"/>
+            <path d="M15 53h8m-8 17h8m-8 17h8m-8 17h8m-8 17h8m-8 17h8" stroke-width="2.5"/>
+            <g transform="translate(39 53)">
+              <use href="#bubbles"/><use href="#bubbles" y="17"/><use href="#bubbles" y="34"/><use href="#bubbles" y="51"/><use href="#bubbles" y="68"/><use href="#bubbles" y="85"/>
+              <g fill="currentColor"><circle cx="17" r="4"/><circle cx="51" cy="17" r="4"/><circle cy="34" r="4"/><circle cx="34" cy="51" r="4"/></g>
+            </g>
+          </g>
+          <g transform="translate(156 137) rotate(38)" fill="var(--paper)">
+            <path d="M0 0-6-21V-131Q0-136 6-131V-21Z"/><path d="M-6-21H6M0-21V-117M-6-117H6M-6-122H6"/><path d="m0 0-2-8h4Z" fill="currentColor"/>
+          </g>
+        </svg>
+      </div>
+      <h2>Block setup</h2>
+      <div class="fields">
+        <fieldset>
+          <legend>Mode</legend>
+          <div class="segments">
+            <label><input type="radio" name="mode" value="timed" checked><span>Timed exam</span></label>
+            <label><input type="radio" name="mode" value="tutor"><span>Tutor</span></label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Questions</legend>
+          <div class="segments">
+            <label><input type="radio" name="size" value="10"><span>10</span></label>
+            <label><input type="radio" name="size" value="20"><span>20</span></label>
+            <label><input type="radio" name="size" value="40" checked><span>40</span></label>
+          </div>
+        </fieldset>
+        <div><label class="field" for="subject">Subject</label><select id="subject"><option value="">All subjects</option></select></div>
+        <div><label class="field" for="chapter">Chapter</label><select id="chapter"><option value="">All chapters</option></select></div>
+      </div>
+      <p class="soft" id="description"></p>
+      <div class="row spread start">
+        <div aria-live="polite"><div id="plan"></div><div class="soft mono" id="pool"></div></div>
+        <button type="button" id="resetFilters" hidden>Reset filters</button>
+        <button class="primary" id="start" disabled>Start block <svg aria-hidden="true"><use href="#i-next"/></svg></button>
+      </div>
+    </form>
+    <section class="glass" id="results" hidden>
+      <div class="label" id="resultTitle"></div>
+      <h1 id="score" tabindex="-1"></h1>
+      <p id="counts"></p>
+      <div class="row bottom"><button id="review" class="primary">Review answers</button><button id="new">New block</button></div>
+      <h2>Results by chapter</h2>
+      <table id="scores"><thead><tr><th scope="col">Subject / chapter</th><th scope="col">Correct</th><th scope="col">Score</th></tr></thead><tbody></tbody></table>
+    </section>
+    <section id="workspace" hidden>
+      <aside class="glass" id="rail">
+        <details id="navigation">
+          <summary><span class="label">Navigator</span><span class="mono" id="progress"></span><svg aria-hidden="true"><use href="#i-down"/></svg></summary>
+          <nav id="grid" aria-label="Question navigator"></nav>
+          <div class="soft" id="legend"></div>
+          <button id="railAction"></button>
+        </details>
+      </aside>
+      <article id="question" class="glass">
+        <div class="row spread">
+          <div><div id="mode" class="label"></div><h2 id="number" tabindex="-1"></h2></div>
+          <button id="flag" aria-pressed="false"><svg aria-hidden="true"><use href="#i-flag"/></svg>Flag</button>
+        </div>
+        <p id="stem"></p>
+        <div id="choices" role="group" aria-labelledby="stem"></div>
+        <p class="soft" id="hint">Right-click an option or tap its strike icon to rule it out. Repeat to undo.</p>
+        <section class="explanation" id="explanation" hidden></section>
+        <div class="row spread" id="controls">
+          <button id="prev">Previous</button>
+          <button id="finish" class="plain">Submit block</button>
+          <button id="next" class="primary">Next</button>
+        </div>
+      </article>
+    </section>
+  </main>
+  <footer>© 2026 MBBS Press · By zubairdebug</footer>
+  <dialog id="confirm" aria-labelledby="confirmTitle">
+    <h2 id="confirmTitle">Submit block?</h2>
+    <p id="confirmText"></p>
+    <div class="row bottom"><button id="cancel" autofocus>Keep working</button><button id="submit" class="primary">Submit block</button></div>
+  </dialog>
+  <dialog id="labs" aria-labelledby="labTitle">
+    <div class="labtop">
+      <div class="row spread"><h2 id="labTitle">Step 1 lab values</h2>
+        <button id="closeLabs" class="plain" aria-label="Close lab values"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
+      </div>
+      <input type="search" id="query" placeholder="Search tests or panels" aria-label="Search tests or panels" autofocus>
+    </div>
+    <div id="lablist"></div>
+    <div class="citation">Selected exam reference ranges. Clinical labs and treatment targets can differ.<br>
+      <a class="mono" href="https://www.nbme.org/laboratory-values/" target="_blank" rel="noopener">NBME · Laboratory Values ↗</a>
+    </div>
+  </dialog>
+  <script>
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const esc = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+  // Allow only the inline notation used in chapter questions and rationales.
+  const prose = value => esc(value).replace(/&lt;(\/?(?:sub|sup|i|strong))&gt;/g, '<$1>');
+  const icon = name => `<svg aria-hidden="true"><use href="#i-${name}"/></svg>`;
+  function theme(value) {
+    const dark = value === 'dark';
+    document.documentElement.dataset.theme = value;
+    document.querySelector('meta[name=theme-color]').content = dark ? '#0A0A0C' : '#F1F0EC';
+    const label = dark ? 'Day' : 'Night';
+    $('theme').innerHTML = icon(label.toLowerCase()) + '<span class="wide">' + label + '</span>';
+    $('theme').ariaLabel = 'Switch to ' + (dark ? 'light' : 'dark') + ' mode';
+  }
+  theme(document.documentElement.dataset.theme);
+  $('theme').onclick = () => {
+    const value = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    theme(value);
+    try { localStorage.setItem('pharma_theme', value); localStorage.setItem('mbbs_theme', value); } catch {}
+  };
+  addEventListener('storage', e => {
+    if (e.key === 'pharma_theme') theme(e.newValue || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+  });
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+
+  // Conventional units unless shown otherwise. NBME Laboratory Values, by panel.
+  const panels = {
+    'BMP · Basic metabolic panel': [
+      ['Sodium (Na+)', '136–146 mEq/L'], ['Potassium (K+)', '3.5–5.0 mEq/L'],
+      ['Chloride (Cl−)', '95–105 mEq/L'], ['Bicarbonate (HCO3−)', '22–28 mEq/L'],
+      ['Urea nitrogen (BUN)', '7–18 mg/dL'], ['Creatinine', '0.6–1.2 mg/dL'],
+      ['Glucose, fasting', '70–100 mg/dL'], ['Glucose, random', '<140 mg/dL'],
+      ['Calcium', '8.4–10.2 mg/dL'], ['Magnesium', '1.5–2.0 mg/dL'],
+      ['Inorganic phosphorus', '3.0–4.5 mg/dL'], ['Serum osmolality', '275–295 mOsm/kg H₂O']
+    ],
+    'LFTs · Liver function': [
+      ['ALT', '10–40 U/L'], ['AST', '12–38 U/L'], ['Alkaline phosphatase (ALP)', '25–100 U/L'],
+      ['Total bilirubin', '0.1–1.0 mg/dL'], ['Direct bilirubin', '0.0–0.3 mg/dL'],
+      ['Albumin', '3.5–5.5 g/dL'], ['Globulin', '2.3–3.5 g/dL'], ['Total protein', '6.0–7.8 g/dL']
+    ],
+    'CBC · Complete blood count': [
+      ['Hemoglobin (Hb)', 'M 13.5–17.5 g/dL\nF 12–16 g/dL'], ['Hematocrit (Hct)', 'M 41–53%\nF 36–46%'],
+      ['RBC', 'M 4.3–5.9 × 10¹²/L\nF 3.5–5.5 × 10¹²/L'], ['MCV', '80–100 fL'], ['MCH', '25–35 pg/cell'],
+      ['WBC', '4,500–11,000/mm³'], ['Segmented neutrophils', '54–62%'], ['Bands', '3–5%'],
+      ['Lymphocytes', '25–33%'], ['Monocytes', '3–7%'], ['Eosinophils', '1–3%'], ['Basophils', '0–0.75%'],
+      ['Platelets', '150–400 × 10⁹/L'], ['Reticulocytes', '0.5–1.5%']
+    ],
+    'Coags · Coagulation': [
+      ['PT (prothrombin time)', '11–15 s'], ['PTT / aPTT', '25–40 s'], ['D-dimer', '≤250 ng/mL']
+    ],
+    'ABG · Arterial blood, room air': [
+      ['pH', '7.35–7.45'], ['PaO₂', '75–105 mm Hg'], ['PaCO₂', '33–45 mm Hg']
+    ],
+    'Lipids': [
+      ['Total cholesterol', '<200 mg/dL'], ['HDL', '40–60 mg/dL'], ['LDL', '<160 mg/dL'], ['Triglycerides', '<150 mg/dL']
+    ],
+    'Thyroid / Endocrine': [
+      ['TSH', '0.4–4.0 mIU/L'], ['Total T3', '100–200 ng/dL'], ['Total T4', '5–12 μg/dL'],
+      ['Free T4', '0.9–1.7 ng/dL'], ['Intact PTH', '10–60 pg/mL'], ['Cortisol, 8 am', '5–23 μg/dL'],
+      ['Cortisol, 4 pm', '3–15 μg/dL'], ['Prolactin', 'M <17 ng/mL\nF <25 ng/mL'], ['HbA1c', '≤6%']
+    ],
+    'CSF · Cerebrospinal fluid': [
+      ['Cells', '0–5/mm³'], ['Glucose', '40–70 mg/dL'], ['Total protein', '<40 mg/dL'],
+      ['Chloride', '118–132 mEq/L'], ['Pressure', '70–180 mm H₂O'], ['Gamma globulin', '3–12% of protein']
+    ],
+    'Urine': [
+      ['Calcium', '100–300 mg/24 h'], ['Osmolality', '50–1,200 mOsm/kg H₂O'],
+      ['Oxalate', '8–40 μg/mL'], ['Total protein', '<150 mg/24 h']
+    ]
+  };
+  function showLabs() {
+    const terms = $('query').value.toLowerCase().trim().split(/\s+/);
+    $('labs').scrollTop = 0;
+    $('lablist').innerHTML = Object.entries(panels).map(([panel, tests]) => {
+      const rows = tests.filter(([name]) => {
+        const text = (panel + ' ' + name).normalize('NFKC').toLowerCase();
+        return terms.every(term => text.includes(term.normalize('NFKC')));
+      });
+      if (!rows.length) return '';
+      return `<table><caption>${panel}</caption><tbody>${rows.map(([name, value]) =>
+        `<tr><th scope="row">${name}</th><td>${esc(value)}</td></tr>`).join('')}</tbody></table>`;
+    }).join('') || '<p>No matching tests. Try a test name or panel.</p><button id="clearQuery">Reset search</button>';
+  }
+  $('openLabs').onclick = () => { showLabs(); $('labs').showModal(); };
+  $('closeLabs').onclick = () => $('labs').close();
+  $('query').oninput = showLabs;
+  $('lablist').onclick = e => {
+    if (e.target.id === 'clearQuery') { $('query').value = ''; showLabs(); $('query').focus(); }
+  };
+
+  const form = $('setup');
+  const compact = matchMedia('(max-width:860px)');
+  const sessionKey = 'mbbs_qbank_block_v1';
+  const letter = i => String.fromCharCode(65 + i);
+  const percent = (correct, total) => Math.round(correct * 1000 / total) / 10 + '%';
+  let bank, pool, block, ticker;
+  const question = entry => bank.items[entry.index];
+  const correct = entry => question(entry).a === entry.answer;
+  const answered = entry => entry.answer !== null;
+  const current = () => block.entries[block.pos];
+
+  function save() {
+    try {
+      if (block) sessionStorage.setItem(sessionKey, JSON.stringify(block));
+      else sessionStorage.removeItem(sessionKey);
+    } catch { /* Storage can be disabled. Keep the current block in memory. */ }
+  }
+  function screen(id) {
+    for (const section of [form, $('workspace'), $('results')]) section.hidden = section.id !== id;
+    $('clock').hidden = !block?.end || block.done;
+  }
+  function updateSetup() {
+    const subject = $('subject').value;
+    const chapter = $('chapter').value;
+    pool = bank.items.map((_, i) => i).filter(i => {
+      const c = bank.items[i].chapter;
+      return (!subject || c.subject === subject) && (!chapter || c.id === chapter);
+    });
+    const size = Math.min(pool.length, Number(form.elements.size.value));
+    const timed = form.elements.mode.value === 'timed';
+    $('description').textContent = timed
+      ? 'The block submits when time runs out. Review explanations after submission.'
+      : 'Choose an answer to lock it in and see the explanation. There’s no time limit.';
+    $('plan').textContent = (chapter ? 'Chapter' : subject || 'Mixed') + ' block · ' + size + ' questions · ' + (timed ? size * 1.5 + ' min' : 'Untimed');
+    $('pool').textContent = !size ? 'No matching questions. Reset the filters to start.' :
+      pool.length < Number(form.elements.size.value) ? 'Only ' + size + ' available. This block uses them all.' :
+      pool.length.toLocaleString('en') + ' questions available';
+    $('resetFilters').hidden = !subject && !chapter;
+    $('start').disabled = !size;
+  }
+  function chapters() {
+    const choices = new Map();
+    for (const { chapter: c } of bank.items) {
+      if (!$('subject').value || c.subject === $('subject').value) choices.set(c.id, c.title);
+    }
+    $('chapter').replaceChildren(new Option('All chapters', ''));
+    for (const [id, title] of choices) $('chapter').add(new Option(title, id));
+  }
+  form.onchange = e => {
+    if (e.target === $('subject')) chapters();
+    updateSetup();
+  };
+  $('resetFilters').onclick = () => { $('subject').value = ''; chapters(); updateSetup(); $('subject').focus(); };
+  form.onsubmit = event => {
+    event.preventDefault();
+    if (!pool?.length) return;
+    const indices = pool.slice();
+    const entries = [];
+    const count = Math.min(indices.length, Number(form.elements.size.value));
+    for (let i = 0; i < count; i++) {
+      const pick = Math.floor(Math.random() * indices.length);
+      entries.push({ index: indices.splice(pick, 1)[0], answer: null, flag: false, strikes: [] });
+    }
+    const end = form.elements.mode.value === 'timed' ? Date.now() + 90000 * count : null;
+    block = { built: bank.built, pos: 0, entries, end, done: false };
+    enterBlock();
+  };
+
+  function tick() {
+    if (!block?.end || block.done) return;
+    const seconds = Math.ceil((block.end - Date.now()) / 1000);
+    if (seconds <= 0) { submit(true); return; }
+    const time = [Math.floor(seconds / 60), seconds % 60].map(n => String(n).padStart(2, '0')).join(':');
+    if ($('clock').textContent !== time) $('clock').textContent = time;
+    $('clock').classList.toggle('miss', seconds <= 300);
+  }
+  addEventListener('pageshow', tick);
+  document.addEventListener('visibilitychange', tick);
+  function enterBlock() {
+    $('navigation').open = !compact.matches;
+    screen('workspace');
+    if (block.end && !block.done) {
+      ticker = setInterval(tick, 500);
+      tick();
+      if (block.done) return;
+    }
+    go(block.pos);
+  }
+  function go(pos) {
+    if (pos < 0 || pos >= block.entries.length) return;
+    block.pos = pos;
+    if (compact.matches) $('navigation').open = false;
+    const n = block.entries.length;
+    $('number').textContent = 'Question ' + (pos + 1) + ' of ' + n;
+    $('mode').textContent = block.done ? 'Block review' : block.end ? 'Timed exam' : 'Tutor';
+    $('stem').innerHTML = prose(question(current()).q);
+    $('prev').disabled = pos === 0;
+    $('finish').hidden = pos === n - 1;
+    $('finish').textContent = $('railAction').textContent = block.done ? 'Results' : 'Submit block';
+    $('next').textContent = pos === n - 1 ? $('finish').textContent : 'Next';
+    drawChoices();
+    drawGrid();
+    $('number').focus({ preventScroll:true });
+    window.scrollTo(0, 0);
+  }
+  function drawGrid() {
+    save();
+    const { entries, pos, done } = block;
+    $('flag').setAttribute('aria-pressed', current().flag);
+    $('flag').classList.toggle('flagged', current().flag);
+    $('flag').hidden = done && !current().flag;
+    $('flag').disabled = done;
+    $('progress').textContent = entries.filter(answered).length + '/' + entries.length + ' answered';
+    $('legend').textContent = entries.filter(x => x.flag).length + ' flagged · ' +
+      (done ? '✓ Correct · × Incorrect · Blank squares were skipped.' : 'Filled squares are answered.');
+    $('grid').innerHTML = entries.map((entry, i) => {
+      const state = !answered(entry) ? '' : !done ? 'answered' : correct(entry) ? 'right' : 'wrong';
+      const label = 'Question ' + (i + 1) + ', ' + (state || 'unanswered') + (entry.flag ? ', flagged' : '');
+      return `<button data-pos="${i}" aria-label="${label}" class="${state} ${entry.flag ? 'marked' : ''}" ${pos === i ? 'aria-current="step"' : ''}>${i + 1}</button>`;
+    }).join('');
+  }
+  const revealed = entry => block.done || (!block.end && answered(entry));
+  function drawChoices() {
+    const entry = current(), q = question(entry), show = revealed(entry);
+    $('choices').innerHTML = q.o.map(([text], i) => {
+      const selected = entry.answer === i;
+      const out = !show && entry.strikes.includes(i);
+      const state = show && q.a === i ? 'right' : selected ? (show ? 'wrong' : 'answered') : out ? 'out' : '';
+      const label = `<span class="letter">${letter(i)}</span><span class="text">${prose(text)}</span>`;
+      return `<div class="answer ${state}" data-index="${i}">${show
+        ? `<div class="choice">${label}</div>`
+        : `<button class="choice" aria-pressed="${selected}">${label}</button>
+           <button class="strike" aria-label="Strike out ${letter(i)}" aria-pressed="${out}" title="Strike through">${icon('strike')}</button>`
+      }</div>`;
+    }).join('');
+    $('hint').hidden = show;
+    const panel = $('explanation');
+    panel.hidden = !show;
+    panel.replaceChildren();
+    if (!show) return;
+    const result = !answered(entry) ? 'Unanswered' : correct(entry) ? 'Correct' : 'Incorrect';
+    const picked = answered(entry) ? ' · You chose ' + letter(entry.answer) : '';
+    panel.innerHTML = `<div class="verdict ${correct(entry) ? '' : 'miss'}" role="status">${result}${picked} · Answer ${letter(q.a)}</div>
+      <h3>Explanation</h3><p>${prose(q.e)}</p>
+      ${q.o.map(([, why], i) => why ? `<p><b>${letter(i)}${i === q.a ? ' · Correct' : ''}.</b> ${prose(why)}</p>` : '').join('')}
+      <a href="${esc(q.chapter.href)}" target="_blank" rel="noopener">${esc(q.chapter.title)} · Module ${q.m} ↗</a>`;
+  }
+  function choose(index, strike = false) {
+    tick();
+    const entry = current();
+    if (revealed(entry) || !question(entry).o[index]) return;
+    const struck = entry.strikes.includes(index);
+    entry.strikes = entry.strikes.filter(i => i !== index);
+    if (strike) {
+      if (!struck) entry.strikes.push(index);
+      if (entry.answer === index) entry.answer = null;
+    } else entry.answer = index;
+    drawChoices();
+    drawGrid();
+    const focus = revealed(entry) ? $('next') : $('choices').querySelector(`[data-index="${index}"] .${strike ? 'strike' : 'choice'}`);
+    focus.focus({ preventScroll:true });
+  }
+  function optionClick(event) {
+    const row = event.target.closest('[data-index]');
+    if (!row || revealed(current())) return;
+    event.preventDefault();
+    choose(Number(row.dataset.index), event.type === 'contextmenu' || !!event.target.closest('.strike'));
+  }
+  $('choices').onclick = $('choices').oncontextmenu = optionClick;
+  $('grid').onclick = e => { if (e.target.dataset.pos != null) go(Number(e.target.dataset.pos)); };
+  $('flag').onclick = () => { current().flag = !current().flag; drawGrid(); };
+  $('prev').onclick = () => go(block.pos - 1);
+  $('next').onclick = () => block.pos + 1 === block.entries.length ? finish() : go(block.pos + 1);
+  $('railAction').onclick = $('finish').onclick = finish;
+  function finish() {
+    if (block.done) return results();
+    const n = block.entries.filter(answered).length;
+    $('confirmText').textContent = `${n} of ${block.entries.length} answered. ${block.entries.filter(x => x.flag).length} flagged. Unanswered questions count as incorrect.`;
+    $('confirm').showModal();
+  }
+  $('cancel').onclick = () => $('confirm').close();
+  $('submit').onclick = () => submit(false);
+  function submit(expired) {
+    clearInterval(ticker);
+    for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close();
+    block.done = true;
+    block.expired = expired;
+    save();
+    results();
+  }
+
+  function results() {
+    screen('results');
+    const { entries } = block;
+    const total = entries.length, hits = entries.filter(correct).length, skipped = total - entries.filter(answered).length;
+    $('resultTitle').textContent = block.expired ? 'Time expired · Submitted automatically' : 'Block complete';
+    $('score').textContent = percent(hits, total) + ' correct';
+    $('counts').textContent = `${hits} of ${total} correct · ${total - hits - skipped} incorrect · ${skipped} unanswered`;
+    const bySubject = new Map();
+    for (const entry of entries) {
+      const { subject, id, title } = question(entry).chapter;
+      if (!bySubject.has(subject)) bySubject.set(subject, { title: subject, entries: [], chapters: new Map() });
+      const group = bySubject.get(subject);
+      group.entries.push(entry);
+      if (!group.chapters.has(id)) group.chapters.set(id, { title, entries: [] });
+      group.chapters.get(id).entries.push(entry);
+    }
+    function row({ title, entries, chapters }) {
+      const n = entries.filter(correct).length;
+      return `<tr class="${chapters ? 'group' : ''}"><th scope="row">${esc(title)}</th><td>${n}/${entries.length}</td><td>${percent(n, entries.length)}</td></tr>`;
+    }
+    $('scores').tBodies[0].innerHTML = Array.from(bySubject.values(), group =>
+      row(group) + Array.from(group.chapters.values(), row).join('')).join('');
+    window.scrollTo(0, 0);
+    $('score').focus({ preventScroll: true });
+  }
+  $('review').onclick = () => { block.pos = 0; enterBlock(); };
+  $('new').onclick = () => {
+    block = null;
+    save();
+    screen('setup');
+    window.scrollTo(0, 0);
+    form.elements.mode.value = 'timed';
+    form.elements.size.value = '40';
+    $('resetFilters').click();
+  };
+  addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]') || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+    if (e.key === '/') { e.preventDefault(); $('openLabs').click(); return; }
+    if ($('workspace').hidden) return;
+    if (/^[1-5]$/.test(e.key)) choose(Number(e.key) - 1);
+    else if (e.key === 'ArrowRight') go(block.pos + 1);
+    else if (e.key === 'ArrowLeft') go(block.pos - 1);
+    else if (e.key.toLowerCase() === 'f' && !block.done) $('flag').click();
+  });
+  document.addEventListener('DOMContentLoaded', () => {
+    bank = window.MBBS_QBANK;
+    if (!bank?.items?.length) {
+      $('bankInfo').textContent = 'Questions unavailable. Reconnect and reload to save the question bank.';
+      $('start').hidden = true;
+      $('description').innerHTML = '<button type="button" id="reload">Reload</button>';
+      $('reload').onclick = () => location.reload();
+      form.onchange = null;
+      return;
+    }
+    const subjects = new Set(bank.items.map(x => x.chapter.subject));
+    const count = new Set(bank.items.map(x => x.chapter.id)).size;
+    $('bankInfo').textContent = `${bank.total.toLocaleString('en')} questions · ${count} chapters · ${subjects.size} subjects`;
+    for (const subject of subjects) $('subject').add(new Option(subject, subject));
+    chapters();
+    updateSetup();
+    let saved;
+    try { saved = JSON.parse(sessionStorage.getItem(sessionKey)); } catch {}
+    if (saved?.built === bank.built && saved.entries?.length && saved.entries.every(x => question(x))) {
+      block = saved;
+      if (block.done) results();
+      else enterBlock();
+    }
+  });
+  </script>
+</body>
+</html>

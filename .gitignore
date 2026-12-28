@@ -2,6 +2,14 @@
 references/
 *.pdf
 
+# Personal Anki collections and generated packs
+private/
+*.mbbs
+*.mbbs.tmp
+*.apkg
+*.anki2
+collection.media/
+
 # Working notes and temporary build or check scripts
 *_audit.md
 /scratch/
@@ -9,6 +17,7 @@ references/
 /_build/
 build_*.py
 build_*.js
+!scripts/build_qbank.js
 build_*.mjs
 verify_*.py
 verify_*.js

@@ -22,6 +22,9 @@ Paste this block into `C:\Users\zubai\Documents\MBBS\AGENTS.md` so both **Google
   - `--canvas-bg`: `#F1F0EC` (light) / `#0A0A0C` (dark), with 3 subtle radial washes on `body::before`.
   - Per-chapter accent (`--sys` light / dark): Pharmacology chapters get a distinct system hue (e.g., `#1D4ED8`/`#60A5FA` cobalt for CNS, `#C2410C`/`#FB923C` terracotta for Endocrine); Pathology chapters use `#9F1239`/`#FB7185` crimson plus the histology stain palette (`--he`, `--eo`, `--eo-d`, `--tis`, `--pale`, `--chz`, `--fatt`, `--rim`, `--muc`).
   - Fixed pill header (`.top.glass`) with breadcrumbs (`../index.html` MBBS Hub / `./index.html` subject hub), center quick-jump `<nav>` (`data-jump`), and right tools (`Full depth`/`Core review` `D`, `Recall` `R`, `Search /`, `Night`/`Day`, `Shortcuts ?`).
+  - Every new chapter should include a chapter-specific `const ABBR` dictionary covering prose and SVG labels.
+    Wrap whole abbreviations in `<main>` for hover, focus and tap, and use native `<title>` elements in SVGs.
+    Add a persistent `Full Forms` toggle to the header that expands terms inline once and restores the original text when off.
   - Hero (`.hero.glass`) with inline SVG `#hero-art`, progress bar `#prog`, chapter `<ol id="index">`, sticky left `.rail`, mobile `#b-out` outline dialog, and lazy `mount(n)` for `.stage` and `.panel` elements.
   - `@media print` hides everything except `#cheat` in the final module, rendering a clean 3-column monochrome A4 revision sheet.
 
@@ -38,6 +41,8 @@ Paste this block into `C:\Users\zubai\Documents\MBBS\AGENTS.md` so both **Google
   8. Tag at least **12–18** secondary/enrichment blocks with `class="deep"` so the `Full depth` / `Core review` (`D`) toggle meaningfully trims the page for exam-week revision.
   9. End each core module with a 2-question inline `CHK` checkpoint (`p-chkN`).
 - **Source honesty**: Include a penultimate/audit module (`"Can I close the book?"`) listing the source map, a disagreements/errata table (flagging known textbook typos), and honest gaps. Never fabricate doses, trial names, or guideline years—mark unverified doses explicitly or omit them.
+- **USMLE Step 1 vignettes (all subjects).** Every `us`-tagged SBA must require 2nd- or 3rd-order reasoning. The same rule applies to `both` because those items appear in the Step 1 filter. The student must infer a diagnosis or pathway from clinical findings, then use that inference to identify a downstream mechanism, rate-limiting enzyme, histologic finding, or drug toxicity. For 3rd-order reasoning, require an additional causal inference before the final answer. Show the full chain in the correct-answer rationale.
+- **Ban 1st-order recall** in `us` and `both` SBAs, including "What receptor does X block?" and "Which drug causes Y?" Remove the clinical clues as a check. If the remaining stem and options still give away the answer through direct recall, rewrite it or move it to the `prof`-tagged track (Bangladesh Prof only, stored as `t: "bd"` in the chapter schema) or `CARDS`. Reserve direct recall for those two formats.
 
 ### 3. Hard Technical Invariants (Check Before Every Commit)
 1. **No HTML tags inside SVG `<text>`**: Never emit `<sub>`, `<sup>`, `<b>`, or `<i>` inside SVG strings or `tx()`. Use Unicode (`Gᵢ`, `α₁`, `β₂`, `Ca²⁺`, `Cl⁻`, `Na⁺`, `K⁺`) or `<tspan>`.
@@ -48,6 +53,39 @@ Paste this block into `C:\Users\zubai\Documents\MBBS\AGENTS.md` so both **Google
 6. **Unique `localStorage` keys (`K`)**: Use a unique chapter prefix (`mods`, `sbas`, `cards`, `viva`, `mis`), keeping `theme: 'pharma_theme'` shared across all chapters.
 7. **Always run `scripts/verify_chapter.py <file.html>`** (includes `node --check`) before committing or updating `brain/build.js`.
 ```
+
+---
+
+## Structure Decoder & Model Correlator (`ANAT`)
+
+Every new chapter or visual upgrade with an anatomical, histological, or pathway SVG must implement the two-way Structure Decoder. Use [CNS Part 2](../pharma/cns_part2.html) as the reference for the shared prose walker, hero model, and interactive stage.
+
+### Structure dictionary
+
+Define one chapter-level `const ANAT` keyed by stable structure IDs. Give each entry a `title` and a `terms` array of full names, synonyms, and abbreviations. Cover every labeled or selectable landmark, nucleus, and target, plus key off-model structures discussed in prose.
+
+For each on-model entry, record the destination diagram or stage ID and the exact `xy: [x, y]` of the structure in the SVG’s native `viewBox` coordinates. Use the landmark’s position rather than its label position. Add an optional `tract` or `region` key for pathway or region selection. When diagrams use different coordinate systems, map each separately and default to the interactive stage. For off-model entries, omit `xy` and describe the location in words.
+
+Every entry requires four teaching fields.
+
+| Field | Structure Card content |
+| --- | --- |
+| `etymology` | **Why it’s named so** explains the Latin or Greek root and the gross or microscopic feature that inspired the name. |
+| `location` | Describe the anatomical position relative to nearby landmarks and explain the relevant tract, circuit, or tissue relationship. |
+| `normalFn` | Explain the normal physiological function in plain, exam-ready language. |
+| `clinical` | Give one line connecting the structure to a drug effect or disease finding. |
+
+### Two-way interaction
+
+- **Prose → model.** Extend the `ABBR` text walker and its `MutationObserver` to recognize whole structure names in `<main>`, including lazily mounted content. Match the longest phrase first. Give shared abbreviations one focusable wrapper that supports both Full Forms and the anatomy card. Skip headings, controls, links, code, SVGs, existing wrappers, and decoder output.
+- **Structure Card.** Mark terms with a subtle dotted `.anat-term` underline. Click, tap, Enter, or Space opens a floating card with the title, location badge, and four teaching fields. Support Escape, outside click, and a labeled close button. Return focus to the trigger on dismissal.
+- **Show on model →** appears only for mapped entries. Close the card, mount the destination module if needed, and scroll to the diagram. Select the linked pathway or region when available, center a pulsing SVG focus ring on the exact `xy`, and populate the stage’s Structure Card. Use a static ring and immediate scrolling under reduced motion.
+- **Model → card.** Make each landmark, nucleus, and target directly selectable in the stage and any matching hero diagram. Give each SVG control an accessible name and keyboard activation. Use the same `ANAT` entry to populate a compact Structure Card beneath the diagram alongside the existing readout. Keep the selection and ring aligned through redraws, slider changes, and presets.
+- **Recall Mode.** In both cards, automatically hide `clinical` behind a **Reveal clinical link** chip whenever Recall is active, including when Recall starts with a card already visible. Reset the reveal on structure changes and preserve SVG label recall.
+
+### Offline and responsive checks
+
+Keep the decoder, data, styles, icons, and fonts available offline with zero external CDN dependencies. Test both directions with the network disabled, including Full Forms, dynamic prose, keyboard navigation, and Recall Mode. Below 780px, keep the card within the viewport, allow internal scrolling, and provide at least 44 × 44px tap targets. Check for clipping, label collisions, and horizontal overflow on mobile and desktop.
 
 ---
 
@@ -66,6 +104,8 @@ Copy this prompt into **Antigravity** or **Claude**, fill in the `[BRACKETED]` h
 
 ```markdown
 Build a complete, self-contained MBBS PRESS chapter HTML file matching the repo's `AGENTS.md` style anchor and existing flagship chapters (`cns_part1.html`, `diabetes_pharmacology.html`, `gen_01_cell_injury.html`, `gen_02_inflammation_repair.html`).
+
+For every anatomical, histological, or pathway SVG, apply the Structure Decoder & Model Correlator (`ANAT`) section of docs/chapter_blueprint.md and verify both interaction directions offline.
 
 ### Chapter Parameters
 - **Subject Track**: [Pharmacology | Pathology]
@@ -105,6 +145,8 @@ Build a complete, self-contained MBBS PRESS chapter HTML file matching the repo'
 4. **Final Exam Room & Printable Sheet**:
    - Viva Oral Defense (`p-viva`, 8–12 `VIVA` chains with shuffled options and *"Say your answer aloud before you look"* gate)
    - SBA Exam Bank (`p-exam`, 60–80 `SBA` questions tagged `'bd' | 'us' | 'both'`, exact balanced A–E answer distribution, specific explanation for every distractor)
+     - **USMLE Step 1 vignettes (all subjects).** Every `us`-tagged SBA must require 2nd- or 3rd-order reasoning. The same rule applies to `both` because those items appear in the Step 1 filter. The student must infer a diagnosis or pathway from clinical findings, then use that inference to identify a downstream mechanism, rate-limiting enzyme, histologic finding, or drug toxicity. For 3rd-order reasoning, require an additional causal inference before the final answer. Show the full chain in the correct-answer rationale.
+     - **Ban 1st-order recall** in `us` and `both` SBAs, including "What receptor does X block?" and "Which drug causes Y?" Remove the clinical clues as a check. If the remaining stem and options still give away the answer through direct recall, rewrite it or move it to the `prof`-tagged track (Bangladesh Prof only, stored as `t: "bd"` in the chapter schema) or `CARDS`. Reserve direct recall for those two formats.
    - Flashcards (`p-cards`, 70–90 `CARDS` with 1-click UTF-8 BOM Anki CSV export)
    - Mistake Notebook (`p-mis`, `misUI` with `unknown` / `confused` / `misread` tags persisted in `K.mis`)
    - Print-only 3-column monochrome A4 cheat sheet (`#cheat` inside `p-cheat`)
