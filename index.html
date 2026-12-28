@@ -14,13 +14,55 @@
   <link rel="icon" type="image/svg+xml" href="./icons/mark.svg" />
   <link rel="preload" as="image" href="./assets/mahogany-case.png" fetchpriority="high" />
   <script>
-    /* Theme boot, shared by every MED RESURRECTION page: pharma_theme is the source, mbbs_theme its mirror. Runs before first paint. */
-    (function () {
-      var t = null, get = function () { try { return localStorage.getItem('pharma_theme') || localStorage.getItem('mbbs_theme'); } catch (e) { return null; } };
-      t = get(); if (t !== 'dark' && t !== 'light') t = null;
-      document.documentElement.dataset.theme = t || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-      try { if (t) { localStorage.setItem('pharma_theme', t); localStorage.setItem('mbbs_theme', t); } } catch (e) {}
-      addEventListener('pageshow', function (e) { var n = e.persisted && get(); if (n) dispatchEvent(new StorageEvent('storage', { key: 'pharma_theme', newValue: n })); });
+    // Inline so the saved theme and browser chrome are ready before the first stylesheet.
+    const deskTheme = (() => {
+      const colors = { dark: '#0C0E10', light: '#EBECE8', arrakis: '#16120F' };
+      const valid = value => typeof value === 'string' && Object.hasOwn(colors, value);
+      const system = matchMedia('(prefers-color-scheme: dark)');
+      const root = document.documentElement;
+      let preference;
+      function applyTheme(value) {
+        preference = valid(value) ? value : null;
+        const mode = preference || (system.matches ? 'dark' : 'light');
+        if (root.dataset.theme !== mode) root.dataset.theme = mode;
+        document.querySelector('meta[name="theme-color"]').content = colors[mode];
+        document.querySelectorAll('.theme-switch button').forEach(button => {
+          button.setAttribute('aria-pressed', button.value === mode);
+        });
+      }
+      function save(value) {
+        try {
+          localStorage.setItem('pharma_theme', value);
+          localStorage.setItem('mbbs_theme', value);
+        } catch { /* The control still works without storage. */ }
+      }
+      function syncTheme(event) {
+        let primary, mirror;
+        try {
+          primary = localStorage.getItem('pharma_theme');
+          mirror = localStorage.getItem('mbbs_theme');
+        } catch { applyTheme(preference); return; }
+        // The primary wins on boot. Also accept a live change from a mirror-only tab.
+        const mirrored = event?.key === 'mbbs_theme' && event.newValue === mirror && valid(mirror);
+        applyTheme(mirrored || !valid(primary) ? mirror : primary);
+        if (preference && primary !== mirror) save(preference);
+      }
+      syncTheme();
+      addEventListener('DOMContentLoaded', () => {
+        applyTheme(preference);
+        document.querySelector('.theme-switch').addEventListener('click', event => {
+          const button = event.target.closest('button');
+          if (!button) return;
+          applyTheme(button.value);
+          save(button.value);
+        });
+      });
+      addEventListener('storage', event => {
+        if (event.key === 'pharma_theme' || event.key === 'mbbs_theme' || event.key === null) syncTheme(event);
+      });
+      addEventListener('pageshow', event => { if (event.persisted) syncTheme(); });
+      system.addEventListener?.('change', () => { if (!preference) applyTheme(null); });
+      return { applyTheme, valid };
     })();
   </script>
   <style>
@@ -103,6 +145,37 @@
       --s-community: #A3E635;
       --s-physio: #38BDF8;
     }
+    html[data-theme="arrakis"] {
+      color-scheme: dark;
+      --canvas-bg: #16120F;
+      --paper: #201A15;
+      --ink-primary: #F2E6D0;
+      --ink-secondary: #C4B094;
+      --ink-muted: #988670;
+      --hairline: rgba(234, 219, 194, 0.14);
+      --crimson: #D97724;
+      --brand-red: #E88932;
+      --gold: #F0C46B;
+      --cta-bg: #D97724;
+      --cta-ink: #16120F;
+      --negative: #F26B5B;
+      --flag: #F0C46B;
+      --mark: #F0C46B;
+      --teal-glass: #3B82F6;
+      --positive: #60A5FA;
+      --scrim: rgba(10, 6, 3, .68);
+      --ibad-glow: 0 0 9px rgba(59, 130, 246, .36);
+      --cast: rgba(0, 0, 0, .8);
+      --grain: .016;
+      --lit: .375;
+      --lit-c: .10;
+      --s-pharma: #64BAAE;
+      --s-path: #E28D78;
+      --s-micro: #B79FC8;
+      --s-forensic: var(--gold);
+      --s-community: #B4C387;
+      --s-physio: #81B4D8;
+    }
     /* One colour per subject. --sys follows the theme. --dye is the cloth, which is the same object in any light. */
     [data-tone="pharma"] { --sys: var(--s-pharma); --dye: #0F766E; }
     [data-tone="path"] { --sys: var(--s-path); --dye: #9F1239; }
@@ -180,6 +253,34 @@
       background: radial-gradient(ellipse farthest-corner at center, transparent 46%, rgba(6, 8, 10, 0.55));
     }
 
+    /* The banner owns the solar disc. Its light falls across the rest of the desk. */
+    html[data-theme="arrakis"] .ambience-layer {
+      background:
+        radial-gradient(ellipse 65% 45% at 94% 89%, #d977241f, transparent),
+        linear-gradient(180deg, #16120F 0%, #1D1615 46%, #2B1C15 76%, #402514 90%, #201610);
+    }
+    html[data-theme="arrakis"] .ambience-layer::before {
+      content: ''; inset: auto; left: 85%; top: calc(22% + 68% * var(--sun-progress, 0.2));
+      width: max(70vw, 420px); height: 62vh; transform: translate(-50%, -50%);
+      background: radial-gradient(ellipse, rgba(232, 137, 50, .13), rgba(217, 119, 36, .055) 45%, transparent 72%);
+    }
+    html[data-theme="arrakis"] .ambience-layer::after {
+      content: ''; position: absolute; inset: 76% 0 0;
+      background:
+        radial-gradient(100% 95% at 95% 136%, #16120F 56%, transparent 56.5%),
+        radial-gradient(85% 100% at 15% 121%, #1c1410 61%, transparent 61.5%),
+        linear-gradient(165deg, #3d2519, #211711 75%);
+      clip-path: polygon(0 36%, 8% 23%, 13% 19%, 25% 32%, 44% 60%, 59% 44%, 70% 39%, 84% 66%, 94% 56%, 100% 45%, 100% 100%, 0 100%);
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      html[data-theme="arrakis"] .ambience-layer::before,
+      html[data-theme="arrakis"] .litany::before { transition: top 850ms var(--ease), box-shadow 850ms var(--ease); }
+    }
+    html[data-theme="arrakis"] footer { color: var(--ink-secondary); }
+    html[data-theme="arrakis"] .mast { --ink-muted: #C4B094; box-shadow: inset 0 1px 0 var(--hairline); }
+    html[data-theme="arrakis"] .ecg::before { background: rgba(217, 119, 36, 0.34); }
+    html[data-theme="arrakis"] .ecg::after { background: #E88932; filter: drop-shadow(0 0 3px rgba(232, 137, 50, .42)); }
+
     /* Follow the subject colours in the centre of the tray. */
     .aura { position: absolute; inset: 0; overflow: hidden; opacity: .035; }
     html[data-theme="dark"] .aura { opacity: .055; }
@@ -241,7 +342,7 @@
     }
     html[data-theme="dark"] .mast { --ink-muted: #969EA7; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06); }
     .mast-in { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 78px; padding-bottom: 2px; }
-    .brand { display: flex; align-items: center; gap: 20px; }
+    .brand { display: flex; align-items: center; gap: 20px; min-width: 0; }
     .brand h1 { min-width: 0; line-height: 0; }
     .wordmark { display: block; width: clamp(220px, 18vw, 264px); max-width: 100%; height: auto; }
     .brand-name { color: #81500A; }
@@ -283,7 +384,7 @@
       height: 34px; border: 1px solid var(--hairline); border-radius: var(--r-sm);
       transition: border-color var(--silk);
     }
-    .study-actions .tool-face, .theme-switch {
+    .study-actions .tool-face {
       color: var(--ink-secondary); box-shadow: inset 0 1px 2px rgb(0 0 0 / .06);
     }
     #to-shaky .tool-face { padding: 0 10px; background: color-mix(in srgb, var(--paper) 75%, transparent); }
@@ -309,13 +410,55 @@
       border-radius: 50%; background: var(--ink-muted);
     }
     #btn-sync.signed-in .tool-face::after { background: var(--teal-glass); }
-    .theme-switch {
-      gap: 0; padding: 3px; background: color-mix(in srgb, var(--paper) 70%, transparent);
-      font: 600 11px/1 var(--mono); letter-spacing: .04em; color: var(--ink-muted);
+    .mast .theme-switch {
+      display: inline-flex; flex: none; align-items: stretch; background: color-mix(in srgb, var(--paper) 80%, transparent);
+      box-shadow: inset 0 0 0 1px var(--hairline); border-radius: var(--r-sm);
+      font: 600 11px/1 var(--mono); letter-spacing: .02em; text-transform: none; color: var(--ink-secondary);
     }
-    .theme-switch span { display: grid; place-items: center; width: 44px; height: 100%; border-radius: 4px; }
-    html[data-theme="dark"] .switch-nyc { background: var(--crimson); color: #F7F5F0; }
-    html[data-theme="light"] .switch-miami { background: var(--teal-glass); color: #F4F1EA; }
+    .theme-switch button {
+      display: grid; place-items: center; min-width: 44px; min-height: 44px; padding: 0 6px;
+      font: inherit; color: inherit; letter-spacing: inherit; cursor: pointer;
+      border: 3px solid transparent; border-radius: 7px; background: transparent padding-box;
+    }
+    .theme-switch button:focus-visible { outline-offset: -2px; }
+    html[data-theme="dark"] .switch-nyc { background-color: #C81E2B; color: #F7F5F0; }
+    html[data-theme="light"] .switch-miami { background-color: #0E6E6A; color: #F4F1EA; }
+    html[data-theme="arrakis"] .switch-arrakis { background-color: #D97724; color: #16120F; }
+    @media (hover: hover) {
+      .theme-switch button[aria-pressed="false"]:hover { color: var(--ink-primary); background-color: var(--hairline); }
+    }
+    @media (max-width: 480px), (min-width: 761px) and (max-width: 880px) {
+      .theme-switch button { padding: 0; }
+      .theme-switch [data-short] span { display: none; }
+      .theme-switch [data-short]::after { content: attr(data-short); }
+    }
+    .desert-mark { display: none; }
+    html[data-theme="arrakis"] .mast .wordmark { display: none; }
+    html[data-theme="arrakis"] .desert-mark {
+      display: block; container-type: inline-size; width: clamp(206px, 18vw, 264px); max-width: 100%; min-width: 0;
+    }
+    .desert-mark .brand-name { display: block; color: var(--gold); font: 675 7.45cqi/1.15 var(--sans); letter-spacing: .012em; word-spacing: .1em; }
+    @container (max-width: 150px) {
+      .desert-mark .brand-name { font-size: 10.3cqi; }
+      .desert-mark .brand-name b { display: block; }
+    }
+    /* Original MED lettering. Keep the text for speech, selection and high contrast. */
+    @supports (mask-image: linear-gradient(black, black)) or (-webkit-mask-image: linear-gradient(black, black)) {
+      @media not (forced-colors: active) {
+        html[data-theme="arrakis"] .brand-name b {
+          --med: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 130 32'%3E%3Cpath fill='none' stroke='black' stroke-width='4' d='M2 31V13a11 11 0 0 1 22 0v18M24 13a11 11 0 0 1 22 0v18M88 2h-14a14 14 0 0 0 0 28h14M100 2h14a14 14 0 0 1 0 28h-14'/%3E%3Ccircle cx='85' cy='16' r='2.5'/%3E%3Ccircle cx='103' cy='16' r='2.5'/%3E%3C/svg%3E");
+          display: inline-block; width: 3.55em; height: .88em; vertical-align: -.07em;
+          font: inherit; color: transparent; background: var(--brand-red);
+          -webkit-mask: var(--med) center / contain no-repeat;
+          mask: var(--med) center / contain no-repeat;
+        }
+        @container (max-width: 150px) {
+          html[data-theme="arrakis"] .desert-mark .brand-name b {
+            display: block; margin-bottom: .22em; font-size: 1.24em;
+          }
+        }
+      }
+    }
     .to-map .tool-face {
       height: 36px; gap: 8px; padding-inline: 12px 14px; border-radius: 7px;
       border-color: color-mix(in srgb, var(--crimson) 52%, var(--hairline));
@@ -377,6 +520,7 @@
       grid-area: 1 / 1; display: grid; align-content: center; justify-items: end; gap: 5px;
       transition: opacity 240ms ease, visibility 240ms;
     }
+    html[data-theme="arrakis"] .desk-quote [data-episode] { display: none; }
     .desk-quote .line[aria-hidden="true"] { visibility: hidden; opacity: 0; }
     .desk-quote small {
       display: flex; align-items: center; gap: 8px; color: var(--ink-secondary);
@@ -395,7 +539,42 @@
       .desk-quote .line { text-align: center; justify-items: center; }
     }
 
-    /* Only the text moves. The sun, dunes and credit stay in place. */
+    /* The quote remains a next button. The book opens the entire passage. */
+    #dune-open { display: none; }
+    html[data-theme="arrakis"] #tabs { flex: none; }
+    html[data-theme="arrakis"] #dune-open {
+      display: grid; place-items: center; flex: none; width: 44px; height: 44px; color: var(--gold);
+      border: 1px solid var(--hairline); border-radius: var(--r-sm);
+    }
+    html[data-theme="arrakis"] #dune-open:hover { background: var(--paper); }
+    html[data-theme="arrakis"] .desk-quote {
+      flex: 1; min-width: 0; max-width: 64ch; margin-left: auto; grid-template-columns: minmax(0, 1fr);
+    }
+    .desk-quote .excerpt {
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+      overflow: hidden; padding-inline: .12em; max-width: 100%; overflow-wrap: anywhere;
+    }
+    @media (max-width: 640px) {
+      html[data-theme="arrakis"] .strip { display: grid; grid-template-columns: minmax(0, 1fr) 44px; gap: 10px; }
+      html[data-theme="arrakis"] #tabs { grid-column: 1 / -1; justify-self: center; }
+      html[data-theme="arrakis"] .desk-quote { margin: 0; max-width: none; text-align: left; font-size: 18px; }
+      html[data-theme="arrakis"] .desk-quote .line { justify-items: start; }
+      .desk-quote .excerpt { -webkit-line-clamp: 3; }
+    }
+    #dune-reader {
+      width: min(660px, 94%); max-height: 88vh; max-height: 88dvh;
+      margin: auto; padding: 16px clamp(18px, 3vw, 38px); overscroll-behavior: contain;
+    }
+    #dune-reader[open] { display: flex; flex-direction: column; }
+    #dune-reader .reader-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    #dune-reader .reader-row:last-child { border-top: 1px solid var(--hairline); padding-top: 10px; }
+    #dune-credit { color: var(--gold); font: 500 12px/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+    #dune-passage { padding: 18px 0 28px; overflow-y: auto; overscroll-behavior: contain; }
+    #dune-passage blockquote { font: 400 clamp(24px, 3vw, 34px)/1.25 var(--disp); text-wrap: pretty; }
+    #dune-source:not(:empty) { display: block; margin-top: 14px; font: italic 16px/1.5 var(--serif); color: var(--ink-secondary); }
+    #dune-position { color: var(--ink-secondary); font-size: 12px; }
+
+    /* The text scrolls independently of the sun behind the SVG ridges. */
     .litany {
       position: relative; isolation: isolate; overflow: hidden; border-radius: var(--r-md);
       margin-block: clamp(26px, 3vw, 48px) 0; padding: clamp(30px, 3.2vw, 52px) min(5%, 80px);
@@ -407,6 +586,11 @@
       content: ''; position: absolute; z-index: -3; top: 49%; left: 77%; transform: translate(-50%, -50%);
       width: clamp(92px, 9.4vw, 148px); aspect-ratio: 1; border-radius: 50%;
       background: linear-gradient(#fffbe1, #ffe595); box-shadow: 0 0 60px 14px #ffc46080;
+    }
+    html[data-theme="arrakis"] .litany::before {
+      --high: max(30%, clamp(46px, 4.7vw, 74px) + 10px);
+      top: calc(var(--high) + (62% - var(--high)) * var(--sun-progress, 0.2));
+      box-shadow: 0 0 54px 16px #ffc4608c, 0 0 108px 32px #ed7c234d;
     }
     .litany > svg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -2; }
     .litany::after {
@@ -446,6 +630,8 @@
     @media (max-width: 590px) {
       .litany { padding: 24px 18px 116px; background: radial-gradient(ellipse 85% 150px at 77% calc(100% - 32px), #ffda80, #ce722e 48%, transparent), linear-gradient(#251713, #9a4821); }
       .litany::before { top: calc(100% - 62px); width: 74px; }
+      /* On phones only the lower 120px of the banner contains the landscape. */
+      html[data-theme="arrakis"] .litany::before { width: 68px; top: calc(100% - 72px + 38px * var(--sun-progress, 0.2)); }
       .litany > svg { top: auto; height: 120px; }
       .litany::after { background: linear-gradient(180deg, #28110da6 calc(100% - 110px), transparent calc(100% - 70px)); }
       .litany blockquote { width: 100%; font-size: clamp(24px, 7vw, 30px); }
@@ -489,7 +675,7 @@
       border: 1px solid color-mix(in srgb, var(--crimson) 32%, transparent);
     }
     .hazard::before { content: ''; width: .72em; height: .66em; background: var(--brand-red); clip-path: polygon(50% 0,100% 100%,0 100%); }
-    html[data-theme="dark"] .case-stamp .hazard {
+    html:is([data-theme="dark"], [data-theme="arrakis"]) .case-stamp .hazard {
       background: rgba(200, 30, 43, 0.16); border: 1px solid rgba(240, 68, 79, 0.42); color: #FFB4BA;
     }
     #active-title { margin: 9px 0 6px; font: 400 clamp(30px, 2.9vw, 44px)/1.08 var(--disp); letter-spacing: -0.02em; }
@@ -511,7 +697,7 @@
     }
     .ground::before { opacity: .55; transform: translate(-2%, 1%); }
     .ground::after { opacity: .24; transform: translate(-9%, -1%); }
-    html[data-theme="dark"] .ground { filter: blur(13px) brightness(0); }
+    html:is([data-theme="dark"], [data-theme="arrakis"]) .ground { filter: blur(13px) brightness(0); }
     /* The stay alone passes in front of the slides. Both layers use the same frame. */
     .timber { filter: drop-shadow(-2px 4px 3px #24130640); }
     .stay {
@@ -519,8 +705,8 @@
       background: url('./assets/mahogany-case.png') 0 0 / 100% 100% no-repeat;
       clip-path: polygon(86.5% 12.5%, 87.65% 12.5%, 96.4% 70%, 94.5% 70%);
     }
-    html[data-theme="dark"] .stay { filter: brightness(.81) saturate(.86); }
-    html[data-theme="dark"] .timber { filter: brightness(.81) saturate(.86) drop-shadow(-3px 6px 4px #0009); }
+    html:is([data-theme="dark"], [data-theme="arrakis"]) .stay { filter: brightness(.81) saturate(.86); }
+    html:is([data-theme="dark"], [data-theme="arrakis"]) .timber { filter: brightness(.81) saturate(.86) drop-shadow(-3px 6px 4px #0009); }
     .samples { z-index: 2; overflow: visible; }
     .rack {
       position: absolute; inset: 0; z-index: 1; overflow: hidden; touch-action: pan-y;
@@ -623,6 +809,15 @@
       --scatter: #5b99965c; --frost: #91c3bf14; --glint: #e4fffa78; --edge: #010b0eb3;
       --reflection: #d1f4fa21; --tab: #a4c7c328;
     }
+    html[data-theme="arrakis"] .light-table {
+      --scatter: #cd944a54; --frost: #eab47614; --glint: #ffe6b778; --edge: #130b05b3;
+      --reflection: #ffe5c421; --tab: #c7a98428;
+    }
+    html[data-theme="arrakis"] .rail { overflow: visible; }
+    html[data-theme="arrakis"] .rail i { background: var(--teal-glass); box-shadow: var(--ibad-glow); }
+    html[data-theme="arrakis"] :is(.cleared, .light-slide.done::before) { color: var(--positive); text-shadow: var(--ibad-glow); }
+    html[data-theme="arrakis"] .brand-name { color: var(--gold); }
+    html[data-theme="arrakis"] .desk-quote { text-shadow: 0 1px 4px var(--canvas-bg); }
     .light-slide {
       grid-area: 1 / 1; min-width: 0; -webkit-user-drag: none;
       position: relative; display: grid; grid-template-columns: 22% 48% 30%; width: 100%;
@@ -679,7 +874,7 @@
       display: grid; place-items: center; overflow: hidden; --shutter-edge: #D8D4CA;
       --shutter-ease: cubic-bezier(0.16, 1, 0.3, 1);
     }
-    html[data-theme="dark"] #case-shutter {
+    html:is([data-theme="dark"], [data-theme="arrakis"]) #case-shutter {
       --shutter-edge: #1F2429;
     }
     #case-shutter .shutter-dim {
@@ -773,7 +968,7 @@
     .now { min-width: 8ch; text-align: center; letter-spacing: .06em; }
     #turning { position: relative; margin-left: 10px; }
     #turning::before { content: ''; position: absolute; left: -6px; height: 16px; width: 1px; background: var(--hairline); }
-    html[data-theme="dark"] .turn { background: var(--hairline); }
+    html:is([data-theme="dark"], [data-theme="arrakis"]) .turn { background: var(--hairline); }
     html[data-theme] .turn:active { background: var(--cta-bg); color: var(--cta-ink); }
     @media (max-width: 490px) {
       .workbench { margin-top: 0; }
@@ -851,6 +1046,7 @@
       display: flex; align-items: center; gap: 10px; margin-bottom: 10px;
       font: 500 12px/1.45 var(--mono); letter-spacing: .09em; color: var(--ink-secondary);
     }
+    html:not([data-theme="arrakis"]) .desert-label, html[data-theme="arrakis"] .city-label { display: none; }
     .eyebrow::before { content: ''; flex: none; width: 22px; height: 2px; background: var(--crimson); }
     :is(#ties, #catalogue, dialog) { --cta-bg: var(--crimson); }
     html[data-keys] :is(#ties, #catalogue, footer, dialog) :focus-visible { outline-color: var(--crimson); }
@@ -1063,7 +1259,7 @@
     /* ── Volume dossier ────────────────────────────────────────────────── */
     dialog { color: var(--ink-primary); border: 0; padding: 0; }
     dialog::backdrop { background: var(--scrim); }
-    #jump, #backup, html dialog.ak, .report .report-paper {
+    #jump, #backup, #dune-reader, html dialog.ak, .report .report-paper {
       background: var(--paper); border: 1px solid var(--hairline); border-radius: var(--r-lg);
       box-shadow: 0 24px 72px -18px var(--cast);
     }
@@ -1080,7 +1276,7 @@
     .d-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 100%; }
     .d-stage { position: sticky; top: 0; height: 100vh; height: 100dvh; display: grid; place-items: center; perspective: 1700px; perspective-origin: 50% -6%; background: color-mix(in oklab, var(--dye) 17%, var(--canvas-bg)); }
     .d-stage::before { content: ''; position: absolute; inset: 0; background: var(--speck) 0 0 / 256px 256px; opacity: var(--grain); }
-    html[data-theme="dark"] .d-stage { background: color-mix(in oklab, var(--dye) 24%, var(--canvas-bg)); }
+    html:is([data-theme="dark"], [data-theme="arrakis"]) .d-stage { background: color-mix(in oklab, var(--dye) 24%, var(--canvas-bg)); }
     .d-stage::after { content: ''; position: absolute; left: 50%; top: calc(50% + var(--h) / 2 - 6px); width: calc(var(--w) * 1.5); height: 54px; transform: translateX(-50%); background: radial-gradient(50% 50% at 50% 50%, var(--cast), transparent); }
     .d-pivot { z-index: 1; height: var(--h); width: 0; transform-style: preserve-3d; transform: rotateX(var(--rx, -5deg)) rotateY(var(--ry, -58deg)); transition: transform 420ms ease-out; }
     .d-pivot .book { top: 0; }
@@ -1250,7 +1446,7 @@
     dialog.ak button.ak-main, dialog.ak button[aria-pressed="true"] { color: var(--cta-ink); background: var(--cta-bg); border-color: var(--cta-bg); }
 
     /* ── iPad ──────────────────────────────────────────────────────────── */
-    @media (min-width: 1121px) {
+    @media (min-width: 1211px) {
       .brand .mono { padding-left: 18px; border-left: 1px solid var(--hairline); }
     }
     @media (max-width: 1320px) {
@@ -1258,7 +1454,7 @@
       .tools { --dock-gap: 8px; gap: 12px; }
       .tools .ctl { font-size: 11.5px; letter-spacing: .02em; }
     }
-    @media (max-width: 1240px) {
+    @media (max-width: 1279px) {
       .tools .wide { display: none; }
       .destinations { margin-right: 0; }
     }
@@ -1270,7 +1466,7 @@
       .to-map svg { width: 20px; height: 20px; }
       .chs { grid-template-columns: minmax(0, 1fr); }
     }
-    @media (min-width: 761px) and (max-width: 1120px) {
+    @media (min-width: 761px) and (max-width: 1210px) {
       .brand { flex-direction: column; align-items: flex-start; gap: 5px; }
       .session-title { display: none; }
       .wordmark { width: 214px; }
@@ -1346,17 +1542,15 @@
       .hit .code, .keys { display: none; }
       .find input { font-size: 19px; }
     }
-    @media (max-width: 640px) {
+    @media (max-width: 700px) {
       .mast { --brand-height: 64px; }
       /* Bring the upper row back when Tab reaches a utility after scrolling. */
       .mast:has(.utilities :focus-visible) { top: 0; }
-      .brand { justify-content: flex-start; padding-right: 244px; }
+      .brand { flex-direction: column; align-items: flex-start; justify-content: center; gap: 5px; padding-right: 318px; }
       .utilities { position: absolute; right: 0; top: calc(var(--brand-height) / 2 - 22px); }
       .study-actions { gap: clamp(6px, 2vw, 12px); }
-    }
-    @media (max-width: 580px) {
-      .brand { flex-direction: column; align-items: flex-start; justify-content: center; gap: 5px; }
       .brand h1 { width: 100%; }
+      .brand .mono { font-size: clamp(9px, 2.65vw, 11px); letter-spacing: 0; }
       .session-title { display: none; }
     }
     @media (max-width: 545px) {
@@ -1380,16 +1574,17 @@
       .tools { gap: 4px; }
       #to-shaky .tool-face, #btn-search .tool-face { padding-inline: 6px; gap: 4px; }
     }
-    @media (max-width: 424px), (min-width: 761px) and (max-width: 790px) {
+    @media (max-width: 424px), (min-width: 761px) and (max-width: 875px) {
       .to-map .tool-face { width: 36px; padding: 0; }
       .map-label { display: none; }
     }
+    @media (max-width: 480px) {
+      .brand { padding-right: 274px; }
+    }
     @media (max-width: 424px) {
-      .brand { padding-right: 202px; }
+      .brand { padding-right: 234px; }
     }
     @media (max-width: 365px) {
-      .brand { padding-right: 158px; }
-      html[data-theme="dark"] .switch-miami, html[data-theme="light"] .switch-nyc { display: none; }
       .phase.bare > summary { gap: 8px; }
       .phase.bare .n { max-width: 10ch; }
       .finder .tabs button { padding-inline: 6px; }
@@ -1434,6 +1629,7 @@
       <div class="brand">
         <h1>
           <img class="wordmark" id="wm-o" src="./assets/med-resurrection.svg" width="392" height="60" alt="Resurrection Medicine">
+          <span class="desert-mark"><span class="brand-name"><b>MED</b> RESURRECTION</span></span>
         </h1>
         <p class="mono"><span class="session-title" id="session-label">Tonight's session</span><span class="session-count"><span id="all-done">0</span> / <span id="all-total">0</span> modules</span></p>
       </div>
@@ -1457,10 +1653,11 @@
             </span>
             <span class="vh" id="sync-state">Local only</span>
           </button>
-          <button type="button" class="ctl" id="btn-theme" aria-label="Switch to NYC dark mode">
-            <span class="tool-face theme-switch" aria-hidden="true"><span class="switch-nyc">NYC</span><span class="switch-miami">Miami</span></span>
-            <span class="vh" id="theme-label">NYC</span>
-          </button>
+          <div class="theme-switch" id="btn-theme" role="group" aria-label="Theme">
+            <button type="button" class="switch-nyc" value="dark" aria-label="NYC" title="NYC · Dark">NYC</button>
+            <button type="button" class="switch-miami" value="light" aria-label="Miami" title="Miami · Light" data-short="MIA"><span>Miami</span></button>
+            <button type="button" class="switch-arrakis" value="arrakis" aria-label="Arrakis" title="Arrakis · Desert dusk" data-short="ARR"><span>Arrakis</span></button>
+          </div>
           <a class="ctl to-map" href="brain/index.html#map" aria-label="Evidence Map">
             <span class="tool-face">
               <svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
@@ -1528,6 +1725,9 @@
           <span class="line" data-episode="S01E01" aria-hidden="true">“I have standards.”<small>Dexter Morgan</small></span>
           <span class="line" data-episode="S01E02" aria-hidden="true">“Easier said than done.”<small>Rita Bennett</small></span>
           <span class="vh">Show another Dexter quote</span>
+        </button>
+        <button type="button" id="dune-open" aria-label="Read full Dune quote" title="Read full Dune quote" aria-haspopup="dialog" aria-controls="dune-reader">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15"/></svg>
         </button>
       </div>
       <div class="workbench wrap">
@@ -1641,7 +1841,7 @@
     <section class="ties wrap" id="ties" data-panel="evidence" role="tabpanel" aria-labelledby="tab-evidence" hidden>
       <div class="head">
         <div>
-          <span class="eyebrow">MIAMI METRO · CLINICAL BRIDGES</span>
+          <span class="eyebrow"><span><span class="city-label">MIAMI METRO</span><span class="desert-label">ARRAKIS</span> · CLINICAL BRIDGES</span></span>
           <h2 id="ties-title">Evidence Board</h2>
           <div class="ties-volume" role="group" aria-label="Evidence volume">
             <button type="button" class="ctl br" id="ties-vol-prev" aria-label="Previous volume">←</button>
@@ -1688,6 +1888,22 @@
     <p><strong>© 2026 <span class="brand-name"><b>MED</b> RESURRECTION</span> · BY ZUBAIRDEBUG</strong><br>Progress is kept on this device, and uploaded only if you turn on sync. A chapter that is already open keeps working offline.</p>
     <nav aria-label="Footer"><button type="button" class="ctl br" id="btn-backup" aria-haspopup="dialog">Back up progress</button><button type="button" class="ctl br" data-anki-settings aria-haspopup="dialog">Load AnKing Pack</button><a class="ctl br" href="https://github.com/zubairdebug/MBBS">GitHub</a></nav>
   </footer>
+
+  <dialog id="dune-reader" aria-labelledby="dune-credit">
+    <div class="reader-row">
+      <h2 id="dune-credit">Frank Herbert · Dune</h2>
+      <button type="button" id="dune-close" class="ctl" aria-label="Close quote" autofocus>Close</button>
+    </div>
+    <div id="dune-passage" aria-live="polite" aria-atomic="true" tabindex="0">
+      <blockquote id="dune-text"></blockquote>
+      <cite id="dune-source"></cite>
+    </div>
+    <div class="reader-row">
+      <button type="button" id="dune-back" class="ctl" aria-label="Previous quote">← Prev</button>
+      <span class="mono" id="dune-position"></span>
+      <button type="button" id="dune-next" class="ctl" aria-label="Next quote">Next →</button>
+    </div>
+  </dialog>
 
   <dialog id="dossier" aria-labelledby="d-title">
     <div class="d-grid">
@@ -1907,20 +2123,6 @@
       const marks = ['sbas', 'cards', 'viva'].map((kind) => (stale ? 0 : list(c.shaky + kind).length));
       return { ...c, stale, done, marks, shaky_n: sum(marks, (n) => n), pct: done / c.modules };
     }
-
-    // ── Theme: writes both keys, so older chapters and new pages always agree ──
-    function applyTheme(theme) {
-      const dark = theme === 'dark';
-      root.dataset.theme = dark ? 'dark' : 'light';
-      $('theme-label').textContent = dark ? 'Miami' : 'NYC';
-      $('btn-theme').setAttribute('aria-label', dark ? 'Switch to Miami light mode' : 'Switch to NYC dark mode');
-      document.querySelector('meta[name="theme-color"]').content = dark ? '#0C0E10' : '#EBECE8';
-    }
-    $('btn-theme').addEventListener('click', () => {
-      const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
-      applyTheme(next);
-      try { localStorage.setItem('pharma_theme', next); localStorage.setItem('mbbs_theme', next); } catch (e) { /* storage is off: the page still switches */ }
-    });
 
     // ── Continue studying ──────────────────────────────────────────────
     // Chapters record themselves as last opened. Failing that, use the furthest unfinished one.
@@ -2708,23 +2910,110 @@
     paintSound();
 
     const hero = document.querySelector('.hero');
-    const quote = $('desk-quote'), lines = quote.querySelectorAll('.line');
-    let quoteIndex = 0, quoteTimer, quoteVisible = false;
+    const quote = $('desk-quote'), quoteHint = quote.querySelector('.vh');
+    const dexterLines = [...quote.querySelectorAll('.line')];
+    // Reader selections, in the order supplied. Keep the full passages available offline.
+    const duneQuotes = [
+      { text: "The mystery of life isn't a problem to solve, but a reality to experience." },
+      { text: "Deep in the human unconscious is a pervasive need for a logical universe that makes sense. But the real universe is always one step beyond logic." },
+      { text: "What do you despise? By this are you truly known." },
+      { text: "Once men turned their thinking over to machines in the hope that this would set them free. But that only permitted other men with machines to enslave them." },
+      { text: "There is no escape—we pay for the violence of our ancestors." },
+      { text: "When religion and politics travel in the same cart, the riders believe nothing can stand in their way. Their movements become headlong - faster and faster and faster. They put aside all thoughts of obstacles and forget the precipice does not show itself to the man in a blind rush until it's too late." },
+      { text: "It is so shocking to find out how many people do not believe that they can learn, and how many more believe learning to be difficult." },
+      { text: "It is impossible to live in the past, difficult to live in the present and a waste to live in the future." },
+      { text: "The mind commands the body and it obeys. The mind orders itself and meets resistance." },
+      { text: "Hope clouds observation." },
+      { text: "Without change something sleeps inside us, and seldom awakens. The sleeper must awaken." },
+      { text: "The mind can go either direction under stress—toward positive or toward negative: on or off. Think of it as a spectrum whose extremes are unconsciousness at the negative end and hyperconsciousness at the positive end. The way the mind will lean under stress is strongly influenced by training." },
+      { text: "He who controls the spice controls the universe." },
+      { text: "A process cannot be understood by stopping it. Understanding must move with the flow of the process, must join it and flow with it." },
+      { text: "Greatness is a transitory experience. It is never consistent. It depends in part upon the myth-making imagination of humankind. The person who experiences greatness must have a feeling for the myth he is in. He must reflect what is projected upon him. And he must have a strong sense of the sardonic. This is what uncouples him from belief in his own pretensions. The sardonic is all that permits him to move within himself. Without this quality, even occasional greatness will destroy a man." },
+      { text: "The people who can destroy a thing, they control it." },
+      { text: "Survival is the ability to swim in strange water." },
+      { text: "Fear is the mind-killer." },
+      { text: "Try looking into that place where you dare not look! You'll find me there, staring out at you!" },
+      { text: "Arrakis teaches the attitude of the knife - chopping off what's incomplete and saying: 'Now, it's complete because it's ended here.'", source: "From “Collected Sayings of Maud'Dib” by the Princess Irulan" },
+      { text: "What has mood to do with it? You fight when the necessity arises—no matter the mood! Mood's a thing for cattle or making love or playing the baliset. It's not for fighting." },
+      { text: "The Fremen were supreme in that quality the ancients called \"spannungsbogen\" -- which is the self-imposed delay between desire for a thing and the act of reaching out to grasp that thing." },
+      { text: "Grave this on your memory, lad: A world is supported by four things...\" she held up four big-knuckled fingers. \"...the learning of the wise, the justice of the great, the prayers of the righteous and the valor of the brave. But all of these things are as nothing...\" She closed her fingers into a fist. \"...without a ruler who knows the art of ruling. Make that the science of your tradition!" },
+      { text: "Whether a thought is spoken or not it is a real thing and it has power,\" Tuek said. \"You might find the line between life and death among the Fremen to be too sharp and quick." },
+      { text: "Any road followed precisely to its end leads precisely nowhere. Climb the mountain just a little bit to test that it's a mountain. From the top of the mountain, you cannot see the mountain." },
+      { text: "Highly organized research is guaranteed to produce nothing new." },
+      { text: "There is probably no more terrible instant of enlightenment than the one in which you discover your father is a man - with human flesh." },
+      { text: "Proper teaching is recognized with ease. You can know it without fail because it awakens within you that sensation which tells you this is something you have always known." },
+      { text: "There should be a science of discontent. People need hard times to develop psychic muscles.", source: "Muad'Dib" }
+    ];
+    const duneLines = duneQuotes.map(({ text }) => {
+      const line = document.createElement('span'), excerpt = document.createElement('span');
+      const credit = document.createElement('small');
+      line.className = 'line';
+      excerpt.className = 'excerpt';
+      excerpt.textContent = '“' + text + '”';
+      credit.textContent = 'Frank Herbert · Dune';
+      line.append(excerpt, credit);
+      return line;
+    });
+    const reader = $('dune-reader');
+    let lines, quoteIndex = 0, quoteTimer, quoteVisible = false;
+    function syncQuotes() {
+      const desert = root.dataset.theme === 'arrakis';
+      const collection = desert ? duneLines : dexterLines;
+      if (lines === collection) return;
+      if (reader.open) reader.close();
+      lines = collection;
+      quoteIndex = 0;
+      lines.forEach((line, i) => line.setAttribute('aria-hidden', i !== 0));
+      quote.title = quoteHint.textContent = desert ? 'Show another Dune quote' : 'Show another Dexter quote';
+      quote.replaceChildren(...lines, quoteHint);
+      scheduleQuote();
+    }
+    syncQuotes();
+    new MutationObserver(syncQuotes).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
     function scheduleQuote() {
       clearTimeout(quoteTimer);
-      if (!quoteVisible || document.hidden || calm()) return;
+      if (!quoteVisible || reader.open || document.hidden || calm()) return;
       quoteTimer = setTimeout(() => {
-        if (drag || quote.matches(':focus-visible') || document.querySelector('dialog[open]')) scheduleQuote();
+        if (drag || quote.matches(':focus-visible') || $('dune-open').matches(':focus-visible') || document.querySelector('dialog[open]')) scheduleQuote();
         else nextQuote();
       }, 12000);
     }
-    function nextQuote() {
+    function readQuote() {
+      const { text, source } = duneQuotes[quoteIndex];
+      $('dune-text').textContent = '“' + text + '”';
+      $('dune-source').textContent = source || '';
+      $('dune-position').textContent = (quoteIndex + 1) + ' / ' + duneQuotes.length;
+      $('dune-passage').scrollTop = 0;
+    }
+    function nextQuote(direction = 1) {
       lines[quoteIndex].setAttribute('aria-hidden', 'true');
-      quoteIndex = (quoteIndex + 1) % lines.length;
+      quoteIndex = mod(quoteIndex + direction, lines.length);
       lines[quoteIndex].setAttribute('aria-hidden', 'false');
+      if (reader.open) readQuote();
       scheduleQuote();
     }
-    quote.addEventListener('click', nextQuote);
+    quote.addEventListener('click', () => nextQuote());
+    $('dune-open').addEventListener('click', () => {
+      readQuote();
+      reader.showModal();
+      clearTimeout(quoteTimer);
+    });
+    $('dune-back').addEventListener('click', () => nextQuote(-1));
+    $('dune-next').addEventListener('click', () => nextQuote());
+    $('dune-close').addEventListener('click', () => reader.close());
+    reader.addEventListener('close', scheduleQuote);
+    reader.addEventListener('click', event => {
+      if (event.target !== reader) return;
+      const r = reader.getBoundingClientRect();
+      if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) reader.close();
+    });
+    reader.addEventListener('keydown', event => {
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+        event.preventDefault();
+        nextQuote(event.key === 'ArrowRight' ? 1 : -1);
+      }
+    });
     new IntersectionObserver(([entry]) => {
       quoteVisible = entry.isIntersecting;
       scheduleQuote();
@@ -3349,7 +3638,7 @@
       shutterTimer = setTimeout(() => {
         try {
           sessionStorage.setItem(shutterKey, JSON.stringify({
-            href, stamp, started, at: Date.now(), dark: root.dataset.theme === 'dark'
+            href, stamp, started, at: Date.now(), dark: root.dataset.theme !== 'light'
           }));
         } catch {
           // Without a handoff, finish closing here before regular navigation.
@@ -3361,6 +3650,27 @@
     });
 
     // ── Everything that depends on saved progress ──────────────────────
+    // Module records have no timestamps. Keep a device-local starting count and
+    // use the unfinished part of the day's first chapter as one sunset.
+    // The dot keeps this device's calendar baseline outside sync and backup key patterns.
+    const sunKey = 'mbbs_sun.day';
+    let sunDay;
+    function updateSun(done, next) {
+      const day = new Date().toDateString();
+      if (sunDay?.day !== day) {
+        try { sunDay = JSON.parse(read(sunKey)); } catch { sunDay = null; }
+        if (sunDay?.day !== day || !Number.isInteger(sunDay.start) || !Number.isInteger(sunDay.goal) || sunDay.goal <= 0) {
+          const chapter = next.pct < 1 ? next : state.find(c => c.pct < 1);
+          sunDay = { day, start: done, goal: chapter ? chapter.modules - chapter.done : 1 };
+          try { localStorage.setItem(sunKey, JSON.stringify(sunDay)); } catch { /* In-memory session */ }
+        }
+      }
+      const value = state.every(c => c.pct === 1) ? 1 : clamp(0, (done - sunDay.start) / sunDay.goal, 1);
+      document.documentElement.style.setProperty('--sun-progress', value);
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && sunDay?.day !== new Date().toDateString()) render();
+    });
     function render() {
       state = PARTS.map(stateOf);
       bound = SHELF.map(bind);
@@ -3369,6 +3679,7 @@
       if (!browsed && filter === 'all') active = resume;
 
       const done = sum(state, (c) => c.done), total = sum(state, (c) => c.modules);
+      updateSun(done, next);
       const hour = new Date().getHours();
       $('session-label').textContent = hour >= 23 || hour < 5 ? "Tonight's the night" : "Tonight's session";
       $('all-done').textContent = done;
@@ -3669,7 +3980,7 @@
       if (key === CUSTOM) return Array.isArray(v) ? v.slice(0, 200).filter((c) => isMap(c) && typeof c.title === 'string' && safeFile(c.file)) : undefined;
       if (Array.isArray(v)) return tidy(v);
       if (LISTS.has(key)) return undefined;
-      if (/_theme$/.test(key)) return v === 'dark' || v === 'light' ? v : undefined;
+      if (/_theme$/.test(key)) return deskTheme.valid(v) ? v : undefined;
       if (isMap(v)) return JSON.stringify(v).length < 400000 ? v : undefined;
       return ['string', 'number', 'boolean'].includes(typeof v) && String(v).length <= 200 ? String(v) : undefined;
     }
@@ -3705,7 +4016,7 @@
     }
     function refreshAll(theme) {
       const saved = read('pharma_theme');
-      applyTheme(saved === 'dark' || saved === 'light' ? saved : theme || root.dataset.theme);
+      deskTheme.applyTheme(deskTheme.valid(saved) ? saved : theme || root.dataset.theme);
       browsed = false;
       render();
     }
@@ -3809,7 +4120,7 @@
         document.head.append(s);
       });
       try { await googleReady; } catch (e) { googleReady = null; if (spot.isConnected) spot.hidden = true; return; }
-      if (spot.isConnected) google.accounts.id.renderButton(spot, { type: 'standard', size: 'large', shape: 'rectangular', text: 'continue_with', theme: root.dataset.theme === 'dark' ? 'filled_black' : 'outline', width: Math.min(400, spot.clientWidth) });
+      if (spot.isConnected) google.accounts.id.renderButton(spot, { type: 'standard', size: 'large', shape: 'rectangular', text: 'continue_with', theme: root.dataset.theme !== 'light' ? 'filled_black' : 'outline', width: Math.min(400, spot.clientWidth) });
     }
     addEventListener('online', () => {
       if (syncView && backup.open && !googleReady) googleButton();
@@ -3906,6 +4217,7 @@
     addEventListener('keydown', (e) => { if (e.key === 'Tab') root.dataset.keys = ''; }, true);
     addEventListener('pointerdown', () => { delete root.dataset.keys; }, true);
     document.addEventListener('keydown', (e) => {
+      if (reader.open) return;
       const typing = e.target.closest && e.target.closest('input, textarea, select, [contenteditable]');
       if ((e.key.toLowerCase() === 'k' && (e.metaKey || e.ctrlKey)) || (e.key === '/' && !typing && !e.metaKey && !e.ctrlKey && !e.altKey)) { e.preventDefault(); if (backup.open) return; if (dossier.open) dossier.close(); openJump(); return; }
       if (typing || box.open || backup.open || shutting || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
@@ -3947,7 +4259,8 @@
     // Progress changes while a chapter is open, so read it again on return.
     window.addEventListener('pageshow', (e) => { if (e.persisted) { if (box.open) box.close(); if (dossier.open) dossier.close(); if (backup.open) backup.close(); browsed = false; render(); } });
     window.addEventListener('storage', (e) => {
-      if (e.key === 'pharma_theme') { if (e.newValue) applyTheme(e.newValue); return; }
+      if (e.key === 'pharma_theme' || e.key === 'mbbs_theme') return;
+      if (e.key === null || e.key === sunKey) sunDay = null;
       if (e.key === SOUND) { soundOn = e.newValue !== 'off'; paintSound(); return; }
       render();
       if (dossier.open && !shutting) fillDossier(active);
@@ -4013,7 +4326,6 @@
       img.src = url;
     }
 
-    applyTheme(root.dataset.theme);
     render();
     setFilter('all');
     readDeskHash();
@@ -4039,7 +4351,10 @@
           .then(() => navigator.serviceWorker.ready)
           // Fonts loaded before the worker took over are handed to it, so one visit is enough.
           .then((reg) => {
-            reg.active?.postMessage({ keep: performance.getEntriesByType('resource').map((r) => r.name) });
+            const keep = performance.getEntriesByType('resource').map((r) => r.name);
+            // Cache the three-theme sheet before any subject or tool is opened.
+            keep.push(new URL('./assets/desk.css?v=4', location.href).href);
+            reg.active?.postMessage({ keep });
             // The Android app and an installed copy save every page, so chapters never opened work offline.
             if (window.AndroidApp || matchMedia('(display-mode: standalone)').matches || navigator.standalone) {
               reg.active?.postMessage({ save: ['pharma/index.html', 'pathology/index.html', ...['index.html', 'web.js', 'bridges.js', 'graph.js', 'sentences.js', 'home.js'].map((f) => 'brain/' + f), ...CHAPTERS.map(hrefOf)] });

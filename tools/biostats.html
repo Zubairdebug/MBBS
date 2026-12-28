@@ -12,16 +12,59 @@
   <meta name="apple-mobile-web-app-title" content="MED RESURRECTION">
   <link rel="icon" type="image/svg+xml" href="../icons/mark.svg" />
   <script>
-    /* Theme boot, shared by every MED RESURRECTION page: pharma_theme is the source, mbbs_theme its mirror. Runs before first paint. */
-    (function () {
-      var t = null, get = function () { try { return localStorage.getItem('pharma_theme') || localStorage.getItem('mbbs_theme'); } catch (e) { return null; } };
-      t = get(); if (t !== 'dark' && t !== 'light') t = null;
-      document.documentElement.dataset.theme = t || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-      try { if (t) { localStorage.setItem('pharma_theme', t); localStorage.setItem('mbbs_theme', t); } } catch (e) {}
-      document.querySelector('meta[name=theme-color]').content = document.documentElement.dataset.theme === 'dark' ? '#0C0E10' : '#EBECE8';
+    // Inline so the saved theme and browser chrome are ready before the first stylesheet.
+    const deskTheme = (() => {
+      const colors = { dark: '#0C0E10', light: '#EBECE8', arrakis: '#16120F' };
+      const valid = value => typeof value === 'string' && Object.hasOwn(colors, value);
+      const system = matchMedia('(prefers-color-scheme: dark)');
+      const root = document.documentElement;
+      let preference;
+      function applyTheme(value) {
+        preference = valid(value) ? value : null;
+        const mode = preference || (system.matches ? 'dark' : 'light');
+        if (root.dataset.theme !== mode) root.dataset.theme = mode;
+        document.querySelector('meta[name="theme-color"]').content = colors[mode];
+        document.querySelectorAll('.theme-switch button').forEach(button => {
+          button.setAttribute('aria-pressed', button.value === mode);
+        });
+      }
+      function save(value) {
+        try {
+          localStorage.setItem('pharma_theme', value);
+          localStorage.setItem('mbbs_theme', value);
+        } catch { /* The control still works without storage. */ }
+      }
+      function syncTheme(event) {
+        let primary, mirror;
+        try {
+          primary = localStorage.getItem('pharma_theme');
+          mirror = localStorage.getItem('mbbs_theme');
+        } catch { applyTheme(preference); return; }
+        // The primary wins on boot. Also accept a live change from a mirror-only tab.
+        const mirrored = event?.key === 'mbbs_theme' && event.newValue === mirror && valid(mirror);
+        applyTheme(mirrored || !valid(primary) ? mirror : primary);
+        if (preference && primary !== mirror) save(preference);
+      }
+      syncTheme();
+      addEventListener('DOMContentLoaded', () => {
+        applyTheme(preference);
+        document.querySelector('.theme-switch').addEventListener('click', event => {
+          const button = event.target.closest('button');
+          if (!button) return;
+          applyTheme(button.value);
+          save(button.value);
+        });
+      });
+      addEventListener('storage', event => {
+        if (event.key === 'pharma_theme' || event.key === 'mbbs_theme' || event.key === null) syncTheme(event);
+      });
+      addEventListener('pageshow', event => { if (event.persisted) syncTheme(); });
+      system.addEventListener?.('change', () => { if (!preference) applyTheme(null); });
+      return { applyTheme, valid };
     })();
   </script>
-  <link rel="stylesheet" href="../assets/desk.css?v=3" />
+  <!-- The service worker also preloads the same file under its original v3 URL. -->
+  <link rel="stylesheet" href="../assets/desk.css?v=4" onerror="this.onerror=null; this.href='../assets/desk.css?v=3'" />
   <style>
     main {touch-action:pan-y pinch-zoom}
     nav {display:flex;gap:3px;margin-bottom:26px;padding:3px;border:1px solid var(--hairline);border-radius:var(--r-md);background:var(--paper)}
@@ -72,11 +115,14 @@
       <a class="brand" href="../index.html" aria-label="Back to MED RESURRECTION">
         <svg class="back" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H3m7-7-7 7 7 7"/></svg>
         <img class="wordmark" src="../assets/med-resurrection.svg" width="392" height="60" alt="Resurrection Medicine">
+        <span class="desert-mark"><span class="brand-name"><b>MED</b> RESURRECTION</span></span>
       </a>
       <span class="mast-context">Biostatistics</span>
-      <button type="button" class="theme-switch" id="theme" aria-label="Switch to NYC dark mode">
-        <span class="switch-nyc">NYC</span><span class="switch-miami">Miami</span>
-      </button>
+      <div class="theme-switch" id="theme" role="group" aria-label="Theme">
+        <button type="button" class="switch-nyc" value="dark" aria-label="NYC" title="NYC · Dark">NYC</button>
+        <button type="button" class="switch-miami" value="light" aria-label="Miami" title="Miami · Light" data-short="MIA"><span>Miami</span></button>
+        <button type="button" class="switch-arrakis" value="arrakis" aria-label="Arrakis" title="Arrakis · Desert dusk" data-short="ARR"><span>Arrakis</span></button>
+      </div>
     </div>
     <div class="ecg" aria-hidden="true"></div>
   </header>
@@ -118,29 +164,6 @@
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
-const system = matchMedia('(prefers-color-scheme: dark)');
-function theme(t) {
-  const dark = t ? t==='dark' : system.matches;
-  document.documentElement.dataset.theme=dark?'dark':'light';
-  $('theme').setAttribute('aria-label', dark ? 'Switch to Miami light mode' : 'Switch to NYC dark mode');
-  document.querySelector('meta[name=theme-color]').content=dark?'#0C0E10':'#EBECE8';
-}
-theme(document.documentElement.dataset.theme);
-$('theme').onclick=()=>{
-  const t=document.documentElement.dataset.theme==='dark'?'light':'dark';
-  theme(t);
-  try{localStorage.setItem('pharma_theme',t);localStorage.setItem('mbbs_theme',t)}catch{}
-};
-function syncTheme() {
-  let saved;
-  try { saved = localStorage.getItem('pharma_theme') || localStorage.getItem('mbbs_theme'); } catch { return; }
-  theme(saved === 'dark' || saved === 'light' ? saved : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
-}
-addEventListener('pageshow', syncTheme);
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', syncTheme);
-addEventListener('storage', (e) => {
-  if (e.key === 'pharma_theme' || e.key === 'mbbs_theme' || e.key === null) syncTheme();
-});
 function choose(group,active){
   for(const b of group.children)b.setAttribute('aria-pressed',b===active);
 }
@@ -304,6 +327,7 @@ const questions=[
 const letters='ABCDE';
 let answers,position,deadline,interval,finished;
 function menu(){
+  document.querySelector('.ecg').style.removeProperty('--remaining');
   $('clock').textContent='';
   $('quiz').innerHTML='<h2>25 clinical questions</h2><p>Practice gives feedback after each answer. Timed mode gives you 37 minutes 30 seconds for the full set, with explanations at the end. The clock continues across sections. Reloading clears the attempt.</p><div class="actions"><button class="primary" id="practice">Practice</button><button id="timed">Timed</button></div><small>Use 1–5 to select A–E. Answers lock on selection.</small>';
   $('practice').onclick=()=>start(false);
@@ -324,6 +348,7 @@ function tick(){
 }
 function show(){
   const [stem,options,key,why,page]=questions[position];
+  document.querySelector('.ecg').style.setProperty('--remaining', (100 - 100 * answers.length / questions.length) + '%');
   const selected=answers[position], reveal=finished||(!deadline&&selected);
   $('quiz').innerHTML=`<small>Question ${position+1} / ${questions.length} · ${finished?'Review':deadline?'Timed':'Practice'}</small>
     <h3 tabindex="-1" id="stem">${stem}</h3>

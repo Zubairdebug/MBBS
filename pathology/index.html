@@ -8,16 +8,59 @@
   <meta name="theme-color" content="#EBECE8" />
   <link rel="icon" type="image/svg+xml" href="../icons/mark.svg" />
   <script>
-    /* Theme boot, shared by every MED RESURRECTION page: pharma_theme is the source, mbbs_theme its mirror. Runs before first paint. */
-    (function () {
-      var t = null, get = function () { try { return localStorage.getItem('pharma_theme') || localStorage.getItem('mbbs_theme'); } catch (e) { return null; } };
-      t = get(); if (t !== 'dark' && t !== 'light') t = null;
-      document.documentElement.dataset.theme = t || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-      try { if (t) { localStorage.setItem('pharma_theme', t); localStorage.setItem('mbbs_theme', t); } } catch (e) {}
-      document.querySelector('meta[name=theme-color]').content = document.documentElement.dataset.theme === 'dark' ? '#0C0E10' : '#EBECE8';
+    // Inline so the saved theme and browser chrome are ready before the first stylesheet.
+    const deskTheme = (() => {
+      const colors = { dark: '#0C0E10', light: '#EBECE8', arrakis: '#16120F' };
+      const valid = value => typeof value === 'string' && Object.hasOwn(colors, value);
+      const system = matchMedia('(prefers-color-scheme: dark)');
+      const root = document.documentElement;
+      let preference;
+      function applyTheme(value) {
+        preference = valid(value) ? value : null;
+        const mode = preference || (system.matches ? 'dark' : 'light');
+        if (root.dataset.theme !== mode) root.dataset.theme = mode;
+        document.querySelector('meta[name="theme-color"]').content = colors[mode];
+        document.querySelectorAll('.theme-switch button').forEach(button => {
+          button.setAttribute('aria-pressed', button.value === mode);
+        });
+      }
+      function save(value) {
+        try {
+          localStorage.setItem('pharma_theme', value);
+          localStorage.setItem('mbbs_theme', value);
+        } catch { /* The control still works without storage. */ }
+      }
+      function syncTheme(event) {
+        let primary, mirror;
+        try {
+          primary = localStorage.getItem('pharma_theme');
+          mirror = localStorage.getItem('mbbs_theme');
+        } catch { applyTheme(preference); return; }
+        // The primary wins on boot. Also accept a live change from a mirror-only tab.
+        const mirrored = event?.key === 'mbbs_theme' && event.newValue === mirror && valid(mirror);
+        applyTheme(mirrored || !valid(primary) ? mirror : primary);
+        if (preference && primary !== mirror) save(preference);
+      }
+      syncTheme();
+      addEventListener('DOMContentLoaded', () => {
+        applyTheme(preference);
+        document.querySelector('.theme-switch').addEventListener('click', event => {
+          const button = event.target.closest('button');
+          if (!button) return;
+          applyTheme(button.value);
+          save(button.value);
+        });
+      });
+      addEventListener('storage', event => {
+        if (event.key === 'pharma_theme' || event.key === 'mbbs_theme' || event.key === null) syncTheme(event);
+      });
+      addEventListener('pageshow', event => { if (event.persisted) syncTheme(); });
+      system.addEventListener?.('change', () => { if (!preference) applyTheme(null); });
+      return { applyTheme, valid };
     })();
   </script>
-  <link rel="stylesheet" href="../assets/desk.css?v=3" />
+  <!-- The service worker also preloads the same file under its original v3 URL. -->
+  <link rel="stylesheet" href="../assets/desk.css?v=4" onerror="this.onerror=null; this.href='../assets/desk.css?v=3'" />
   <style>
     :root { --sys: var(--brand-red); }
 
@@ -176,11 +219,14 @@
       <a class="brand" href="../index.html" aria-label="Back to MED RESURRECTION">
         <svg class="back" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H3m7-7-7 7 7 7"/></svg>
         <img class="wordmark" src="../assets/med-resurrection.svg" width="392" height="60" alt="Resurrection Medicine">
+        <span class="desert-mark"><span class="brand-name"><b>MED</b> RESURRECTION</span></span>
       </a>
       <span class="mast-context">Pathology</span>
-      <button type="button" class="theme-switch" id="btn-theme" aria-label="Switch to NYC dark mode">
-        <span class="switch-nyc">NYC</span><span class="switch-miami">Miami</span>
-      </button>
+      <div class="theme-switch" id="btn-theme" role="group" aria-label="Theme">
+        <button type="button" class="switch-nyc" value="dark" aria-label="NYC" title="NYC · Dark">NYC</button>
+        <button type="button" class="switch-miami" value="light" aria-label="Miami" title="Miami · Light" data-short="MIA"><span>Miami</span></button>
+        <button type="button" class="switch-arrakis" value="arrakis" aria-label="Arrakis" title="Arrakis · Desert dusk" data-short="ARR"><span>Arrakis</span></button>
+      </div>
     </div>
     <div class="ecg" aria-hidden="true"></div>
   </header>
@@ -292,33 +338,24 @@
   </footer>
 
   <script>
-    const root = document.documentElement;
     const $ = (id) => document.getElementById(id);
-
-    // ── Theme: writes both keys, so older chapters and new pages always agree ──
-    function applyTheme(theme) {
-      const dark = theme === 'dark';
-      root.dataset.theme = dark ? 'dark' : 'light';
-      $('btn-theme').setAttribute('aria-label', dark ? 'Switch to Miami light mode' : 'Switch to NYC dark mode');
-      document.querySelector('meta[name="theme-color"]').content = dark ? '#0C0E10' : '#EBECE8';
-    }
-    $('btn-theme').addEventListener('click', () => {
-      const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
-      applyTheme(next);
-      try { localStorage.setItem('pharma_theme', next); localStorage.setItem('mbbs_theme', next); } catch (e) { /* storage is off: the page still switches */ }
-    });
 
     // Progress of the live chapters, from the keys they write themselves.
     function updateProgress() {
       const list = (key) => { try { const v = JSON.parse(localStorage.getItem(key) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } };
+      let completed = 0, total = 0;
       [['01', 19], ['02', 22]].forEach(([n, modules]) => {
         const done = Math.min(modules, new Set(list(`path_ch${n}_v1`)).size);
         const shaky = ['sbas', 'cards', 'viva'].reduce((sum, k) => sum + list(`path_ch${n}_shaky_${k}`).length, 0);
         const badge = $(`p${n}-progress`);
+        total += modules;
+        completed += done;
+        badge.classList.toggle('mastered', done === modules);
         badge.dataset.summary ||= badge.textContent;
         badge.classList.toggle("has-progress", done > 0);
         badge.textContent = done || shaky ? `${done} of ${modules} modules done` + (shaky ? ` · ${shaky} shaky` : '') : badge.dataset.summary;
       });
+      document.querySelector('.ecg').style.setProperty('--remaining', (100 - 100 * completed / total) + '%');
     }
     updateProgress();
     addEventListener('pageshow', updateProgress);
@@ -333,17 +370,6 @@
     }
     window.addEventListener('hashchange', openFromHash);
 
-    function syncTheme() {
-      let saved;
-      try { saved = localStorage.getItem('pharma_theme') || localStorage.getItem('mbbs_theme'); } catch { return; }
-      applyTheme(saved === 'dark' || saved === 'light' ? saved : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
-    }
-    addEventListener('pageshow', syncTheme);
-    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', syncTheme);
-    addEventListener('storage', (e) => {
-      if (e.key === 'pharma_theme' || e.key === 'mbbs_theme' || e.key === null) syncTheme();
-    });
-    applyTheme(root.dataset.theme);
     openFromHash();
   </script>
 <script>if ('serviceWorker' in navigator) { window.addEventListener('load', () => navigator.serviceWorker.register('../sw.js').catch(() => {})); }</script>

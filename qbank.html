@@ -12,12 +12,55 @@
   <link rel="icon" type="image/svg+xml" href="./icons/mark.svg" />
   <title>Step 1 QBank | MED RESURRECTION</title>
   <script>
-    (function () {
-      var t = null, get = function () { try { return localStorage.getItem('pharma_theme') || localStorage.getItem('mbbs_theme'); } catch (e) { return null; } };
-      t = get(); if (t !== 'dark' && t !== 'light') t = null;
-      document.documentElement.dataset.theme = t || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-      try { if (t) { localStorage.setItem('pharma_theme', t); localStorage.setItem('mbbs_theme', t); } } catch (e) {}
-      addEventListener('pageshow', function (e) { var n = e.persisted && get(); if (n) dispatchEvent(new StorageEvent('storage', { key: 'pharma_theme', newValue: n })); });
+    // Inline so the saved theme and browser chrome are ready before the first stylesheet.
+    const deskTheme = (() => {
+      const colors = { dark: '#0C0E10', light: '#EBECE8', arrakis: '#16120F' };
+      const valid = value => typeof value === 'string' && Object.hasOwn(colors, value);
+      const system = matchMedia('(prefers-color-scheme: dark)');
+      const root = document.documentElement;
+      let preference;
+      function applyTheme(value) {
+        preference = valid(value) ? value : null;
+        const mode = preference || (system.matches ? 'dark' : 'light');
+        if (root.dataset.theme !== mode) root.dataset.theme = mode;
+        document.querySelector('meta[name="theme-color"]').content = colors[mode];
+        document.querySelectorAll('.theme-switch button').forEach(button => {
+          button.setAttribute('aria-pressed', button.value === mode);
+        });
+      }
+      function save(value) {
+        try {
+          localStorage.setItem('pharma_theme', value);
+          localStorage.setItem('mbbs_theme', value);
+        } catch { /* The control still works without storage. */ }
+      }
+      function syncTheme(event) {
+        let primary, mirror;
+        try {
+          primary = localStorage.getItem('pharma_theme');
+          mirror = localStorage.getItem('mbbs_theme');
+        } catch { applyTheme(preference); return; }
+        // The primary wins on boot. Also accept a live change from a mirror-only tab.
+        const mirrored = event?.key === 'mbbs_theme' && event.newValue === mirror && valid(mirror);
+        applyTheme(mirrored || !valid(primary) ? mirror : primary);
+        if (preference && primary !== mirror) save(preference);
+      }
+      syncTheme();
+      addEventListener('DOMContentLoaded', () => {
+        applyTheme(preference);
+        document.querySelector('.theme-switch').addEventListener('click', event => {
+          const button = event.target.closest('button');
+          if (!button) return;
+          applyTheme(button.value);
+          save(button.value);
+        });
+      });
+      addEventListener('storage', event => {
+        if (event.key === 'pharma_theme' || event.key === 'mbbs_theme' || event.key === null) syncTheme(event);
+      });
+      addEventListener('pageshow', event => { if (event.persisted) syncTheme(); });
+      system.addEventListener?.('change', () => { if (!preference) applyTheme(null); });
+      return { applyTheme, valid };
     })();
   </script>
   <style>
@@ -78,6 +121,27 @@
       --flag: var(--gold);
       --mark: var(--gold);
     }
+    html[data-theme="arrakis"] {
+      color-scheme: dark;
+      --canvas-bg: #16120F;
+      --paper: #201A15;
+      --ink-primary: #F2E6D0;
+      --ink-secondary: #C4B094;
+      --ink-muted: #988670;
+      --hairline: rgba(234, 219, 194, 0.14);
+      --crimson: #D97724;
+      --brand-red: #E88932;
+      --gold: #F0C46B;
+      --cta-bg: #D97724;
+      --cta-ink: #16120F;
+      --negative: #F26B5B;
+      --flag: #F0C46B;
+      --mark: #F0C46B;
+      --teal-glass: #3B82F6;
+      --positive: #60A5FA;
+      --scrim: rgba(10, 6, 3, .68);
+      --ibad-glow: 0 0 9px rgba(59, 130, 246, .36);
+    }
     * {box-sizing:border-box}
     [hidden] {display:none!important}
     html {background:var(--canvas-bg); scroll-padding-top:calc(var(--mast-height) + env(safe-area-inset-top) + 12px)}
@@ -121,6 +185,34 @@
       background: radial-gradient(ellipse farthest-corner at center, transparent 46%, rgba(6, 8, 10, 0.55));
     }
 
+    /* Desert sunset. The near ridge occludes the bottom of the sun at dusk. */
+    html[data-theme="arrakis"] .ambience-layer {
+      background:
+        radial-gradient(ellipse 65% 45% at 94% 89%, #d977241f, transparent),
+        linear-gradient(180deg, #16120F 0%, #1D1615 46%, #2B1C15 76%, #402514 90%, #201610);
+    }
+    html[data-theme="arrakis"] .ambience-layer::before {
+      content: ''; position: absolute; inset: auto; left: 94%; top: calc(22% + 68% * var(--sun-progress, 0.2));
+      width: clamp(54px, 7vw, 106px); aspect-ratio: 1; border-radius: 50%; transform: translate(-50%, -50%);
+      background: linear-gradient(#f0c46b, #d97724 76%, #c65529);
+      opacity: .32; box-shadow: 0 0 32px 10px #e8893244, 0 0 100px 48px #d9772426;
+    }
+    html[data-theme="arrakis"] .ambience-layer::after {
+      content: ''; position: absolute; inset: 76% 0 0;
+      background:
+        radial-gradient(100% 95% at 95% 136%, #16120F 56%, transparent 56.5%),
+        radial-gradient(85% 100% at 15% 121%, #1c1410 61%, transparent 61.5%),
+        linear-gradient(165deg, #3d2519, #211711 75%);
+      clip-path: polygon(0 36%, 8% 23%, 13% 19%, 25% 32%, 44% 60%, 59% 44%, 70% 39%, 84% 66%, 94% 56%, 100% 45%, 100% 100%, 0 100%);
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      html[data-theme="arrakis"] .ambience-layer::before { transition: top 850ms var(--ease); }
+    }
+    html[data-theme="arrakis"] footer { color: var(--ink-secondary); }
+    html[data-theme="arrakis"] .mast { --ink-muted: #C4B094; box-shadow: inset 0 1px 0 var(--hairline); }
+    html[data-theme="arrakis"] .ecg::before { background: rgba(217, 119, 36, 0.34); }
+    html[data-theme="arrakis"] .ecg::after { background: #E88932; filter: drop-shadow(0 0 3px rgba(232, 137, 50, .42)); }
+
     h1,h2,h3,p,fieldset {margin:0}
     h1,h2,h3 {font:400 2.15rem/1.1 var(--disp); letter-spacing:-.015em}
     h1 {font-size:clamp(3.6rem,7.6vw,5.75rem); line-height:1; letter-spacing:-.03em}
@@ -157,7 +249,7 @@
     }
     html[data-theme="dark"] .mast { --ink-muted: #969EA7; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06); }
     .mast-in {display:grid; grid-template-columns:minmax(0,1fr) auto 1fr; column-gap:12px; align-items:center; min-height:var(--mast-height); padding:0 max(3%,env(safe-area-inset-right)) 3px max(3%,env(safe-area-inset-left))}
-    .brand {justify-self:start; max-width:100%; gap:14px; color:var(--ink-secondary)}
+    .brand {text-decoration:none; justify-self:start; max-width:100%; gap:14px; color:var(--ink-secondary)}
     .wordmark {display:block; min-width:0; width:clamp(206px,18vw,264px); height:auto}
     #clock {grid-column:2; padding:6px 14px; background:var(--canvas-bg); border:1px solid var(--hairline); border-radius:var(--r-sm); box-shadow:inset 0 2px 5px #0001; font-size:1.15rem; letter-spacing:.07em}
     #clock.miss {border-color:var(--crimson); color:var(--negative); animation:warning 2s ease-in-out infinite}
@@ -165,13 +257,55 @@
     .tools {grid-column:3; justify-self:end; flex-wrap:nowrap}
     #openLabs {font-size:.85rem; white-space:nowrap}
     kbd {font:500 .75rem var(--mono); color:var(--ink-muted); border:1px solid var(--hairline); border-radius:3px; padding:1px 5px}
-    .theme-switch {
-      gap: 0; padding: 3px; background: color-mix(in srgb, var(--paper) 70%, transparent);
-      font: 600 11px/1 var(--mono); letter-spacing: .04em; color: var(--ink-muted);
+    .mast .theme-switch {
+      display: inline-flex; flex: none; align-items: stretch; background: color-mix(in srgb, var(--paper) 80%, transparent);
+      box-shadow: inset 0 0 0 1px var(--hairline); border-radius: var(--r-sm);
+      font: 600 11px/1 var(--mono); letter-spacing: .02em; text-transform: none; color: var(--ink-secondary);
     }
-    .theme-switch span { display: grid; place-items: center; width: 44px; height: 36px; border-radius: 4px; }
-    html[data-theme="dark"] .switch-nyc { background: var(--crimson); color: #F7F5F0; }
-    html[data-theme="light"] .switch-miami { background: var(--teal-glass); color: #F4F1EA; }
+    .theme-switch button {
+      display: grid; place-items: center; min-width: 44px; min-height: 44px; padding: 0 6px;
+      font: inherit; color: inherit; letter-spacing: inherit; cursor: pointer;
+      border: 3px solid transparent; border-radius: 7px; background: transparent padding-box;
+    }
+    .theme-switch button:focus-visible { outline-offset: -2px; }
+    html[data-theme="dark"] .switch-nyc { background-color: #C81E2B; color: #F7F5F0; }
+    html[data-theme="light"] .switch-miami { background-color: #0E6E6A; color: #F4F1EA; }
+    html[data-theme="arrakis"] .switch-arrakis { background-color: #D97724; color: #16120F; }
+    @media (hover: hover) {
+      .theme-switch button[aria-pressed="false"]:hover { color: var(--ink-primary); background-color: var(--hairline); }
+    }
+    @media (max-width: 480px) {
+      .theme-switch button { padding: 0; }
+      .theme-switch [data-short] span { display: none; }
+      .theme-switch [data-short]::after { content: attr(data-short); }
+    }
+    .desert-mark { display: none; }
+    html[data-theme="arrakis"] .mast .wordmark { display: none; }
+    html[data-theme="arrakis"] .desert-mark {
+      display: block; container-type: inline-size; width: clamp(206px, 18vw, 264px); max-width: 100%; min-width: 0;
+    }
+    .desert-mark .brand-name { display: block; color: var(--gold); font: 675 7.45cqi/1.15 var(--sans); letter-spacing: .012em; word-spacing: .1em; }
+    @container (max-width: 150px) {
+      .desert-mark .brand-name { font-size: 10.3cqi; }
+      .desert-mark .brand-name b { display: block; }
+    }
+    /* Original MED lettering. Keep the text for speech, selection and high contrast. */
+    @supports (mask-image: linear-gradient(black, black)) or (-webkit-mask-image: linear-gradient(black, black)) {
+      @media not (forced-colors: active) {
+        html[data-theme="arrakis"] .brand-name b {
+          --med: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 130 32'%3E%3Cpath fill='none' stroke='black' stroke-width='4' d='M2 31V13a11 11 0 0 1 22 0v18M24 13a11 11 0 0 1 22 0v18M88 2h-14a14 14 0 0 0 0 28h14M100 2h14a14 14 0 0 1 0 28h-14'/%3E%3Ccircle cx='85' cy='16' r='2.5'/%3E%3Ccircle cx='103' cy='16' r='2.5'/%3E%3C/svg%3E");
+          display: inline-block; width: 3.55em; height: .88em; vertical-align: -.07em;
+          font: inherit; color: transparent; background: var(--brand-red);
+          -webkit-mask: var(--med) center / contain no-repeat;
+          mask: var(--med) center / contain no-repeat;
+        }
+        @container (max-width: 150px) {
+          html[data-theme="arrakis"] .desert-mark .brand-name b {
+            display: block; margin-bottom: .22em; font-size: 1.24em;
+          }
+        }
+      }
+    }
     /* Reveal the ink without stretching the 2px trace or moving its peaks. */
     .ecg { --remaining: 100%; position: absolute; inset: auto 0 0; height: 3px; pointer-events: none; }
     .ecg::before, .ecg::after {
@@ -194,7 +328,24 @@
     .intro .label::before,#mode::before,#resultTitle::before {content:""; width:28px; height:2px; background:var(--crimson)}
     #art {position:absolute; z-index:-1; pointer-events:none; right:calc(-1 * var(--pad)); top:calc(-1 * var(--pad)); width:50%; height:calc(100% + var(--pad)); color:var(--ink-primary); opacity:.12; mask-image:linear-gradient(90deg,transparent,#000 32%)}
     [data-theme=dark] #art {opacity:.14}
-    [data-theme=light] #nyc,[data-theme=dark] #miami {display:none}
+    html:not([data-theme="dark"]) #nyc, html:not([data-theme="light"]) #miami, html:not([data-theme="arrakis"]) #arrakis {display:none}
+    html[data-theme="arrakis"] #art {color:var(--ink-secondary); opacity:.64}
+    /* Keep the sun visible beside a block even when the margins narrow. */
+    html[data-theme="arrakis"]:has(#workspace:not([hidden])) .ambience-layer::before {
+      left: min(100% - 24px, 75% + 285px); width: clamp(40px, 50vw - 590px, 96px);
+    }
+    @media (max-width: 1250px) {
+      html[data-theme="arrakis"] :is(#question, #rail) {
+        background: linear-gradient(90deg, var(--paper) 76%, color-mix(in srgb, var(--paper) 68%, transparent));
+      }
+    }
+    html[data-theme="arrakis"] .verdict.confirmed strong, html[data-theme="arrakis"] .cleared:not(.miss) {
+      text-shadow: var(--ibad-glow); box-shadow: 0 0 12px rgba(59, 130, 246, .16);
+    }
+    html[data-theme="arrakis"] .segments input:checked + span,
+    html[data-theme="arrakis"] :is(#grid .answered, #grid .right, .answered .letter, .right .letter) {color:var(--cta-ink)}
+    html[data-theme="arrakis"] :is(#grid .wrong, .wrong .letter) {color:var(--cta-ink); background:var(--negative); border-color:var(--negative)}
+    html[data-theme="arrakis"] .answer.wrong {border-color:var(--negative); background:color-mix(in srgb,var(--negative) 7%,var(--paper))}
     #setup h2 {margin:26px 0 22px}
     .fields {display:grid; gap:22px 32px; grid-template-columns:repeat(2,minmax(0,1fr))}
     fieldset {border:none; min-width:0; padding:0}
@@ -202,7 +353,7 @@
     .segments {display:flex; padding:3px; background:var(--canvas-bg); border:1px solid var(--hairline); border-radius:var(--r-md)}
     .segments label {flex:1; position:relative; cursor:pointer}
     .segments input {opacity:0; position:absolute; inset:0; margin:0; width:100%; height:100%; cursor:pointer}
-    .segments span {display:flex; min-height:44px; align-items:center; justify-content:center; font-size:.92rem; font-weight:550; border-radius:var(--r-sm); pointer-events:none}
+    .segments span {display:flex; min-height:44px; align-items:center; justify-content:center; text-align:center; font-size:.92rem; font-weight:550; border-radius:var(--r-sm); pointer-events:none}
     input[name=size] + span {font-family:var(--mono)}
     .segments input:checked + span {background:var(--crimson); color:#F7F5F0}
     select,input[type=search] {width:100%; height:50px; text-overflow:ellipsis}
@@ -214,6 +365,20 @@
 
     /* Block navigation and exam paper */
     #workspace {display:grid; grid-template-columns:302px minmax(0,1fr); gap:24px; align-items:start}
+    #workspace:has(#rail[hidden]), html[data-stillsuit="true"] #workspace {display:block}
+    #rail[hidden] + #question, html[data-stillsuit="true"] #question {max-width:780px; margin-inline:auto}
+    .question-tools {gap:8px}
+    #focusTools {display:flex; align-items:center}
+    html[data-stillsuit="true"] :is(.mast,.ambience-layer,#rail,footer) {display:none}
+    html[data-stillsuit="true"] main {margin-top:calc(80px + env(safe-area-inset-top))}
+    html[data-stillsuit="true"] #question {background:var(--paper)}
+    html[data-stillsuit="true"] {scroll-padding-top:calc(76px + env(safe-area-inset-top))}
+    html[data-stillsuit="true"] #focusTools {
+      position:fixed; top:calc(10px + env(safe-area-inset-top)); right:max(3%,env(safe-area-inset-right)); z-index:20;
+      padding:3px; border:1px solid var(--hairline); border-radius:32px; background:var(--paper); box-shadow:0 4px 22px #0002;
+    }
+    #focusTools #clock {background:none; border:none; box-shadow:none; padding-inline:14px 8px; animation:none}
+    #stillsuit[aria-pressed="true"] {border-radius:26px; border-color:transparent; background:var(--cta-bg); color:var(--cta-ink)}
     #rail {position:sticky; top:calc(var(--mast-height) + env(safe-area-inset-top) + 18px); max-height:calc(100dvh - var(--mast-height) - env(safe-area-inset-top) - 36px); overflow:auto; padding:12px 20px 22px; scrollbar-width:thin}
     summary {display:flex; justify-content:space-between; list-style:none; border-radius:var(--r-sm)}
     summary::-webkit-details-marker {display:none}
@@ -264,6 +429,8 @@
     .verdict strong {background:color-mix(in srgb,currentColor 5%,transparent)}
     .cleared {--status:var(--positive); transform:rotate(-3deg); font-size:clamp(.8rem,1.6vw,1.1rem); padding:9px 14px}
     .scoreline {margin:14px 0}
+    #epigraph {display:none; margin:0 0 10px; color:var(--ink-muted); font:italic 1rem/1.5 var(--serif)}
+    html[data-theme="arrakis"] #epigraph {display:block}
     #counts {color:var(--ink-secondary); text-wrap:balance}
     #results h2 {margin:32px 0 8px}
     table {width:100%; border-collapse:collapse; font-size:.94rem; text-align:left}
@@ -344,6 +511,7 @@
       #start {width:100%}
       .segments span {font-size:.86rem}
       #controls button,.bottom button {padding-inline:12px; font-size:.85rem}
+      .question-tools button {padding-inline:10px; font-size:.85rem}
       #controls {gap:4px}
       #controls .plain {padding-inline:4px}
       .choice {gap:10px; padding:10px}
@@ -358,12 +526,13 @@
     @media(max-width:525px) {
       #clock:not([hidden]) + .tools #openLabs span {display:none}
       #art {height:calc(100% + var(--pad) - 40px); mask-image:linear-gradient(110deg,transparent 12%,#000 74%)}
-      .theme-switch span {width:40px}
     }
     @media(max-width:430px) {
       #openLabs span {display:none}
-      html[data-theme="dark"] #clock:not([hidden]) + .tools .switch-miami,
-      html[data-theme="light"] #clock:not([hidden]) + .tools .switch-nyc {display:none}
+      .mast-in {column-gap:4px}
+      #clock {font-size:.88rem; padding:6px; letter-spacing:0}
+      .brand:has(+ #clock:not([hidden])) {gap:3px}
+      .mast .brand:has(+ #clock:not([hidden])) {justify-content:flex-start}
     }
     @media(max-width:360px) {
       .brand {gap:2px}
@@ -378,6 +547,7 @@
     }
   </style>
   <script src="./brain/qbank.js" defer></script>
+  <script src="./brain/graph.js" defer></script>
   <script src="./sync.js" defer></script>
 </head>
 <body>
@@ -396,15 +566,18 @@
       <a class="brand" href="./index.html" aria-label="Back to Resurrection Medicine hub">
         <svg aria-hidden="true"><use href="#i-prev"/></svg>
         <img class="wordmark" src="./assets/med-resurrection.svg" width="392" height="60" alt="Resurrection Medicine">
+        <span class="desert-mark"><span class="brand-name"><b>MED</b> RESURRECTION</span></span>
       </a>
       <span class="mono" id="clock" role="timer" hidden></span>
       <div class="row tools">
         <button id="openLabs" aria-label="Lab values" aria-haspopup="dialog" aria-keyshortcuts="/">
           <svg aria-hidden="true"><use href="#i-lab"/></svg><span>Lab values</span><kbd aria-hidden="true">/</kbd>
         </button>
-        <button class="theme-switch" id="theme" aria-label="Switch to NYC dark mode">
-          <span class="switch-nyc">NYC</span><span class="switch-miami">Miami</span>
-        </button>
+        <div class="theme-switch" id="theme" role="group" aria-label="Theme">
+          <button type="button" class="switch-nyc" value="dark" aria-label="NYC" title="NYC · Dark">NYC</button>
+          <button type="button" class="switch-miami" value="light" aria-label="Miami" title="Miami · Light" data-short="MIA"><span>Miami</span></button>
+          <button type="button" class="switch-arrakis" value="arrakis" aria-label="Arrakis" title="Arrakis · Desert dusk" data-short="ARR"><span>Arrakis</span></button>
+        </div>
       </div>
     </div>
     <div class="ecg" id="ecg" aria-hidden="true"></div>
@@ -428,6 +601,15 @@
               <ellipse rx="8" ry="3" fill="none" stroke="currentColor" stroke-width="1.5"/>
             </g>
           </defs>
+          <g id="arrakis" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round">
+            <circle cx="257" cy="90" r="49" fill="var(--gold)" fill-opacity=".13" stroke-opacity=".65"/>
+            <path d="M0 150 Q68 144 162 101 Q178 95 212 106 L318 134 Q341 139 380 120 V224 H0Z" fill="var(--paper)"/>
+            <path d="M166 100 Q140 123 92 144 M178 100 Q165 115 152 121 M194 102 Q186 113 177 116" opacity=".54"/>
+            <path d="M0 188 C124 147 182 167 260 128 S342 106 380 113 V224 H0Z" fill="var(--paper)"/>
+            <path d="M324 103 C302 110 292 145 196 176 Q281 165 380 121 L380 113 Q342 101 324 103Z" fill="currentColor" fill-opacity=".18" stroke="none"/>
+            <path d="M0 216 Q65 178 142 179 T380 127 M94 219 C202 179 297 201 380 158 M285 221 Q323 198 380 188"/>
+            <use href="#locator" x="222" y="143" color="var(--brand-red)"/>
+          </g>
           <g id="nyc" stroke="currentColor" stroke-linejoin="round" stroke-width="1.4">
             <!-- Hudson and East River shorelines, the park and Broadway -->
             <g transform="rotate(29 190 112)" fill="url(#streets)">
@@ -460,6 +642,7 @@
           <div class="segments">
             <label><input type="radio" name="mode" value="timed" checked><span>Timed exam</span></label>
             <label><input type="radio" name="mode" value="tutor"><span>Tutor</span></label>
+            <label><input type="radio" name="mode" value="gom"><span>Gom Jabbar</span></label>
           </div>
         </fieldset>
         <fieldset>
@@ -486,8 +669,13 @@
         <h1 id="score" tabindex="-1"></h1>
         <span class="cleared" id="stamp"></span>
       </div>
+      <p id="epigraph">Fear is the mind-killer.</p>
       <p id="counts"></p>
-      <div class="row bottom"><button id="review" class="primary">Review answers</button><button id="new">New block</button></div>
+      <div class="row bottom">
+        <button id="review" class="primary">Review answers</button>
+        <button id="retry" hidden></button>
+        <button id="new">New block</button>
+      </div>
       <h2>Results by chapter</h2>
       <table id="scores"><thead><tr><th scope="col">Subject / chapter</th><th scope="col">Correct</th><th scope="col">Score</th></tr></thead><tbody></tbody></table>
     </section>
@@ -503,7 +691,10 @@
       <article id="question" class="paper">
         <div class="row spread">
           <div><div id="mode" class="label"></div><h2 id="number" tabindex="-1"></h2></div>
-          <button id="flag" aria-pressed="false"><svg aria-hidden="true"><use href="#i-flag"/></svg>Flag</button>
+          <div class="row question-tools">
+            <div id="focusTools"><button id="stillsuit" aria-pressed="false" aria-keyshortcuts="S" title="Toggle Stillsuit (S)">Stillsuit</button></div>
+            <button id="flag" aria-pressed="false"><svg aria-hidden="true"><use href="#i-flag"/></svg>Flag</button>
+          </div>
         </div>
         <p id="stem"></p>
         <div id="choices" role="group" aria-labelledby="stem"></div>
@@ -542,23 +733,12 @@
   // Allow only the inline notation used in chapter questions and rationales.
   const prose = value => esc(value).replace(/&lt;(\/?(?:sub|sup|i|strong))&gt;/g, '<$1>');
   const icon = name => `<svg aria-hidden="true"><use href="#i-${name}"/></svg>`;
-  function theme(value) {
-    const dark = value === 'dark';
-    document.documentElement.dataset.theme = value;
-    document.querySelector('meta[name=theme-color]').content = dark ? '#0C0E10' : '#EBECE8';
-    $('theme').ariaLabel = dark ? 'Switch to Miami light mode' : 'Switch to NYC dark mode';
-  }
-  theme(document.documentElement.dataset.theme);
-  $('theme').onclick = () => {
-    const value = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-    theme(value);
-    try { localStorage.setItem('pharma_theme', value); localStorage.setItem('mbbs_theme', value); } catch {}
-  };
-  addEventListener('storage', e => {
-    if (e.key === 'pharma_theme') theme(e.newValue || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
-  });
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
+    // A first visit directly to the bank can precede the hub's offline save.
+    const firstVisit = !navigator.serviceWorker.controller;
+    navigator.serviceWorker.register('./sw.js').then(async () => {
+      if (firstVisit) (await navigator.serviceWorker.ready).active?.postMessage({ save: ['brain/graph.js'] });
+    }).catch(() => {});
   }
 
   // Conventional units unless shown otherwise. NBME Laboratory Values, by panel.
@@ -636,6 +816,9 @@
   const correct = entry => question(entry).a === entry.answer;
   const answered = entry => entry.answer !== null;
   const current = () => block.entries[block.pos];
+  const sequential = () => block?.mode === 'gom' && !block.done;
+  const durations = { timed: 90000, tutor: 0, gom: 60000 };
+  const modeNames = { timed: 'Timed exam', tutor: 'Tutor', gom: 'Gom Jabbar' };
 
   function save() {
     try {
@@ -643,10 +826,76 @@
       else sessionStorage.removeItem(sessionKey);
     } catch { /* Storage can be disabled. Keep the current block in memory. */ }
   }
+  // Use the same entries as the saved block, including on restore and review.
+  function updateSun(count) {
+    const style = document.documentElement.style;
+    if (block) style.setProperty('--sun-progress', count / block.entries.length);
+    else style.removeProperty('--sun-progress');
+  }
+  function stillsuit(on) {
+    const root = document.documentElement, button = $('stillsuit');
+    if (on === (root.dataset.stillsuit === 'true')) return;
+    if (on) {
+      root.dataset.stillsuit = 'true';
+      button.before($('clock'));
+    } else {
+      delete root.dataset.stillsuit;
+      document.querySelector('.mast .tools').before($('clock'));
+    }
+    button.setAttribute('aria-pressed', on);
+    button.textContent = on ? 'Exit Stillsuit' : 'Stillsuit';
+    if (on && $('rail').contains(document.activeElement)) button.focus({ preventScroll:true });
+  }
+  $('stillsuit').onclick = () => stillsuit(document.documentElement.dataset.stillsuit !== 'true');
   function screen(id) {
+    if (id !== 'workspace') stillsuit(false);
     for (const section of [form, $('workspace'), $('results')]) section.hidden = section.id !== id;
+    $('rail').hidden = sequential();
     $('clock').hidden = !block?.end || block.done;
     if (id !== 'workspace') $('ecg').style.setProperty('--remaining', id === 'results' ? '0%' : '100%');
+  }
+  // Highest priority first, with random sampling inside each tier. The graph
+  // maps chapter-specific storage prefixes and item IDs to the bank's modules.
+  function weakPools(indices) {
+    const graph = window.BRAIN;
+    if (!graph) return [[], [], [], indices];
+    const read = key => { try { return localStorage.getItem(key); } catch { return null; } };
+    const list = key => {
+      try { const a = JSON.parse(read(key)); return Array.isArray(a) ? a : []; } catch { return []; }
+    };
+    const exact = new Set(), modules = new Set(), chapters = new Set();
+    for (const c of graph.chapters) {
+      if (c.build && read(c.build[0]) !== c.build[1]) continue;
+      for (const kind of ['sbas', 'cards', 'viva']) {
+        for (const id of list(c.shaky + kind)) {
+          chapters.add(c.id);
+          if (kind === 'sbas') exact.add(c.id + '/' + id);
+          if (c.items[id]) modules.add(c.id + '/' + c.items[id]);
+        }
+      }
+    }
+    const missed = new Set(list('brain_missed').map(n => String(n).toLowerCase()));
+    const words = s => ' ' + s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim() + ' ';
+    const terms = [];
+    for (const [name, , , , , places, , , listed] of graph.names) {
+      if (!missed.has(name.toLowerCase())) continue;
+      terms.push(words(name));
+      for (const [i] of places) {
+        const { c, m } = graph.modules[i], id = graph.chapters[c].id;
+        modules.add(id + '/' + m);
+        chapters.add(id);
+      }
+      for (const i of listed) chapters.add(graph.chapters[i].id);
+    }
+    const tiers = [[], [], [], []];
+    for (const i of indices) {
+      const q = bank.items[i], id = q.chapter.id;
+      const text = terms.length && words([q.q, ...q.o.map(([option]) => option)].join(' '));
+      if (exact.has(id + '/' + q.id) || terms.some(t => text.includes(t))) tiers[0].push(i);
+      else if (modules.has(id + '/' + q.m)) tiers[1].push(i);
+      else tiers[chapters.has(id) ? 2 : 3].push(i);
+    }
+    return tiers;
   }
   function updateSetup() {
     const subject = $('subject').value;
@@ -656,14 +905,21 @@
       return (!subject || c.subject === subject) && (!chapter || c.id === chapter);
     });
     const size = Math.min(pool.length, Number(form.elements.size.value));
-    const timed = form.elements.mode.value === 'timed';
-    $('description').textContent = timed
+    const mode = form.elements.mode.value, duration = durations[mode];
+    $('description').textContent = mode === 'gom'
+      ? 'Weak spots first. You have 60 seconds per question across the block. Choose an answer to advance. You can’t go back. Explanations unlock after submission.'
+      : mode === 'timed'
       ? 'The block submits when time runs out. Review explanations after submission.'
       : 'Choose an answer to lock it in and see the explanation. There’s no time limit.';
-    $('plan').textContent = (chapter ? 'Chapter' : subject || 'Mixed') + ' block · ' + size + ' questions · ' + (timed ? size * 1.5 + ' min' : 'Untimed');
+    $('plan').textContent = (chapter ? 'Chapter' : subject || 'Mixed') + ' block · ' + size + ' questions · ' + (duration ? size * duration / 60000 + ' min' : 'Untimed');
     $('pool').textContent = !size ? 'No matching questions. Reset the filters to start.' :
       pool.length < Number(form.elements.size.value) ? 'Only ' + size + ' available. This block uses them all.' :
       pool.length.toLocaleString('en') + ' questions available';
+    if (size && mode === 'gom') {
+      const priority = pool.length - weakPools(pool)[3].length;
+      $('pool').textContent += priority ? ' · ' + Math.min(size, priority) + ' from weak topics or chapters first.'
+        : ' · No matching weak spots. Using the filtered pool.';
+    }
     $('resetFilters').hidden = !subject && !chapter;
     $('start').disabled = !size;
   }
@@ -679,20 +935,28 @@
     if (e.target === $('subject')) chapters();
     updateSetup();
   };
+  addEventListener('storage', e => {
+    if (bank && !form.hidden && form.elements.mode.value === 'gom' &&
+        (!e.key || e.key === 'brain_missed' || e.key.includes('_shaky_'))) updateSetup();
+  });
   $('resetFilters').onclick = () => { $('subject').value = ''; chapters(); updateSetup(); $('subject').focus(); };
+  function startBlock(mode, indices) {
+    const entries = indices.map(index => ({ index, answer:null, flag:false, strikes:[] }));
+    const end = durations[mode] ? Date.now() + durations[mode] * entries.length : null;
+    block = { built: bank.built, mode, pos: 0, entries, end, done: false };
+    enterBlock();
+  }
   form.onsubmit = event => {
     event.preventDefault();
     if (!pool?.length) return;
-    const indices = pool.slice();
-    const entries = [];
-    const count = Math.min(indices.length, Number(form.elements.size.value));
-    for (let i = 0; i < count; i++) {
-      const pick = Math.floor(Math.random() * indices.length);
-      entries.push({ index: indices.splice(pick, 1)[0], answer: null, flag: false, strikes: [] });
+    const mode = form.elements.mode.value, count = Number(form.elements.size.value);
+    const indices = [];
+    for (const tier of mode === 'gom' ? weakPools(pool) : [pool.slice()]) {
+      while (tier.length && indices.length < count) {
+        indices.push(tier.splice(Math.floor(Math.random() * tier.length), 1)[0]);
+      }
     }
-    const end = form.elements.mode.value === 'timed' ? Date.now() + 90000 * count : null;
-    block = { built: bank.built, pos: 0, entries, end, done: false };
-    enterBlock();
+    startBlock(mode, indices);
   };
 
   function tick() {
@@ -717,13 +981,15 @@
   }
   function go(pos) {
     if (pos < 0 || pos >= block.entries.length) return;
+    if (sequential() && pos !== block.pos && (pos !== block.pos + 1 || !answered(current()))) return;
     block.pos = pos;
     if (compact.matches) $('navigation').open = false;
     const n = block.entries.length;
     $('number').textContent = 'Question ' + (pos + 1) + ' of ' + n;
-    $('mode').textContent = block.done ? 'Block review' : block.end ? 'Timed exam' : 'Tutor';
+    $('mode').textContent = block.done ? 'Block review' : modeNames[block.mode];
     $('stem').innerHTML = prose(question(current()).q);
-    $('prev').disabled = pos === 0;
+    $('prev').hidden = sequential();
+    $('prev').disabled = sequential() || pos === 0;
     $('finish').hidden = pos === n - 1;
     $('finish').textContent = $('railAction').textContent = block.done ? 'Results' : 'Submit block';
     $('next').textContent = pos === n - 1 ? $('finish').textContent : 'Next';
@@ -740,6 +1006,7 @@
     $('flag').hidden = done && !current().flag;
     $('flag').disabled = done;
     const count = entries.filter(answered).length;
+    updateSun(count);
     $('progress').textContent = count + '/' + entries.length + ' answered';
     $('ecg').style.setProperty('--remaining', done ? '0%' : (100 - 100 * count / entries.length) + '%');
     $('legend').textContent = entries.filter(x => x.flag).length + ' flagged · ' +
@@ -750,9 +1017,10 @@
       return `<button data-pos="${i}" aria-label="${label}" class="${state} ${entry.flag ? 'marked' : ''}" ${pos === i ? 'aria-current="step"' : ''}>${i + 1}</button>`;
     }).join('');
   }
-  const revealed = entry => block.done || (!block.end && answered(entry));
+  const revealed = entry => block.done || (block.mode === 'tutor' && answered(entry));
   function drawChoices() {
     const entry = current(), q = question(entry), show = revealed(entry);
+    $('next').disabled = sequential() && block.pos < block.entries.length - 1 && !answered(entry);
     $('choices').innerHTML = q.o.map(([text], i) => {
       const selected = entry.answer === i;
       const out = !show && entry.strikes.includes(i);
@@ -770,7 +1038,7 @@
     panel.replaceChildren();
     if (!show) return;
     const [result, status] = !answered(entry) ? ['UNANSWERED', 'skipped']
-      : correct(entry) ? ['CONFIRMED', ''] : ['MISSED LEAD', 'miss'];
+      : correct(entry) ? ['CONFIRMED', 'confirmed'] : ['MISSED LEAD', 'miss'];
     const picked = answered(entry) ? ' · You chose ' + letter(entry.answer) : '';
     panel.innerHTML = `<div class="verdict ${status}" role="status"><strong>${result}</strong><span>${picked} · Answer ${letter(q.a)}</span></div>
       <h3>Explanation</h3><p>${prose(q.e)}</p>
@@ -825,11 +1093,14 @@
     screen('results');
     const { entries } = block;
     const total = entries.length, hits = entries.filter(correct).length, skipped = total - entries.filter(answered).length;
+    updateSun(total - skipped);
     $('resultTitle').textContent = block.expired ? 'Time expired · Submitted automatically' : 'Block complete';
     $('score').textContent = percent(hits, total) + ' correct';
     const cleared = hits / total >= .7;
-    $('stamp').textContent = cleared ? 'CLEARED' : 'REVIEW REQUIRED';
+    $('stamp').textContent = !cleared ? 'REVIEW REQUIRED' : block.mode === 'gom' ? 'SURVIVED' : 'CLEARED';
     $('stamp').classList.toggle('miss', !cleared);
+    $('retry').hidden = hits === total;
+    $('retry').textContent = 'Retry Missed Only (' + (total - hits) + ')';
     $('counts').textContent = `${hits} of ${total} correct · ${total - hits - skipped} incorrect · ${skipped} unanswered`;
     const bySubject = new Map();
     for (const entry of entries) {
@@ -850,8 +1121,10 @@
     $('score').focus({ preventScroll: true });
   }
   $('review').onclick = () => { block.pos = 0; enterBlock(); };
+  $('retry').onclick = () => startBlock('tutor', block.entries.filter(entry => !correct(entry)).map(entry => entry.index));
   $('new').onclick = () => {
     block = null;
+    updateSun();
     save();
     screen('setup');
     window.scrollTo(0, 0);
@@ -860,9 +1133,10 @@
     $('resetFilters').click();
   };
   addEventListener('keydown', e => {
-    if (e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]') || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+    if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing || e.target.isContentEditable || document.querySelector('dialog[open]') || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
     if (e.key === '/') { e.preventDefault(); $('openLabs').click(); return; }
     if ($('workspace').hidden) return;
+    if (e.key.toLowerCase() === 's') { if (!e.repeat) $('stillsuit').click(); return; }
     if (/^[1-5]$/.test(e.key)) choose(Number(e.key) - 1);
     else if (e.key === 'ArrowRight') go(block.pos + 1);
     else if (e.key === 'ArrowLeft') go(block.pos - 1);
@@ -886,7 +1160,11 @@
     updateSetup();
     let saved;
     try { saved = JSON.parse(sessionStorage.getItem(sessionKey)); } catch {}
-    if (saved?.built === bank.built && saved.entries?.length && saved.entries.every(x => question(x))) {
+    if (saved?.built === bank.built && Array.isArray(saved.entries) && Number.isInteger(saved.pos) &&
+        saved.entries[saved.pos] && saved.entries.every(x => x && question(x) && Array.isArray(x.strikes))) {
+      // Older v1 blocks distinguish Timed and Tutor by the deadline alone.
+      if (!Object.hasOwn(durations, saved.mode)) saved.mode = saved.end ? 'timed' : 'tutor';
+      if (saved.mode !== 'tutor' && !Number.isFinite(saved.end)) return;
       block = saved;
       if (block.done) results();
       else enterBlock();

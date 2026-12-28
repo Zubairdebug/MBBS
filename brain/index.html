@@ -13,41 +13,55 @@
   <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png" />
   <link rel="icon" type="image/svg+xml" href="../icons/mark.svg" />
   <script>
-    /* Apply the shared theme before first paint, including the browser chrome. */
-    (function () {
+    // Inline so the saved theme and browser chrome are ready before the first stylesheet.
+    const deskTheme = (() => {
+      const colors = { dark: '#0C0E10', light: '#EBECE8', arrakis: '#16120F' };
+      const valid = value => typeof value === 'string' && Object.hasOwn(colors, value);
       const system = matchMedia('(prefers-color-scheme: dark)');
-      const valid = value => value === 'dark' || value === 'light';
-      function saved() {
-        try {
-          const primary = localStorage.getItem('pharma_theme');
-          return valid(primary) ? primary : localStorage.getItem('mbbs_theme');
-        } catch { return null; }
-      }
-      function save(value) {
-        try { localStorage.setItem('pharma_theme', value); localStorage.setItem('mbbs_theme', value); } catch { /* Private browsing */ }
-      }
+      const root = document.documentElement;
       let preference;
-      function apply(value) {
+      function applyTheme(value) {
         preference = valid(value) ? value : null;
         const mode = preference || (system.matches ? 'dark' : 'light');
-        const dark = mode === 'dark', root = document.documentElement;
         if (root.dataset.theme !== mode) root.dataset.theme = mode;
-        document.querySelector('meta[name="theme-color"]').content = dark ? '#0C0E10' : '#EBECE8';
-        document.getElementById('theme')?.setAttribute('aria-label', dark ? 'Switch to Miami light mode' : 'Switch to NYC dark mode');
+        document.querySelector('meta[name="theme-color"]').content = colors[mode];
+        document.querySelectorAll('.theme-switch button').forEach(button => {
+          button.setAttribute('aria-pressed', button.value === mode);
+        });
       }
-      apply(saved());
-      if (preference) save(preference);
+      function save(value) {
+        try {
+          localStorage.setItem('pharma_theme', value);
+          localStorage.setItem('mbbs_theme', value);
+        } catch { /* The control still works without storage. */ }
+      }
+      function syncTheme(event) {
+        let primary, mirror;
+        try {
+          primary = localStorage.getItem('pharma_theme');
+          mirror = localStorage.getItem('mbbs_theme');
+        } catch { applyTheme(preference); return; }
+        // The primary wins on boot. Also accept a live change from a mirror-only tab.
+        const mirrored = event?.key === 'mbbs_theme' && event.newValue === mirror && valid(mirror);
+        applyTheme(mirrored || !valid(primary) ? mirror : primary);
+        if (preference && primary !== mirror) save(preference);
+      }
+      syncTheme();
       addEventListener('DOMContentLoaded', () => {
-        apply(preference);
-        document.getElementById('theme').addEventListener('click', () => {
-          const mode = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-          apply(mode);
-          save(mode);
+        applyTheme(preference);
+        document.querySelector('.theme-switch').addEventListener('click', event => {
+          const button = event.target.closest('button');
+          if (!button) return;
+          applyTheme(button.value);
+          save(button.value);
         });
       });
-      addEventListener('storage', e => { if (e.key === 'pharma_theme' || e.key === null) apply(e.newValue); });
-      addEventListener('pageshow', e => { if (e.persisted) apply(saved()); });
-      system.addEventListener?.('change', () => { if (!preference) apply(null); });
+      addEventListener('storage', event => {
+        if (event.key === 'pharma_theme' || event.key === 'mbbs_theme' || event.key === null) syncTheme(event);
+      });
+      addEventListener('pageshow', event => { if (event.persisted) syncTheme(); });
+      system.addEventListener?.('change', () => { if (!preference) applyTheme(null); });
+      return { applyTheme, valid };
     })();
   </script>
   <style>
@@ -88,18 +102,51 @@
       --crimson: #C81E2B; --brand-red: #F0444F; --teal-glass: #0F766E; --gold: #E2AC46;
       --positive: #68C4B8; --negative: #FF747C;
     }
+    html[data-theme="arrakis"] {
+      color-scheme: dark;
+      --canvas-bg: #16120F;
+      --paper: #201A15;
+      --ink-primary: #F2E6D0;
+      --ink-secondary: #C4B094;
+      --ink-muted: #988670;
+      --hairline: rgba(234, 219, 194, 0.14);
+      --crimson: #D97724;
+      --brand-red: #E88932;
+      --gold: #F0C46B;
+      --cta-bg: #D97724;
+      --cta-ink: #16120F;
+      --negative: #F26B5B;
+      --flag: #F0C46B;
+      --mark: #F0C46B;
+      --teal-glass: #3B82F6;
+      --positive: #60A5FA;
+      --scrim: rgba(10, 6, 3, .68);
+      --ibad-glow: 0 0 9px rgba(59, 130, 246, .36);
+      --cast: rgba(0, 0, 0, .8);
+      --map-ground: var(--canvas-bg);
+      --map-wash: var(--crimson);
+      --map-pharma: var(--gold);
+      --map-edge: var(--ink-secondary);
+      --map-mastery: var(--positive);
+      --link-tox: var(--negative);
+    }
     *, *::before, *::after { box-sizing: border-box; }
     * { margin: 0; }
     html { background: var(--canvas-bg); -webkit-text-size-adjust: 100%; scrollbar-gutter: stable; overflow-x: clip; scroll-padding-top: calc(var(--mast-height) + env(safe-area-inset-top) + 12px); }
     body { isolation: isolate; min-height: 100vh; overflow-x: clip; color: var(--ink-primary); font: 400 16px/1.65 var(--sans); -webkit-font-smoothing: antialiased; }
-    html[data-theme="light"] .nyc, html[data-theme="dark"] .miami { display: none; }
+    html:not([data-theme="light"]) .miami, html:not([data-theme="dark"]) .nyc, html:not([data-theme="arrakis"]) .arrakis { display: none; }
+    html[data-theme="arrakis"] .pane { background: var(--canvas-bg); }
+    html[data-theme="arrakis"] .bar { overflow: visible; }
+    html[data-theme="arrakis"] .bar::after, html[data-theme="arrakis"] .track .yes { background: var(--teal-glass); box-shadow: var(--ibad-glow); }
+    html[data-theme="arrakis"] .tree .marks b { color: var(--positive); text-shadow: var(--ibad-glow); }
+    html[data-theme="arrakis"] .tree .leaf [aria-current] { --tone: var(--brand-red); }
     .ambience-layer, .ambience-layer::before { position: fixed; inset: 0; pointer-events: none; }
     .ambience-layer {
       z-index: -1;
       background: radial-gradient(ellipse 72% 76% at 56% 0%, rgba(14, 110, 106, 0.095), transparent),
                   radial-gradient(ellipse 64% 72% at 18% 74%, rgba(42, 92, 104, 0.055), transparent);
     }
-    .ambience-layer::before {
+    html[data-theme="light"] .ambience-layer::before {
       content: ''; opacity: 0.06;
       background: repeating-linear-gradient(163deg, var(--paper) 0 50px, #456561 61px 82px, var(--paper) 94px);
       mask-image: linear-gradient(225deg, #000 12%, transparent 84%);
@@ -113,7 +160,7 @@
                   radial-gradient(ellipse 64% 72% at 18% 74%, rgba(18, 36, 46, 0.16), transparent);
     }
     html[data-theme="dark"] .ambience-layer::before {
-      opacity: 0.05; mask-image: none;
+      content: ''; opacity: 0.05; mask-image: none;
       background: linear-gradient(112deg, transparent 5%, #e8f6ff66 17%, #fff9 17.6%, transparent 19%, transparent 29%, #e8f6ff40 34%, transparent 39%),
                   linear-gradient(106deg, transparent 12%, #e8f6ff59 21%, transparent 22.5%, transparent 68%, #fff4 78%, #fffa 79%, transparent 79.8%),
                   linear-gradient(67deg, transparent 52%, #e8f6ff55 66%, transparent 68%, transparent 82%, #fff7 90%, transparent 94%),
@@ -123,6 +170,34 @@
       content: ''; position: absolute; inset: 0;
       background: radial-gradient(ellipse farthest-corner at center, transparent 46%, rgba(6, 8, 10, 0.55));
     }
+
+    /* Desert sunset. The near ridge occludes the bottom of the sun at dusk. */
+    html[data-theme="arrakis"] .ambience-layer {
+      background:
+        radial-gradient(ellipse 65% 45% at 94% 89%, #d977241f, transparent),
+        linear-gradient(180deg, #16120F 0%, #1D1615 46%, #2B1C15 76%, #402514 90%, #201610);
+    }
+    html[data-theme="arrakis"] .ambience-layer::before {
+      content: ''; position: absolute; inset: auto; left: 94%; top: calc(22% + 68% * var(--sun-progress, 0.2));
+      width: clamp(54px, 7vw, 106px); aspect-ratio: 1; border-radius: 50%; transform: translate(-50%, -50%);
+      background: linear-gradient(#f0c46b, #d97724 76%, #c65529);
+      opacity: .32; box-shadow: 0 0 32px 10px #e8893244, 0 0 100px 48px #d9772426;
+    }
+    html[data-theme="arrakis"] .ambience-layer::after {
+      content: ''; position: absolute; inset: 76% 0 0;
+      background:
+        radial-gradient(100% 95% at 95% 136%, #16120F 56%, transparent 56.5%),
+        radial-gradient(85% 100% at 15% 121%, #1c1410 61%, transparent 61.5%),
+        linear-gradient(165deg, #3d2519, #211711 75%);
+      clip-path: polygon(0 36%, 8% 23%, 13% 19%, 25% 32%, 44% 60%, 59% 44%, 70% 39%, 84% 66%, 94% 56%, 100% 45%, 100% 100%, 0 100%);
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      html[data-theme="arrakis"] .ambience-layer::before { transition: top 850ms var(--ease); }
+    }
+    html[data-theme="arrakis"] footer { color: var(--ink-secondary); }
+    html[data-theme="arrakis"] .mast { --ink-muted: #C4B094; box-shadow: inset 0 1px 0 var(--hairline); }
+    html[data-theme="arrakis"] .ecg::before { background: rgba(217, 119, 36, 0.34); }
+    html[data-theme="arrakis"] .ecg::after { background: #E88932; filter: drop-shadow(0 0 3px rgba(232, 137, 50, .42)); }
     h1, h2, h3 { font-weight: 400; text-wrap: balance; }
     ul, ol { padding: 0; list-style: none; }
     a { color: inherit; text-decoration: none; }
@@ -207,14 +282,55 @@
     .views a[aria-current]::after { transform: scaleX(1); }
     @media (hover: hover) { .views a:hover::after { transform: scaleX(1); } .home:hover { color: var(--brand-red); } }
     .mast [data-anki-settings] { padding-inline: 10px; }
-    .theme-switch {
-      display: flex; padding: 3px; background: color-mix(in srgb, var(--paper) 70%, transparent);
-      border: 1px solid var(--hairline); transition: border-color var(--silk);
-      font: 600 11px/1 var(--mono); letter-spacing: .04em; color: var(--ink-muted);
+    .mast .theme-switch {
+      display: inline-flex; flex: none; align-items: stretch; background: color-mix(in srgb, var(--paper) 80%, transparent);
+      box-shadow: inset 0 0 0 1px var(--hairline); border-radius: var(--r-sm);
+      font: 600 11px/1 var(--mono); letter-spacing: .02em; text-transform: none; color: var(--ink-secondary);
     }
-    .theme-switch span { display: grid; place-items: center; width: 44px; height: 36px; border-radius: var(--r-sm); }
-    html[data-theme="dark"] .switch-nyc { background: var(--crimson); color: #F7F5F0; }
-    html[data-theme="light"] .switch-miami { background: var(--teal-glass); color: #F4F1EA; }
+    .theme-switch button {
+      display: grid; place-items: center; min-width: 44px; min-height: 44px; padding: 0 6px;
+      font: inherit; color: inherit; letter-spacing: inherit; cursor: pointer;
+      border: 3px solid transparent; border-radius: 7px; background: transparent padding-box;
+    }
+    .theme-switch button:focus-visible { outline-offset: -2px; }
+    html[data-theme="dark"] .switch-nyc { background-color: #C81E2B; color: #F7F5F0; }
+    html[data-theme="light"] .switch-miami { background-color: #0E6E6A; color: #F4F1EA; }
+    html[data-theme="arrakis"] .switch-arrakis { background-color: #D97724; color: #16120F; }
+    @media (hover: hover) {
+      .theme-switch button[aria-pressed="false"]:hover { color: var(--ink-primary); background-color: var(--hairline); }
+    }
+    @media (max-width: 480px) {
+      .theme-switch button { padding: 0; }
+      .theme-switch [data-short] span { display: none; }
+      .theme-switch [data-short]::after { content: attr(data-short); }
+    }
+    .desert-mark { display: none; }
+    html[data-theme="arrakis"] .mast .wordmark { display: none; }
+    html[data-theme="arrakis"] .desert-mark {
+      display: block; container-type: inline-size; width: clamp(206px, 18vw, 264px); max-width: 100%; min-width: 0;
+    }
+    .desert-mark .brand-name { display: block; color: var(--gold); font: 675 7.45cqi/1.15 var(--sans); letter-spacing: .012em; word-spacing: .1em; }
+    @container (max-width: 150px) {
+      .desert-mark .brand-name { font-size: 10.3cqi; }
+      .desert-mark .brand-name b { display: block; }
+    }
+    /* Original MED lettering. Keep the text for speech, selection and high contrast. */
+    @supports (mask-image: linear-gradient(black, black)) or (-webkit-mask-image: linear-gradient(black, black)) {
+      @media not (forced-colors: active) {
+        html[data-theme="arrakis"] .brand-name b {
+          --med: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 130 32'%3E%3Cpath fill='none' stroke='black' stroke-width='4' d='M2 31V13a11 11 0 0 1 22 0v18M24 13a11 11 0 0 1 22 0v18M88 2h-14a14 14 0 0 0 0 28h14M100 2h14a14 14 0 0 1 0 28h-14'/%3E%3Ccircle cx='85' cy='16' r='2.5'/%3E%3Ccircle cx='103' cy='16' r='2.5'/%3E%3C/svg%3E");
+          display: inline-block; width: 3.55em; height: .88em; vertical-align: -.07em;
+          font: inherit; color: transparent; background: var(--brand-red);
+          -webkit-mask: var(--med) center / contain no-repeat;
+          mask: var(--med) center / contain no-repeat;
+        }
+        @container (max-width: 150px) {
+          html[data-theme="arrakis"] .desert-mark .brand-name b {
+            display: block; margin-bottom: .22em; font-size: 1.24em;
+          }
+        }
+      }
+    }
     .find { position: relative; flex: 1; min-width: 0; }
     .query { position: relative; display: flex; align-items: center; }
     .query::before {
@@ -237,7 +353,7 @@
     #q:focus-visible { outline-offset: -2px; }
     .query:focus-within::before { border-color: var(--brand-red); }
     @media (hover: hover) {
-      .query:hover::before, .theme-switch:hover { border-color: var(--brand-red); }
+      .query:hover::before { border-color: var(--brand-red); }
     }
     /* The map's own title */
     .title { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 4px 40px; margin-bottom: 12px; }
@@ -342,11 +458,12 @@
     .tree ol small { min-width: 2.2em; }
     .pane { position: relative; min-width: 0; min-height: 0; overflow: hidden; container-type: inline-size; }
     .pane canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
-    @container (max-width: 600px) { .map-coords { bottom: 60px; } }
+    @container (max-width: 880px) { .map-coords { top: 10px; bottom: auto; } }
     .web .tools { position: absolute; left: 8px; right: 8px; bottom: 8px; display: flex; flex-wrap: wrap; gap: 4px; pointer-events: none; }
     .web .tools .ctl { pointer-events: auto; padding: 0 11px; background: var(--paper); border: 1px solid var(--hairline); transition: border-color var(--silk); }
     @media (hover: hover) { .web .tools .ctl:hover { border-color: var(--brand-red); } }
     .web .tools .ctl:is([aria-pressed="true"], [aria-expanded="true"]) { background: var(--cta-bg); color: var(--cta-ink); }
+    .web .tools [data-act="route"].active { color: var(--paper); background: var(--gold); }
     .books-btn { display: none; }
     .peek { position: absolute; z-index: 2; top: 10px; right: 10px; width: min(370px, calc(100% - 20px)); max-height: calc(100% - 80px); overflow: auto; overscroll-behavior: contain; padding: 16px 18px; background: var(--paper); box-shadow: 0 24px 48px -20px var(--cast); }
     .peek::before { content: 'CASE FILE'; display: block; padding-bottom: 8px; margin-bottom: 10px; font: 600 11px/1.4 var(--mono); letter-spacing: .16em; color: var(--brand-red); border-bottom: 1px solid var(--hairline); }
@@ -356,6 +473,22 @@
     .peek .names { margin: 8px 0 0; }
     .peek .name { font-size: 14px; }
     .peek .acts { margin-top: 12px; }
+    .peek.golden { padding: 10px 14px; }
+    .peek.golden::before { display: none; }
+    .golden .path-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .path-head strong { font: 600 12px/1.3 var(--mono); text-transform: uppercase; letter-spacing: .09em; color: var(--gold); }
+    .golden h2 { margin: 6px 0; font: 500 18px/1.35 var(--serif); }
+    .golden summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; list-style: none; }
+    .golden summary::-webkit-details-marker { display: none; }
+    .golden summary::after { content: '+'; margin-left: auto; padding-left: 8px; }
+    .golden details[open] summary::after { content: '−'; }
+    .golden summary:focus-visible { outline: 2px solid var(--brand-red); outline-offset: -2px; }
+    .mentat-note { position: absolute; top: 10px; left: 10px; max-width: calc(100% - 20px); padding: 5px 9px; border-radius: var(--r-sm); background: var(--paper); pointer-events: none; }
+    .pane:has(.mentat-note:not([hidden]), .peek:not([hidden])) .map-coords { display: none; }
+    .mentat-list { margin: 10px 0; }
+    .mentat-list li { padding-block: 6px; border-top: 1px solid var(--hairline); }
+    .mentat-list button { min-width: 44px; min-height: 44px; font-size: 14px; }
+    .mentat-list .ln { display: inline-block; margin: 0 6px; vertical-align: middle; width: 16px; }
     .peek.in { animation: rise 280ms cubic-bezier(0.22, 1, 0.36, 1); }
     @keyframes rise { from { opacity: 0; transform: translateY(10px); } }
     .peek h3 { margin: 18px 0 2px; font: 500 12px/1.4 var(--mono); text-transform: uppercase; color: var(--ink-secondary); }
@@ -396,6 +529,26 @@
     .sift { position: absolute; z-index: 3; left: 8px; bottom: 60px; max-width: calc(100% - 16px); max-height: calc(100% - 70px); overflow: auto; padding: 6px 16px; background: var(--paper); box-shadow: 0 24px 48px -20px var(--cast); }
     .sift label { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 14.5px; }
     .sift input { width: 20px; height: 20px; accent-color: var(--cta-bg); }
+    .prescience { position: absolute; z-index: 3; bottom: 60px; left: 8px; width: min(360px, calc(100% - 16px)); max-height: calc(100% - 70px); overflow: auto; overscroll-behavior: contain; padding: 12px 16px 6px; border: 1px solid var(--hairline); border-radius: var(--r-md); background: var(--paper); box-shadow: 0 24px 48px -20px var(--cast); overflow-wrap: anywhere; }
+    .prescience h2 { font-size: 25px; margin: 0; }
+    .prescience p { font-size: 12px; margin: 4px 0 8px; }
+    .prescience li { border-top: 1px solid var(--hairline); }
+    .prescience button { display: flex; width: 100%; align-items: center; min-height: 46px; gap: 10px; padding-block: 5px; text-align: left; font-size: 15px; line-height: 1.25; }
+    .prescience small { display: block; font-size: 11px; color: var(--ink-secondary); }
+    .prescience button::after { content: '→'; margin-left: auto; color: var(--gold); }
+    .prescience button:hover, .mentat-list button:hover { text-decoration: underline; }
+    @container (max-width: 820px) {
+      .web .tools .ctl { padding: 0 6px; font-size: 12px; }
+    }
+    @container (max-width: 580px) {
+      .web .tools { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px; }
+      .web .tools .ctl { padding: 0; font-size: 11px; }
+      .web .tools :is([data-act="mentat"], [data-act="prescience"], [data-act="full"]) { grid-column: span 2; }
+      .peek, .sift, .prescience { bottom: 108px; }
+      .sift, .prescience { max-height: calc(100% - 118px); }
+      .peek { max-height: min(44%, calc(100% - 118px)); }
+      .route { max-height: calc(100% - 118px); overflow: auto; }
+    }
 
     /* ── One volume ── */
     .mod { padding: 20px 0; border-bottom: 1px solid var(--hairline); }
@@ -473,26 +626,14 @@
       .tree { display: none; position: absolute; z-index: 3; inset: 0 auto 0 0; width: min(320px, 88%); box-shadow: 0 0 40px var(--cast); }
       .web.open .tree { display: block; border-radius: var(--r-lg); }
       .books-btn { display: inline-flex; }
-      .web .tools .ctl { padding: 0 6px; font-size: 12px; min-width: 44px; }
       .web .tools { justify-content: center; }
-      @container (max-width: 760px) { .map-coords { bottom: 60px; } }
-      @container (max-width: 390px) {
-        .web .tools { left: 2px; right: 2px; gap: 0; }
-        .web .tools .ctl { flex: 1; padding: 0; font-size: 11px; }
-      }
-      @container (max-width: 311px) {
-        .web .tools .ctl { flex-basis: 25%; }
-        .map-coords { bottom: 108px; }
-        .peek, .sift { bottom: 108px; }
-        .sift { max-height: calc(100% - 118px); }
-      }
     }
     @media (max-width: 430px) {
       .map-nav, .map-tools { gap: 6px; }
       .views { gap: 0; }
       .mast [data-anki-settings] { padding-inline: 7px; }
-      .theme-switch span { width: 40px; }
-      #q::placeholder { font-size: 13px; }
+      #q { padding-inline: 26px 4px; }
+      #q::placeholder { font-size: 12px; }
     }
     @media (max-width: 520px), (min-width: 861px) and (max-width: 1050px) {
       .views .full-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -518,6 +659,7 @@
     <div class="map-nav">
       <a class="ctl home" href="../index.html" aria-label="Back to MED RESURRECTION">
         <svg class="back" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+        <span class="desert-mark"><span class="brand-name"><b>MED</b> RESURRECTION</span></span>
         <!-- Inline the hub artwork so the page's theme controls the ink. -->
         <svg class="wordmark" viewBox="0 0 392 60" aria-hidden="true">
           <g class="rx" transform="translate(0 1) scale(.59)">
@@ -563,15 +705,17 @@
         <ul class="hits" id="hits" role="listbox" aria-label="Names" hidden></ul>
       </div>
       <button type="button" class="ctl br" data-anki-settings aria-haspopup="dialog" aria-label="Load AnKing Pack">AnKing</button>
-      <button type="button" class="theme-switch" id="theme" aria-label="Switch to NYC dark mode">
-        <span class="switch-nyc">NYC</span><span class="switch-miami">Miami</span>
-      </button>
+      <div class="theme-switch" id="theme" role="group" aria-label="Theme">
+        <button type="button" class="switch-nyc" value="dark" aria-label="NYC" title="NYC · Dark">NYC</button>
+        <button type="button" class="switch-miami" value="light" aria-label="Miami" title="Miami · Light" data-short="MIA"><span>Miami</span></button>
+        <button type="button" class="switch-arrakis" value="arrakis" aria-label="Arrakis" title="Arrakis · Desert dusk" data-short="ARR"><span>Arrakis</span></button>
+      </div>
     </div>
   </div><div class="ecg" id="session-pulse" aria-hidden="true"></div></header>
 
   <main class="wrap" id="view" tabindex="-1"></main>
   <p class="vh" id="say" role="status"></p>
-  <footer class="wrap"><span>© 2026 <span class="brand-name"><b>MED</b> RESURRECTION</span> · By zubairdebug</span><span>Automatic links mean two names share a sentence or table row. They turn red when you focus on a name. Read the passage to check the connection.</span></footer>
+  <footer class="wrap"><span>© 2026 <span class="brand-name"><b>MED</b> RESURRECTION</span> · By zubairdebug</span><span>Automatic links mean two names share a sentence or table row. They light up when you focus on a name. Read the passage to check the connection.</span></footer>
 
   <script src="./graph.js"></script>
   <script src="./sentences.js"></script>
@@ -619,6 +763,7 @@
       shaky.sort((a, b) => b.n - a.n);
       missed = list(MISSED).map((n) => byName.get(String(n).toLowerCase())).filter(Boolean);
       $('session-pulse').style.setProperty('--remaining', `${100 - done.size / mods.length * 100}%`);
+      return { done, shaky, missed };
     }
     const learned = (n) => n.places.some((p) => done.has(p[0]));
     function remember(n, wrong) {
@@ -700,10 +845,10 @@
     let web = null;
     function drawMap() {
       view.innerHTML = `<header class="title">
-        <div><span class="mono sector"><span class="miami">MIAMI METRO</span><span class="nyc">NYC PRECINCT</span> · SECTOR GRAPH</span><h1>Evidence <em>Map</em></h1></div>
+        <div><span class="mono sector"><span class="miami">MIAMI METRO</span><span class="nyc">NYC PRECINCT</span><span class="arrakis">ARRAKIS</span> · SECTOR GRAPH</span><h1>Evidence <em>Map</em></h1></div>
         <dl class="stats">${[[vols.length, 'books'], [names.length, 'names'], [bridges.length, 'explained'], [`${Math.round(done.size / mods.length * 100)}%`, 'finished']].map(([n, t]) => `<div><dt>${t}</dt><dd>${typeof n === 'number' ? count(n) : n}</dd></div>`).join('')}</dl>
       </header><div id="web"></div>`;
-      web = window.brainWeb($('web'), { names, vols, chs, mods, ties: tieList, bridges, texts: T, byName, done, shaky, esc, to, hrefOf, quote });
+      web = window.brainWeb($('web'), { names, vols, chs, mods, ties: tieList, bridges, texts: T, byName, done, shaky, progress, esc, to, hrefOf, quote });
     }
     const nameLink = (n, here) => `<a class="name ${n.drug ? 'drug' : 'term'}${here !== undefined && [...volsOf(n)].some((v) => v !== here) ? ' far' : ''}" href="${to(n)}"><b>${esc(n.name)}</b></a>`;
     function drawTie(t) {
@@ -899,10 +1044,21 @@
       } else if (e.key === 'Escape' && picked) { picked = null; drawStage(); drawCard(); }
     });
 
-    addEventListener('storage', e => { if (e.key !== 'pharma_theme' && e.key !== 'mbbs_theme') progress(); });
+    addEventListener('storage', e => {
+      if (e.key !== 'pharma_theme' && e.key !== 'mbbs_theme') {
+        const state = progress();
+        web?.refresh(state);
+      }
+    });
 
     route();
-    if ('serviceWorker' in navigator && location.protocol !== 'file:') addEventListener('load', () => navigator.serviceWorker.register('../sw.js').catch(() => {}));
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') addEventListener('load', async () => {
+      const firstVisit = !navigator.serviceWorker.controller;
+      try {
+        await navigator.serviceWorker.register('../sw.js');
+        if (firstVisit) (await navigator.serviceWorker.ready).active?.postMessage({ save: ['brain/index.html', 'brain/web.js', 'brain/graph.js', 'brain/bridges.js', 'brain/sentences.js'] });
+      } catch { /* Local study still works without service workers. */ }
+    });
   })();
   </script>
 </body>

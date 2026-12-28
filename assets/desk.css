@@ -53,6 +53,28 @@ html[data-theme="dark"] {
   --negative: #FF747C;
   --wash: color-mix(in srgb, var(--teal-glass) 16%, var(--paper));
 }
+html[data-theme="arrakis"] {
+  color-scheme: dark;
+  --canvas-bg: #16120F;
+  --paper: #201A15;
+  --ink-primary: #F2E6D0;
+  --ink-secondary: #C4B094;
+  --ink-muted: #988670;
+  --hairline: rgba(234, 219, 194, 0.14);
+  --crimson: #D97724;
+  --brand-red: #E88932;
+  --gold: #F0C46B;
+  --cta-bg: #D97724;
+  --cta-ink: #16120F;
+  --negative: #F26B5B;
+  --flag: #F0C46B;
+  --mark: #F0C46B;
+  --teal-glass: #3B82F6;
+  --positive: #60A5FA;
+  --scrim: rgba(10, 6, 3, .68);
+  --ibad-glow: 0 0 9px rgba(59, 130, 246, .36);
+  --wash: color-mix(in srgb, var(--teal-glass) 12%, var(--paper));
+}
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html {
@@ -113,6 +135,34 @@ html[data-theme="dark"] .ambience-layer::after {
   background: radial-gradient(ellipse farthest-corner at center, transparent 46%, rgba(6, 8, 10, 0.55));
 }
 
+/* Desert sunset. The near ridge occludes the bottom of the sun at dusk. */
+html[data-theme="arrakis"] .ambience-layer {
+  background:
+    radial-gradient(ellipse 65% 45% at 94% 89%, #d977241f, transparent),
+    linear-gradient(180deg, #16120F 0%, #1D1615 46%, #2B1C15 76%, #402514 90%, #201610);
+}
+html[data-theme="arrakis"] .ambience-layer::before {
+  content: ''; position: absolute; inset: auto; left: 94%; top: calc(22% + 68% * var(--sun-progress, 0.2));
+  width: clamp(54px, 7vw, 106px); aspect-ratio: 1; border-radius: 50%; transform: translate(-50%, -50%);
+  background: linear-gradient(#f0c46b, #d97724 76%, #c65529);
+  opacity: .32; box-shadow: 0 0 32px 10px #e8893244, 0 0 100px 48px #d9772426;
+}
+html[data-theme="arrakis"] .ambience-layer::after {
+  content: ''; position: absolute; inset: 76% 0 0;
+  background:
+    radial-gradient(100% 95% at 95% 136%, #16120F 56%, transparent 56.5%),
+    radial-gradient(85% 100% at 15% 121%, #1c1410 61%, transparent 61.5%),
+    linear-gradient(165deg, #3d2519, #211711 75%);
+  clip-path: polygon(0 36%, 8% 23%, 13% 19%, 25% 32%, 44% 60%, 59% 44%, 70% 39%, 84% 66%, 94% 56%, 100% 45%, 100% 100%, 0 100%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-theme="arrakis"] .ambience-layer::before { transition: top 850ms var(--ease); }
+}
+html[data-theme="arrakis"] footer { color: var(--ink-secondary); }
+html[data-theme="arrakis"] .mast { --ink-muted: #C4B094; box-shadow: inset 0 1px 0 var(--hairline); }
+html[data-theme="arrakis"] .ecg::before { background: rgba(217, 119, 36, 0.34); }
+html[data-theme="arrakis"] .ecg::after { background: #E88932; filter: drop-shadow(0 0 3px rgba(232, 137, 50, .42)); }
+
 .mast {
   --ink-muted: #515F66;
   position: sticky; top: 0; z-index: 30; padding-top: env(safe-area-inset-top);
@@ -126,7 +176,7 @@ html[data-theme="dark"] .mast { --ink-muted: #969EA7; box-shadow: inset 0 1px 0 
   min-height: var(--mast-height); padding: 0 max(3%, env(safe-area-inset-right)) 3px max(3%, env(safe-area-inset-left));
   font: 500 12px/1.2 var(--mono); text-transform: uppercase; letter-spacing: .06em;
 }
-.mast a, .mast button {
+.mast a, .mast button:where(:not(.theme-switch button)) {
   display: inline-flex; justify-content: center; align-items: center;
   color: inherit; font: inherit; text-transform: inherit; letter-spacing: inherit;
   text-decoration: none; padding: 0; background: none; border: 0; border-radius: var(--r-sm);
@@ -137,20 +187,73 @@ html[data-theme="dark"] .mast { --ink-muted: #969EA7; box-shadow: inset 0 1px 0 
 .mast-context { color: var(--ink-muted); position: absolute; left: 50%; transform: translateX(-50%); }
 .mast-actions { display: flex; flex: none; align-items: center; gap: clamp(12px, 1.5vw, 24px); }
 .mast .theme-switch {
-  flex: none; gap: 0; padding: 3px; border: 1px solid var(--hairline);
-  background: color-mix(in srgb, var(--paper) 70%, transparent);
-  font: 600 11px/1 var(--mono); letter-spacing: .04em; color: var(--ink-muted);
-  text-transform: none;
+  display: inline-flex; flex: none; align-items: stretch; background: color-mix(in srgb, var(--paper) 80%, transparent);
+  box-shadow: inset 0 0 0 1px var(--hairline); border-radius: var(--r-sm);
+  font: 600 11px/1 var(--mono); letter-spacing: .02em; text-transform: none; color: var(--ink-secondary);
 }
-.theme-switch span { display: grid; place-items: center; width: 44px; height: 36px; border-radius: 4px; }
-html[data-theme="dark"] .switch-nyc { background: var(--crimson); color: #F7F5F0; }
-html[data-theme="light"] .switch-miami { background: var(--teal-glass); color: #F4F1EA; }
+.theme-switch button {
+  display: grid; place-items: center; min-width: 44px; min-height: 44px; padding: 0 6px;
+  font: inherit; color: inherit; letter-spacing: inherit; cursor: pointer;
+  border: 3px solid transparent; border-radius: 7px; background: transparent padding-box;
+}
+.theme-switch button:focus-visible { outline-offset: -2px; }
+html[data-theme="dark"] .switch-nyc { background-color: #C81E2B; color: #F7F5F0; }
+html[data-theme="light"] .switch-miami { background-color: #0E6E6A; color: #F4F1EA; }
+html[data-theme="arrakis"] .switch-arrakis { background-color: #D97724; color: #16120F; }
+@media (hover: hover) {
+  .theme-switch button[aria-pressed="false"]:hover { color: var(--ink-primary); background-color: var(--hairline); }
+}
+@media (max-width: 480px) {
+  .theme-switch button { padding: 0; }
+  .theme-switch [data-short] span { display: none; }
+  .theme-switch [data-short]::after { content: attr(data-short); }
+}
+.desert-mark { display: none; }
+html[data-theme="arrakis"] .mast .wordmark { display: none; }
+html[data-theme="arrakis"] .desert-mark {
+  display: block; container-type: inline-size; width: clamp(206px, 18vw, 264px); max-width: 100%; min-width: 0;
+}
+.desert-mark .brand-name { display: block; color: var(--gold); font: 675 7.45cqi/1.15 var(--sans); letter-spacing: .012em; word-spacing: .1em; }
+@container (max-width: 150px) {
+  .desert-mark .brand-name { font-size: 10.3cqi; }
+  .desert-mark .brand-name b { display: block; }
+}
+/* Original MED lettering. Keep the text for speech, selection and high contrast. */
+@supports (mask-image: linear-gradient(black, black)) or (-webkit-mask-image: linear-gradient(black, black)) {
+  @media not (forced-colors: active) {
+    html[data-theme="arrakis"] .brand-name b {
+      --med: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 130 32'%3E%3Cpath fill='none' stroke='black' stroke-width='4' d='M2 31V13a11 11 0 0 1 22 0v18M24 13a11 11 0 0 1 22 0v18M88 2h-14a14 14 0 0 0 0 28h14M100 2h14a14 14 0 0 1 0 28h-14'/%3E%3Ccircle cx='85' cy='16' r='2.5'/%3E%3Ccircle cx='103' cy='16' r='2.5'/%3E%3C/svg%3E");
+      display: inline-block; width: 3.55em; height: .88em; vertical-align: -.07em;
+      font: inherit; color: transparent; background: var(--brand-red);
+      -webkit-mask: var(--med) center / contain no-repeat;
+      mask: var(--med) center / contain no-repeat;
+    }
+    @container (max-width: 150px) {
+      html[data-theme="arrakis"] .desert-mark .brand-name b {
+        display: block; margin-bottom: .22em; font-size: 1.24em;
+      }
+    }
+  }
+}
 .ecg {
   position: absolute; inset: auto 0 0; height: 14px; pointer-events: none;
   background: var(--brand-red); opacity: .36;
   --trace: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='252' height='14'%3E%3Cpath d='M0 11H37c3 0 3 -2 5 -2s2 2 5 2h4l2 1 3 -11 3 12 2 -2h4c3 0 3 -3 6 -3s3 3 7 3H252' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E");
   -webkit-mask: var(--trace) 112px 0 repeat-x; mask: var(--trace) 112px 0 repeat-x;
 }
+html[data-theme="arrakis"] .ecg {
+  background: none; opacity: 1; -webkit-mask: none; mask: none;
+}
+html[data-theme="arrakis"] .ecg::before, html[data-theme="arrakis"] .ecg::after {
+  content: ''; position: absolute; inset: 0;
+  -webkit-mask: var(--trace) 112px 0 repeat-x; mask: var(--trace) 112px 0 repeat-x;
+}
+html[data-theme="arrakis"] .ecg::after { clip-path: inset(0 var(--remaining, 100%) 0 0); }
+html[data-theme="arrakis"] .rail { overflow: visible; }
+html[data-theme="arrakis"] .rail i { background: var(--teal-glass); box-shadow: var(--ibad-glow); }
+html[data-theme="arrakis"] :is(.spec-pct:has([data-pct="100"]), .mastered) { color: var(--positive); text-shadow: var(--ibad-glow); }
+html[data-theme="arrakis"] progress[value]::-webkit-progress-value { background: var(--teal-glass); box-shadow: var(--ibad-glow); }
+html[data-theme="arrakis"] progress[value]::-moz-progress-bar { background: var(--teal-glass); box-shadow: var(--ibad-glow); }
 footer {
   border-top: 1px solid var(--hairline); color: var(--ink-muted); text-align: center;
   padding: 28px 0 max(32px, env(safe-area-inset-bottom)); text-transform: uppercase;
@@ -160,7 +263,7 @@ footer {
 .brand-name b {color:var(--brand-red); font:italic 900 1.05em var(--sans); letter-spacing:-.04em}
 .brand-name::after {content:""; display:inline-block; width:.95em; height:.7em; margin-left:.17em; background:currentColor; clip-path:polygon(0 0,50% 50%,50% 0,100% 50%,50% 100%,50% 50%,0 100%)}
 @media (hover: hover) {
-  .mast .theme-switch:hover, .pill-paper:hover { border-color: var(--brand-red); }
+  .pill-paper:hover { border-color: var(--brand-red); }
   .mast-actions :is(a,button):hover { text-decoration: underline var(--brand-red); text-underline-offset: 5px; }
   .mast .brand:hover { color: var(--brand-red); }
 }
@@ -199,7 +302,7 @@ footer {
 :where(.study main) button { font: 550 .9rem/1.45 var(--sans); transition: background var(--silk), border-color var(--silk); }
 .study button:disabled { opacity: .6; cursor: default; }
 .study .plain { background: transparent; border-color: transparent; padding: 0 8px; }
-.study .primary, .study button[aria-pressed=true] { background: var(--crimson); color: var(--cta-ink); }
+.study .primary, .study main button[aria-pressed=true] { background: var(--crimson); color: var(--cta-ink); }
 .study .primary { padding: 0 23px; min-height: 50px; }
 :where(.study) .row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .study .spread { justify-content: space-between; }
