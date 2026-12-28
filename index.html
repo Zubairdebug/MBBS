@@ -12,6 +12,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="MED RESURRECTION" />
   <link rel="icon" type="image/svg+xml" href="./icons/mark.svg" />
+  <link rel="preload" as="image" href="./assets/mahogany-case.png" fetchpriority="high" />
   <script>
     /* Theme boot, shared by every MED RESURRECTION page: pharma_theme is the source, mbbs_theme its mirror. Runs before first paint. */
     (function () {
@@ -240,13 +241,14 @@
     }
     html[data-theme="dark"] .mast { --ink-muted: #969EA7; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06); }
     .mast-in { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 78px; padding-bottom: 2px; }
-    .brand { display: flex; align-items: center; gap: 18px; }
-    .wordmark { display: block; width: 122px; height: auto; }
-    .wordmark, .brand-name { color: #81500A; }
+    .brand { display: flex; align-items: center; gap: 20px; }
+    .brand h1 { min-width: 0; line-height: 0; }
+    .wordmark { display: block; width: clamp(220px, 18vw, 264px); max-width: 100%; height: auto; }
+    .brand-name { color: #81500A; }
     .brand-name { font-weight: 700; white-space: nowrap; }
     .brand-name b { font: italic 900 1.05em var(--sans); letter-spacing: -.04em; color: var(--brand-red); }
     .brand-name::after { content: ""; display: inline-block; width: .95em; height: .7em; margin-left: .17em; background: currentColor; clip-path: polygon(0 0, 50% 50%, 50% 0, 100% 50%, 50% 100%, 50% 50%, 0 100%); }
-    html[data-theme="dark"] :is(.wordmark, .brand-name) { color: #E2AC46; }
+    html[data-theme="dark"] .brand-name { color: #E2AC46; }
     .session-title { display: block; margin-bottom: 3px; }
     .brand .mono { color: var(--ink-secondary); font-size: 11.5px; line-height: 1.3; white-space: nowrap; }
     .session-count { color: var(--ink-primary); font-weight: 550; }
@@ -469,6 +471,9 @@
       transition: transform 210ms var(--ease);
     }
     .rack.dragging .glass { transition: none; }
+    @media (prefers-reduced-motion: no-preference) {
+      .rack.dragging .slide { --lead: 0px; }
+    }
     .glass::before {
       content: ''; position: absolute; left: 0; right: 0; top: -.18em; height: .19em;
       background: linear-gradient(90deg,#938468,#faf8d8 16%,#b1bba5 33%,#63736b 60%,#efdfbf 99%);
@@ -518,9 +523,13 @@
       clip-path: inset(var(--empty,100%) 0 0); transition: clip-path 480ms var(--ease);
     }
     .done .well { filter: brightness(var(--density, 1)) drop-shadow(0 0 4px color-mix(in srgb,var(--stain) 56%,transparent)); }
-    /* Keep the tint and highlights inside the specimen glass. */
+    /* Show a stain from the first paint, then add the fine texture when ready. */
+    .coverslip { --fresh: radial-gradient(closest-side, #550908, #9a1711 76%, #801007 92%, transparent 98%); }
+    /* The neighbouring specimen shares the same space during a swipe. */
     .light-table {
       position: relative; isolation: isolate; padding-block: clamp(22px, 2.3vw, 34px);
+      display: grid; grid-template-columns: minmax(0, 1fr); overflow: hidden;
+      touch-action: pan-y pinch-zoom; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
       --scatter: #699f996b; --frost: #b1d3ce38; --glint: #fff1d5c8; --edge: #3c66665c;
       --reflection: #f8f0e16e; --tab: #c0d6d296;
     }
@@ -529,6 +538,7 @@
       --reflection: #d1f4fa21; --tab: #a4c7c328;
     }
     .light-slide {
+      grid-area: 1 / 1; min-width: 0; -webkit-user-drag: none;
       position: relative; display: grid; grid-template-columns: 22% 48% 30%; width: 100%;
       aspect-ratio: 2.65 / 1; container-type: inline-size; border-radius: 1px;
       color: var(--ink-primary); --stain: var(--dye);
@@ -542,6 +552,8 @@
       box-shadow: inset 0 1px 0 var(--glint), inset 1px 0 1px var(--glint),
         inset -1px -1px 1px var(--edge);
     }
+    #light-slide:focus-visible { outline-offset: -3px; }
+    #slide-preview { pointer-events: none; }
     .light-slide::after {
       content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
       background: linear-gradient(116deg, transparent 76%, var(--reflection) 76.2%, transparent 86%);
@@ -666,7 +678,7 @@
       display: flex; align-items: center; justify-content: center; gap: 12px;
       margin-top: 10px; font: 500 13px/1 var(--mono); font-variant-numeric: tabular-nums;
     }
-    .turn, #turning {
+    .turn, #turning, #tray-sound {
       display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
       transition: background-color var(--silk), color var(--silk), opacity var(--silk);
     }
@@ -680,7 +692,7 @@
     html[data-theme] .turn:active { background: var(--cta-bg); color: var(--cta-ink); }
     @media (max-width: 490px) {
       .workbench { margin-top: 0; }
-      .tray-controls { margin-top: 6px; }
+      .tray-controls { margin-top: 6px; gap: 8px; }
     }
     @media (max-width: 490px), (min-width: 960px) and (max-width: 1100px) {
       .part-row { gap: 8px; margin-bottom: 12px; }
@@ -1153,11 +1165,11 @@
     dialog.ak button.ak-main, dialog.ak button[aria-pressed="true"] { color: var(--cta-ink); background: var(--cta-bg); border-color: var(--cta-bg); }
 
     /* ── iPad ──────────────────────────────────────────────────────────── */
-    @media (min-width: 1560px) {
+    @media (min-width: 1121px) {
       .brand .mono { padding-left: 18px; border-left: 1px solid var(--hairline); }
     }
     @media (max-width: 1320px) {
-      .brand { gap: 12px; }
+      .brand { gap: 16px; }
       .tools { --dock-gap: 8px; gap: 12px; }
       .tools .ctl { font-size: 11.5px; letter-spacing: .02em; }
     }
@@ -1174,9 +1186,9 @@
       .chs { grid-template-columns: minmax(0, 1fr); }
     }
     @media (min-width: 761px) and (max-width: 1120px) {
-      .brand { flex-direction: column; gap: 2px; }
+      .brand { flex-direction: column; align-items: flex-start; gap: 5px; }
       .session-title { display: none; }
-      .wordmark { width: 106px; }
+      .wordmark { width: 214px; }
     }
     @media (min-width: 761px) and (max-width: 1010px) {
       .tools .ctl { font-size: 11px; letter-spacing: .01em; }
@@ -1204,7 +1216,7 @@
       .mast { --brand-height: 54px; top: calc(-1 * var(--brand-height)); }
       .mast-in { display: block; }
       .brand { justify-content: space-between; height: var(--brand-height); border-bottom: 1px solid var(--hairline); }
-      .wordmark { width: 96px; }
+      .wordmark { width: 206px; }
       .tools { justify-content: space-between; height: 56px; padding-bottom: 4px; }
       html[data-keys] .tools .ctl:focus-visible { outline-offset: 0; }
       .nav-ix, #jump-key { display: none; }
@@ -1253,14 +1265,16 @@
       .mast { --brand-height: 64px; }
       /* Bring the upper row back when Tab reaches a utility after scrolling. */
       .mast:has(.utilities :focus-visible) { top: 0; }
-      .brand { justify-content: flex-start; }
+      .brand { justify-content: flex-start; padding-right: 244px; }
       .utilities { position: absolute; right: 0; top: calc(var(--brand-height) / 2 - 22px); }
       .study-actions { gap: clamp(6px, 2vw, 12px); }
     }
-    @media (max-width: 545px) {
-      .brand { flex-direction: column; align-items: flex-start; justify-content: center; gap: 1px; }
+    @media (max-width: 580px) {
+      .brand { flex-direction: column; align-items: flex-start; justify-content: center; gap: 5px; }
+      .brand h1 { width: 100%; }
       .session-title { display: none; }
-      .wordmark { width: 92px; }
+    }
+    @media (max-width: 545px) {
       .mast-in { width: calc(100% - 24px); }
       .tools { --dock-gap: 4px; }
       .tools .ctl { font-size: 11px; letter-spacing: .01em; }
@@ -1281,11 +1295,16 @@
       .tools { gap: 4px; }
       #to-shaky .tool-face, #btn-search .tool-face { padding-inline: 6px; gap: 4px; }
     }
-    @media (max-width: 365px), (min-width: 761px) and (max-width: 790px) {
+    @media (max-width: 424px), (min-width: 761px) and (max-width: 790px) {
       .to-map .tool-face { width: 36px; padding: 0; }
       .map-label { display: none; }
     }
+    @media (max-width: 424px) {
+      .brand { padding-right: 202px; }
+    }
     @media (max-width: 365px) {
+      .brand { padding-right: 158px; }
+      html[data-theme="dark"] .switch-miami, html[data-theme="light"] .switch-nyc { display: none; }
       .phase.bare > summary { gap: 8px; }
       .phase.bare .n { max-width: 10ch; }
       .finder .tabs button { padding-inline: 6px; }
@@ -1315,9 +1334,9 @@
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
     <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
-    <symbol id="i-mark" viewBox="0 0 106 62">
-      <path d="M2 61 12 5H27L33 36 49 5H55Q63 5 65 0H67L56 61H43L49 29 33 61H24L19 29 13 61Z"/>
-      <path fill-rule="evenodd" d="M59 61 69 5H87C101 5 108 12 105 24Q103 36 90 39L101 61H86L77 41H76L72 61ZM78 30H83Q91 30 92 23T85 16H80Z"/>
+    <symbol id="i-mark" viewBox="0 0 122 98">
+      <path fill-rule="evenodd" d="M0 72V0H42C63 0 74 8 74 24C74 36 67 44 53 47L96 98H76L33 48H20V72ZM20 16V32H42Q54 32 54 24T42 16Z"/><path d="M77 53H97L56 98H36Z"/>
+      <path d="M82 0 102 14 82 28ZM102 0 122 14 102 28Z"/>
     </symbol>
   </svg>
 
@@ -1329,29 +1348,7 @@
     <div class="mast-in wrap">
       <div class="brand">
         <h1>
-          <span class="vh" id="wm-l">MED RESURRECTION</span>
-          <svg class="wordmark" id="wm-o" viewBox="0 0 328 152" aria-hidden="true" focusable="false">
-            <g fill="var(--brand-red)">
-              <path d="M3 112 20 15H48L62 71 96 15H132L115 112H90L101 51 64 112H45L31 53 21 112Z"/>
-              <path d="M120 112 137 15H143Q157 15 163 1H167L164 15H218L215 32H161L157 54H201L198 71H154L150 94H207L204 112Z"/>
-              <path fill-rule="evenodd" d="M209 112 226 15H273C309 15 330 33 324 64S293 112 256 112ZM239 94H255C278 94 293 82 297 63S290 33 269 33H250Z"/>
-            </g>
-            <g fill="currentColor" transform="translate(4 127) scale(1 1.1)">
-              <path id="mr-r" fill-rule="evenodd" d="M0 20V0H13Q22 0 22 7Q22 12 16 13L23 20H15L9 13H6V20ZM6 4.5V9H13Q16 9 16 6.75T13 4.5Z"/>
-              <defs><path id="mr-e" d="M0 0H20V4.5H6V8H18V12H6V15.5H20V20H0Z"/></defs>
-              <use href="#mr-e" x="26"/>
-              <path d="M70 3 67 7Q63 4 58 4Q54 4 54 5.6C54 8 71 5.5 71 14Q71 20.5 60 20.5Q52 20.5 48 17L51 13Q55 16 61 16Q65 16 65 14.4C65 11.6 49 14.5 49 6Q49 -.5 59 -.5Q66 -.5 70 3Z"/>
-              <path d="M74 0H80V11Q80 15.5 85 15.5T90 11V0H96V11Q96 20.5 85 20.5T74 11Z"/>
-              <use href="#mr-r" x="100"/>
-              <use href="#mr-r" x="126"/>
-              <use href="#mr-e" x="152"/>
-              <path d="M198 5 193 8Q191 4.5 187 4.5Q181 4.5 181 10T187 15.5Q191 15.5 193 12L198 15Q195 20.5 187 20.5Q175 20.5 175 10T187 -.5Q195 -.5 198 5Z"/>
-              <path d="M200 0H222V5H214V20H208V5H200ZM225 0H231V20H225Z"/>
-              <path fill-rule="evenodd" d="M234 10Q234 -.5 246.5 -.5T259 10 246.5 20.5 234 10ZM240 10Q240 15.5 246.5 15.5T253 10 246.5 4.5 240 10Z"/>
-              <path d="M262 20V0H268L280 11.5V0H286V20H280L268 8.5V20Z"/>
-              <path d="M292 0 306 10 292 20ZM306 0 320 10 306 20Z"/>
-            </g>
-          </svg>
+          <img class="wordmark" id="wm-o" src="./assets/med-resurrection.svg" width="392" height="60" alt="Resurrection Medicine">
         </h1>
         <p class="mono"><span class="session-title" id="session-label">Tonight's session</span><span class="session-count"><span id="all-done">0</span> / <span id="all-total">0</span> modules</span></p>
       </div>
@@ -1369,7 +1366,7 @@
         </div>
         <span class="tools-divider" aria-hidden="true"></span>
         <div class="utilities">
-          <button type="button" class="ctl" id="btn-sync" title="Sync devices" aria-label="Sync devices" aria-describedby="sync-state" aria-haspopup="dialog">
+          <button type="button" class="ctl" id="btn-sync" title="Sync devices" aria-label="Sync devices" aria-describedby="sync-state" aria-haspopup="dialog" disabled>
             <span class="tool-face" aria-hidden="true">
               <svg class="icon" viewBox="0 0 24 24"><path d="M20.5 10a8.8 8.8 0 0 0-15-4L3 9m0-5v5h5M3.5 14a8.8 8.8 0 0 0 15 4l2.5-3m0 5v-5h-5"/></svg>
             </span>
@@ -1457,6 +1454,7 @@
                   <path d="M0 0H300V106H0Z" fill="url(#silica)" stroke="#584228" stroke-opacity=".33"/>
                   <path d="M0 0H78V106H0Z" fill="url(#frost)"/>
                   <path d="M78 0V106M299 0V105H1" fill="none" stroke="#fff2d0" stroke-opacity=".67"/>
+                  <circle id="sample-base" cx="240" cy="48" r="42" fill="#94130e"/>
                   <image id="sample-drop" x="195" y="3" width="90" height="90"/>
                   <path fill="url(#edge)" d="M-4 -4H296L300 0H0Z"/>
                   <path fill="#594c37" opacity=".33" d="M-4 -4L0 0V106L-4 102Z"/>
@@ -1472,6 +1470,11 @@
             <p class="now" id="now"></p>
             <button type="button" class="turn" id="next" aria-label="Lower slide number" aria-keyshortcuts="ArrowRight"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
             <button type="button" class="ctl" id="turning"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path/></svg></button>
+            <button type="button" class="ctl" id="tray-sound" aria-label="Slide sounds" aria-pressed="true">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 9h4l5-4v14l-5-4H3Z"/><path id="sound-waves"/>
+              </svg>
+            </button>
           </div>
         </div>
         <div class="specimen" id="specimen">
@@ -1480,8 +1483,9 @@
             <h2 id="active-title"></h2>
             <p id="active-scope"></p>
           </header>
-          <div class="light-table">
-            <a class="light-slide" id="light-slide"></a>
+          <div class="light-table" id="light-table" role="group" aria-label="Chapter slides. Swipe left or right to browse.">
+            <a class="light-slide" id="light-slide" draggable="false"></a>
+            <div class="light-slide" id="slide-preview" inert aria-hidden="true" hidden></div>
           </div>
           <div class="plate-footer">
             <div class="part-row" id="part-row" hidden>
@@ -1586,7 +1590,7 @@
 
   <div id="case-shutter" hidden aria-hidden="true"><div class="shutter-dim"></div><span></span></div>
 
-  <script src="sync.js?v=4" data-role="hub"></script>
+  <script src="sync.js?v=4" data-role="hub" id="hub-sync" defer></script>
   <script>
     // =========================================================================
     // HUB REGISTRY. When a chapter ships, add it here and in its subject hub.
@@ -1875,6 +1879,7 @@
     // Serial numbers ascend from right to left, towards the hinge.
     const mod = (a, n) => ((a % n) + n) % n;
     const tray = $('tray'), rack = $('books'), slots = $('slots'), glass = $('light-slide');
+    const lightTable = $('light-table'), preview = $('slide-preview');
     const coarse = matchMedia('(pointer: coarse)');
     let geo = null, pos = 0, to = 0, drag = null, ticking = 0;
     const slotVol = (j) => geo.shown[mod(j, geo.n)];
@@ -1947,7 +1952,7 @@
     function sampleOf(vol) {
       const i = vols.get(vol.id).i;
       const size = .84 + (i * 7 % 11) * .014, density = .82 + (i * 5 % 11) * .025;
-      return `<span class="coverslip" style="--sample:var(--drop-${i % 4});--size:${size};--density:${density}"><span class="well"></span></span>`;
+      return `<span class="coverslip" style="--sample:var(--drop-${i % 4}, var(--fresh));--size:${size};--density:${density}"><span class="well"></span></span>`;
     }
     // Fine branching channels interrupt a darker centre and a translucent rim.
     function stainTexture(index) {
@@ -1991,7 +1996,10 @@
       c.toBlob((blob) => {
         if (!blob) return;
         const url = URL.createObjectURL(blob);
-        if (!index) $('sample-drop').setAttribute('href', url);
+        if (!index) {
+          $('sample-drop').addEventListener('load', () => $('sample-base')?.remove(), { once: true });
+          $('sample-drop').setAttribute('href', url);
+        }
         root.style.setProperty('--drop-' + index, `url("${url}")`);
       });
     }
@@ -2047,6 +2055,28 @@
     function railPosition(i, n = geo.n) {
       return .5 + ((n - 1) / 2 - i) * Math.min(.16, .92 / Math.max(1, n - 1));
     }
+    // The numbers run right to left. Locate the part of the sloping glass
+    // that was touched, from the paper label through to the blood stain.
+    function touchedRail(e) {
+      if (geo.n < 2) return null;
+      const r = rack.getBoundingClientRect(), scale = r.width / 1536;
+      const x = (e.clientX - r.left) / scale, y = (e.clientY - r.top) / scale;
+      const button = e.target.closest('.slide');
+      let index = -1, fraction = 0, nearest = Infinity;
+      geo.shown.forEach(({ id }, i) => {
+        const g = groove(railPosition(i));
+        const u = clamp(0, (x - g.x) / g.w, 1);
+        const distance = Math.hypot(x - g.x - u * g.w, y - (g.y - 29 + u * g.dy));
+        if (button ? button.dataset.id !== id : distance >= nearest) return;
+        nearest = distance;
+        index = i;
+        fraction = u;
+      });
+      if (!button && nearest * scale > Math.max(24, r.width * .06)) return null;
+      const first = groove(railPosition(0)), last = groove(railPosition(geo.n - 1));
+      const pitch = (first.x - last.x + fraction * (first.w - last.w)) * scale / (geo.n - 1);
+      return { index, pitch };
+    }
     // Hover follows the pointer. While dragging, lift just the slides near pos.
     let fingerX = null, waveFrame = 0, waveRest = 0;
     function setLift(v, lift) {
@@ -2083,7 +2113,7 @@
         });
         geo.shown.forEach(({ id }, i) => {
           const v = vols.get(id);
-          const distance = scrubbing ? Math.abs(nearestSlot(i, pos) - pos) : Math.abs(local - geo.vw * v.centre) / spread;
+          const distance = scrubbing ? Math.abs(i - pos) : Math.abs(local - geo.vw * v.centre) / spread;
           // At the centre, one slot out and two slots out: 22, 10 and 4 px.
           const lift = wave(distance);
           setLift(v, Math.round(lift * 10) / 10);
@@ -2141,18 +2171,7 @@
       const part = !changed && browsed && v.parts.find(p => p.id === picked);
       choosePart(part || partFor(v));
 
-      glass.className = 'light-slide' + flagsOf(v);
-      glass.style.setProperty('--empty', (100 - 100 * v.pct) + '%');
-      const name = many ? v.short || v.title : v.parts[0].short;
-      glass.innerHTML = `<div class="slide-tab">
-          <b>${serial}</b><span class="subject-code">${esc(subjectCode(v))}</span>
-          <span class="reading">${Math.round(v.pct * 100)}%</span>
-        </div>
-        <div class="slide-notes">
-          <h3>${esc(name)}</h3>
-          <p class="slide-counts"><span>${plural(v.modules, 'module')}</span><span>${plural(sum(v.parts, p => p.sba), 'SBA')}</span><span>${plural(sum(v.parts, p => p.cards), 'flashcard')}</span></p>
-          <div class="rail" aria-hidden="true"><i style="transform:scaleX(${v.pct})"></i></div>
-        </div>${sampleOf(v)}`;
+      paintGlass(glass, v);
       if (changed && view === 'tray' && !drag?.moved && !calm() && !dossier.open) {
         for (const el of [$('case-file'), ...glass.querySelectorAll('.slide-notes h3, .slide-counts')]) {
           el.getAnimations().forEach(a => a.cancel());
@@ -2160,6 +2179,22 @@
             { duration: 200, easing: 'cubic-bezier(.22,1,.36,1)' });
         }
       }
+    }
+
+    function paintGlass(el, v) {
+      el.className = 'light-slide' + flagsOf(v);
+      el.dataset.tone = v.tone;
+      el.style.setProperty('--empty', (100 - 100 * v.pct) + '%');
+      const name = v.parts.length > 1 ? v.short || v.title : v.parts[0].short;
+      el.innerHTML = `<div class="slide-tab">
+          <b>${serialOf(v)}</b><span class="subject-code">${esc(subjectCode(v))}</span>
+          <span class="reading">${Math.round(v.pct * 100)}%</span>
+        </div>
+        <div class="slide-notes">
+          <h3>${esc(name)}</h3>
+          <p class="slide-counts"><span>${plural(v.modules, 'module')}</span><span>${plural(sum(v.parts, p => p.sba), 'SBA')}</span><span>${plural(sum(v.parts, p => p.cards), 'flashcard')}</span></p>
+          <div class="rail" aria-hidden="true"><i style="transform:scaleX(${v.pct})"></i></div>
+        </div>${sampleOf(v)}`;
     }
 
     // The background follows the selected volume and its neighbours.
@@ -2217,7 +2252,7 @@
       place(geo.loop ? j : clamp(0, j, geo.n - 1));
       to = Math.round(pos);
       const id = slotVol(to).id;
-      if (id !== active) { active = id; caption(); }
+      if (id !== active) { active = id; slideTick(); caption(); }
     }
     const actionOf = (c) => (c.pct === 1 ? 'Revisit' : c.done || c.id === read('pharma_hub_last_opened') ? 'Resume' : 'Start');
     const progressOf = (c) => (c.pct === 1 ? `All ${c.modules} modules done` : `${c.done} of ${c.modules} modules`);
@@ -2440,6 +2475,55 @@
       heldUntil = 0;
       keepTurning(200);
     });
+    // One short glass-on-wood contact, stored as 48 ms of mono PCM16 at 24 kHz.
+    // Decode once on a gesture so the first draw stays independent of audio.
+    const tickPCM = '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DgD7/wEADwD2/wAAGQAQAP//AwAWABYA+//z//7/BAADAAEAHQALAAUABAD4/w0ADAABABQAGgAGAPz/9/8SAAwA8//7//3/CgAHAAMABwAIAAMABwAJAPb///8ZAA0ACgAFAPn/BAAEAPj//f8CABAACQAFABQA+f/5/w4A/v/6/wsAEwD+/wIABQADAAMAAQAGAAYAAwAHAA8ACgD+//3/AgAJAP//+P8BAAMACAAMAAEABgANAPr/+f8EABAACwD7/wQADgD9//f/AQANAAsA/P8AAA8ADQD2//3/CQACAPv/AgANAA0AAAD7/woACQD//wAAAwD+////CgAFAP3/AwAGAAEA///+/wIACQAKAAEA/v8CAP7//P///wgACAAAAAAACQD///r//f8FAAMA+/8BAAYAAQD//wIA//8AAAAABwACAAEAAwABAAEAAgAEAP7/AwAFAAEA/v///wUAAgD9/wIABAABAP//AgADAAAAAgAGAAQA///+/wMAAwD//wEAAgACAP3//f8DAAIA//8BAAMAAAABAAMAAgAAAAAA/v///wEA//8AAAMAAgD/////AQAAAP//AAAAAAEAAAAAAAAAAAAAAAAAAgABAAAAAAABAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA';
+    const SOUND = 'mbbs_tray_sound', soundButton = $('tray-sound');
+    const AudioEngine = window.AudioContext || window.webkitAudioContext;
+    let soundOn = read(SOUND) !== 'off', soundContext, tickBuffer, lastTick = -Infinity;
+    function paintSound() {
+      soundButton.hidden = !AudioEngine;
+      soundButton.setAttribute('aria-pressed', String(soundOn));
+      soundButton.title = soundOn ? 'Mute slide sounds' : 'Enable slide sounds';
+      $('sound-waves').setAttribute('d', soundOn
+        ? 'M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13'
+        : 'M16 9.5l5 5m0-5-5 5');
+    }
+    function prepareSound() {
+      if (!soundOn || !AudioEngine) return;
+      try {
+        if (!soundContext || soundContext.state === 'closed') {
+          soundContext = new AudioEngine({ latencyHint: 'interactive' });
+          const bytes = Uint8Array.from(atob(tickPCM), c => c.charCodeAt(0));
+          const pcm = new DataView(bytes.buffer);
+          tickBuffer = soundContext.createBuffer(1, bytes.length / 2, 24000);
+          const channel = tickBuffer.getChannelData(0);
+          for (let i = 0; i < channel.length; i++) channel[i] = pcm.getInt16(i * 2, true) / 32768;
+          lastTick = -Infinity;
+        }
+        if (soundContext.state !== 'running') soundContext.resume().catch(() => {});
+      } catch { soundButton.hidden = true; }
+    }
+    function slideTick() {
+      // Never queue missed clicks after the browser unlocks audio or a fast flick ends.
+      if (!soundOn || !tickBuffer || soundContext.state !== 'running' || document.hidden) return;
+      // The audio clock can pause while the output device wakes up.
+      const t = performance.now();
+      if (t - lastTick < 28) return;
+      lastTick = t;
+      const hit = soundContext.createBufferSource();
+      hit.buffer = tickBuffer;
+      hit.connect(soundContext.destination);
+      hit.start();
+    }
+    soundButton.addEventListener('click', () => {
+      soundOn = !soundOn;
+      try { localStorage.setItem(SOUND, soundOn ? 'on' : 'off'); } catch { /* Session only. */ }
+      paintSound();
+      if (soundOn) prepareSound();
+    });
+    paintSound();
+
     const hero = document.querySelector('.hero');
     const deskTabs = [...$('desk-tabs').children];
     function setView(nextView, { pushHash = true } = {}) {
@@ -2485,7 +2569,7 @@
       const surface = document.querySelector('main');
       let start = null;
       surface.addEventListener('touchstart', e => {
-        start = e.touches.length === 1 && !e.target.closest('#case-stage, input, select, textarea, [contenteditable]') ? e.touches[0] : null;
+        start = e.touches.length === 1 && !e.target.closest('#case-stage, #light-table, input, select, textarea, [contenteditable]') ? e.touches[0] : null;
       }, { passive: true });
       surface.addEventListener('touchcancel', () => { start = null; }, { passive: true });
       surface.addEventListener('touchend', e => {
@@ -2539,41 +2623,88 @@
       else if (now(active).parts.length > 1) openDossier(b);
       else $('go').click();
     }
-    rack.addEventListener('click', (e) => {
+    function slideClick(e) {
       // Ignore clicks after a drag or a handled touch tap. Keyboard clicks have detail zero.
       if (suppressClick && e.detail) {
         suppressClick = false;
         e.preventDefault();
         return;
       }
+      cancelAnimationFrame(tapFrame);
       const b = e.target.closest('.slide');
-      if (b) {
-        cancelAnimationFrame(tapFrame);
-        selectSlide(b);
-      }
-    });
+      if (b) selectSlide(b);
+    }
 
+    // Keep one live chapter link. A second, inert glass follows it into view.
+    const translateSlide = x => `translate3d(${x}px,0,0)`;
+    function clearPlateMotion() {
+      for (const el of [glass, preview]) {
+        el.getAnimations().forEach(a => a.cancel());
+        el.style.transform = '';
+      }
+      preview.hidden = true;
+    }
+    function pullPlate(dx) {
+      const by = -Math.sign(dx), next = drag.from + by;
+      const available = by && geo.n > 1 && (geo.loop || (next >= 0 && next < geo.n));
+      if (drag.by !== by) {
+        drag.by = by;
+        preview.hidden = !available;
+        if (available) paintGlass(preview, now(slotVol(next).id));
+      }
+      drag.offset = available ? clamp(-drag.span, dx, drag.span) : clamp(-24, dx * .15, 24);
+      glass.style.transform = translateSlide(drag.offset);
+      if (available) preview.style.transform = translateSlide(drag.offset + by * drag.span);
+    }
+    function settlePlate(was, released, velocity) {
+      const { by, offset, span } = was, previous = now(active);
+      const hasNext = !preview.hidden;
+      const advance = released && hasNext && (Math.abs(offset) >= Math.min(80, span * .2)
+        || (Math.abs(offset) >= 18 && -by * velocity > .35));
+      if (advance) { step(by); slideTick(); }
+      resetRack();
+      if (calm() || !offset) return;
+      // After committing, the link contains the incoming slide. Continue
+      // both pieces of glass from the exact positions at release.
+      const timing = { duration: 210, easing: 'cubic-bezier(.22,1,.36,1)' };
+      const move = (el, x, end) => el.animate([{ transform: translateSlide(x) }, { transform: translateSlide(end) }], timing);
+      const gap = by * span;
+      move(glass, advance ? offset + gap : offset, 0);
+      if (!hasNext) return;
+      if (advance) paintGlass(preview, previous);
+      preview.hidden = false;
+      move(preview, advance ? offset : offset + gap, advance ? -gap : gap).onfinish = () => { preview.hidden = true; };
+    }
     function resetRack() {
       cancelAnimationFrame(tapFrame);
-      if (drag && rack.hasPointerCapture(drag.id)) rack.releasePointerCapture(drag.id);
+      if (drag && drag.surface.hasPointerCapture(drag.id)) drag.surface.releasePointerCapture(drag.id);
       drag = null;
       rack.classList.remove('dragging');
+      lightTable.classList.remove('dragging');
+      clearPlateMotion();
       restGlass();
     }
     // Keep taps on their original buttons and leave vertical pans to the page.
-    rack.addEventListener('pointerdown', (e) => {
+    function startDrag(e) {
       if (drag || e.button || !e.isPrimary) return;
+      prepareSound();
       cancelAnimationFrame(tapFrame);
+      clearPlateMotion();
       suppressClick = false;
-      const pitch = e.pointerType === 'mouse' ? clamp(44, slideSpacing(), 96) : clamp(56, geo.vw * .16, 88);
-      drag = { id: e.pointerId, x: e.clientX, y: e.clientY, pitch, moved: false, trail: [[e.timeStamp, e.clientX]] };
-    });
-    rack.addEventListener('pointermove', (e) => {
+      const surface = e.currentTarget, plate = surface === lightTable;
+      const mouse = e.pointerType === 'mouse';
+      const rail = !plate && !mouse && touchedRail(e);
+      // Mouse drag keeps the existing direction. Fingers move toward the
+      // higher numbers on the left, including when starting on bare wood.
+      const pitch = mouse ? clamp(44, slideSpacing(), 96) : -clamp(56, geo.vw * .16, 88);
+      drag = { id: e.pointerId, surface, plate, rail, x: e.clientX, y: e.clientY, pitch, moved: false, trail: [[e.timeStamp, e.clientX]] };
+    }
+    function moveDrag(e) {
       if (!drag) {
-        if (e.pointerType !== 'touch' && !e.buttons) riffle(e.clientX);
+        if (e.currentTarget === rack && e.pointerType !== 'touch' && !e.buttons) riffle(e.clientX);
         return;
       }
-      if (e.pointerId !== drag.id) return;
+      if (e.pointerId !== drag.id || e.currentTarget !== drag.surface) return;
       const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
       if (!drag.moved) {
         if (Math.hypot(dx, dy) < 8) return;
@@ -2582,17 +2713,21 @@
         // Re-grabbing during a turn starts at the already displayed slide.
         if (ticking) jumpThere();
         restGlass();
-        drag.from = pos;
+        drag.from = drag.rail ? drag.rail.index : pos;
+        if (drag.plate) drag.span = lightTable.getBoundingClientRect().width + 12;
         drag.moved = browsed = true;
-        rack.setPointerCapture(e.pointerId);
-        rack.classList.add('dragging');
+        drag.surface.setPointerCapture(e.pointerId);
+        drag.surface.classList.add('dragging');
         $('case-file').setAttribute('aria-live', 'polite');
       }
       drag.trail.push([e.timeStamp, e.clientX]);
       while (e.timeStamp - drag.trail[0][0] > 100) drag.trail.shift();
-      follow(drag.from + dx / drag.pitch);
+      if (drag.plate) return pullPlate(dx);
+      // Direct contact tracks the numbered grooves without wrapping at the
+      // physical ends. On bare wood, retain the relative flick gesture.
+      follow(drag.rail ? clamp(0, drag.from - dx / drag.rail.pitch, geo.n - 1) : drag.from + dx / drag.pitch);
       riffle(e.clientX);
-    }, { passive: true });
+    }
     function release(e) {
       if (!drag || e.pointerId !== drag.id) return;
       const was = drag;
@@ -2602,26 +2737,40 @@
         suppressClick = Math.hypot(e.clientX - was.x, e.clientY - was.y) >= 8;
         // Let the native click land before opening a report. The first tap
         // after a flick sometimes gets no click, so handle it next frame.
-        const b = !suppressClick && e.pointerType === 'touch' && e.target.closest('.slide');
+        const b = !suppressClick && e.pointerType === 'touch' && e.target.closest('.slide, #light-slide');
         if (b) tapFrame = requestAnimationFrame(() => {
           suppressClick = true;
-          selectSlide(b);
+          if (b === glass) glass.click();
+          else selectSlide(b);
         });
         return;
       }
-      resetRack();
       // Project the last 100 ms of motion briefly. A pause or cancel has no inertia.
       const [t0, x0] = was.trail.find(([t]) => e.timeStamp - t <= 100) || [e.timeStamp, e.clientX];
       const dt = e.timeStamp - t0;
-      const flick = e.type === 'pointerup' && dt >= 8 ? (e.clientX - x0) / was.pitch * 65 / dt : 0;
-      goTo(Math.round(pos + clamp(-3, flick, 3)));
+      const velocity = e.type === 'pointerup' && dt >= 8 ? (e.clientX - x0) / dt : 0;
+      if (was.plate) return settlePlate(was, e.type === 'pointerup', velocity);
+      resetRack();
+      // A deliberate flick can coast. Slow tracing stops on the glass under the finger.
+      const flick = was.rail && Math.abs(velocity) < .6 ? 0 : velocity / was.pitch * 65;
+      const target = Math.round(pos + clamp(-3, flick, 3));
+      const before = active;
+      goTo(was.rail ? clamp(0, target, geo.n - 1) : target);
+      if (active !== before) slideTick();
     }
-    rack.addEventListener('pointerup', release);
-    rack.addEventListener('pointercancel', release);
-    rack.addEventListener('lostpointercapture', (e) => { if (e.target === rack) release(e); });
-    rack.addEventListener('pointerleave', (e) => {
-      if (e.pointerType !== 'touch' && !drag?.moved && (!drag || drag.id === e.pointerId)) resetRack();
-    });
+    for (const surface of [rack, lightTable]) {
+      surface.addEventListener('click', slideClick);
+      surface.addEventListener('pointerdown', startDrag);
+      // Some mobile browsers grant playback only at the end of the first touch.
+      surface.addEventListener('touchend', prepareSound, { passive: true });
+      surface.addEventListener('pointermove', moveDrag, { passive: true });
+      surface.addEventListener('pointerup', release);
+      surface.addEventListener('pointercancel', release);
+      surface.addEventListener('lostpointercapture', (e) => { if (e.target === surface) release(e); });
+      surface.addEventListener('pointerleave', (e) => {
+        if (e.pointerType !== 'touch' && !drag?.moved && (!drag || drag.id === e.pointerId)) resetRack();
+      });
+    }
     addEventListener('blur', () => {
       if (drag?.moved) jumpThere();
       resetRack();
@@ -3380,7 +3529,7 @@
     $('btn-backup').addEventListener('click', () => { undo = null; showHome(); backup.showModal(); });
 
     // ── Sync (sync.js does the work) ───────────────────────────────────
-    const hub = window.hubSync;
+    let hub;
     function updateSyncStatus() {
       const signedIn = Boolean(hub?.user?.());
       $('btn-sync').classList.toggle('signed-in', signedIn);
@@ -3398,7 +3547,7 @@
     const why = (code) => WHY[code] || `Sync did not finish (${code}).`;
     let syncView = false, googleReady = null;
     // Google refuses its web sign-in inside an app, so the Android app shows the phone's own account picker.
-    const inApp = window.AndroidApp, picker = Boolean(hub?.google) && typeof inApp?.googleSignIn === 'function';
+    const inApp = window.AndroidApp;
     async function googleButton() {
       const spot = $('sy-google');
       if (!spot || inApp || !hub.google) return;
@@ -3425,6 +3574,7 @@
       try { await hub.signInGoogle(token); showSync('Signed in and synced.'); } catch (error) { showSync(why(error.code), true); }
     }
     function showSync(note, wrong) {
+      const picker = Boolean(hub.google) && typeof inApp?.googleSignIn === 'function';
       if (!hub.on) {
         syncView = true;
         $('bk-kind').textContent = 'Sync';
@@ -3470,8 +3620,12 @@
         const field = $('sy-email'); if (field) field.value = email || '';
       }
     }
-    if (hub) {
+    $('hub-sync').addEventListener('load', () => {
+      hub = window.hubSync;
+      if (!hub) return;
       hub.start([...OURS]);
+      updateSyncStatus();
+      $('btn-sync').disabled = false;
       $('btn-sync').addEventListener('click', () => { undo = null; incoming = null; showSync(hub.error ? why(hub.error) : '', Boolean(hub.error)); backup.showModal(); });
       sheet.addEventListener('submit', (e) => { e.preventDefault(); syncDo('in'); });
       sheet.addEventListener('click', (e) => { const act = e.target.closest('[data-sy]')?.dataset.sy; if (act) syncDo(act); });
@@ -3482,7 +3636,7 @@
         updateSyncStatus();
         if (syncView && backup.open && !hub.user() && !$('sy-form')) showSync(hub.error ? why(hub.error) : '', Boolean(hub.error));
       });
-    }
+    }, { once: true });
     $('bk-close').addEventListener('click', () => backup.close());
     backup.addEventListener('click', (e) => {
       if (e.target === backup) { const r = backup.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) backup.close(); return; }
@@ -3549,6 +3703,7 @@
     window.addEventListener('pageshow', (e) => { if (e.persisted) { if (box.open) box.close(); if (dossier.open) dossier.close(); if (backup.open) backup.close(); browsed = false; render(); } });
     window.addEventListener('storage', (e) => {
       if (e.key === 'pharma_theme') { if (e.newValue) applyTheme(e.newValue); return; }
+      if (e.key === SOUND) { soundOn = e.newValue !== 'off'; paintSound(); return; }
       render();
       if (dossier.open && !shutting) fillDossier(active);
     });
@@ -3595,12 +3750,9 @@
       g.putImageData(img, 0, 0);
       useTexture('--speck', c);
     }
-    for (let i = 0; i < 4; i++) stainTexture(i);
-    weave();
-    speckle();
-
     // Marble still starts as an SVG. If a phone draws it flat, the original stays in place.
-    ['--marble'].forEach((name) => {
+    function marble() {
+      const name = '--marble';
       const url = getComputedStyle(root).getPropertyValue(name).trim().replace(/^url\(["']?|["']?\)$/g, '');
       const img = new Image();
       img.onload = () => {
@@ -3614,12 +3766,24 @@
         } catch (e) { /* the SVG marble stays */ }
       };
       img.src = url;
-    });
+    }
 
     applyTheme(root.dataset.theme);
     render();
     setFilter('all');
     readDeskHash();
+
+    // Mount the interactive tray first. Prepare one optional texture at a time
+    // between frames, pausing the work while a finger is on the glass.
+    const textures = [0, 1, 2, 3].map(i => () => stainTexture(i)).concat(speckle, weave, marble);
+    function nextTexture() {
+      if (!drag) textures.shift()();
+      if (textures.length) {
+        if (window.requestIdleCallback) requestIdleCallback(nextTexture, { timeout: 350 });
+        else setTimeout(nextTexture, 32);
+      }
+    }
+    requestAnimationFrame(() => requestAnimationFrame(nextTexture));
 
     // ── Install and offline ────────────────────────────────────────────
     // sw.js covers every page below this folder. Pages opened from disk do without it.

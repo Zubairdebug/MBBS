@@ -1,7 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="MED RESURRECTION">
-  <rect width="128" height="128" rx="20" fill="#0C0E10"/>
-  <g transform="translate(11 33)">
-    <path fill="#F0444F" d="M2 61 12 5H27L33 36 49 5H55Q63 5 65 0H67L56 61H43L49 29 33 61H24L19 29 13 61Z"/>
-    <path fill="#E2AC46" fill-rule="evenodd" d="M59 61 69 5H87C101 5 108 12 105 24Q103 36 90 39L101 61H86L77 41H76L72 61ZM78 30H83Q91 30 92 23T85 16H80Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Resurrection Medicine">
+  <rect width="128" height="128" rx="24" fill="#0C0E10"/>
+  <g transform="translate(14 24) scale(.82)">
+    <g fill="#F0444F">
+      <path fill-rule="evenodd" d="M0 72V0H42C63 0 74 8 74 24C74 36 67 44 53 47L96 98H76L33 48H20V72ZM20 16V32H42Q54 32 54 24T42 16Z"/><path d="M77 53H97L56 98H36Z"/>
+    </g>
+    <path fill="#E2AC46" d="M82 0 102 14 82 28ZM102 0 122 14 102 28Z"/>
   </g>
 </svg>

@@ -68,7 +68,7 @@
     .top {position:sticky; top:12px; z-index:5; margin-top:16px; padding:6px 14px; border-radius:60px; flex-wrap:nowrap; gap:0}
     .top a,.top button {color:var(--ink); font:500 .8rem var(--mono); text-transform:uppercase; letter-spacing:.06em; text-decoration:none}
     .top a {padding:0 10px; color:#B81D2A}
-    .wordmark {display:block; width:104px; height:auto}
+    .wordmark {display:block; width:208px; height:auto}
     .brand-name {color:#81500A; font-weight:700; white-space:nowrap}
     .brand-name b {color:#B81D2A; font:italic 900 1.05em Inter,system-ui,sans-serif; letter-spacing:-.04em}
     .brand-name::after {content:""; display:inline-block; width:.95em; height:.7em; margin-left:.17em; background:currentColor; clip-path:polygon(0 0,50% 50%,50% 0,100% 50%,50% 100%,50% 50%,0 100%)}
@@ -191,7 +191,7 @@
       .top {padding:4px 6px; top:6px; margin-top:8px}
       .top a,.top button {padding:0 6px; font-size:.74rem; letter-spacing:0; gap:5px}
       .top .row {gap:0}
-      .wordmark {width:88px}
+      .wordmark {width:clamp(110px,100vw - 235px,180px)}
       #clock {font-size:1rem}
       .wide,#art {display:none}
       #setup,article,#results {padding:20px 16px}
@@ -213,8 +213,11 @@
       #scores td {font-size:.8rem}
       #question {scroll-margin-top:70px}
     }
-    @media(max-width:400px) {
+    @media(max-width:480px) {
       #clock:not([hidden]) + .row #openLabs span {display:none}
+    }
+    @media(max-width:360px) {
+      .top:has(#clock:not([hidden])) a svg {display:none}
     }
     @media(prefers-reduced-motion:reduce) {* {animation:none!important; transition:none!important}}
   </style>
@@ -234,7 +237,7 @@
     <symbol id="i-down" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></symbol>
   </svg>
   <header class="top glass row spread">
-    <a href="./index.html" aria-label="Back to MED RESURRECTION"><svg aria-hidden="true"><use href="#i-prev"/></svg><img class="wordmark" src="./assets/med-resurrection.svg" width="328" height="152" alt="MED RESURRECTION"></a>
+    <a href="./index.html" aria-label="Back to Resurrection Medicine"><svg aria-hidden="true"><use href="#i-prev"/></svg><img class="wordmark" src="./assets/med-resurrection.svg" width="392" height="60" alt="Resurrection Medicine"></a>
     <span class="mono" id="clock" role="timer" hidden></span>
     <div class="row">
       <button class="plain" id="openLabs" aria-label="Lab values" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-lab"/></svg><span>Lab values</span></button>

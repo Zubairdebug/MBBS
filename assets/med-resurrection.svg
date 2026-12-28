@@ -1,54 +1,43 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 328 152" role="img" aria-labelledby="title">
-  <title id="title">MED RESURRECTION</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 392 60" role="img" aria-labelledby="title">
+  <title id="title">Resurrection Medicine</title>
   <style>
-    /* Embedded images inherit the page's selected colour scheme. */
-    :root { --red: #a0070d; --lit: #c5090d; --shade: #63030a; --gold: #875000; --foil: #996212; }
+    :root { --gold: #81500A; --red: #B81D2A; --ink: #1A2226; }
     @media (prefers-color-scheme: dark) {
-      :root { --red: #cf0a0e; --lit: #eb1917; --shade: #93040b; --gold: #c78a26; --foil: #f9c867; }
+      :root { --gold: #E2AC46; --red: #F0444F; --ink: #F2EFE9; }
+    }
+    .rx { fill: var(--red); }
+    .name { fill: var(--gold); transform: translate(72px, 3px) scale(1, 1.1); }
+    .medicine { fill: var(--ink); transform: translate(72px, 38px) scale(.92); }
+    /* Give the name the full width of a compact header. */
+    @media (max-width: 189px) {
+      .rx { display: none; }
+      .name { transform: translate(0, 1px) scale(1.225, 1.3475); }
+      .medicine { fill: var(--red); transform: translate(0, 38px) scale(1.12); }
     }
   </style>
-  <defs>
-    <linearGradient id="scarlet" x2=".14" y2="1">
-      <stop stop-color="var(--red)"/>
-      <stop offset=".57" stop-color="var(--lit)"/>
-      <stop offset=".88" stop-color="var(--red)"/>
-      <stop offset="1" stop-color="var(--shade)"/>
-    </linearGradient>
-    <linearGradient id="gold" x2="1" y2=".1">
-      <stop stop-color="var(--gold)"/>
-      <stop offset=".27" stop-color="var(--foil)"/>
-      <stop offset=".61" stop-color="var(--gold)"/>
-      <stop offset=".84" stop-color="var(--foil)"/>
-      <stop offset="1" stop-color="var(--gold)"/>
-    </linearGradient>
-    <clipPath id="med">
-      <path d="M3 112 20 15H48L62 71 96 15H132L115 112H90L101 51 64 112H45L31 53 21 112Z"/>
-      <path d="M120 112 137 15H143Q157 15 163 1H167L164 15H218L215 32H161L157 54H201L198 71H154L150 94H207L204 112Z"/>
-      <path clip-rule="evenodd" d="M209 112 226 15H273C309 15 330 33 324 64S293 112 256 112ZM239 94H255C278 94 293 82 297 63S290 33 269 33H250Z"/>
-    </clipPath>
-    <path id="r" clip-rule="evenodd" d="M0 20V0H13Q22 0 22 7Q22 12 16 13L23 20H15L9 13H6V20ZM6 4.5V9H13Q16 9 16 6.75T13 4.5Z"/>
-    <path id="e" d="M0 0H20V4.5H6V8H18V12H6V15.5H20V20H0Z"/>
-    <clipPath id="resurrection">
-      <use href="#r"/>
-      <use href="#e" x="26"/>
-      <path d="M70 3 67 7Q63 4 58 4Q54 4 54 5.6C54 8 71 5.5 71 14Q71 20.5 60 20.5Q52 20.5 48 17L51 13Q55 16 61 16Q65 16 65 14.4C65 11.6 49 14.5 49 6Q49 -.5 59 -.5Q66 -.5 70 3Z"/>
-      <path d="M74 0H80V11Q80 15.5 85 15.5T90 11V0H96V11Q96 20.5 85 20.5T74 11Z"/>
-      <use href="#r" x="100"/>
-      <use href="#r" x="126"/>
-      <use href="#e" x="152"/>
-      <path d="M198 5 193 8Q191 4.5 187 4.5Q181 4.5 181 10T187 15.5Q191 15.5 193 12L198 15Q195 20.5 187 20.5Q175 20.5 175 10T187 -.5Q195 -.5 198 5Z"/>
-      <path d="M200 0H222V5H214V20H208V5H200ZM225 0H231V20H225Z"/>
-      <path clip-rule="evenodd" d="M234 10Q234 -.5 246.5 -.5T259 10 246.5 20.5 234 10ZM240 10Q240 15.5 246.5 15.5T253 10 246.5 4.5 240 10Z"/>
-      <path d="M262 20V0H268L280 11.5V0H286V20H280L268 8.5V20Z"/>
-      <path d="M292 0 306 10 292 20ZM306 0 320 10 306 20Z"/>
-    </clipPath>
-  </defs>
-  <g clip-path="url(#med)">
-    <path fill="url(#scarlet)" d="M0 0H328V112H0Z"/>
-    <path fill="#370006" opacity=".23" d="M0 109 112 85 205 99 328 60V115H0Z"/>
-    <path fill="#fa1711" opacity=".25" d="M0 77 64 55 138 81 216 63 328 84V115L234 85 136 98 66 76 0 93Z"/>
+  <g class="rx" transform="translate(0 1) scale(.59)">
+    <path fill-rule="evenodd" d="M0 72V0H42C63 0 74 8 74 24C74 36 67 44 53 47L96 98H76L33 48H20V72ZM20 16V32H42Q54 32 54 24T42 16Z"/><path d="M77 53H97L56 98H36Z"/>
   </g>
-  <g transform="translate(4 127) scale(1 1.1)" clip-path="url(#resurrection)">
-    <path fill="url(#gold)" d="M0 -1H320V21H0Z"/>
+  <g class="name">
+    <path id="mr-r" fill-rule="evenodd" d="M0 20V0H13Q22 0 22 7Q22 12 16 13L23 20H15L9 13H6V20ZM6 4.5V9H13Q16 9 16 6.75T13 4.5Z"/>
+    <defs><path id="mr-e" d="M0 0H20V4.5H6V8H18V12H6V15.5H20V20H0Z"/></defs>
+    <use href="#mr-e" x="26"/>
+    <path d="M70 3 67 7Q63 4 58 4Q54 4 54 5.6C54 8 71 5.5 71 14Q71 20.5 60 20.5Q52 20.5 48 17L51 13Q55 16 61 16Q65 16 65 14.4C65 11.6 49 14.5 49 6Q49 -.5 59 -.5Q66 -.5 70 3Z"/>
+    <path d="M74 0H80V11Q80 15.5 85 15.5T90 11V0H96V11Q96 20.5 85 20.5T74 11Z"/>
+    <use href="#mr-r" x="100"/>
+    <use href="#mr-r" x="126"/>
+    <use href="#mr-e" x="152"/>
+    <path d="M198 5 193 8Q191 4.5 187 4.5Q181 4.5 181 10T187 15.5Q191 15.5 193 12L198 15Q195 20.5 187 20.5Q175 20.5 175 10T187 -.5Q195 -.5 198 5Z"/>
+    <path d="M200 0H222V5H214V20H208V5H200ZM225 0H231V20H225Z"/>
+    <path fill-rule="evenodd" d="M234 10Q234 -.5 246.5 -.5T259 10 246.5 20.5 234 10ZM240 10Q240 15.5 246.5 15.5T253 10 246.5 4.5 240 10Z"/>
+    <path d="M262 20V0H268L280 11.5V0H286V20H280L268 8.5V20Z"/>
+    <path d="M292 0 306 10 292 20ZM306 0 320 10 306 20Z"/>
+  </g>
+  <g class="medicine">
+    <path d="M0 18V0H4L10 11 16 0H20V18H16.5V6L11.3 15.4H8.7L3.5 6V18Z"/>
+    <path id="med-e" d="M29 0H42V3.2H32.6V7.3H41V10.4H32.6V14.8H42V18H29Z"/>
+    <path fill-rule="evenodd" d="M50 0H57C63 0 66 3.5 66 9S63 18 57 18H50ZM53.6 3.3V14.7H57Q62.2 14.7 62.2 9T57 3.3Z"/>
+    <path d="M74 0H77.7V18H74ZM102.5 2.8 100 5.3Q98.3 3.1 95.3 3.1C87.8 3.1 87.8 14.9 95.3 14.9Q98.3 14.9 100 12.7L102.5 15.2Q99.9 18.3 95.1 18.3C82.7 18.3 82.7 -.3 95.1 -.3Q99.9 -.3 102.5 2.8ZM110 0H113.7V18H110ZM123 18V0H126.5L135.8 11.9V0H139.4V18H135.9L126.6 6V18Z"/>
+    <use href="#med-e" x="119"/>
   </g>
 </svg>

@@ -76,7 +76,7 @@ html[data-theme="dark"] .mast { box-shadow: inset 0 1px 0 rgb(255 255 255 / .06)
   padding: 0; background: none; border: 0; border-radius: var(--r-sm);
 }
 .mast .mast-logo { display: flex; flex: none; margin: 0; line-height: 0; }
-.wordmark { display: block; width: 122px; height: auto; stroke: none; color: var(--brand-gold); }
+.wordmark { display: block; width: 228px; height: auto; }
 .mast .crumbs { margin-right: auto; display: flex; align-items: center; gap: 10px; white-space: nowrap; }
 .mast .hub-back { color: var(--ink-secondary); }
 .mast .divider { color: var(--ink-muted); }
@@ -105,21 +105,22 @@ footer .brand-name b { font: italic 900 1.05em var(--sans); letter-spacing: -.04
 }
 @media (max-width: 1120px) {
   .mast-in { width: calc(100% - 32px); column-gap: 12px; font-size: 11px; }
-  .wordmark { width: 106px; }
+  .wordmark { width: 176px; }
 }
 @media (max-width: 760px) {
   html:has(.mast-actions) { scroll-padding-top: calc(120px + env(safe-area-inset-top)); }
   .mast-in { flex-wrap: wrap; min-height: 62px; padding-block: 6px 4px; }
-  .wordmark { width: 96px; }
+  .wordmark { width: 182px; }
   .mast-actions { order: 1; flex-basis: 100%; justify-content: space-between; }
 }
 @media (max-width: 545px) {
   .mast-in { width: calc(100% - 24px); column-gap: 10px; }
-  .wordmark { width: 92px; }
+  .wordmark { width: clamp(116px, 100vw - 245px, 182px); }
   .mast .crumbs { flex-direction: column; align-items: flex-start; gap: 3px; font-size: 10.5px; }
   .mast .crumbs .divider { display: none; }
 }
 @media (max-width: 360px) {
   .mast-in { width: calc(100% - 16px); column-gap: 6px; }
   .mast .crumbs { letter-spacing: 0; font-size: 10px; }
+  html[data-theme="dark"] .switch-miami, html[data-theme="light"] .switch-nyc { display: none; }
 }

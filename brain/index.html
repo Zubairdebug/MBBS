@@ -147,7 +147,7 @@
     html[data-theme="dark"] .ecg::before { background: rgba(240, 68, 79, 0.38); }
     html[data-theme="dark"] .ecg::after { background: #F0444F; filter: drop-shadow(0 0 3px rgba(240, 68, 79, 0.55)); }
     .home { flex: none; gap: 8px; font-size: 18px; color: var(--crimson); }
-    .wordmark { display: block; width: 94px; height: auto; }
+    .wordmark { display: block; width: 208px; height: auto; }
     .brand-name { color: #81500A; font-weight: 700; white-space: nowrap; }
     .brand-name b { font: italic 900 1.05em var(--sans); letter-spacing: -.04em; color: var(--crimson); }
     .brand-name::after { content: ""; display: inline-block; width: .95em; height: .7em; margin-left: .17em; background: currentColor; clip-path: polygon(0 0, 50% 50%, 50% 0, 100% 50%, 50% 100%, 50% 50%, 0 100%); }
@@ -399,7 +399,7 @@
     }
     @media (min-width: 861px) and (max-width: 930px), (max-width: 480px) {
       .home { gap: 4px; font-size: 16px; }
-      .wordmark { width: 86px; }
+      .wordmark { width: clamp(112px, 100vw - 232px, 176px); }
     }
     @media (max-width: 860px) {
       .wrap { width: calc(100% - 32px); }
@@ -441,9 +441,11 @@
       .mast [data-anki-settings] .tool-face { padding-inline: 7px; }
       #q::placeholder { font-size: 13px; }
     }
+    @media (max-width: 520px), (min-width: 861px) and (max-width: 980px) {
+      .views .full-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    }
     @media (max-width: 420px) {
       .names { margin-left: 0; }
-      .views .full-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
       .views { gap: 8px; }
     }
     @media (max-width: 369px) {
@@ -461,7 +463,7 @@
   <div class="ambience-layer" aria-hidden="true"></div>
   <header class="mast"><div class="wrap mast-in">
     <div class="map-nav">
-      <a class="ctl home" href="../index.html" aria-label="Back to MED RESURRECTION"><span aria-hidden="true">←</span><img class="wordmark" src="../assets/med-resurrection.svg" width="328" height="152" alt="MED RESURRECTION"></a>
+      <a class="ctl home" href="../index.html" aria-label="Back to Resurrection Medicine"><span aria-hidden="true">←</span><img class="wordmark" src="../assets/med-resurrection.svg" width="392" height="60" alt="Resurrection Medicine"></a>
       <nav class="views" aria-label="Map views">
         <a class="ctl" href="#test"><span class="nav-ix" aria-hidden="true">01</span>Test</a>
         <a class="ctl" href="#map"><span class="nav-ix" aria-hidden="true">02</span><span><span class="full-name">Evidence </span>Map</span></a>

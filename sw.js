@@ -14,7 +14,7 @@ const SHELL = ['index.html', 'brain/home.js', 'pharma/index.html', 'pharma/cns_p
 const STATIC = [
   'manifest.webmanifest', 'icons/mark.svg', 'icons/icon-192.png', 'icons/icon-512.png',
   'icons/icon-maskable-192.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png',
-  'assets/desk.css', 'assets/mahogany-case.png',
+  'assets/desk.css', 'assets/med-resurrection.svg', 'assets/mahogany-case.png',
   'fonts/instrument-serif-latin-400-normal.woff2', 'fonts/instrument-serif-latin-400-italic.woff2',
   'fonts/source-serif-4-latin-standard-normal.woff2', 'fonts/inter-latin-wght-normal.woff2',
   'fonts/geist-mono-latin-wght-normal.woff2'
