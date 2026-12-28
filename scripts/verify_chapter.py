@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""MBBS PRESS pre-ship chapter integrity check."""
+"""MED RESURRECTION pre-ship chapter integrity check."""
 import re, sys, subprocess, tempfile
 from collections import Counter
 from pathlib import Path

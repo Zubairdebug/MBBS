@@ -1,4 +1,4 @@
-# MBBS PRESS — Chapter Creation Blueprint & `AGENTS.md` Style Anchor
+# MED RESURRECTION — Chapter Creation Blueprint & `AGENTS.md` Style Anchor
 
 Use the existing offline chapter engine and PWA shell. For chapter typography, colour, anatomy and motion, follow [Visual and SVG animation standards](#visual-and-svg-animation-standards). These rules apply to every subject and leave the hub designs independent.
 
@@ -9,7 +9,7 @@ Use the existing offline chapter engine and PWA shell. For chapter typography, c
 The repository’s `AGENTS.md` already points here. Include the following guidance when handing a chapter to another author.
 
 ```markdown
-## MBBS PRESS Chapter Architecture & Style Anchor
+## MED RESURRECTION Chapter Architecture & Style Anchor
 
 ### 1. File & Runtime Shell (Offline-First v2 + PWA Sync)
 - Every chapter is a **single self-contained HTML file** (`<html lang="en" data-depth="deep">`).
@@ -21,7 +21,7 @@ The repository’s `AGENTS.md` already points here. Include the following guidan
 - **Visual tokens**:
   - `--canvas-bg`: `#F1F0EC` (light) / `#0A0A0C` (dark), with 3 subtle radial washes on `body::before`.
   - Per-chapter accent (`--sys` light / dark): Pharmacology chapters get a distinct system hue (e.g., `#1D4ED8`/`#60A5FA` cobalt for CNS, `#C2410C`/`#FB923C` terracotta for Endocrine); Pathology chapters use `#9F1239`/`#FB7185` crimson plus the histology stain palette (`--he`, `--eo`, `--eo-d`, `--tis`, `--pale`, `--chz`, `--fatt`, `--rim`, `--muc`).
-  - Fixed pill header (`.top.glass`) with breadcrumbs (`../index.html` MBBS Hub / `./index.html` subject hub), center quick-jump `<nav>` (`data-jump`), and right tools (`Full depth`/`Core review` `D`, `Recall` `R`, `Search /`, `Night`/`Day`, `Shortcuts ?`).
+  - Fixed pill header (`.top.glass`) with breadcrumbs (`../index.html` MED RESURRECTION / `./index.html` subject hub), center quick-jump `<nav>` (`data-jump`), and right tools (`Full depth`/`Core review` `D`, `Recall` `R`, `Search /`, `Night`/`Day`, `Shortcuts ?`).
   - Every new chapter should include a chapter-specific `const ABBR` dictionary covering prose and SVG labels.
     Wrap whole abbreviations in `<main>` for hover, focus and tap, and use native `<title>` elements in SVGs.
     Add a persistent `Full Forms` toggle to the header that expands terms inline once and restores the original text when off.
@@ -206,7 +206,7 @@ Copy this prompt into **Antigravity** or **Claude**, fill in the `[BRACKETED]` h
 ### Copy-Paste Master Prompt
 
 ```markdown
-Build a self-contained MBBS PRESS chapter following `AGENTS.md`. Read “Visual and SVG animation standards” in `docs/chapter_blueprint.md` before drawing. Use `pharma/cns_part3.html` as the visual reference. Carry the four type roles and meaningful theme-aware colours through the reading, practice and exam modules. Preserve subject-specific accents and pathology stains.
+Build a self-contained MED RESURRECTION chapter following `AGENTS.md`. Read “Visual and SVG animation standards” in `docs/chapter_blueprint.md` before drawing. Use `pharma/cns_part3.html` as the visual reference. Carry the four type roles and meaningful theme-aware colours through the reading, practice and exam modules. Preserve subject-specific accents and pathology stains.
 
 For every anatomical, histological, or pathway SVG, apply the Structure Decoder & Model Correlator (`ANAT`) section of docs/chapter_blueprint.md and verify both interaction directions offline.
 
@@ -284,7 +284,7 @@ Use the tracked [verification script](../scripts/verify_chapter.py) for the stat
 
 ```python
 #!/usr/bin/env python3
-"""MBBS PRESS pre-ship chapter integrity check."""
+"""MED RESURRECTION pre-ship chapter integrity check."""
 import re, sys, json, subprocess, tempfile
 from collections import Counter
 from pathlib import Path

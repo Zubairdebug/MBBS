@@ -27,7 +27,7 @@ MBBS/
 
 2. **Relative links only.** Same subject: `./cvs_part1.html`. Another subject: `../pathology/index.html#ch-03`. Subject hub to root: `../index.html`. Always name `index.html` in full, so links also work when files are opened from disk. Never hardcode `https://zubairdebug.github.io/...` inside a page.
 
-3. **Breadcrumb in every navbar:** `← MBBS Hub / <Subject>` on chapters, `← MBBS Hub` on subject hubs. It must not make the sticky header taller or overflow at `375px`, `820px` or `1280px`.
+3. **Breadcrumb in every navbar:** `← MED RESURRECTION / <Subject>` on chapters, `← MED RESURRECTION` on subject hubs. It must not make the sticky header taller or overflow at `375px`, `820px` or `1280px`.
 
 4. **Theme is shared by all pages.** `pharma_theme` (`light` | `dark`) is the source and `mbbs_theme` is its mirror. Every page copies the inline **theme boot** script from the `<head>` of `index.html` (it must run before any stylesheet, so nothing flashes), writes **both** keys on toggle, and listens for `storage` events on `pharma_theme`. With nothing saved, follow the system setting.
 
@@ -157,7 +157,7 @@ Modelled on the Stripe Press catalogue: one screen of large 3D hardcovers agains
 
 * **Covers:** Flat cloth in a shade of the subject's colour, a title at the top left, one large line drawing in foil, and a stamped corner. The drawing never runs through the words. Lettering is ivory `#FFFDF7` with a soft shadow, or dark ink on a pale cloth, at `4.5:1` or better.
 
-* **Logo:** The MP monogram (MBBS Press): the M with a P growing from its right leg. It is one symbol, `#i-mark`, used in the header, on spines and on covers. The favicon and `icons/` repeat it, so change them together.
+* **Logo:** The MP monogram (MED RESURRECTION): the M with a P growing from its right leg. It is one symbol, `#i-mark`, used in the header, on spines and on covers. The favicon and `icons/` repeat it, so change them together.
 
 * **Section headers:** Use `Instrument Serif` titles with a short count on the right, never small bracketed labels. **Library index** is the main one: a very large title under a strip of book cloth, each subject's colour as wide as its share of the modules, blending only where two meet, with the subject names below it. There is no Shaky queue section: the Shaky count in the top bar opens the index with its Shaky filter on.
 
@@ -165,7 +165,7 @@ Modelled on the Stripe Press catalogue: one screen of large 3D hardcovers agains
 
 * **Performance:** The shelf must hold 60 fps. Move books with transforms only, write a style only when it changes, and never put a large image inside a CSS variable as text.
 
-* **Colophon:** `© 2026 MBBS · BY ZUBAIRDEBUG` in the footer, and `MBBS PRESS · ED. 2026 · BY ZUBAIRDEBUG` on back covers.
+* **Colophon:** `© 2026 MBBS · BY ZUBAIRDEBUG` in the footer, and `MED RESURRECTION · ED. 2026 · BY ZUBAIRDEBUG` on back covers.
 
 * **Dressing a new chapter:** After adding it to `CHAPTERS` (§7.1), add its textbooks and SBA anchor to `VOLUMES`, a cover drawing to `EMBLEMS`, and its cloth, foil and typeface to `DRESS`. A new multi-part number also needs a title and blurb in `BINDINGS`. Anything missing falls back to a plain cover. Remove the chapter's planned entry from `OTHERS`. Do not give a chapter a `tone`: it takes its subject's.
 
@@ -284,7 +284,7 @@ Use each organ system's signature accent subtly (status dots, progress hairlines
 
 ### Editorial Lookbook Layout, Ergonomics & High-Craft UX Rules
 
-* **Floating Minimal Header + Reading Progress Hairline:** Full-pill frosted glass bar (`backdrop-filter: var(--glass-blur)`), wide-tracked uppercase wordmark (`PHARMA`), sparse centered uppercase micro-nav (`11px`, `tracking-[0.16em]`), expandable frosted search/glossary drawer (`/` or `Ctrl/Cmd+K`), `NIGHT` theme pill, and the `← MBBS Hub / <Subject>` breadcrumb from §0.3. Pair with a subtle `2px` top scroll-progress hairline in the chapter's signature accent.
+* **Floating Minimal Header + Reading Progress Hairline:** Full-pill frosted glass bar (`backdrop-filter: var(--glass-blur)`), wide-tracked uppercase wordmark (`PHARMA`), sparse centered uppercase micro-nav (`11px`, `tracking-[0.16em]`), expandable frosted search/glossary drawer (`/` or `Ctrl/Cmd+K`), `NIGHT` theme pill, and the `← MED RESURRECTION / <Subject>` breadcrumb from §0.3. Pair with a subtle `2px` top scroll-progress hairline in the chapter's signature accent.
 
 * **Sticky Chapter Outline & Effortless Orientation:** Provide a clean, quiet sticky section rail on desktop (and a single-tap frosted bottom/top sheet on iPad/mobile) showing current module + step progress so readers never feel lost in deep chapters.
 
@@ -480,7 +480,7 @@ These are separate jobs, not chapter rules. Never start one during a chapter ses
 - When editing a large chapter HTML file, inspect only the exact line range needed and apply surgical edits rather than reading the whole file.
 
 
-## MBBS PRESS Chapter Architecture & Style Anchor
+## MED RESURRECTION Chapter Architecture & Style Anchor
 
 - **File & Shell (Offline-First v2 + PWA Sync):** Single self-contained HTML file (`<html lang="en" data-depth="deep">`). Zero external Tailwind or Lucide CDNs—inline all CSS and SVG `ICON` map (following `pharma/cns_part1.html`). Include pre-paint `pharma_theme` boot IIFE (mirrored to `mbbs_theme`, updating `pharma_hub_last_opened`, syncing `pageshow` + `storage`), `<link rel="manifest" href="../manifest.webmanifest">`, Apple meta tags, `<script src="../sync.js" defer></script>`, and `../sw.js` registration.
 - **Visual Tokens & Layout:** Apply §4’s chapter typography, colour, geometry and motion rules. Use the [visual standards and checks](docs/chapter_blueprint.md#visual-and-svg-animation-standards) for every chapter. `--canvas-bg`: `#F1F0EC` (light) / `#0A0A0C` (dark) with 3 subtle radial washes on `body::before`. Distinct `--sys` accent per Pharmacology chapter (e.g. `#1D4ED8`/`#60A5FA` cobalt for CNS, `#C2410C`/`#FB923C` terracotta for Endocrine); Pathology uses `#9F1239`/`#FB7185` crimson plus histology stain palette (`--he`, `--eo`, `--eo-d`, `--tis`, `--pale`, `--chz`, `--fatt`, `--rim`, `--muc`). Fixed pill `.top.glass` header, `.hero.glass` with `#hero-art` and `#prog`, sticky `.rail`, mobile `#b-out` dialog, lazy `mount(n)`, and `@media print` 3-column monochrome A4 `#cheat` sheet.

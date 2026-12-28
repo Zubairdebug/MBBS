@@ -10,13 +10,13 @@
 (() => {
   'use strict';
   const TAU = Math.PI * 2, STEP = 15, MOD_R = 62, FIRST = 92;
-  // Kinds of explained link: label, light colour, dark colour, dash.
+  // Ink comes from the same --link-* tokens as the filter and case file.
   const TYPES = {
-    phys: ['Physiology foundation', '#0369A1', '#38BDF8', []],
-    mech: ['Mechanism or pathway', '#6D28D9', '#A78BFA', [9, 5]],
-    bridge: ['Drug and pathology', '#B45309', '#FBBF24', [2, 5]],
-    clin: ['Clinical overlap', '#3F6212', '#A3E635', [13, 4, 2, 4]],
-    tox: ['Toxicity or interaction', '#BE123C', '#FB7185', [5, 5]]
+    phys: { label: 'Physiology foundation', dash: [] },
+    mech: { label: 'Mechanism or pathway', dash: [9, 5] },
+    bridge: { label: 'Drug and pathology', dash: [2, 5] },
+    clin: { label: 'Clinical overlap', dash: [13, 4, 2, 4] },
+    tox: { label: 'Toxicity or interaction', dash: [5, 5] }
   };
   const built = new Map();         // positions, made once for each shape of screen
   const keep = { view: null, sel: null, only: false, all: false, shape: 0, intro: false, off: new Set() };   // survives leaving and coming back
@@ -149,18 +149,6 @@
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const learned = new Set(names.filter((n) => n.places.some((p) => done.has(p[0]))).map((n) => n.i));
     const unsure = new Set(shaky.map((x) => mods.find((m) => m.c === x.c && m.m === x.m)?.i).filter((i) => i !== undefined));
-    // Every book gets its own shade, kept inside its subject's family: greens to blues for Pharmacology,
-    // rose to wine for Pathology. A new book takes the next step along.
-    const FAMILY = { Pharmacology: [142, 222], Pathology: [328, 366], Microbiology: [255, 285], Physiology: [196, 216] };
-    const hex = (hue, sat, light) => `#${[0, 8, 4].map((n) => { const k = (n + (hue % 360) / 30) % 12, a = sat * Math.min(light, 1 - light); return Math.round(255 * (light - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)))).toString(16).padStart(2, '0'); }).join('')}`;
-    const tone = (b) => b.tone;
-    function shades() {
-      const dark = document.documentElement.dataset.theme === 'dark';
-      books.forEach((b) => {
-        const kin = books.filter((x) => x.v.subject === b.v.subject), [h0, h1] = FAMILY[b.v.subject] || [30, 50];
-        b.tone = hex(h0 + (h1 - h0) * (kin.length > 1 ? kin.indexOf(b) / (kin.length - 1) : 0.5), dark ? 0.62 : 0.68, dark ? 0.62 : 0.31);
-      });
-    }
     const other = (l, n) => (l.a === n ? l.b : l.a);
     books.forEach((b) => {
       const all = mods.filter((m) => b.v.parts.includes(m.c));
@@ -178,7 +166,7 @@
       <div class="pane">
         ${geography}
         <canvas class="back" aria-hidden="true"></canvas>
-        <canvas class="base" tabindex="0" role="application" aria-label="Concept map. Arrow keys move, plus and minus zoom, 0 shows everything. Use the list of books, the search box or the path finder to reach any name."></canvas>
+        <canvas class="base" tabindex="0" role="application" aria-label="Evidence Map. Arrow keys move, plus and minus zoom, 0 shows everything. Use the list of books, the search box or the path finder to reach any name."></canvas>
         <canvas class="over" aria-hidden="true"></canvas>
         <div class="map-coords mono" aria-hidden="true"><span class="miami">MIAMI · 25°46'N 80°11'W</span><span class="nyc">NYC · 40°42'N 74°00'W</span></div>
         <form class="route" hidden>
@@ -189,7 +177,7 @@
         </form>
         <datalist id="web-names">${names.map((n) => `<option value="${esc(n.name)}"></option>`).join('')}</datalist>
         <div class="sift" role="group" aria-label="What the map shows" hidden>
-          ${Object.entries(TYPES).map(([k, t]) => `<label class="ty-${k}"><input type="checkbox" data-type="${k}"${keep.off.has(k) ? '' : ' checked'} /><i class="ln" aria-hidden="true"></i>${t[0]}</label>`).join('')}
+          ${Object.entries(TYPES).map(([k, t]) => `<label class="ty-${k}"><input type="checkbox" data-type="${k}"${keep.off.has(k) ? '' : ' checked'} /><i class="ln" aria-hidden="true"></i>${t.label}</label>`).join('')}
           <label><input type="checkbox" data-flag="all"${keep.all ? ' checked' : ''} />Every automatic link</label>
           <label><input type="checkbox" data-flag="only"${keep.only ? ' checked' : ''} />Drugs only</label>
         </div>
@@ -227,7 +215,7 @@
         const open = term ? true : opened.has(b.i), marks = shaky.filter((x) => b.v.parts.includes(x.c)).reduce((sum, x) => sum + x.n, 0);
         const kin = books.filter((x) => x.v.subject === b.v.subject), title = b.v.subject === lastSubject ? '' : `<p class="shelf-name" style="--tone:${b.tone}">${esc(b.v.subject)}<small>${kin.length} books</small></p>`;
         lastSubject = b.v.subject;
-        return `${title}<div class="leaf${open ? ' on' : ''}" style="--tone:${b.tone};--cloth:${b.v.cloth};--foil:${b.v.foil}"><button type="button" class="bk" data-vol="${b.i}" aria-expanded="${open}"><i class="mini" aria-hidden="true">${esc(b.v.code)}</i><span>${esc(b.v.title)}<i class="bar" style="--p:${b.done}" aria-hidden="true"></i></span><small>${marks ? `<i class="dotty" aria-hidden="true"></i>${marks} shaky · ` : ''}${term ? hits.length : b.v.names}</small></button>
+        return `${title}<div class="leaf${open ? ' on' : ''}" style="--tone:${b.tone};--cloth:${b.v.cloth}"><button type="button" class="bk" data-vol="${b.i}" aria-expanded="${open}"><i class="mini" aria-hidden="true">${esc(b.v.code)}</i><span>${esc(b.v.title)}<i class="bar" style="--p:${b.done}" aria-hidden="true"></i></span><small>${marks ? `<i class="dotty" aria-hidden="true"></i>${marks} shaky · ` : ''}${term ? hits.length : b.v.names}</small></button>
           <ol${open ? '' : ' hidden'}>${hits.map(([x, found]) => `<li><button type="button" data-mod="${x.mod.i}"><small>${b.v.parts.length > 1 ? `${esc(chs[x.mod.c].code)} · ` : ''}${x.mod.m}</small><span>${esc(x.mod.title)}${found ? `<em>${esc(found)}</em>` : ''}</span><small class="marks">${unsure.has(x.mod.i) ? '<i class="dotty" aria-label="shaky"></i>' : ''}${done.has(x.mod.i) ? '<b aria-label="finished">✓</b>' : ''}${x.list.length}</small></button></li>`).join('')}</ol></div>`;
       }).join('');
       $('.leaves').innerHTML = rows || '<p class="none">No module or drug matches. <button type="button" class="ctl br" data-clear>Clear</button></p>';
@@ -246,13 +234,15 @@
     }
 
     function colours() {
-      shades();
-      const s = getComputedStyle(document.documentElement), v = (n) => s.getPropertyValue(n).trim(), dark = document.documentElement.dataset.theme === 'dark';
+      const s = getComputedStyle(document.documentElement), v = (n) => s.getPropertyValue(n).trim();
       colour = {
-        bg: v('--paper'), ink: v('--ink-primary'), soft: v('--ink-secondary'), hot: v('--crimson'), term: v('--ink-muted'),
-        wash: dark ? '#45778C' : v('--teal-glass'), shade: dark ? '#244257' : '#2A5C68'
+        bg: v('--paper'), ink: v('--ink-primary'), soft: v('--ink-secondary'), term: v('--ink-muted'),
+        hot: v('--brand-red'), wash: v('--teal-glass'), shade: v('--ink-secondary')
       };
-      Object.entries(TYPES).forEach(([k, t]) => { colour[k] = t[dark ? 2 : 1]; });
+      for (const type of Object.keys(TYPES)) colour[type] = v(`--link-${type}`);
+      // Use the readable foreground variants for dots, numbers and progress on paper.
+      const subjects = { Pharmacology: v('--positive'), Pathology: v('--negative') };
+      books.forEach(b => { b.tone = subjects[b.v.subject] || v('--gold'); });
     }
     const sx = (x) => (x - view.x) * view.k + w / 2, sy = (y) => (y - view.y) * view.k + h / 2;
     const sized = () => Math.max(0.55, Math.min(2.4, view.k * 1.3));
@@ -286,7 +276,7 @@
       const focus = focusNow = lit(hover !== null ? { name: hover } : chosen), k = view.k, scale = sized();
       // Zoomed in, the page takes a little of the nearest book's colour.
       const near = k > fitted() * 1.5 ? books.reduce((a, b) => (Math.hypot(b.x - view.x, b.y - view.y) < Math.hypot(a.x - view.x, a.y - view.y) ? b : a)).tone : '';
-      if (near !== tint) { tint = near; pane.style.setProperty('--tint', tint || 'transparent'); }
+      if (near !== tint) { tint = near; pane.style.setProperty('--tint', tint || 'var(--paper)'); }
       g.clearRect(0, 0, w, h);
       g.lineCap = 'round';
       const line = (a, b, cx, cy) => { g.beginPath(); g.moveTo(sx(a.x), sy(a.y)); if (cx === undefined) g.lineTo(sx(b.x), sy(b.y)); else g.quadraticCurveTo(sx(cx), sy(cy), sx(b.x), sy(b.y)); g.stroke(); };
@@ -337,7 +327,7 @@
       });
 
       if (keep.all && !focus && !intro) {
-        g.globalAlpha = 0.045; g.lineWidth = 0.6; g.strokeStyle = colour.ink; g.beginPath();
+        g.globalAlpha = 0.12; g.lineWidth = 0.8; g.strokeStyle = colour.term; g.beginPath();
         names.forEach((n) => n.links.forEach((l) => {
           if (l.a !== n || !shown(dots[l.a.i]) || !shown(dots[l.b.i])) return;
           g.moveTo(sx(dots[l.a.i].x), sy(dots[l.a.i].y)); g.lineTo(sx(dots[l.b.i].x), sy(dots[l.b.i].y));
@@ -349,7 +339,7 @@
       const mine = (u) => chosen && (chosen.vol === u.book.i || (u.mod && chosen.mod === u.mod.i));
       g.lineWidth = Math.min(1.2, 0.35 + k * 0.6);
       hubs.forEach((u) => {
-        g.strokeStyle = tone(u.book);
+        g.strokeStyle = u.book.tone;
         g.globalAlpha = mine(u) ? 0.55 : focus ? 0.07 : 0.3;
         line(u.book, u);
         g.globalAlpha = mine(u) ? 0.32 : focus ? 0.05 : 0.17;
@@ -358,7 +348,7 @@
         g.stroke();
       });
       if (focus?.hub) {
-        g.strokeStyle = tone(focus.hub.book); g.lineWidth = 1; g.globalAlpha = 0.45;
+        g.strokeStyle = focus.hub.book.tone; g.lineWidth = 1; g.globalAlpha = 0.45;
         focus.set.forEach((i) => { const d = dots[i]; if (shown(d) && d.hub !== focus.hub) trace(g, focus.hub, d); });
       }
 
@@ -368,7 +358,7 @@
         if (x < -20 || y < -20 || x > w + 20 || y > h + 20) return;
         const on = !focus || focus.set.has(d.n.i), r = d.size * scale * 0.82 * (focus?.ends && on ? 1.5 : 1);
         g.globalAlpha = on ? 1 : 0.13;
-        g.fillStyle = focus?.centre === d.n ? colour.hot : d.n.drug ? tone(d.hub.book) : colour.term;
+        g.fillStyle = focus?.centre === d.n ? colour.hot : d.n.drug ? d.hub.book.tone : colour.term;
         g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
         if (learned.has(d.n.i) && k > 0.55) { g.strokeStyle = colour.ink; g.lineWidth = 1; g.beginPath(); g.arc(x, y, r + 2, 0, TAU); g.stroke(); }
       });
@@ -378,20 +368,20 @@
       hubs.forEach((u) => {
         const x = sx(u.x), y = sy(u.y), finished = u.mod && done.has(u.mod.i);
         g.globalAlpha = !focus || mine(u) ? 1 : 0.35;
-        g.fillStyle = finished && r >= 8 ? tone(u.book) : colour.bg; g.strokeStyle = tone(u.book); g.lineWidth = 1.6;
+        g.fillStyle = finished && r >= 8 ? u.book.tone : colour.bg; g.strokeStyle = u.book.tone; g.lineWidth = 1.6;
         g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); g.stroke();
-        if (finished && r < 8) { g.fillStyle = tone(u.book); g.beginPath(); g.arc(x, y, r * 0.55, 0, TAU); g.fill(); }
+        if (finished && r < 8) { g.fillStyle = u.book.tone; g.beginPath(); g.arc(x, y, r * 0.55, 0, TAU); g.fill(); }
         if (u.mod && unsure.has(u.mod.i)) { g.strokeStyle = colour.hot; g.lineWidth = 2; g.beginPath(); g.arc(x, y, r + 3, 0, TAU); g.stroke(); }
         if (u.mod && r >= 8) { g.fillStyle = finished ? colour.bg : colour.ink; g.font = "500 10px 'Geist Mono', monospace"; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(u.mod.m, x, y + 0.5); }
       });
       // Book hubs, each with a ring that fills as its modules are finished.
       books.forEach((b) => {
         const x = sx(b.x), y = sy(b.y), size = bookSize();
-        g.globalAlpha = 1; g.fillStyle = b.v.cloth;
+        g.globalAlpha = 1; g.fillStyle = b.tone;
         g.beginPath(); g.arc(x, y, size, 0, TAU); g.fill();
-        g.strokeStyle = b.v.foil; g.lineWidth = Math.max(0.8, size * 0.045); g.globalAlpha = 0.9;
+        g.strokeStyle = colour.bg; g.lineWidth = Math.max(0.8, size * 0.045); g.globalAlpha = 0.9;
         g.beginPath(); g.arc(x, y, size * 0.84, 0, TAU); g.stroke();
-        g.fillStyle = b.v.foil; g.globalAlpha = 1; g.font = `${Math.round(size * 0.98)}px 'Instrument Serif', Georgia, serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(b.v.code, x, y + size * 0.05);
+        g.fillStyle = colour.bg; g.globalAlpha = 1; g.font = `600 ${Math.round(size * 0.98)}px 'Geist Mono', monospace`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(b.v.code, x, y + size * 0.05);
         g.strokeStyle = b.tone; g.lineWidth = 1.2; g.globalAlpha = 0.6;
         g.beginPath(); g.arc(x, y, size + 3.5, 0, TAU); g.stroke();
         if (b.done) { g.globalAlpha = 1; g.lineWidth = 2.5; g.beginPath(); g.arc(x, y, size + 3.5, -Math.PI / 2, -Math.PI / 2 + TAU * b.done); g.stroke(); }
@@ -403,17 +393,29 @@
     }
 
     // Words, most important first. One that would sit on another waits until you zoom in.
+    const labelRects = [];
     function labels(focus, scale) {
-      const taken = [], k = view.k;
+      labelRects.length = 0;
+      const k = view.k;
       g.lineJoin = 'round'; g.strokeStyle = colour.bg;
       const write = (text, x, y, font, fill, align = 'center', force = false) => {
         g.font = font; g.textAlign = align; g.textBaseline = 'middle';
-        const wide = g.measureText(text).width, size = parseFloat(/(\d+(\.\d+)?)px/.exec(font)[1]);
+        let wide = g.measureText(text).width;
+        const size = parseFloat(/(\d+(\.\d+)?)px/.exec(font)[1]);
+        if (force && wide > w - 12) {
+          while (text.length > 1 && g.measureText(text + '…').width > w - 12) text = text.slice(0, -1);
+          text += '…';
+          wide = g.measureText(text).width;
+        }
+        if (force && align === 'center' && x >= 0 && x <= w) {
+          const pad = Math.min(w / 2, wide / 2 + 6);
+          x = Math.max(pad, Math.min(w - pad, x));
+        }
         const left = align === 'center' ? x - wide / 2 : align === 'right' ? x - wide : x;
         const space = [left - 3, y - size * 0.62, left + wide + 3, y + size * 0.62];
         if (space[2] < 0 || space[0] > w || space[3] < 0 || space[1] > h) return false;
-        if (!force && taken.some((t) => space[0] < t[2] && space[2] > t[0] && space[1] < t[3] && space[3] > t[1])) return false;
-        taken.push(space);
+        if (!force && labelRects.some((t) => space[0] < t[2] && space[2] > t[0] && space[1] < t[3] && space[3] > t[1])) return false;
+        labelRects.push(space);
         g.globalAlpha = 1; g.lineWidth = 4.5; g.strokeText(text, x, y); g.fillStyle = fill; g.fillText(text, x, y);
         return true;
       };
@@ -424,22 +426,35 @@
       // Book titles sit just outside their cluster.
       books.forEach((b) => {
         const c = Math.cos(b.angle), s = Math.sin(b.angle), out = b.r * k + 14;
-        let x = sx(b.x) + c * out;
-        const align = c > 0.35 ? 'left' : c < -0.35 ? 'right' : 'center';
-        g.font = `${w < 620 ? 13 : 19}px 'Instrument Serif', Georgia, serif`;
+        let x = sx(b.x) + c * out, y = sy(b.y) + s * out;
+        let align = c > 0.35 ? 'left' : c < -0.35 ? 'right' : 'center';
+        g.font = `${w < 620 ? 15 : 19}px 'Instrument Serif', Georgia, serif`;
         const wide = g.measureText(b.v.short).width;
-        // Keep the title on screen when the whole map is in view.
-        if (k < fitted() * 1.15) x = Math.max(align === 'right' ? wide + 6 : align === 'center' ? wide / 2 + 6 : 6, Math.min(align === 'left' ? w - wide - 6 : align === 'center' ? w - wide / 2 - 6 : w - 6, x));
-        write(b.v.short, x, sy(b.y) + s * out, g.font, colour.ink, align);
+        // At fit, try the space above and below an edge cluster before using its inner side.
+        if (k < fitted() * 1.15) {
+          if ((align === 'right' && x < wide + 6) || (align === 'left' && x + wide > w - 6)) {
+            x = Math.max(wide / 2 + 6, Math.min(w - wide / 2 - 6, x));
+            for (const dy of s < 0 ? [-out, out] : [out, -out]) {
+              const top = sy(b.y) + dy;
+              const overlaps = books.some(other => other !== b &&
+                Math.hypot(Math.max(0, Math.abs(sx(other.x) - x) - wide / 2), top - sy(other.y)) < other.r * k + 10);
+              if (!overlaps && write(b.v.short, x, top, g.font, colour.ink)) return;
+            }
+            align = c > 0 ? 'right' : 'left';
+            x = sx(b.x) + (c > 0 ? -out : out);
+            y = sy(b.y);
+          }
+          if (align === 'center') x = Math.max(wide / 2 + 6, Math.min(w - wide / 2 - 6, x));
+        }
+        write(b.v.short, x, y, g.font, colour.ink, align);
       });
       if (intro || focus?.ends) return;
       if (centre) {
         centre.links.forEach((l) => { const d = dots[other(l, centre).i]; if (shown(d)) write(d.n.name, sx(d.x), sy(d.y) + 11, "400 12px 'Source Serif 4', Georgia, serif", colour.ink); });
-        focus.labels = taken;
         return;
       }
       const named = hubs.find((u) => u.mod && u.mod.i === (hoverMod ?? preview?.mod ?? keep.sel?.mod));
-      if (named) write(`${named.mod.m}. ${named.mod.title.length > 56 ? `${named.mod.title.slice(0, 54)}…` : named.mod.title}`, Math.max(150, Math.min(w - 150, sx(named.x))), sy(named.y) - 22, "600 13.5px 'Source Serif 4', Georgia, serif", colour.ink, 'center', true);
+      if (named) write(`${named.mod.m}. ${named.mod.title.length > 56 ? `${named.mod.title.slice(0, 54)}…` : named.mod.title}`, sx(named.x), sy(named.y) - 22, "600 13.5px 'Source Serif 4', Georgia, serif", colour.ink, 'center', true);
       // A whole book lit up from afar: its main names stand round the outside, each on a fine leader.
       const vol = preview?.vol ?? keep.sel?.vol ?? (preview?.mod !== undefined ? vols.findIndex((v) => v.parts.includes(mods[preview.mod].c)) : undefined);
       if (focus && k <= 0.6 && vol !== undefined) {
@@ -490,7 +505,7 @@
       };
       books.forEach((b, i) => {
         const on = picked && picked.vol === b.i, breath = calm ? 0 : Math.sin(t * 0.7 + i * 1.3) * 0.12;
-        light(sx(b.x), sy(b.y), b.r * view.k * (1.35 + breath) * (on ? 1.3 : 1), tone(b), on ? 0.3 : focus ? 0.05 : 0.14);
+        light(sx(b.x), sy(b.y), b.r * view.k * (1.35 + breath) * (on ? 1.3 : 1), b.tone, on ? 0.3 : focus ? 0.05 : 0.14);
       });
       if (pointer && !calm) light(pointer[0], pointer[1], 230, colour.soft, 0.1);   // a soft light under the mouse
       bg.globalAlpha = 1;
@@ -513,7 +528,7 @@
           o.globalAlpha = chosen || near ? 1 : focus ? 0.1 : 0.62;
           o.strokeStyle = o.fillStyle = colour[b.type];
           o.lineWidth = chosen ? 3.2 : near ? 2.2 : 1.5;
-          o.setLineDash(TYPES[b.type][3]); o.lineDashOffset = 0;
+          o.setLineDash(TYPES[b.type].dash); o.lineDashOffset = 0;
           trace(o, a, z);
           if (!calm && (chosen || near || !focus)) {   // a bead runs along the link
             const [x, y] = along(a, z, (t * 0.2 + i * 0.137) % 1);
@@ -521,8 +536,18 @@
           }
         });
         if (path) { flowing(colour.ink); o.lineWidth = 2.2; o.globalAlpha = 0.9; path.forEach((x, i) => { if (i && !between(path[i - 1], x)) trace(o, dots[path[i - 1]], dots[x]); }); }
-        // Reuse the base layer's measured text bounds so the threads pass behind the names.
-        focus?.labels?.forEach(([x, y, right, bottom]) => o.clearRect(x, y, right - x, bottom - y));
+        // Keep animated links behind the labels and numbered book hubs.
+        labelRects.forEach(([x, y, right, bottom]) => o.clearRect(x, y, right - x, bottom - y));
+        o.save();
+        o.globalCompositeOperation = 'destination-out';
+        o.globalAlpha = 1;
+        o.beginPath();
+        books.forEach(b => {
+          const x = sx(b.x), y = sy(b.y), r = bookSize();
+          o.moveTo(x + r, y); o.arc(x, y, r, 0, TAU);
+        });
+        o.fill();
+        o.restore();
         o.setLineDash([]);
         const ring = (x, y, r, alpha) => { o.globalAlpha = alpha; o.beginPath(); o.arc(sx(x), sy(y), r, 0, TAU); o.stroke(); };
         if (!calm) {   // shaky modules and their books pulse in crimson
@@ -559,10 +584,18 @@
     // ── Moving about ──
     // Everything in view, leaving room round the edge for the book titles.
     const fitted = () => Math.max(0.05, Math.min((w - (w < 620 ? 40 : 250)) / (reachX * 2), (h - (w < 620 ? 190 : 110)) / (reachY * 2)));
-    function flyTo(x, y, k) {
+    // Measure once on selection. The case file docks below the graph or to its right.
+    function freeSpace() {
+      const below = peek.offsetLeft < 20;
+      const top = routeBox.hidden ? 0 : routeBox.offsetTop + routeBox.offsetHeight;
+      return { top, width: below ? w : peek.offsetLeft, height: (below ? peek.offsetTop : h - 60) - top };
+    }
+    function flyTo(x, y, k, space = keep.sel && freeSpace()) {
       cancelAnimationFrame(glide);
-      // The card covers the lower half on a phone and the right side elsewhere, so aim clear of it.
-      if (keep.sel) { if (w < 620) y += h * 0.2 / k; else x += Math.min(195, w * 0.16) / k; }
+      if (space) {
+        x += (w - space.width) / (2 * k);
+        y += (h - space.height - 2 * space.top) / (2 * k);
+      }
       const from = { ...view }, start = performance.now();
       const tick = (now) => {
         const t = calm ? 1 : Math.min(1, (now - start) / 460), e = ease(t);
@@ -578,7 +611,9 @@
     /** Brings a set of points into view. */
     function show(points, most = 2) {
       const xs = points.map((p) => p.x), ys = points.map((p) => p.y), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
-      flyTo((x0 + x1) / 2, (y0 + y1) / 2, Math.max(fitted(), Math.min(most, (w - (w < 620 ? 70 : 600)) / (x1 - x0 || 1), (w < 620 ? h * 0.36 : h - 210) / (y1 - y0 || 1))));
+      const space = freeSpace();
+      const k = Math.min(most, (space.width - 90) / (x1 - x0 || 1), (space.height - 82) / (y1 - y0 || 1));
+      flyTo((x0 + x1) / 2, (y0 + y1) / 2, Math.max(fitted(), k), space);
     }
     function zoom(by, x = w / 2, y = h / 2) {
       cancelAnimationFrame(glide);
@@ -618,7 +653,7 @@
     });
 
     // ── The card ──
-    const kind = (b) => `<p class="mono kind ty-${b.type}"><i class="ln" aria-hidden="true"></i>${TYPES[b.type][0]}</p>`;
+    const kind = (b) => `<p class="mono kind ty-${b.type}"><i class="ln" aria-hidden="true"></i>${TYPES[b.type].label}</p>`;
     const where = (n) => n.places.slice(0, 2).map(([m, anchor]) => `<a href="${hrefOf(mods[m].c, anchor)}">${esc(chs[mods[m].c].short)}, module ${mods[m].m} →</a>`).join('');
     function card(sel) {
       const close = '<button type="button" class="ctl br" data-act="close">Close</button>';
@@ -640,7 +675,7 @@
     return link ? `<li><button type="button" class="ty-${link.type}" data-bridge="${link.i}"><i class="ln" aria-hidden="true"></i><span><b>${esc(a.name)} → ${esc(b.name)}</b>${esc(link.q)}</span></button></li>`
       : `<li><a href="${to(a)}"><i class="ln auto" aria-hidden="true"></i><span><b>${esc(a.name)} → ${esc(b.name)}</b>${esc(auto ? texts[auto.ids[0]][0] : '')}</span></a></li>`;
   }).join('')}</ol>
-          <p class="mono">A grey step is automatic: the two names share a sentence. Read it before trusting it.</p><div class="acts">${close}</div>`;
+          ${sure < hops.length ? '<p class="mono">A grey dotted line means two names share a sentence or table row. Read the passage to check the connection.</p>' : ''}<div class="acts">${close}</div>`;
       }
       if (sel.name !== undefined) {
         const n = names[sel.name], d = dots[n.i], why = explained.get(n.i) || [], linked = n.links.slice(0, 10).map((l) => other(l, n)).filter((x) => !between(n.i, x.i));

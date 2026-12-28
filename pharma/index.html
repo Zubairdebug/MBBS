@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Pharmacology · MED RESURRECTION</title>
+  <title>Pharmacology | MED RESURRECTION</title>
   <meta name="description" content="Interactive pharmacology volumes for MBBS 2nd Prof (Bangladesh) and USMLE Step 1." />
   <meta name="theme-color" content="#EBECE8" />
   <link rel="icon" type="image/svg+xml" href="../icons/mark.svg" />
@@ -14,64 +14,23 @@
       t = get(); if (t !== 'dark' && t !== 'light') t = null;
       document.documentElement.dataset.theme = t || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
       try { if (t) { localStorage.setItem('pharma_theme', t); localStorage.setItem('mbbs_theme', t); } } catch (e) {}
-      addEventListener('pageshow', function (e) { var n = e.persisted && get(); if (n) dispatchEvent(new StorageEvent('storage', { key: 'pharma_theme', newValue: n })); });
+      document.querySelector('meta[name=theme-color]').content = document.documentElement.dataset.theme === 'dark' ? '#0C0E10' : '#EBECE8';
     })();
   </script>
-  <link rel="stylesheet" href="../assets/desk.css" />
+  <link rel="stylesheet" href="../assets/desk.css?v=3" />
   <style>
     :root {
-      --signal-danger: #BE123C;
-      --signal-danger-soft: rgba(190, 18, 60, 0.10);
-
-      --c-endocrine: #C2410C;
-      --c-cns: #1D4ED8;
-      --c-antimicrobials: #0F766E;
-      --c-autacoids: #BE123C;
-      --c-ans: #4338CA;
-      --c-cvs: #B91C1C;
-      --c-gi: #15803D;
-      --c-general: #7E22CE;
-      --c-physio: #0369A1;
-
-      --field: 10%;
+      --sys: var(--brand-red);
+      --signal-danger: var(--negative);
+      --signal-danger-soft: color-mix(in srgb, var(--crimson) 9%, var(--paper));
     }
-    html[data-theme="dark"] {
-      --signal-danger: #FB7185;
-      --signal-danger-soft: rgba(251, 113, 133, 0.12);
-
-      --c-endocrine: #FB923C;
-      --c-cns: #60A5FA;
-      --c-antimicrobials: #2DD4BF;
-      --c-autacoids: #FB7185;
-      --c-ans: #818CF8;
-      --c-cvs: #F87171;
-      --c-gi: #4ADE80;
-      --c-general: #C084FC;
-      --c-physio: #38BDF8;
-    }
-
-    /* Registered so the light field can fade from one system colour to the next. */
-    @property --sys { syntax: '<color>'; inherits: true; initial-value: #1A2226; }
-    [data-tone] { --sys: var(--ink-primary); }
-    [data-tone="endocrine"] { --sys: var(--c-endocrine); }
-    [data-tone="cns"] { --sys: var(--c-cns); }
-    [data-tone="antimicrobials"] { --sys: var(--c-antimicrobials); }
-    [data-tone="autacoids"] { --sys: var(--c-autacoids); }
-    [data-tone="ans"] { --sys: var(--c-ans); }
-    [data-tone="cvs"] { --sys: var(--c-cvs); }
-    [data-tone="gi"] { --sys: var(--c-gi); }
-    [data-tone="general"] { --sys: var(--c-general); }
-    [data-tone="physio"] { --sys: var(--c-physio); }
 
     /* ── Base ──────────────────────────────────────────────────────────── */
-    *, *::before, *::after { box-sizing: border-box; }
     * { margin: 0; }
-    /* Set on html as well as body: otherwise body hands its clip to the viewport and the light field widens phones. */
-    html { overflow-x: clip; -webkit-text-size-adjust: 100%; scrollbar-gutter: stable; background: var(--canvas-bg); }
+    html { -webkit-text-size-adjust: 100%; }
     html:has(dialog[open]) { overflow: hidden; }
     body {
       min-height: 100vh;
-      overflow-x: clip;
       color: var(--ink-primary);
       font: 400 15px/1.6 var(--sans);
       -webkit-font-smoothing: antialiased;
@@ -82,14 +41,12 @@
     button, input, select { font: inherit; color: inherit; }
     button { background: none; border: 0; padding: 0; cursor: pointer; }
     button, a { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
-    [hidden] { display: none !important; }
-    :focus-visible { outline: 2px solid var(--ink-primary); outline-offset: 3px; }
     ::selection { background: var(--cta-bg); color: var(--cta-ink); }
     .icon { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 
     .wrap { width: min(1240px, 100% - 48px); margin-inline: auto; }
     .serif { font-family: var(--serif); font-optical-sizing: auto; }
-    h2.serif, .spec-pct.serif, .plate h3.serif, .dlg-body h3.serif { font-family: var(--disp); }
+    h2.serif, .plate h3.serif, .dlg-body h3.serif, .leaf h4.serif, .row .serif { font-family: var(--disp); }
     .mono { font-family: var(--mono); font-size: 12px; font-variant-numeric: tabular-nums; }
     .micro { font-family: var(--mono); font-size: 11px; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; }
     .soft { color: var(--ink-secondary); }
@@ -97,15 +54,8 @@
     .nb { white-space: nowrap; }
     .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--sys); flex: none; }
     .rail { height: 2px; border-radius: 2px; background: var(--hairline); overflow: hidden; }
-    .rail i { display: block; height: 100%; background: var(--sys); transform-origin: left; transition: transform var(--silk); }
+    .rail i { display: block; height: 100%; background: var(--teal-glass); transform-origin: left; transition: transform var(--silk); }
 
-    .glass {
-      background: var(--glass-surface);
-      border: 1px solid var(--glass-border);
-      box-shadow: var(--glass-shadow);
-      -webkit-backdrop-filter: var(--glass-blur);
-      backdrop-filter: var(--glass-blur);
-    }
 
     .pill {
       display: inline-flex;
@@ -115,12 +65,10 @@
       min-height: 44px;
       padding: 0 20px;
       border-radius: var(--r-sm);
-      border: 1px solid transparent;
       white-space: nowrap;
       transition: background-color var(--silk), color var(--silk), border-color var(--silk), opacity var(--silk);
     }
-    .pill-glass { background: var(--glass-pill); border-color: var(--glass-border); box-shadow: var(--glass-shadow); }
-    .pill-ink { background: var(--cta-bg); color: var(--cta-ink); }
+    .pill-ink { border: 1px solid var(--crimson); background: var(--cta-bg); color: var(--cta-ink); }
     .pill-danger { color: var(--signal-danger); }
     .pill-icon { width: 44px; padding: 0; }
 
@@ -137,8 +85,10 @@
     }
 
     /* Search and system menus stay attached to the desk. */
-    .top { transition: --sys 1000ms ease; }
     .mast .mast-actions [aria-expanded="true"] { color: var(--brand-red); }
+    .mast-context { position: static; transform: none; margin-right: auto; }
+    .mast .brand { margin-right: 0; }
+    .mast-actions { margin-left: auto; }
     .mast #btn-search { gap: 6px; }
     .mast #btn-menu { display: none; }
     .drawer {
@@ -161,7 +111,7 @@
     .thumbs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(108px, 1fr); gap: 8px; margin: 0 -22px; padding: 2px 22px; overflow-x: auto; scrollbar-width: none; }
     .thumbs::-webkit-scrollbar { display: none; }
     .thumb { display: block; }
-    .thumb .art { height: 92px; padding: 8px; border-radius: 10px; background: var(--canvas-bg); -webkit-mask-image: none; mask-image: none; transition: background-color var(--silk); }
+    .thumb .art { height: 92px; padding: 8px; border-radius: var(--r-md); background: var(--canvas-bg); -webkit-mask-image: none; mask-image: none; transition: background-color var(--silk); }
     .thumb span { display: block; margin-top: 8px; font: 500 11px/1.35 var(--mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
     .menu .drawer-status { padding-top: 12px; }
@@ -172,26 +122,24 @@
       .mast-actions .wide-only { display: none; }
       .mast #btn-menu { display: inline-flex; }
     }
-    @media (max-width: 760px) { .mast-actions { gap: 6px; } }
+    @media (max-width: 540px) {
+      .mast-actions [data-nav], #btn-add span, #btn-search span { display: none; }
+    }
+    @media (max-width: 455px) { .mast #btn-add { display: none; } }
+    @media (min-width: 456px) { .mast #menu-add { display: none; } }
 
     /* ── Hero ──────────────────────────────────────────────────────────── */
-    .stage { position: relative; margin-top: 10px; transition: --sys 1000ms ease; }
-    .stage::before {
-      content: '';
-      position: absolute;
-      inset: -200px -240px -320px;
-      z-index: -1;
-      background:
-        radial-gradient(closest-side, color-mix(in srgb, var(--sys) var(--field), transparent), transparent) 88% 0 / 62% 78% no-repeat,
-        radial-gradient(closest-side, color-mix(in srgb, var(--sys) calc(var(--field) * 0.55), transparent), transparent) 4% 100% / 56% 66% no-repeat;
-      pointer-events: none;
-      animation: drift 16s ease-in-out infinite alternate;
-    }
+    .stage { position: relative; margin-top: 22px; }
     .hero { position: relative; display: grid; border-radius: var(--r-lg); overflow: hidden; }
-    .slide { display: grid; grid-template-columns: minmax(0, 1fr) 328px; gap: 64px; min-height: 560px; padding: 44px 48px 48px; }
+    .slide { display: grid; grid-template-columns: minmax(0, 1fr) 328px; gap: 20px 64px; padding: 40px 48px 48px; }
+    @media (min-width: 761px) {
+      .hero-copy { grid-area: 1 / 1 / 3 / 2; }
+      .hero .art { grid-area: 1 / 2; align-self: center; }
+      .spec { grid-area: 2 / 2; }
+    }
     .hero-copy { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; }
     .hero-eyebrow { display: flex; align-items: center; gap: 12px; }
-    .hero h2 { margin-block: auto 0; padding-top: 48px; font-size: clamp(56px, 7.6vw, 104px); line-height: 0.96; letter-spacing: -0.035em; }
+    .hero h2 { margin-block: auto; padding-top: 48px; font-size: clamp(56px, 7.6vw, 104px); line-height: 0.96; letter-spacing: -0.035em; overflow-wrap: anywhere; }
     .hero h2.is-long { font-size: clamp(42px, 5.2vw, 70px); line-height: 1.02; letter-spacing: -0.028em; }
     .hero-rest { display: block; max-width: 24ch; margin-top: 22px; font-size: clamp(24px, 2.7vw, 36px); line-height: 1.16; letter-spacing: -0.015em; color: var(--ink-secondary); }
     .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 40px; }
@@ -201,18 +149,15 @@
       align-self: end;
       display: flex;
       flex-direction: column;
-      min-height: 400px;
-      padding: 26px;
+      padding: 22px;
       border-radius: var(--r-lg);
-      background:
-        radial-gradient(120% 70% at 100% 0%, color-mix(in srgb, var(--sys) 13%, transparent), transparent 70%),
-        var(--glass-surface);
     }
     .spec-top { display: flex; justify-content: space-between; gap: 12px; }
-    .spec-pct { margin-top: auto; padding-top: 56px; font-size: 92px; line-height: 0.9; letter-spacing: -0.045em; font-variant-numeric: lining-nums tabular-nums; }
+    .spec-pct { margin-top: 20px; font: 400 clamp(48px, 5vw, 64px)/.95 var(--mono); letter-spacing: -.045em; }
+    .spec-pct:has([data-pct="100"]) { color: var(--positive); }
     .spec-pct small { font-size: 0.42em; letter-spacing: 0; margin-left: 4px; }
     .spec .rail { margin: 22px 0 10px; }
-    .facts > div { display: flex; justify-content: space-between; gap: 16px; padding: 11px 0; border-top: 1px solid var(--hairline); }
+    .facts > div { display: flex; justify-content: space-between; gap: 16px; padding: 7px 0; border-top: 1px solid var(--hairline); }
     .facts > div:first-child { border-top: 0; }
     .facts dt { color: var(--ink-secondary); }
 
@@ -246,7 +191,6 @@
     @keyframes bob { 50% { transform: translate(4px, -3px); } }
     @keyframes cross { 0% { opacity: 0; } 20%, 70% { opacity: 1; } 100% { transform: translateX(28px); opacity: 0; } }
 
-    .hero .art { position: absolute; top: 22px; right: 28px; width: 620px; }
     .plate .art { width: 100%; max-width: 380px; height: 160px; margin: 14px 0 0 auto; }
     .is-planned .art { opacity: 0.62; }
     #look-body .art { margin: 0 0 28px; max-height: 190px; }
@@ -271,12 +215,11 @@
     .top:has(.drawer:not([hidden])) ~ main .mark i { animation-play-state: paused; }
     @media (hover: hover) {
       .hero:hover ~ .reel .mark i { animation-play-state: paused; }
-      .reel-keys .pill:hover { background: var(--glass-pill-hover); }
+      .reel-keys .pill:hover { background: var(--canvas-bg); }
       .mark:hover { color: var(--ink-primary); }
     }
 
-    /* The light field breathes; everything filled with progress fills as it arrives. */
-    @keyframes drift { to { transform: translate3d(-5%, 4%, 0) scale(1.08); } }
+    /* Progress fills as a volume enters the viewport. */
     @keyframes fill { from { transform: scaleX(0); } }
     .enter .seen .rail i { animation: fill 1200ms 260ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
 
@@ -285,11 +228,12 @@
     .head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
     .head h2 { font-size: clamp(40px, 4.6vw, 60px); line-height: 1; letter-spacing: -0.028em; }
     .collection .head, #collection, .collection .count { touch-action: pan-y pinch-zoom; }
-    .segmented { display: flex; padding: 4px; border-radius: var(--r-md); background: var(--glass-surface); }
+    .segmented { display: flex; padding: 4px; border-radius: var(--r-md); background: var(--paper); }
     .segmented .pill { color: var(--ink-secondary); }
     .segmented .pill[aria-pressed="true"] { background: var(--cta-bg); color: var(--cta-ink); }
     .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 36px; }
-    .filters .pill { gap: 9px; padding: 0 16px; color: var(--ink-secondary); }
+    .filters .pill[aria-pressed="true"] .dot { background: currentColor; }
+    .filters .pill { flex: none; gap: 9px; padding: 0 16px; color: var(--ink-secondary); }
     .filters .pill[aria-pressed="true"] { background: var(--cta-bg); border-color: var(--cta-bg); color: var(--cta-ink); }
     .count { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; min-height: 44px; margin: 16px 0 12px; }
 
@@ -314,6 +258,7 @@
     .is-wide h3 { font-size: 44px; line-height: 1.04; letter-spacing: -0.026em; }
     .rest { display: block; max-width: 30ch; margin-top: 10px; font-size: 0.62em; line-height: 1.28; letter-spacing: -0.005em; color: var(--ink-secondary); }
     /* The title link covers the whole plate; Quick look sits above it. */
+    .cover { display: inline-block; min-height: 44px; align-content: center; }
     .cover::after { content: ''; position: absolute; inset: 0; border-radius: var(--r-lg); }
     .cover:focus-visible { outline: 0; }
     .cover:focus-visible::after { outline: 2px solid var(--ink-primary); outline-offset: 3px; }
@@ -335,7 +280,7 @@
       text-transform: uppercase;
       white-space: nowrap;
     }
-    .tag.is-live { color: var(--ink-primary); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sys) 60%, transparent); }
+    .tag.is-live { color: var(--positive); box-shadow: inset 0 0 0 1px var(--teal-glass); }
     .tag.is-soon { box-shadow: none; outline: 1px dashed color-mix(in srgb, var(--ink-muted) 70%, transparent); outline-offset: -1px; }
     .tag.is-shaky { color: var(--signal-danger); background: var(--signal-danger-soft); box-shadow: none; }
     .tags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
@@ -350,20 +295,15 @@
     .is-group .plate-foot { min-height: 44px; }
     .plate.is-group { scroll-margin-top: 96px; }
     .group { scroll-margin-top: 80px; }
-    .plate.is-open {
-      transform: none;
-      border-color: color-mix(in srgb, var(--sys) 55%, transparent);
-      box-shadow: 0 0 0 1px color-mix(in srgb, var(--sys) 38%, transparent), var(--glass-shadow);
-    }
+    .plate.is-open { transform: none; border-color: var(--crimson); }
 
     .branch { position: relative; }
     .grid > .branch { grid-column: 1 / -1; }
     .branch.is-moving { clip-path: inset(-60px -60px 0 -60px); }
     .branch-body { position: relative; }
-    .branch-body.glass {
+    .branch-body.paper {
       padding: 56px 24px 24px;
       border-radius: var(--r-lg);
-      background: radial-gradient(90% 120% at 50% 0%, color-mix(in srgb, var(--sys) 7%, transparent), transparent 75%), var(--glass-surface);
     }
     .tree { position: absolute; left: 0; width: 100%; height: 1px; overflow: visible; pointer-events: none; }
     .tree path { fill: none; stroke: color-mix(in srgb, var(--sys) 62%, transparent); stroke-width: 1; }
@@ -374,10 +314,10 @@
     @keyframes grow { from { stroke-dashoffset: 1; } }
     @keyframes appear { from { opacity: 0; } }
 
-    .glass > .leaves { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 20px; }
+    .paper > .leaves { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 20px; }
     @media (min-width: 761px) {
-      .glass > .leaves:has(> :only-child) { width: min(560px, 100%); }
-      .is-split .glass > .leaves:has(> :only-child) { margin-inline: auto; }
+      .paper > .leaves:has(> :only-child) { width: min(560px, 100%); }
+      .is-split .paper > .leaves:has(> :only-child) { margin-inline: auto; }
     }
     .leaf {
       position: relative;
@@ -386,8 +326,8 @@
       min-height: 252px;
       padding: 18px 20px 6px;
       border-radius: var(--r-md);
-      background-color: var(--glass-elevated);
-      box-shadow: 0 0 0 1px var(--hairline);
+      background-color: var(--paper);
+      border: 1px solid var(--hairline);
       transition: background-color var(--silk), box-shadow var(--silk);
     }
     .leaf h4 { margin: 26px 0 14px; font-size: 26px; line-height: 1.12; letter-spacing: -0.018em; }
@@ -408,9 +348,7 @@
     .plate.is-planned {
       min-height: 320px;
       padding-bottom: 26px;
-      border: 1px dashed var(--ink-muted);
       box-shadow: none;
-      background: color-mix(in srgb, var(--glass-surface) 55%, transparent);
     }
     .is-planned h3 { margin-bottom: 0; font-size: 27px; }
 
@@ -428,7 +366,8 @@
     .row.is-part + .row.is-part::before { content: ''; position: absolute; top: 0; left: calc(var(--reach) + 12px); right: 0; height: 1px; background: var(--hairline); }
     .row :is(h3, h4) { text-wrap: wrap; font-size: 23px; line-height: 1.2; letter-spacing: -0.012em; }
     .row .rest { display: inline; font-size: 1em; }
-    .row .cover::after { inset: 0 -14px; border-radius: var(--r-md); }
+    .row .cover::after { border-radius: var(--r-md); }
+    .row p, .dlg-body p:not(.mono,.micro) { font-family: var(--serif); }
     .row p { margin-top: 5px; max-width: 62ch; font-size: 14px; line-height: 1.55; }
     .row .rail { margin-top: 8px; }
     .row .link { z-index: 1; justify-self: end; }
@@ -448,18 +387,16 @@
     @keyframes drop { from { opacity: 0; transform: translateY(-8px); } }
 
     .by { display: inline-flex; align-items: center; min-height: 44px; text-transform: uppercase; font-size: inherit; letter-spacing: 0.04em; color: var(--ink-primary); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
-    footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 72px; padding: 24px 0 36px; border-top: 1px solid var(--hairline); }
+    footer { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 0 24px; margin-top: 72px; }
 
     /* ── Dialogs ───────────────────────────────────────────────────────── */
-    dialog.glass {
+    dialog.paper {
       width: min(600px, 100% - 32px);
       max-height: min(820px, 100dvh - 32px);
       margin: auto;
       padding: 0;
       border-radius: var(--r-lg);
       color: var(--ink-primary);
-      /* The extra canvas layer keeps the glass bright over the dimmed page. */
-      background: linear-gradient(var(--glass-elevated), var(--glass-elevated)), color-mix(in srgb, var(--canvas-bg) 60%, transparent);
       scrollbar-width: thin;
       scrollbar-color: var(--ink-muted) transparent;
       overflow: auto;
@@ -489,9 +426,9 @@
       width: 100%;
       height: 48px;
       padding: 0 16px;
-      border: 1px solid var(--ink-muted);
+      border: 1px solid var(--hairline);
       border-radius: var(--r-md);
-      background-color: var(--glass-pill);
+      background-color: var(--paper);
       font-size: 16px;
     }
     .field select option { background: var(--canvas-bg); color: var(--ink-primary); }
@@ -507,8 +444,8 @@
     /* Progress backup: two quiet links under the totals, and a comparison before anything is written. */
     .backup { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 28px; margin-top: 14px; font-size: 14px; }
     #import-title { font-size: 34px; line-height: 1.1; letter-spacing: -0.02em; }
-    .compare { width: 100%; margin: 22px 0; border-collapse: collapse; font-size: 14px; }
-    .compare th, .compare td { padding: 12px 12px 12px 0; border-top: 1px solid var(--hairline); text-align: left; vertical-align: baseline; }
+    .compare { width: 100%; margin: 22px 0; border-spacing: 0; font: 13px/1.45 var(--mono); }
+    .compare th, .compare td { padding: 12px 8px; border-top: 1px solid var(--hairline); text-align: left; vertical-align: baseline; }
     .compare thead th { border-top: 0; color: var(--ink-secondary); font-weight: 500; }
     .compare tbody th { font-weight: 500; }
     .choices { display: grid; gap: 10px; }
@@ -537,27 +474,25 @@
     #toast button { min-height: 44px; margin-right: -12px; padding: 0 12px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
 
     @media (hover: hover) {
-      .pill-glass:hover { background: var(--glass-pill-hover); }
       .pill-ink:hover { opacity: 0.84; }
       .segmented .pill:not([aria-pressed="true"]):hover, .filters .pill:not([aria-pressed="true"]):hover { color: var(--ink-primary); }
       .link:hover::after { transform: scaleX(1); }
       .thumb:hover .art { background: var(--hairline); }
-      .plate:hover { background-color: var(--glass-elevated); }
+      .plate:hover { background-color: var(--paper); }
       .plate:not(.is-open):hover { transform: translateY(-3px); }
-      .leaf:hover { background-color: var(--glass-pill-hover); box-shadow: 0 0 0 1px color-mix(in srgb, var(--sys) 45%, transparent); }
+      .leaf:hover { background-color: var(--canvas-bg); box-shadow: 0 0 0 1px color-mix(in srgb, var(--sys) 45%, transparent); }
       .row:hover :is(h3, h4), .hit:hover .serif { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
     }
     :active.pill { opacity: 0.7; }
 
     /* ── iPad ──────────────────────────────────────────────────────────── */
     @media (max-width: 1080px) {
-      .slide { grid-template-columns: minmax(0, 1fr) 280px; gap: 32px; padding: 36px; }
-      .hero .art { width: 500px; right: 20px; }
+      .slide { grid-template-columns: minmax(0, 1fr) 280px; column-gap: 32px; padding: 36px; }
       .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .plate.is-wide { grid-column: auto; }
       .is-wide h3 { font-size: 32px; line-height: 1.08; }
       .plate.is-tail { grid-column: 1 / -1; }
-      .glass > .leaves { gap: 14px; }
+      .paper > .leaves { gap: 14px; }
       .leaf { padding-inline: 16px; }
       .leaf h4 { font-size: 23px; }
       .row { grid-template-columns: var(--lead, 34px) minmax(0, 1fr) 120px 92px; gap: 20px; }
@@ -579,14 +514,11 @@
       .thumbs { grid-auto-columns: 118px; }
 
       .stage { margin-top: 10px; }
-      .stage::before { inset: -160px -120px; }
       .slide { grid-template-columns: minmax(0, 1fr); grid-template-rows: 1fr auto auto; gap: 0; min-height: 0; padding: 28px 20px 20px; }
-      .hero h2 { padding-top: 40px; }
-      .hero-actions { margin-top: 32px; }
-      .hero-copy, .spec { padding-inline: 6px; }
-      .spec { min-height: 0; padding: 22px; }
-      .spec-pct { padding-top: 44px; }
-      .hero .art { position: static; order: 1; width: 100%; margin: 28px 0 -38px; }
+      .hero h2 { padding-top: 28px; }
+      .hero-actions { margin-top: 24px; }
+      .hero-actions .pill { padding-inline: 14px; font-size: 14px; }
+      .hero .art { order: 1; width: min(100%, 328px); margin: 20px auto; }
       .reel { flex-direction: column; align-items: stretch; gap: 6px; }
       .reel-marks { gap: 8px; }
       .reel-keys { justify-content: center; }
@@ -597,20 +529,18 @@
       .collection { padding-top: 88px; }
       .head { flex-direction: column; align-items: stretch; }
       .segmented .pill { flex: 1; }
-      .filters { flex-wrap: nowrap; margin-inline: -16px; padding: 2px 16px; overflow-x: auto; scrollbar-width: none; }
+      .filters { flex-wrap: nowrap; margin-inline: -6px; padding: 6px; overflow-x: auto; scrollbar-width: none; }
       .filters::-webkit-scrollbar { display: none; }
       #collection { --gap: 16px; }
       .grid { grid-template-columns: minmax(0, 1fr); }
       .plate { min-height: 372px; padding: 22px 22px 10px; }
       .plate.is-planned { min-height: 292px; }
-      /* One blur per screenful is enough on a phone. */
-      .plate, .archive, .empty, .branch-body.glass { -webkit-backdrop-filter: none; backdrop-filter: none; }
       .next { margin-top: 64px; }
 
       /* Branches hang from a left rail instead of a spine. */
       .grid > .branch { --rail: 24px; --reach: 44px; --knot: 30px; }
-      .branch-body.glass { padding: 16px 14px 16px 44px; }
-      .glass > .leaves { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+      .branch-body.paper { padding: 16px 14px 16px 44px; }
+      .paper > .leaves { grid-template-columns: minmax(0, 1fr); gap: 12px; }
       .leaf { min-height: 0; padding: 18px 18px 6px; }
       .leaf h4 { margin-top: 18px; }
       .is-split > .is-group .art { display: none; }
@@ -625,7 +555,7 @@
       .row.is-part { padding-left: 32px; }
       .row.is-part > .no { display: none; }
       .archive .branch { --rail: 8px; --reach: 24px; --knot: 34px; }
-      .group .chev { margin: -6px -8px -6px 0; }
+      .group .chev { margin-block: -6px; }
 
       footer { margin-top: 88px; }
       .empty { padding: 32px 24px; }
@@ -638,7 +568,6 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { animation: none !important; transition: none !important; }
       .plate:hover { transform: none; }
       #btn-roll { display: none; }
     }
@@ -650,6 +579,7 @@
   <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png" />
 </head>
 <body>
+  <div class="ambience-layer" aria-hidden="true"></div>
 
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
     <symbol id="i-search" viewBox="0 0 24 24"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6"/></symbol>
@@ -667,22 +597,21 @@
 
   <header class="mast top" id="top" data-tone="cns">
     <div class="mast-in">
-      <a class="mast-logo" href="../index.html" aria-label="Resurrection Medicine home">
+      <a class="brand" href="../index.html" aria-label="Back to MED RESURRECTION">
+        <svg class="back" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H3m7-7-7 7 7 7"/></svg>
         <img class="wordmark" src="../assets/med-resurrection.svg" width="392" height="60" alt="Resurrection Medicine">
       </a>
-      <a class="crumbs" href="../index.html" aria-label="Back to the desk from Pharmacology">
-        <span class="hub-back">← Desk</span><span class="divider" aria-hidden="true">/</span><span>Pharmacology</span>
-      </a>
+      <span class="mast-context">Pharmacology</span>
       <nav class="mast-actions" aria-label="Pharmacology">
         <button type="button" data-nav="plates">Volumes</button>
         <button type="button" class="wide-only" data-nav="index">Archive</button>
         <button type="button" class="wide-only" data-sources aria-haspopup="dialog">Sources</button>
         <button type="button" id="btn-menu" aria-expanded="false" aria-controls="menu">Menu</button>
-        <button type="button" id="btn-add" aria-haspopup="dialog">Add (<span id="add-no">01</span>)</button>
-        <button type="button" id="btn-search" aria-label="Search" aria-expanded="false" aria-controls="drawer"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>Find</button>
+        <button type="button" id="btn-add" aria-haspopup="dialog">Add<span> (<span id="add-no">01</span>)</span></button>
+        <button type="button" id="btn-search" aria-label="Search" aria-expanded="false" aria-controls="drawer"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><span>Find</span></button>
       </nav>
-      <button type="button" class="theme-button" id="btn-theme" data-theme-toggle aria-label="Switch to NYC dark mode">
-        <span class="theme-switch" aria-hidden="true"><span class="switch-nyc">NYC</span><span class="switch-miami">Miami</span></span>
+      <button type="button" class="theme-switch" id="btn-theme" data-theme-toggle aria-label="Switch to NYC dark mode">
+        <span class="switch-nyc">NYC</span><span class="switch-miami">Miami</span>
       </button>
     </div>
     <div class="ecg" aria-hidden="true"></div>
@@ -700,7 +629,9 @@
     <div id="menu" class="drawer menu" hidden>
       <p class="drawer-status mono soft">Browse by system</p>
       <div class="chips" id="menu-systems"></div>
+      <button type="button" class="bar-link menu-row" data-nav="plates">Volumes</button>
       <button type="button" class="bar-link menu-row" data-nav="index">Archive</button>
+      <button type="button" class="bar-link menu-row" id="menu-add" aria-haspopup="dialog">Add volume</button>
       <button type="button" class="bar-link menu-row" data-sources aria-haspopup="dialog">Sources</button>
     </div>
   </header>
@@ -718,7 +649,7 @@
     <section id="collection-section" class="collection" aria-labelledby="collection-title">
       <div class="head">
         <h2 id="collection-title" class="serif">Volumes</h2>
-        <div class="segmented glass" role="group" aria-label="Collection view">
+        <div class="segmented paper" role="group" aria-label="Collection view">
           <button type="button" class="pill micro" data-view="plates">Plates</button>
           <button type="button" class="pill micro" data-view="index">Archive</button>
         </div>
@@ -733,11 +664,11 @@
   </main>
 
   <footer class="wrap">
-    <p class="mono soft">© 2026 <span class="brand-name"><b>MED</b> RESURRECTION</span> · BY <a class="by" href="https://github.com/zubairdebug">ZUBAIRDEBUG</a></p>
+    <p>© 2026 <span class="brand-name"><b>MED</b> RESURRECTION</span> · By <a class="by" href="https://github.com/zubairdebug">zubairdebug</a></p>
     <a class="link mono" href="#top" id="to-top">Back to top ↑</a>
   </footer>
 
-  <dialog id="dlg-look" class="glass" aria-labelledby="look-title">
+  <dialog id="dlg-look" class="paper" aria-labelledby="look-title">
     <div class="dlg-head">
       <p class="micro">Quick look</p>
       <button type="button" class="pill pill-icon" data-close aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
@@ -745,7 +676,7 @@
     <div id="look-body" class="dlg-body"></div>
   </dialog>
 
-  <dialog id="dlg-sources" class="glass" aria-labelledby="sources-title">
+  <dialog id="dlg-sources" class="paper" aria-labelledby="sources-title">
     <div class="dlg-head">
       <h2 id="sources-title" class="micro">Sources</h2>
       <button type="button" class="pill pill-icon" data-close aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
@@ -785,7 +716,7 @@
     </div>
   </dialog>
 
-  <dialog id="dlg-add" class="glass" aria-labelledby="add-title">
+  <dialog id="dlg-add" class="paper" aria-labelledby="add-title">
     <div class="dlg-head">
       <h2 id="add-title" class="micro">Add custom volume</h2>
       <button type="button" class="pill pill-icon" data-close aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
@@ -817,7 +748,7 @@
         <p id="form-error" class="form-error" role="alert" hidden></p>
         <div class="dlg-actions">
           <button type="submit" class="pill pill-ink">Save volume</button>
-          <button type="button" class="pill pill-glass" data-close>Cancel</button>
+          <button type="button" class="pill pill-paper" data-close>Cancel</button>
         </div>
       </form>
       <section id="custom-section" hidden>
@@ -827,7 +758,7 @@
     </div>
   </dialog>
 
-  <dialog id="dlg-import" class="glass" aria-labelledby="import-title">
+  <dialog id="dlg-import" class="paper" aria-labelledby="import-title">
     <div class="dlg-head">
       <p class="micro">Import progress</p>
       <button type="button" class="pill pill-icon" data-close aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
@@ -1473,10 +1404,10 @@
               <h2 class="serif ${c.lead.length > 14 ? 'is-long' : ''}">${esc(c.lead)}${c.rest ? `<span class="vh">: </span><span class="hero-rest">${restHtml(c)}</span>` : ''}</h2>
               <div class="hero-actions">
                 <a class="pill pill-ink" href="${esc(c.href)}" data-open="${esc(c.id)}">${p.done ? 'Resume' : 'Open chapter'}<svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a>
-                <button type="button" class="pill pill-glass" data-look="${esc(c.id)}" aria-haspopup="dialog">Quick look</button>
+                <button type="button" class="pill pill-paper" data-look="${esc(c.id)}" aria-haspopup="dialog">Quick look</button>
               </div>
             </div>
-            <aside class="spec glass" aria-label="Chapter progress">
+            <aside class="spec paper" aria-label="Chapter progress">
               <p class="spec-top mono"><span>NO. ${c.no}</span><span>${esc(c.code)}</span></p>
               <p class="spec-pct serif">${p.total ? `<span data-pct="${p.pct}">${p.pct}</span><small>%</small>` : '—'}<span class="vh"> mastery</span></p>
               ${railHtml(p.pct)}
@@ -1499,7 +1430,7 @@
       const stage = $('stage');
       stage.dataset.tone = $('top').dataset.tone = slides[current].tone;
       stage.innerHTML = `
-        <div class="hero glass">${slides.map((c, i) => slideHtml(c, i, spot)).join('')}</div>
+        <div class="hero paper">${slides.map((c, i) => slideHtml(c, i, spot)).join('')}</div>
         <div class="reel">
           <div class="reel-marks">${slides.map((c, i) => `
             <button type="button" class="mark mono" data-slide="${i}" data-tone="${c.tone}" aria-label="Show ${esc(c.title)}" ${i === current ? 'aria-current="true"' : ''}><span class="mark-line"><i></i></span>${esc(c.mark)}</button>`).join('')}
@@ -1608,7 +1539,7 @@
     function plateHtml(c, i, n) {
       const p = progressOf(c);
       return `
-        <article class="plate glass ${spanCls(i, n)}" data-tone="${c.tone}" style="--i:${i}">
+        <article class="plate paper ${spanCls(i, n)}" data-tone="${c.tone}" style="--i:${i}">
           <p class="plate-top">${codeHtml(c)}<span class="mono soft">NO. ${c.no}</span></p>
           ${artHtml(c)}
           <h3 class="serif">${coverHtml(c)}</h3>
@@ -1618,7 +1549,7 @@
     }
 
     const plannedHtml = (c, i, n) => `
-        <article class="plate glass is-planned ${spanCls(i, n)}" data-tone="${c.tone}" style="--i:${i}">
+        <article class="plate paper is-planned ${spanCls(i, n)}" data-tone="${c.tone}" style="--i:${i}">
           <p class="plate-top">${codeHtml(c)}<span class="mono soft">Planned</span></p>
           ${artHtml(c)}
           <h3 class="serif">${coverHtml(c)}</h3>
@@ -1658,14 +1589,14 @@
             </li>`;
     }
 
-    const branchHtml = (g, item, glass) => `
+    const branchHtml = (g, item, paper) => `
         <div class="branch" id="branch-${g.id}" data-tone="${g.tone}" role="group" aria-label="Parts of ${esc(g.title)}" ${isOpen(g) ? '' : 'hidden'}>
-          <div class="branch-body ${glass ? 'glass' : ''}"><ul class="leaves" style="--n:${g.shown.length}">${g.shown.map((c, i) => item(c, i, true)).join('')}</ul></div>
+          <div class="branch-body ${paper ? 'paper' : ''}"><ul class="leaves" style="--n:${g.shown.length}">${g.shown.map((c, i) => item(c, i, true)).join('')}</ul></div>
           <svg class="tree" aria-hidden="true" focusable="false"></svg>
         </div>`;
 
     const groupHtml = (g, i, n) => `
-        <article class="plate glass is-group ${spanCls(i, n)} ${isOpen(g) ? 'is-open' : ''} ${g.live ? '' : 'is-planned'}" id="card-${g.id}" data-tone="${g.tone}" style="--i:${Math.max(0, i)}">
+        <article class="plate paper is-group ${spanCls(i, n)} ${isOpen(g) ? 'is-open' : ''} ${g.live ? '' : 'is-planned'}" id="card-${g.id}" data-tone="${g.tone}" style="--i:${Math.max(0, i)}">
           <p class="plate-top">${codeHtml(g)}${partsTag(g)}</p>
           ${artHtml(g)}
           <h3 class="serif">${branchButton(g, titleHtml(g))}</h3>
@@ -1808,7 +1739,7 @@
       if (!list.length) {
         const where = state.system === 'All' ? '' : ` in ${esc(systemFor(state.system).label)}`;
         box.innerHTML = `
-          <div class="empty glass">
+          <div class="empty paper">
             <p class="serif">${query ? `Nothing matches “${esc(query)}”${where}.` : `No volumes${where} yet.`}</p>
             <button type="button" class="pill pill-ink" id="btn-reset">Show all volumes</button>
           </div>`;
@@ -1816,7 +1747,7 @@
         const live = list.filter((e) => e.live);
         const planned = list.filter((e) => !e.live);
         if (state.view === 'index') {
-          box.innerHTML = `<ol class="archive glass">${[...live, ...planned].map((e, i) => e.parts ? groupRowHtml(e, i) : rowHtml(e, i)).join('')}</ol>`;
+          box.innerHTML = `<ol class="archive paper">${[...live, ...planned].map((e, i) => e.parts ? groupRowHtml(e, i) : rowHtml(e, i)).join('')}</ol>`;
         } else {
           // A search can open several branches at once. Each parent then takes a row of its own, so no
           // branch has to reach past another one.
@@ -1839,7 +1770,7 @@
     }
 
     $('filters').innerHTML = SYSTEMS.map((s) =>
-      `<button type="button" class="pill pill-glass micro" data-system="${esc(s.key)}" data-tone="${s.tone}">${s.key === 'All' ? '' : '<span class="dot" aria-hidden="true"></span>'}${esc(s.key)}</button>`
+      `<button type="button" class="pill pill-paper micro" data-system="${esc(s.key)}" data-tone="${s.tone}">${s.key === 'All' ? '' : '<span class="dot" aria-hidden="true"></span>'}${esc(s.key)}</button>`
     ).join('');
     $('filters').addEventListener('click', (e) => {
       const pill = e.target.closest('[data-system]');
@@ -2070,7 +2001,7 @@
         <p class="ref mono soft">${esc(c.ref)}</p>
         <div class="dlg-actions">
           ${c.href ? `<a class="pill pill-ink" href="${esc(c.href)}" data-open="${esc(c.id)}">Open chapter<svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a>` : ''}
-          <button type="button" class="pill pill-glass" data-close>Close</button>
+          <button type="button" class="pill pill-paper" data-close>Close</button>
           ${c.custom ? `<button type="button" class="pill pill-danger push" data-delete="${esc(c.id)}"><svg class="icon" aria-hidden="true"><use href="#i-trash-2"/></svg>Remove volume</button>` : ''}
         </div>`;
       watch($('look-body'));
@@ -2140,7 +2071,14 @@
       showToast(`Added “${title}”.`);
     });
 
-    $('btn-add').addEventListener('click', () => { closePanels(); $('form-error').hidden = true; renderCustomList(); openDialog($('dlg-add')); });
+    function openAddVolume() {
+      closePanels();
+      $('form-error').hidden = true;
+      renderCustomList();
+      openDialog($('dlg-add'));
+    }
+    $('btn-add').addEventListener('click', openAddVolume);
+    $('menu-add').addEventListener('click', openAddVolume);
     document.querySelectorAll('[data-sources]').forEach((b) => b.addEventListener('click', () => { closePanels(); openDialog($('dlg-sources')); }));
 
     // ── Progress backup ────────────────────────────────────────────────
@@ -2349,7 +2287,7 @@
         <p class="form-error" role="alert">${esc(message)}</p>
         <div class="dlg-actions">
           <button type="button" class="pill pill-ink" data-import="pick">Choose another file</button>
-          <button type="button" class="pill pill-glass" data-close>Cancel</button>
+          <button type="button" class="pill pill-paper" data-close>Cancel</button>
         </div>`;
       openDialog($('dlg-import'));
     }
@@ -2383,8 +2321,8 @@
         </div>
         <div class="dlg-actions">
           <button type="button" class="pill pill-ink" data-import="combine">Combine</button>
-          <button type="button" class="pill pill-glass" data-import="replace">Replace</button>
-          <button type="button" class="pill pill-glass" data-close>Cancel</button>
+          <button type="button" class="pill pill-paper" data-import="replace">Replace</button>
+          <button type="button" class="pill pill-paper" data-close>Cancel</button>
         </div>`;
       openDialog($('dlg-import'));
     }
@@ -2464,11 +2402,21 @@
     // Progress changes while a chapter is open, so re-read it on return.
     window.addEventListener('pageshow', (e) => { if (e.persisted) refresh(); });
     window.addEventListener('storage', (e) => {
-      if (e.key === 'pharma_theme') { if (e.newValue) applyTheme(e.newValue); return; }
+      if (e.key === 'pharma_theme' || e.key === 'mbbs_theme') return;
       if (e.key === KEY_CUSTOM || e.key === null) customChapters = readCustom();
       refresh();
     });
 
+    function syncTheme() {
+      let saved;
+      try { saved = localStorage.getItem('pharma_theme') || localStorage.getItem('mbbs_theme'); } catch { return; }
+      applyTheme(saved === 'dark' || saved === 'light' ? saved : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+    }
+    addEventListener('pageshow', syncTheme);
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', syncTheme);
+    addEventListener('storage', (e) => {
+      if (e.key === 'pharma_theme' || e.key === 'mbbs_theme' || e.key === null) syncTheme();
+    });
     applyTheme(root.dataset.theme);
     refresh();
     renderCollection(true);
