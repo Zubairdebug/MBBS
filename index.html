@@ -434,15 +434,11 @@
     html[data-theme="dark"] .timber { filter: brightness(.81) saturate(.86) drop-shadow(-3px 6px 4px #0009); }
     .samples { z-index: 2; overflow: visible; }
     .rack {
-      position: absolute; inset: 0; z-index: 1; overflow: auto hidden; overscroll-behavior-x: contain;
-      overflow-anchor: none; scrollbar-width: none;
+      position: absolute; inset: 0; z-index: 1; overflow: hidden; touch-action: pan-y;
     }
-    .rack::-webkit-scrollbar { display: none; }
-    .rack.fits { touch-action: pan-y; }
     .dragging, .dragging * { cursor: grabbing !important; }
-    .travel { height: 100%; width: var(--travel); }
     .slots {
-      position: sticky; left: 0; width: var(--case-w); height: 100%; pointer-events: none;
+      position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
       clip-path: polygon(0 0,100% 0,100% 68%,70.25% 79.8%,0 39%);
     }
     .slot, .packing { position: absolute; inset: 0; height: 100%; width: 100%; pointer-events: none; }
@@ -472,6 +468,7 @@
       transform: translateY(calc(0px - var(--lift, 0px) - var(--lead, 0px)));
       transition: transform 210ms var(--ease);
     }
+    .rack.dragging .glass { transition: none; }
     .glass::before {
       content: ''; position: absolute; left: 0; right: 0; top: -.18em; height: .19em;
       background: linear-gradient(90deg,#938468,#faf8d8 16%,#b1bba5 33%,#63736b 60%,#efdfbf 99%);
@@ -1468,7 +1465,7 @@
               </defs>
               <g id="engraving"></g>
             </svg>
-            <div id="books" class="rack"><div class="travel"><div id="slots" class="slots"></div></div></div>
+            <div id="books" class="rack"><div id="slots" class="slots"></div></div>
           </div>
           <div class="tray-controls">
             <button type="button" class="turn" id="prev" aria-label="Higher slide number" aria-keyshortcuts="ArrowLeft"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
@@ -1875,10 +1872,11 @@
     // A spine is as thick as its volume is long, within reason.
     const spineOf = (v) => 32 + v.modules * 1.25;
 
-    // The buttons stay in their grooves while the scroller selects a volume.
+    // Serial numbers ascend from right to left, towards the hinge.
     const mod = (a, n) => ((a % n) + n) % n;
     const tray = $('tray'), rack = $('books'), slots = $('slots'), glass = $('light-slide');
-    let geo = null, pos = 0, to = 0, drag = null, ticking = 0, settling = 0, lastScroll = 0, touching = false;
+    const coarse = matchMedia('(pointer: coarse)');
+    let geo = null, pos = 0, to = 0, drag = null, ticking = 0;
     const slotVol = (j) => geo.shown[mod(j, geo.n)];
     const slideAt = () => vols.get(active).button;
     const nearestSlot = (i, at) => geo.loop ? i + geo.n * Math.round((at - i) / geo.n) : i;
@@ -2039,22 +2037,17 @@
       return { x: 140 + 928 * t, y: 410 + 349 * t, w: 257 + 63 * t, dy: -54 - 39 * t };
     }
 
-    function measure() {
+    function measure(shown = geo.shown) {
       // A volume change on the board can clear a subject filter while the tray is hidden.
       const vw = view === 'tray' ? tray.getBoundingClientRect().width : geo.vw;
-      const shown = onShelf(), n = shown.length;
-      const fits = n <= 2, pitch = Math.round(clamp(44, vw * .58 / Math.max(1, n - 1), 96));
-      const origin = n >= 6 ? n : 0;
-      geo = { vw, shown, n, loop: n >= 6, pitch, origin, fits };
-      rack.classList.toggle('fits', fits);
+      geo = { vw, shown, n: shown.length, loop: shown.length >= 6 };
       tray.style.setProperty('--case-w', vw + 'px');
-      tray.style.setProperty('--travel', (vw + (fits ? 0 : (n - 1 + 2 * origin) * pitch)) + 'px');
     }
+    const slideSpacing = () => geo.vw * .58 / Math.max(1, geo.n - 1);
     function railPosition(i, n = geo.n) {
       return .5 + ((n - 1) / 2 - i) * Math.min(.16, .92 / Math.max(1, n - 1));
     }
-    // Work in rack coordinates, independently of the glass's current lift.
-    // Read the viewport once per frame, including during native touch momentum.
+    // Hover follows the pointer. While dragging, lift just the slides near pos.
     let fingerX = null, waveFrame = 0, waveRest = 0;
     function setLift(v, lift) {
       if (v.lift === lift) return;
@@ -2077,38 +2070,26 @@
       if (waveFrame) return;
       waveFrame = requestAnimationFrame(() => {
         waveFrame = 0;
-        const r = rack.getBoundingClientRect();
-        const local = fingerX === null ? r.width / 2 : fingerX - r.left;
-        const spread = Math.max(geo.pitch, r.width * .58 / Math.max(1, geo.n - 1));
+        const scrubbing = drag?.moved;
+        const local = scrubbing || fingerX === null ? geo.vw / 2 : fingerX - rack.getBoundingClientRect().left;
+        const spread = Math.max(44, slideSpacing());
         const wave = (d) => d < 3 ? 22 * Math.exp(-.78 * d ** 1.2) : 0;
-        panes.forEach((p) => {
-          const x = r.width * p.dataset.centre;
-          const lift = Math.round(wave(Math.abs(local - x) / spread) * 1536 / r.width);
+        if (!coarse.matches && !scrubbing) panes.forEach((p) => {
+          const x = geo.vw * p.dataset.centre;
+          const lift = Math.round(wave(Math.abs(local - x) / spread) * 1536 / geo.vw);
           if (lift === (p.lift || 0)) return;
           p.lift = lift;
           p.style.setProperty('--lift', lift + 'px');
         });
-        geo.shown.forEach(({ id }) => {
-          const v = vols.get(id), distance = Math.abs(local - r.width * v.centre) / spread;
+        geo.shown.forEach(({ id }, i) => {
+          const v = vols.get(id);
+          const distance = scrubbing ? Math.abs(nearestSlot(i, pos) - pos) : Math.abs(local - geo.vw * v.centre) / spread;
           // At the centre, one slot out and two slots out: 22, 10 and 4 px.
           const lift = wave(distance);
           setLift(v, Math.round(lift * 10) / 10);
         });
       });
     }
-    // Hover lifts the glass without changing the selected case.
-    rack.addEventListener('pointermove', (e) => {
-      if (e.pointerType === 'touch' || drag) return;
-      riffle(e.clientX);
-    }, { passive: true });
-    rack.addEventListener('pointerleave', (e) => {
-      if (e.pointerType === 'touch') return;
-      restGlass();
-    });
-    rack.addEventListener('touchmove', (e) => {
-      if (e.touches.length === 1) riffle(e.touches[0].clientX);
-    }, { passive: true });
-    addEventListener('blur', restGlass);
 
     function updateAmbience() {
       const tone = now(active).tone;
@@ -2172,7 +2153,7 @@
           <p class="slide-counts"><span>${plural(v.modules, 'module')}</span><span>${plural(sum(v.parts, p => p.sba), 'SBA')}</span><span>${plural(sum(v.parts, p => p.cards), 'flashcard')}</span></p>
           <div class="rail" aria-hidden="true"><i style="transform:scaleX(${v.pct})"></i></div>
         </div>${sampleOf(v)}`;
-      if (changed && view === 'tray' && !calm() && !dossier.open) {
+      if (changed && view === 'tray' && !drag?.moved && !calm() && !dossier.open) {
         for (const el of [$('case-file'), ...glass.querySelectorAll('.slide-notes h3, .slide-counts')]) {
           el.getAnimations().forEach(a => a.cancel());
           el.animate([{ opacity: .55, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }],
@@ -2199,21 +2180,13 @@
       }
     }
 
-    // Keep the glass fixed in its slots while the native scroller selects a
-    // volume. Serial numbers ascend from right to left, towards the hinge.
-    function syncRack(j) {
-      lastScroll = geo.fits ? 0 : Math.round((geo.origin + geo.n - 1 - j) * geo.pitch);
-      rack.scrollLeft = lastScroll;
-    }
     function place(j) {
       pos = j;
       shine();
-      syncRack(j);
     }
     function stopMotion() {
       cancelAnimationFrame(ticking);
-      clearTimeout(settling);
-      ticking = settling = 0;
+      ticking = 0;
     }
     function jumpThere() {
       stopMotion();
@@ -2241,11 +2214,10 @@
     }
     function activate(id) { goTo(geo.shown.findIndex((c) => c.id === id)); }
     function follow(j) {
-      pos = geo.loop ? j : clamp(0, j, geo.n - 1);
+      place(geo.loop ? j : clamp(0, j, geo.n - 1));
       to = Math.round(pos);
       const id = slotVol(to).id;
       if (id !== active) { active = id; caption(); }
-      shine();
     }
     const actionOf = (c) => (c.pct === 1 ? 'Revisit' : c.done || c.id === read('pharma_hub_last_opened') ? 'Resume' : 'Start');
     const progressOf = (c) => (c.pct === 1 ? `All ${c.modules} modules done` : `${c.done} of ${c.modules} modules`);
@@ -2437,7 +2409,7 @@
     const GLIDE = 4500, REST = 5000, WAIT = 9000, TURNING = 'mbbs_shelf_turning';
     let turning = read(TURNING) !== 'off', heldUntil = 0, nextTurn = 0, onScreen = true, way = 1;
     const hold = (ms = WAIT) => { heldUntil = Math.max(heldUntil, performance.now() + ms); };
-    const free = () => view === 'tray' && geo && geo.n > 1 && onScreen && !document.hidden && !drag && !touching && !settling && !ticking && fingerX === null
+    const free = () => view === 'tray' && geo && geo.n > 1 && onScreen && !document.hidden && !drag && !ticking && fingerX === null
       && !document.querySelector('dialog[open]') && !('keys' in root.dataset && hero.contains(document.activeElement));
     function keepTurning(after = REST) {
       clearTimeout(nextTurn);
@@ -2477,10 +2449,7 @@
         const refocus = document.activeElement?.closest('#desk-tabs, [data-panel]');
         if (view === 'tray') {
           stopMotion();
-          restGlass();
-          drag = null;
-          touching = false;
-          rack.classList.remove('dragging');
+          resetRack();
         }
         view = nextView;
         for (const b of deskTabs) {
@@ -2516,7 +2485,7 @@
       const surface = document.querySelector('main');
       let start = null;
       surface.addEventListener('touchstart', e => {
-        start = e.touches.length === 1 && !e.target.closest('#books, input, select, textarea, [contenteditable]') ? e.touches[0] : null;
+        start = e.touches.length === 1 && !e.target.closest('#case-stage, input, select, textarea, [contenteditable]') ? e.touches[0] : null;
       }, { passive: true });
       surface.addEventListener('touchcancel', () => { start = null; }, { passive: true });
       surface.addEventListener('touchend', e => {
@@ -2546,14 +2515,14 @@
     keepTurning();
 
     function setFilter(f) {
-      if (geo) restGlass();
+      if (geo) resetRack();
       filter = f;
       document.querySelectorAll('#tabs button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.f === f));
       const shown = onShelf();
       $('count').textContent = plural(shown.length, 'volume');
       if (!shown.some((c) => c.id === active)) active = (shown.find((c) => c.id === resume) || shown[0]).id;
       mountSlides(shown);
-      measure();
+      measure(shown);
       to = shown.findIndex((c) => c.id === active);
       jumpThere();
       caption();
@@ -2563,109 +2532,124 @@
     $('prev').addEventListener('click', () => step(1));
     $('next').addEventListener('click', () => step(-1));
     $('more').addEventListener('click', () => openDossier($('more')));
-    rack.addEventListener('click', (e) => {
-      const b = e.target.closest('.slide');
-      if (!b) return;
+    let suppressClick = false, tapFrame = 0;
+    function selectSlide(b) {
       browsed = true;
       if (b.dataset.id !== active) activate(b.dataset.id);
       else if (now(active).parts.length > 1) openDossier(b);
       else $('go').click();
-    });
-
-    // Touch and trackpads get native scrolling, including vertical page scrolling.
-    // Wait until momentum stops before re-centring the loop.
-    function settleRack() {
-      clearTimeout(settling);
-      settling = touching ? 0 : setTimeout(() => goTo(to), 160);
     }
-    rack.addEventListener('touchstart', (e) => {
-      if (e.touches.length === 1) riffle(e.touches[0].clientX);
-      if (geo.fits) return;
-      touching = true;
-      clearTimeout(settling);
-      settling = 0;
-    }, { passive: true });
-    function releaseRack(e) {
-      if (e.touches.length) return;
-      restGlass();
-      if (!touching) return;
-      touching = false;
-      if (pos !== to || to < 0 || to >= geo.n) settleRack();
-    }
-    rack.addEventListener('touchend', releaseRack, { passive: true });
-    rack.addEventListener('touchcancel', releaseRack, { passive: true });
-    rack.addEventListener('scroll', () => {
-      if (view !== 'tray' || !geo || geo.fits) return;
-      const native = !drag?.moved && !ticking && Math.abs(rack.scrollLeft - lastScroll) >= 1;
-      if (native || fingerX !== null || waveRest) riffle(fingerX);
-      if (!native) return;
-      lastScroll = rack.scrollLeft;
-      browsed = true;
-      hold();
-      $('case-file').setAttribute('aria-live', 'polite');
-      follow(geo.origin + geo.n - 1 - lastScroll / geo.pitch);
-      settleRack();
-    }, { passive: true });
-
-    // Drag the rack with a mouse. A short rack also accepts touch swipes.
-    rack.addEventListener('pointerdown', (e) => {
-      if (drag || e.button || !e.isPrimary) return;
-      if (!geo.fits && e.pointerType !== 'mouse') {
-        if (ticking) stopMotion();
+    rack.addEventListener('click', (e) => {
+      // Ignore clicks after a drag or a handled touch tap. Keyboard clicks have detail zero.
+      if (suppressClick && e.detail) {
+        suppressClick = false;
+        e.preventDefault();
         return;
       }
-      drag = { id: e.pointerId, x: e.clientX, y: e.clientY, from: pos, moved: false, trail: [[e.timeStamp, e.clientX]] };
+      const b = e.target.closest('.slide');
+      if (b) {
+        cancelAnimationFrame(tapFrame);
+        selectSlide(b);
+      }
     });
-    addEventListener('pointermove', (e) => {
-      if (!drag || e.pointerId !== drag.id) return;
-      const dx = e.clientX - drag.x;
+
+    function resetRack() {
+      cancelAnimationFrame(tapFrame);
+      if (drag && rack.hasPointerCapture(drag.id)) rack.releasePointerCapture(drag.id);
+      drag = null;
+      rack.classList.remove('dragging');
+      restGlass();
+    }
+    // Keep taps on their original buttons and leave vertical pans to the page.
+    rack.addEventListener('pointerdown', (e) => {
+      if (drag || e.button || !e.isPrimary) return;
+      cancelAnimationFrame(tapFrame);
+      suppressClick = false;
+      const pitch = e.pointerType === 'mouse' ? clamp(44, slideSpacing(), 96) : clamp(56, geo.vw * .16, 88);
+      drag = { id: e.pointerId, x: e.clientX, y: e.clientY, pitch, moved: false, trail: [[e.timeStamp, e.clientX]] };
+    });
+    rack.addEventListener('pointermove', (e) => {
+      if (!drag) {
+        if (e.pointerType !== 'touch' && !e.buttons) riffle(e.clientX);
+        return;
+      }
+      if (e.pointerId !== drag.id) return;
+      const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
       if (!drag.moved) {
-        if (Math.abs(dx) < 7 || Math.abs(dx) < Math.abs(e.clientY - drag.y)) return;
-        stopMotion();
+        if (Math.hypot(dx, dy) < 8) return;
+        suppressClick = true;
+        if (Math.abs(dy) > Math.abs(dx) * 1.15) { drag = null; return; }
+        // Re-grabbing during a turn starts at the already displayed slide.
+        if (ticking) jumpThere();
+        restGlass();
+        drag.from = pos;
         drag.moved = browsed = true;
-        rack.classList.add('dragging');
         rack.setPointerCapture(e.pointerId);
+        rack.classList.add('dragging');
         $('case-file').setAttribute('aria-live', 'polite');
       }
       drag.trail.push([e.timeStamp, e.clientX]);
-      if (drag.trail.length > 6) drag.trail.shift();
-      follow(drag.from + dx / geo.pitch);
-      syncRack(pos);
+      while (e.timeStamp - drag.trail[0][0] > 100) drag.trail.shift();
+      follow(drag.from + dx / drag.pitch);
       riffle(e.clientX);
-    });
-    const release = (e) => {
+    }, { passive: true });
+    function release(e) {
       if (!drag || e.pointerId !== drag.id) return;
       const was = drag;
-      drag = null;
-      if (!was.moved) return;
-      restGlass();
-      rack.classList.remove('dragging');
-      const [t0, x0] = was.trail.find(([t]) => e.timeStamp - t < 110) || was.trail[was.trail.length - 1];
+      if (!was.moved) {
+        drag = null;
+        if (e.type !== 'pointerup') return;
+        suppressClick = Math.hypot(e.clientX - was.x, e.clientY - was.y) >= 8;
+        // Let the native click land before opening a report. The first tap
+        // after a flick sometimes gets no click, so handle it next frame.
+        const b = !suppressClick && e.pointerType === 'touch' && e.target.closest('.slide');
+        if (b) tapFrame = requestAnimationFrame(() => {
+          suppressClick = true;
+          selectSlide(b);
+        });
+        return;
+      }
+      resetRack();
+      // Project the last 100 ms of motion briefly. A pause or cancel has no inertia.
+      const [t0, x0] = was.trail.find(([t]) => e.timeStamp - t <= 100) || [e.timeStamp, e.clientX];
       const dt = e.timeStamp - t0;
-      const flick = dt < 8 || e.type === 'pointercancel' ? 0 : (x0 - e.clientX) / geo.pitch * 120 / dt;
-      goTo(Math.round(pos + clamp(-3, -flick, 3)));
-    };
-    addEventListener('pointerup', release);
-    addEventListener('pointercancel', release);
+      const flick = e.type === 'pointerup' && dt >= 8 ? (e.clientX - x0) / was.pitch * 65 / dt : 0;
+      goTo(Math.round(pos + clamp(-3, flick, 3)));
+    }
+    rack.addEventListener('pointerup', release);
+    rack.addEventListener('pointercancel', release);
+    rack.addEventListener('lostpointercapture', (e) => { if (e.target === rack) release(e); });
+    rack.addEventListener('pointerleave', (e) => {
+      if (e.pointerType !== 'touch' && !drag?.moved && (!drag || drag.id === e.pointerId)) resetRack();
+    });
+    addEventListener('blur', () => {
+      if (drag?.moved) jumpThere();
+      resetRack();
+    });
 
-    // A vertical mouse wheel advances one slot per notch. Horizontal gestures
-    // over the rack scroll it directly. Leave zoom and short-rack ends alone.
-    let wheelUntil = 0;
+    // Horizontal trackpads run along the rail. A downward notch advances a number.
+    let wheelDelta = 0, wheelAt = 0, wheelUntil = 0;
     rack.addEventListener('wheel', (e) => {
       if (e.ctrlKey || e.metaKey || drag) return;
       const horizontal = Math.abs(e.deltaX) > Math.abs(e.deltaY);
-      if (horizontal && !geo.fits) return;
-      const by = Math.sign(horizontal ? -e.deltaX : e.deltaY);
+      const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? geo.vw : 1;
+      const delta = (horizontal ? -e.deltaX : e.deltaY) * unit, by = Math.sign(delta);
+      if (e.timeStamp - wheelAt > 160 || Math.sign(wheelDelta) !== by) wheelDelta = 0;
+      wheelAt = e.timeStamp;
       if (!by || (!geo.loop && (to + by < 0 || to + by >= geo.n))) return;
       e.preventDefault();
       if (e.timeStamp < wheelUntil) return;
-      wheelUntil = e.timeStamp + 130;
+      wheelDelta += delta;
+      if (Math.abs(wheelDelta) < 36) return;
+      wheelDelta = 0;
+      wheelUntil = e.timeStamp + 110;
       if (fingerX === null) riffle();
       step(by);
     }, { passive: false });
 
     new ResizeObserver(() => {
       if (view !== 'tray' || !geo || tray.getBoundingClientRect().width === geo.vw) return;
+      resetRack();
       measure();
       jumpThere();
       sizeDossier();
