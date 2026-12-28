@@ -310,7 +310,7 @@ Use each organ system's signature accent subtly (status dots, progress hairlines
 
 ## 5. Required Chapter App Architecture & Study Features
 
-Build each chapter as a **single self-contained `.html` file** (Tailwind CDN `https://cdn.tailwindcss.com/3.4.17` + Lucide `https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js` + inline `<style>`, `<script>`, and `<svg>` — zero build step for GitHub Pages). Include:
+Build each chapter as a **single self-contained `.html` file** with inline `<style>`, `<script>`, `<svg>`, and `ICON` paths. Use zero external CDN dependencies and zero build steps for GitHub Pages. Include the following features.
 
  1. **Full Textbook Depth ON by Default:** Default `depthMode` to `'deep'` with a header toggle (`Core Review` vs. `Full Textbook Depth`).
 
@@ -319,6 +319,8 @@ Build each chapter as a **single self-contained `.html` file** (Tailwind CDN `ht
  3. **Editorial Frosted-Glass Chapter Hero + Expandable 30-Second Beginner Primer** at the top of Module 1.
 
  4. **Uncapped, Quality-Driven Animations, Visuals & Quantitative Sliders:** No arbitrary cap or minimum on animated teaching SVGs, interactive pathway visuals, or diagrams. Decide the exact count purely on instructional quality — build high-craft animated SVGs (with Play/Pause/Step controls, clickable drug/resistance toggles, and Recall Mode occlusion) for every mechanism or kinetics concept that genuinely benefits from visual teaching, without padding filler graphics. Where a chapter involves quantitative curves or thresholds (e.g., `T > MIC` vs `Cmax/MIC`, eGFR clearance, dose-response shifts, nomograms, insulin curves), include 1–2 interactive **parameter sliders** that update the curve live.
+
+   * **Structure Decoder & Model Correlator:** Every new chapter or visual upgrade with an anatomical, histological, or pathway SVG must implement the two-way `ANAT` decoder in [the chapter blueprint](docs/chapter_blueprint.md#structure-decoder--model-correlator-anat). Link prose to exact model landmarks and SVG selections to Structure Cards. Require Recall masking, keyboard access, mobile support, and offline operation.
 
  5. **"Ask Why?" Progressive Mechanism Steppers:** Expandable multi-step causal cards linking molecular physics to bedside signs and clinical pitfalls.
 
@@ -337,6 +339,8 @@ Build each chapter as a **single self-contained `.html` file** (Tailwind CDN `ht
 12. **Exam & Active Recall Module (Uncapped — Full Syllabus + `pharmaproff` Coverage):**
 
     * **Unlimited SBA Clinical Vignette Bank:** No arbitrary question cap. Cover every drug class, mechanism, Bangladesh Prof short note/viva trap, national guideline, and USMLE Step 1 concept. Include optional scaled timer + untimed Practice mode, track filters (**All**, **Bangladesh Prof**, **USMLE Step 1**), **Shaky** flag, and full rationales for correct and incorrect options.
+      * **USMLE Step 1 vignettes (all subjects).** Every `us`-tagged SBA must require 2nd- or 3rd-order reasoning. The same rule applies to `both` because those items appear in the Step 1 filter. The student must infer a diagnosis or pathway from clinical findings, then use that inference to identify a downstream mechanism, rate-limiting enzyme, histologic finding, or drug toxicity. For 3rd-order reasoning, require an additional causal inference before the final answer. Show the full chain in the correct-answer rationale.
+      * **Ban 1st-order recall** in `us` and `both` SBAs, including "What receptor does X block?" and "Which drug causes Y?" Remove the clinical clues as a check. If the remaining stem and options still give away the answer through direct recall, rewrite it or move it to the `prof`-tagged track (Bangladesh Prof only, stored as `t: "bd"` in the chapter schema) or `CARDS`. Reserve direct recall for those two formats.
 
     * **Branched "Viva Examiner" Oral Defense Drill:** Multi-step Socratic viva chains (3–5 escalating follow-up questions per clinical stem: initial choice → mechanism → dose/regimen → special-population trap → toxicity fix) to train real 2nd Prof oral defense reflexes.
 
