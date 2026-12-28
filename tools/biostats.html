@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="en" data-depth="deep">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#F1F0EC">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+  <link rel="icon" href="../icons/icon-192.png">
+  <title>Biostatistics v2 · MBBS Press</title>
+  <script>
+    (function () {
+      var t = null, get = function () { try { return localStorage.getItem('pharma_theme') || localStorage.getItem('mbbs_theme'); } catch (e) { return null; } };
+      t = get(); if (t !== 'dark' && t !== 'light') t = null;
+      document.documentElement.dataset.theme = t || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      try { if (t) { localStorage.setItem('pharma_theme', t); localStorage.setItem('mbbs_theme', t); } } catch (e) {}
+      addEventListener('pageshow', function (e) { var n = e.persisted && get(); if (n) dispatchEvent(new StorageEvent('storage', { key: 'pharma_theme', newValue: n })); });
+    })();
+  </script>
+  <style>
+    :root {
+      color-scheme:light;
+      --canvas:#f1f0ec; --ink:#121211; --soft:#52534d; --line:#191a171f;
+      --glass:#ffffffa6; --paper:#fcfbf7; --rim:#ffffffcf; --wash:#0f766e10;
+      --accent:#0f6861; --bad:#9f1239; --flag:#945008;
+      --shadow:0 18px 42px -20px #12121121,0 2px 6px #12121108,inset 0 1px #ffffffe8;
+      --serif:"Newsreader",Georgia,serif; --mono:"JetBrains Mono",Consolas,monospace;
+    }
+    [data-theme=dark] {
+      color-scheme:dark;
+      --canvas:#0a0a0c; --ink:#f4f3ee; --soft:#bcbcb4; --line:#ffffff26;
+      --glass:#18181cce; --paper:#212125; --rim:#ffffff20; --wash:#2dd4bf12;
+      --accent:#5cddc8; --bad:#ff92a3; --flag:#fbbf60;
+      --shadow:0 22px 52px -18px #0009,0 2px 8px #0005,inset 0 1px #ffffff18;
+    }
+    * {box-sizing:border-box}
+    [hidden] {display:none!important}
+    body {margin:0; background:var(--canvas); color:var(--ink); font:16px/1.55 Inter,system-ui,sans-serif}
+    body::before {content:""; position:fixed; inset:0; z-index:-1; background:radial-gradient(65% 75% at 88% 10%,var(--wash),transparent),radial-gradient(55% 85% at 0 60%,#b453090d,transparent),radial-gradient(55% 50% at 60% 100%,#2563eb0b,transparent)}
+    h1,h2,h3,p,fieldset {margin:0}
+    h1,h2,h3 {font:400 2rem/1.12 var(--serif); letter-spacing:-.035em}
+    h1 {font-size:clamp(2.7rem,7.8vw,5.8rem); letter-spacing:-.055em}
+    h3 {font-size:1.5rem}
+    p {max-width:68ch; line-height:1.75}
+    a,button,input,select,summary {color:inherit; font:inherit; -webkit-tap-highlight-color:transparent; touch-action:manipulation}
+    button,summary,select,a {cursor:pointer}
+    a,button,summary {display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:44px; min-width:44px}
+    button,select,input {font-size:1rem; border:1px solid var(--line); border-radius:14px; background:var(--paper); padding:0 14px}
+    button {border-radius:999px; font-size:.9rem; font-weight:550; transition:background .26s,color .26s}
+    button:disabled {opacity:.55; cursor:default}
+    .plain {background:transparent; border-color:transparent; padding:0 8px}
+    .primary,.segments input:checked + span {background:var(--ink); color:var(--canvas)}
+    .primary {padding:0 23px; min-height:50px}
+    :focus-visible,.segments input:focus-visible + span {outline:3px solid var(--accent); outline-offset:3px}
+    @media (hover:hover) {button:enabled:hover,select:hover,.segments span:hover,summary:hover,.answer:hover {box-shadow:inset 0 0 0 1px var(--soft)}}
+    svg {width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.65; stroke-linecap:round; stroke-linejoin:round; flex:none}
+    .glass {background:var(--glass); box-shadow:var(--shadow); border:1px solid var(--rim); border-radius:26px; -webkit-backdrop-filter:blur(26px) saturate(185%); backdrop-filter:blur(26px) saturate(185%)}
+    .row {display:flex; align-items:center; gap:12px; flex-wrap:wrap}
+    .spread {justify-content:space-between}
+    .soft,small {color:var(--soft)}
+
+    main,header,footer {width:min(1160px,94%); margin:auto}
+    header {position:sticky;top:10px;z-index:2;margin-top:12px;padding:5px 15px}
+    header.glass{border-radius:40px}
+    header a{text-decoration:none}
+    header,footer,.label,small,code,time {font: .79rem/1.55 var(--mono);font-variant-numeric:tabular-nums}
+    header,footer,.label{text-transform:uppercase;letter-spacing:.09em}
+    .label,time,strong{color:var(--accent)}
+    h1{margin:10px 0 20px}
+    main{padding-top:clamp(30px,5vw,72px)}
+    footer{padding:36px 0}
+    nav{border-bottom:1px solid var(--line);margin-bottom:26px}
+    nav button{border:0;border-radius:0;background:none;padding:0 4px;min-height:52px}
+    nav [aria-pressed=true]{box-shadow:inset 0 -3px var(--accent)}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:start}
+    article,.box{padding:clamp(17px,2.6vw,34px)}
+    h2,h3,.space{margin:12px 0}
+    .pills,.actions{display:flex;gap:6px;flex-wrap:wrap;margin:18px 0}
+    .pills [aria-pressed=true]{background:var(--ink);color:var(--canvas)}
+    table{width:100%;table-layout:fixed;text-align:center;border-spacing:4px;margin:16px 0;font-variant-numeric:tabular-nums}
+    th{font-size:.85rem;font-weight:550}
+    td,th{overflow-wrap:anywhere}
+    th:first-child{width:19%;text-align:left}
+    th:last-child{width:16%}
+    td label{display:block;border-radius:14px;background:var(--wash);padding:8px 3px;font: .83rem var(--mono);color:var(--accent)}
+    input{min-height:46px;width:100%;min-width:0}
+    td input{margin-top:5px;padding:0 2px;text-align:center;font:1.4rem var(--mono);color:var(--ink)}
+    [aria-invalid=true]{border-color:var(--bad)}
+    .metric,li{padding:15px 0;border-top:1px solid var(--line)}
+    .metric b{font:400 1.35rem var(--serif)}
+    .metric strong{font:500 1.25rem var(--mono)}
+    .metric p,li{font-size:.94rem}
+    code,small{display:block;margin:5px 0}
+    code{color:var(--soft)}
+    #cards{margin:20px 0 36px;align-items:stretch}
+    #exam{max-width:820px;margin:auto}
+    .option{display:flex;width:100%;border-radius:14px;text-align:left;justify-content:flex-start;gap:16px;margin:9px 0;padding:12px 16px}
+    .option:disabled{opacity:1}
+    .right{background:var(--wash);border-color:var(--accent)}
+    .wrong{color:var(--bad);border-color:var(--bad)}
+    @media(min-width:900px){#entry{position:sticky;top:94px}}
+    @media(max-width:899px){.grid{grid-template-columns:1fr}}
+    @media(max-width:550px){header,.label{font-size:.7rem}nav.row{gap:6px;justify-content:space-between}nav button,.pills button{font-size:.8rem;padding:0 7px}th{font-size:.75rem}table{border-spacing:2px;font-size:.85rem}td input{font-size:1.05rem}.brand{display:none}}
+    @media(prefers-reduced-motion:reduce){button{transition:none}}
+  </style>
+  <script src="../sync.js" defer></script>
+</head>
+<body>
+<header class="glass row spread"><a href="../index.html">← MBBS Hub</a><span class="brand">MBBS Press</span><button id="theme" class="plain">Night</button></header>
+<main>
+<div class="label">Public health sciences · Study tool / V2</div>
+<h1>Biostatistics</h1>
+<nav class="row" aria-label="Study sections"><button aria-controls="lab" aria-pressed="true">2×2 Lab</button><button aria-controls="reference" aria-pressed="false">Bias &amp; design</button><button aria-controls="exam" aria-pressed="false">Step 1 · 25</button></nav>
+<section id="lab" class="grid">
+<div id="entry" class="box glass">
+<div class="label">01 / Contingency table</div>
+<h2>Choose a study</h2>
+<div class="pills" id="studies"><button>Screening test</button><button>RCT</button><button>Case-control</button></div>
+<p id="scenario"></p>
+<table aria-label="Editable counts and live totals"><thead><tr><th scope="col">Group</th><th id="yes"></th><th id="no"></th><th>Total</th></tr></thead>
+<tbody id="cells"></tbody></table>
+<div class="row spread"><small id="status" role="status"></small><button id="reset">Reset counts</button></div>
+<p id="hint" class="soft space"></p>
+</div>
+<div class="box glass"><div class="label">02 / Live estimates</div><h2 id="heading"></h2><div id="results"></div><small id="source"></small></div>
+</section>
+<section id="reference" hidden>
+<div class="grid"><div><div class="label">01 / Reference</div><h2>What changed the result?</h2></div>
+<input type="search" id="search" aria-label="Search bias cards" placeholder="Find a bias, clue or remedy"></div>
+<div class="pills" id="filters"></div>
+<div class="grid" id="cards"></div>
+<div class="glass box"><div class="label">02 / Study design ladder</div><h2>What did investigators choose first?</h2>
+<p>Follow the sampling decision. Each rung answers a different question. Study quality still depends on how people were selected, measured and followed.</p>
+<ol>
+<li><b>Case series</b> · Describe patients with a shared finding. Without a comparison group you can suggest a link but cannot measure excess risk.</li>
+<li><b>Cross-sectional</b> · Measure exposure and disease at one visit. Estimate prevalence, but the order of events may be unclear.</li>
+<li><b>Case-control</b> · Recruit cases and controls, then compare prior exposure odds. The investigator sets the case fraction.</li>
+<li><b>Cohort</b> · Start with exposure groups and count new outcomes over time. Compare risks even if the entire timeline comes from old records.</li>
+<li><b>Randomized controlled trial (RCT)</b> · Assign interventions by chance to balance other causes on average. Analyze by original assignment to preserve that comparison.</li>
+</ol><small>First Aid 36e pp. 256–257</small></div>
+</section>
+<section id="exam" class="glass box" hidden><div class="row spread"><div class="label">Step 1 / Single best answer</div><time id="clock"></time></div><div id="quiz"></div></section>
+</main>
+<footer>© 2026 MBBS · By Zubairdebug</footer>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const system = matchMedia('(prefers-color-scheme: dark)');
+function theme(t) {
+  const dark = t ? t==='dark' : system.matches;
+  document.documentElement.dataset.theme=dark?'dark':'light';
+  $('theme').textContent=dark?'Light':'Night';
+  document.querySelector('meta[name=theme-color]').content=dark?'#0A0A0C':'#F1F0EC';
+}
+theme(document.documentElement.dataset.theme);
+$('theme').onclick=()=>{
+  const t=document.documentElement.dataset.theme==='dark'?'light':'dark';
+  theme(t);
+  try{localStorage.setItem('pharma_theme',t);localStorage.setItem('mbbs_theme',t)}catch{}
+};
+addEventListener('storage',e=>{if(e.key==='pharma_theme')theme(e.newValue)});
+system.addEventListener('change',()=>{try{if(!localStorage.getItem('pharma_theme'))theme()}catch{theme()}});
+function choose(group,active){
+  for(const b of group.children)b.setAttribute('aria-pressed',b===active);
+}
+for(const b of document.querySelectorAll('nav button')) b.onclick=()=>{
+  choose(b.parentNode,b);
+  for(const s of document.querySelectorAll('main section'))s.hidden=s.id!==b.getAttribute('aria-controls');
+};
+const designs=[
+  ['Disease +','Disease −','Test +','Test −',[90,45,10,855],'A clinic screens adults. A reference test checks everyone, including those who screen negative.','Read down a disease column for sensitivity or specificity. Read across a test row for predictive value.','Diagnostic performance','259–260'],
+  ['Event','No event','Treated','Control',[12,188,30,170],'A trial compares readmission within one year.','An event is harmful. Raise treated events above the control risk to see the number needed to harm.','Treatment effects','258'],
+  ['Cases','Controls','Exposed','Unexposed',[60,30,40,70],'Researchers recruit asthma cases and controls, then check previous dust exposure.','Sampling fixes the number of cases and controls. These counts cannot establish population prevalence, risks, RR, ARR, RRR, NNT or NNH.','Exposure odds','256, 258']
+];
+let mode;
+function preset(i){
+  mode=i;
+  const [yes,no,first,second,values,scenario,hint,heading,pages]=designs[i];
+  choose($('studies'),$('studies').children[i]);
+  for(const [id,value] of Object.entries({yes,no,scenario,hint,heading}))$(id).textContent=value;
+  $('source').textContent='First Aid 36e '+(i===1?'p. ':'pp. ')+pages;
+  const labels=i?['a','b','c','d']:['TP','FP','FN','TN'];
+  $('cells').innerHTML=[first,second].map((row,r)=>`<tr><th scope="row">${row}</th>${[0,1].map(col=>{
+    const k=2*r+col;
+    return `<td><label>${labels[k]}<input type="text" inputmode="numeric" id="${labels[k]}" aria-label="${labels[k]} · ${row} · ${col?no:yes}" value="${values[k]}"></label></td>`;
+  }).join('')}<td></td></tr>`).join('')+'<tr><th scope="row">Total</th><td></td><td></td><td></td></tr>';
+  calculate();
+}
+const fmt = n => Number.isNaN(n)?'—':n===Infinity?'∞':Number(n.toPrecision(4)).toLocaleString('en-US',{maximumSignificantDigits:4});
+function calculate(){
+  const values=Array.from($('cells').querySelectorAll('input'),el=>{
+    const valid=/^\d+$/.test(el.value)&&Number(el.value)<=10000000;
+    el.setAttribute('aria-invalid',!valid);
+    return valid?Number(el.value):NaN;
+  });
+  const [a,b,c,d]=values, n=a+b+c+d;
+  const sums=[a+b,c+d,a+c,b+d,n];
+  $('cells').querySelectorAll('tr:nth-child(-n+2) td:last-child,tr:last-child td').forEach((el,i)=>el.textContent=Number.isNaN(sums[i])?'—':sums[i].toLocaleString('en-US'));
+  $('results').replaceChildren();
+  $('status').textContent=Number.isNaN(n)?'Enter whole counts from 0 to 10,000,000.':'N = '+n.toLocaleString('en-US');
+  if(Number.isNaN(n)){ $('results').textContent='Correct the highlighted counts to resume.';return }
+  function metric(name,value,formula,note,unit=''){
+    const missing=value===null||Number.isNaN(value);
+    const display=missing?'—':fmt(unit==='%'?100*value:value)+unit;
+    if(Number.isNaN(value))note='Undefined because the denominator is zero or a required group is empty.';
+    $('results').insertAdjacentHTML('beforeend',`<div class="metric"><div class="row spread"><b>${name}</b><strong>${display}</strong></div><code>${formula}</code><p>${note}</p></div>`);
+  }
+  if(mode===0){
+    metric('Sensitivity',a/(a+c),'TP / (TP + FN)',`The screen detects ${a} of ${a+c} cases and misses ${c}.`,'%');
+    metric('Specificity',d/(b+d),'TN / (TN + FP)',`Of ${b+d} people without disease, ${d} screen negative.`,'%');
+    metric('PPV',a/(a+b),'TP / (TP + FP)',`Positive predictive value · ${a} of ${a+b} people with a positive result have disease.`,'%');
+    metric('NPV',d/(c+d),'TN / (TN + FN)',`Negative predictive value · ${d} of ${c+d} people with a negative result are disease-free.`,'%');
+    metric('Accuracy',(a+d)/n,'(TP + TN) / N','The share of all patients correctly classified.','%');
+    metric('Prevalence',(a+c)/n,'(TP + FN) / N','The share with disease before considering the screen.','%');
+    metric('LR+',a/(a+c)/(b/(b+d)),'Sensitivity / (1 − specificity)','Multiply pretest odds by this likelihood ratio after a positive result.');
+    metric('LR−',c/(a+c)/(d/(b+d)),'(1 − sensitivity) / specificity','Multiply pretest odds by this likelihood ratio after a negative result.');
+    return;
+  }
+  const odds=a*d/(b*c);
+  if(mode===2){
+    metric('Odds ratio (OR)',odds,'(a × d) / (b × c)','Odds of previous exposure in cases divided by those in controls. One means equal odds.');
+    return;
+  }
+  const t=a/(a+b),u=c/(c+d),diff=c*b-a*d,den=(a+b)*(c+d),arr=diff/den;
+  metric('Treated risk',t,'T = a / (a + b)','One-year event risk with treatment.','%');
+  metric('Control risk',u,'C = c / (c + d)','One-year event risk under control care.','%');
+  metric('Relative risk (RR)',t/u,'T / C','Treated risk as a multiple of control risk. Below one favors treatment.');
+  metric('Odds ratio (OR)',odds,'(a × d) / (b × c)','Compares event odds between arms. Odds count events per non-event.');
+  metric('Absolute risk reduction (ARR)',arr*100,'C − T (× 100 for percentage points)','Change per 100 treated over one year. Negative means extra events.',' pp');
+  metric('Relative risk reduction (RRR)',u?arr/u:NaN,'1 − RR','Fraction of baseline risk removed. Negative means a relative increase.','%');
+  // Integer cross-products avoid rounding an exact reciprocal up by one.
+  const count=den===0?NaN:diff===0?null:Math.ceil(den/Math.abs(diff));
+  metric('Number needed to treat (NNT)',diff<0?null:count,'⌈1 / ARR⌉ when ARR > 0',diff>0?'Treat this many for one year to prevent one additional event on average.':'No absolute benefit in these counts.');
+  metric('Number needed to harm (NNH)',diff>0?null:count,'⌈1 / (T − C)⌉ when T > C',diff<0?'Treat this many for one year for one additional harmful event on average.':'No excess harm in these counts.');
+  $('results').insertAdjacentHTML('beforeend','<small>Use risks as fractions. ⌈ ⌉ rounds up to whole patients. pp = percentage points.</small>');
+}
+Array.from($('studies').children).forEach((b,i)=>b.onclick=()=>preset(i));
+$('cells').oninput=calculate;
+$('reset').onclick=()=>preset(mode);
+preset(0);
+const biases=[
+ ['Selection','Sampling','A weekday survey misses workers who cannot attend. Their health may differ from that of attendees.','Sample across shifts and compare participants with the target population.'],
+ ['Berkson','Sampling','Hospital admission depends on exposure and illness. Restricting a study to inpatients can create a misleading association.','Choose controls who represent the population that produced the cases.'],
+ ['Recall','Measurement','Parents of sick children search their memories for exposures more intensely than other parents.','Use records made before diagnosis for both groups.'],
+ ['Lead-time','Screening','Diagnosis moves from age 64 to 60. Death still occurs at 70. Measured survival gains four years solely because the clock starts earlier.','Compare mortality from random assignment to screening or usual care.'],
+ ['Length-time','Screening','Slow tumors remain detectable without symptoms for longer. Periodic screening therefore catches more of them than fast tumors.','Compare outcomes by screening assignment and include cancers arising between screens.'],
+ ['Confounding','Analysis','A third factor linked to exposure and outcome distorts the comparison. It lies outside the causal chain. Similar subgroup estimates differ from the crude estimate.','Adjust for the common cause or compare matched groups.'],
+ ['Effect modification','Analysis','The effect genuinely differs across subgroups on the chosen scale. A single average can hide who benefits.','Check interaction and report subgroup estimates. This is a finding, not a bias.'],
+ ['Hawthorne','Measurement','Staff clean their hands more often while an auditor is present. Awareness changes participant behavior.','Compare with routine objective measurements collected consistently.'],
+ ['Pygmalion','Measurement','An examiner expects recovery in the treated group and rates borderline findings more favorably. Expectations influence assessment.','Mask assessors to treatment and use standardized scoring.']
+];
+let category='All';
+function filter(){
+  const term=$('search').value.trim().toLowerCase().replaceAll('-',' ');
+  const matches=biases.filter(item=>(category==='All'||item[1]===category)&&item.join(' ').toLowerCase().replaceAll('-',' ').includes(term));
+  $('cards').innerHTML=matches.map(([name,group,clue,action])=>`<article class="glass"><div class="label">${group}</div><h3>${name}</h3><p>${clue}</p><p class="space"><strong>Next step</strong> · ${action}</p><small>First Aid 36e p. ${group==='Analysis'?264:263}</small></article>`).join('');
+  if(!matches.length){
+    $('cards').innerHTML='<div>No matching cards. <button id="clear">Reset</button></div>';
+    $('clear').onclick=()=>{$('search').value='';$('filters').firstChild.click()};
+  }
+}
+for(const group of new Set(['All',...biases.map(item=>item[1])])){
+  const b=document.createElement('button');
+  b.textContent=group;
+  b.onclick=()=>{category=group;choose($('filters'),b);filter()};
+  $('filters').append(b);
+}
+$('search').oninput=filter;
+$('filters').firstChild.click();
+
+// Stem, choices in display order, key, reasoning, printed First Aid page.
+const questions=[
+ ['Of 1,000 screened adults, 100 have disease on biopsy. The screen misses 10 cases and falsely flags 90 healthy adults. What probability of disease should a person with a positive screen infer?', '9%|10%|50%|90%|95%', 'C','A positive result restricts the group to 90 true and 90 false positives. PPV = 90/180 = 50%. The 90% sensitivity conditions on disease instead.',260],
+ ['A clinic tests 400 people. Of 80 confirmed infections, 20 are missed. Forty uninfected people test positive. What fraction of negative results correctly exclude infection?', '93.3%|75%|80%|87.5%|95%', 'A','Of 320 uninfected people, 280 test negative. Add the 20 missed cases to the denominator. NPV = 280/300 ≈ 93.3%.',260],
+ ['A test flags 150 patients. Confirmatory testing of everyone finds 30 false positives and 40 missed cases. What proportion of all cases would the screen detect?', '20%|25%|60%|80%|75%', 'E','Subtract 30 from 150 to find 120 true positives. All cases include the 40 missed patients. Sensitivity = 120/160 = 75%.',260],
+ ['A survey finds disease in 50 of 500 people. The screen flags 90 people, including 45 with disease. Among those free of disease, how often is the screen reassuring?', '81%|90%|91%|95%|99%', 'B','There are 450 disease-free participants and 45 false positives. Specificity = 405/450 = 90%. Accuracy instead uses all 500.',260],
+ ['In 2,000 adults, 5% have disease. A test detects 80% of cases and falsely flags 10% of unaffected people. What fraction of all results are correct?', '80%|85%|88%|89.5%|90%', 'D','The test identifies 80 of 100 cases and clears 1,710 of 1,900 unaffected people. Accuracy = 1,790/2,000 = 89.5%.',260],
+ ['A screen detects 72 of 90 confirmed cases and flags 18 of 180 unaffected people. How many times as common is a positive result with disease as without?', '0.22|8|4|9|0.8', 'B','Sensitivity is 72/90 = 0.8. The false-positive rate is 18/180 = 0.1. LR+ = 0.8/0.1 = 8.',259],
+ ['A clinic finds 15 negative tests among 100 cases and 150 negative tests among 200 healthy volunteers. What multiplier updates disease odds after a negative test?', '0.15|0.25|0.60|0.20|5', 'D','A negative result occurs in 15% with disease and 75% without it. LR− = 0.15/0.75 = 0.20.',259],
+ ['A patient has pretest probability 20%. A positive result is four times as common in affected people as in unaffected people. What is the updated probability?', '50%|40%|60%|80%|100%', 'A','Pretest odds are 20:80 or 1:4. A positive result multiplies these by four to give 1:1, equivalent to 50% probability.',259],
+ ['A referral center moves its screening program into a population with fewer cases per thousand. Sensitivity and specificity remain at 90%. What happens to the meaning of results?', 'Both predictive values rise|Both fall|PPV rises and NPV falls|Neither changes|PPV falls and NPV rises', 'E','Fewer cases mean more false positives per true positive and fewer missed cases per true negative. Positive results become less reliable and negative results more reliable.',260],
+ ['Higher marker levels suggest disease. A clinic lowers its threshold, reclassifying some patients with and without disease. What happens to missed cases and false alarms?', 'Both rise|Both fall|Fewer misses, more false alarms|More misses, fewer false alarms|Neither changes', 'C','More people now screen positive. Newly detected cases reduce false negatives while newly flagged healthy people increase false positives.',260],
+ ['In a trial, 18 of 300 treated patients and 30 of 250 controls relapse. What fraction of the control risk remains with treatment?', '0.06|0.12|0.60|0.50|2.00', 'D','Risks are 6% and 12%. Divide 0.06 by 0.12 for RR = 0.50. Dividing raw counts ignores unequal arm sizes.',258],
+ ['At one year, 24 of 400 treated patients and 45 of 500 controls are admitted. How many patients need treatment for one year to prevent one admission on average, rounding up?', '11|17|34|33|50', 'C','Control risk is 9% and treated risk is 6%. ARR = 0.03. Its reciprocal is 33.33…, which rounds up to 34 patients.',258],
+ ['During six months, 32 of 400 treated patients and 10 of 250 controls develop a rash. How many treated patients correspond to one extra rash on average?', '4|8|12.5|20|25', 'E','Rash risk rises from 4% to 8%. The absolute increase is 0.04, so NNH = 1/0.04 = 25 over six months.',258],
+ ['In a prevention trial, 15 of 500 treated people and 25 of 500 controls fracture a bone. What proportion of baseline fracture risk is removed?', '40%|2%|3%|5%|60%', 'A','Risk falls from 5% to 3%. Divide the two-point absolute reduction by 5% to get RRR = 40%. The remaining risk ratio is 0.60.',258],
+ ['A trial halves stroke risk. If the same proportional effect holds in a second clinic with a 2% untreated risk over five years, how many patients need treatment there to prevent one stroke?', '50|100|25|200|2', 'B','Halving 2% leaves 1%. ARR is 0.01, so five-year NNT = 100. Absolute benefit depends on baseline risk.',258],
+ ['Investigators recruit 80 people with a tumor and 120 controls. Prior radiation is documented in 40 cases and 30 controls. Which estimate is supported?', 'RR 2|RR 3|OR 2|ARR 25 points|OR 3', 'E','Sampling began with outcome status. Exposure odds are 40/40 in cases and 30/90 in controls. Their ratio is 3. The sample cannot supply incidence.',258],
+ ['A factory roster from 2010 lists 200 exposed and 400 unexposed workers free of asthma. Records through 2020 show 40 and 20 new cases respectively. Which analysis fits?', 'Case-control, OR 4|Retrospective cohort, RR 4|Cross-sectional, prevalence ratio 2|Retrospective cohort, RR 2|Case-control, RR 4', 'B','Entry depended on exposure before disease. This is a historical cohort. Risks of 20% and 5% give RR = 4.',256],
+ ['A mobile clinic records current smoking and wheeze at one visit. Wheeze affects 30 of 100 smokers and 20 of 200 nonsmokers. Which inference is justified?', 'Smoking triples incidence|Wheeze precedes smoking|Smoking causes 20 extra cases per year|Wheeze prevalence is threefold in smokers|The odds ratio is exactly 3', 'D','A snapshot measures prevalence. Divide 30% by 10% to obtain 3. There is no follow-up to establish sequence or incidence.',256],
+ ['A screening program shifts median diagnosis from age 65 to 61. People still die at the same age. Which comparison best tests whether the apparent survival gain represents lives saved?', 'Disease mortality by randomized screening assignment|Survival from diagnosis|Age at first positive screen|Tumor size at detection|Number of cases found', 'A','An earlier start adds measured survival without delaying death. Compare mortality from a common starting point to avoid lead-time bias.',263],
+ ['Annual screening finds mostly indolent tumors. Aggressive tumors often become symptomatic between visits. Why would screen-detected cases appear to fare better even with identical care?', 'Patients forget exposures|Diagnosis changes behavior|Longer detectable phases favor inclusion|Controls are hospitalized|Assessors know the assignment', 'C','Slow disease spends more time in the detectable phase. This length-time bias enriches the screened group for better prognosis even before treatment.',263],
+ ['A case-control study of alcohol and neuropathy recruits controls from a ward where alcohol-related admissions are frequent. If this raises exposure odds in controls alone, how does it affect a true positive association?', 'Raises the OR|Raises measured incidence|Lowers the OR|Leaves the OR unchanged|Forces the OR to exactly one', 'C','Hospital selection creates Berkson bias. Inflating the denominator of case exposure odds divided by control exposure odds pushes the OR downward.',263],
+ ['After a child receives a diagnosis, parents scrutinize past medication use. Parents of healthy children often forget brief courses. What change most directly addresses the resulting distortion?', 'Enroll more controls|Match on age|Extend the recall period|Exclude mild disease|Use dispensing records collected before diagnosis', 'E','Knowledge of disease changes exposure recall differently across groups. Earlier records reduce dependence on memory in both groups.',263],
+ ['A crude risk ratio of 2.1 links a supplement to fractures. Older people take it more often and fracture more often. Within each age band the RR is 1.0. What should investigators report?', 'An age-adjusted estimate near 1|Only the crude RR|A strong treatment interaction|A twofold causal increase|An NNT of 2', 'A','Age precedes exposure and predicts outcome. Agreement within strata and a different crude result indicate confounding. Adjustment removes the apparent excess.',264],
+ ['A large randomized trial finds a precise RR of 0.4 in younger adults and 1.2 in older adults. A prespecified interaction test supports a difference. How should the result be presented?', 'Discard the older group|Adjust away age and show only a pooled RR|Describe recall bias|Report separate age-specific RRs|Analyze only adherent patients', 'D','The relative effect varies by age. This is effect modification on the RR scale. Separate estimates show a reversal that pooling could conceal.',264],
+ ['Nurses wash their hands more often only during visible audits. Separately, evaluators who know the intervention ward score ambiguous observations more favorably. Which pair explains the findings in order?', 'Recall then selection|Hawthorne then Pygmalion|Pygmalion then Hawthorne|Lead-time then length-time|Confounding then recall', 'B','Being watched changes staff behavior, the Hawthorne effect. Evaluator expectations then change measurement, the Pygmalion effect.',263]
+];
+const letters='ABCDE';
+let answers,position,deadline,interval,finished;
+function menu(){
+  $('clock').textContent='';
+  $('quiz').innerHTML='<h2>25 clinical questions</h2><p>Practice gives feedback after each answer. Timed mode gives you 37 minutes 30 seconds for the full set, with explanations at the end. The clock continues across sections. Reloading clears the attempt.</p><div class="actions"><button class="primary" id="practice">Practice</button><button id="timed">Timed</button></div><small>Use 1–5 to select A–E. Answers lock on selection.</small>';
+  $('practice').onclick=()=>start(false);
+  $('timed').onclick=()=>start(true);
+}
+function start(timed){
+  answers=[];
+  position=0;
+  finished=false;
+  deadline=timed?Date.now()+questions.length*90000:0;
+  if(timed){interval=setInterval(tick,250);tick()}
+  show();
+}
+function tick(){
+  const s=Math.max(0,Math.ceil((deadline-Date.now())/1000));
+  $('clock').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+  if(!s)finish();
+}
+function show(){
+  const [stem,options,key,why,page]=questions[position];
+  const selected=answers[position], reveal=finished||(!deadline&&selected);
+  $('quiz').innerHTML=`<small>Question ${position+1} / ${questions.length} · ${finished?'Review':deadline?'Timed':'Practice'}</small>
+    <h3 tabindex="-1" id="stem">${stem}</h3>
+    ${options.split('|').map((text,i)=>{
+      const letter=letters[i],picked=letter===selected;
+      return `<button class="option ${reveal&&letter===key?'right':picked&&reveal?'wrong':''}" ${finished||selected?'disabled':''}><b>${letter}</b>${text}${picked?' · Selected':''}</button>`;
+    }).join('')}
+    <div role="status">${reveal?`<p><strong>${!selected?'Unanswered':selected===key?'Correct':'Incorrect'} · Answer ${key}</strong> — ${why}</p><small>First Aid 36e p. ${page}</small>`:''}</div>
+    <div class="actions">${finished?'<button id="prev">Previous</button>':''}
+    <button id="next" class="primary" ${!finished&&!selected?'disabled':''}>${position===questions.length-1?'Results':'Next question'}</button>
+    <button id="end">${finished?'Back to results':'End attempt'}</button></div>`;
+  $('quiz').querySelectorAll('.option').forEach((btn,i)=>btn.onclick=()=>{
+    if(deadline&&Date.now()>=deadline)return finish();
+    answers[position]=letters[i];
+    show();
+    $('next').focus({preventScroll:true});
+  });
+  $('next').onclick=()=>{if(position+1===questions.length)return finish();position++;show()};
+  if(finished){
+    $('prev').disabled=!position;
+    $('prev').onclick=()=>{position--;show()};
+  }
+  $('end').onclick=finish;
+  if(!selected||finished)$('stem').focus({preventScroll:true});
+  if(!$('exam').hidden&&$('exam').getBoundingClientRect().top<70)window.scrollTo(0,window.scrollY+$('exam').getBoundingClientRect().top-90);
+}
+function finish(){
+  clearInterval(interval);
+  finished=true;
+  const score=questions.filter((q,i)=>q[2]===answers[i]).length;
+  $('clock').textContent=deadline&&Date.now()>=deadline?'Time up':'';
+  $('quiz').innerHTML=`<h2>${score} / ${questions.length} correct</h2><p>${answers.length-score} incorrect · ${questions.length-answers.length} unanswered</p><div class="actions"><button id="review" class="primary">Review answers</button><button id="again">New attempt</button></div>`;
+  $('review').onclick=()=>{position=0;show()};
+  $('again').onclick=menu;
+}
+addEventListener('keydown',e=>{
+  if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||$('exam').hidden||!/[1-5]/.test(e.key)||e.key.length!==1)return;
+  $('quiz').querySelectorAll('.option')[Number(e.key)-1]?.click();
+});
+menu();
+if('serviceWorker' in navigator&&location.protocol!=='file:'){
+  navigator.serviceWorker.register('../sw.js',{updateViaCache:'none'}).catch(()=>{});
+}
+</script>
+</body>
+</html>

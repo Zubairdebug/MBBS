@@ -9,7 +9,7 @@ const ASSETS = `mbbs-assets-${VERSION}`;
 const PATIENCE = 5000;
 
 const HOME = new URL('index.html', registration.scope).href;
-const STUDY_TOOLS = ['qbank.html', 'brain/qbank.js', 'brain/anki.js'];
+const STUDY_TOOLS = ['qbank.html', 'tools/biostats.html', 'tools/ethics.html', 'brain/qbank.js', 'brain/anki.js'];
 const SHELL = ['index.html', 'pharma/index.html', 'pathology/index.html', 'sync.js', ...STUDY_TOOLS];
 const STATIC = ['manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-192.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png'];
 const LIBRARIES = ['https://cdn.tailwindcss.com/3.4.17', 'https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js'];

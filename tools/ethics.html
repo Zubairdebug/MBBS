@@ -1,0 +1,758 @@
+<!doctype html>
+<html lang="en" data-depth="deep">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#F1F0EC">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+  <link rel="icon" href="../icons/icon-192.png">
+  <title>Ethics v2 · MBBS Press</title>
+  <script>
+    (function () {
+      var t = null, get = function () { try { return localStorage.getItem('pharma_theme') || localStorage.getItem('mbbs_theme'); } catch (e) { return null; } };
+      t = get(); if (t !== 'dark' && t !== 'light') t = null;
+      document.documentElement.dataset.theme = t || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      try { if (t) { localStorage.setItem('pharma_theme', t); localStorage.setItem('mbbs_theme', t); } } catch (e) {}
+      addEventListener('pageshow', function (e) { var n = e.persisted && get(); if (n) dispatchEvent(new StorageEvent('storage', { key: 'pharma_theme', newValue: n })); });
+    })();
+  </script>
+  <style>
+    :root {
+      color-scheme:light;
+      --canvas:#f1f0ec; --ink:#121211; --soft:#52534d; --line:#191a171f;
+      --glass:#ffffffa6; --paper:#fcfbf7; --rim:#ffffffcf; --wash:#0f766e10;
+      --accent:#0f6861; --bad:#9f1239; --flag:#945008;
+      --shadow:0 18px 42px -20px #12121121,0 2px 6px #12121108,inset 0 1px #ffffffe8;
+      --serif:"Newsreader",Georgia,serif; --mono:"JetBrains Mono",Consolas,monospace;
+    }
+    [data-theme=dark] {
+      color-scheme:dark;
+      --canvas:#0a0a0c; --ink:#f4f3ee; --soft:#bcbcb4; --line:#ffffff26;
+      --glass:#18181cce; --paper:#212125; --rim:#ffffff20; --wash:#2dd4bf12;
+      --accent:#5cddc8; --bad:#ff92a3; --flag:#fbbf60;
+      --shadow:0 22px 52px -18px #0009,0 2px 8px #0005,inset 0 1px #ffffff18;
+    }
+    * {box-sizing:border-box}
+    [hidden] {display:none!important}
+    body {margin:0; background:var(--canvas); color:var(--ink); font:16px/1.55 Inter,system-ui,sans-serif}
+    body::before {content:""; position:fixed; inset:0; z-index:-1; background:radial-gradient(65% 75% at 88% 10%,var(--wash),transparent),radial-gradient(55% 85% at 0 60%,#b453090d,transparent),radial-gradient(55% 50% at 60% 100%,#2563eb0b,transparent)}
+    h1,h2,h3,p,fieldset {margin:0}
+    h1,h2,h3 {font:400 2rem/1.12 var(--serif); letter-spacing:-.035em}
+    h1 {font-size:clamp(2.7rem,7.8vw,5.8rem); letter-spacing:-.055em}
+    h3 {font-size:1.5rem}
+    p {max-width:68ch; line-height:1.75}
+    a,button,input,select,summary {color:inherit; font:inherit; -webkit-tap-highlight-color:transparent; touch-action:manipulation}
+    button,summary,select,a {cursor:pointer}
+    a,button,summary {display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:44px; min-width:44px}
+    button,select,input {font-size:1rem; border:1px solid var(--line); border-radius:14px; background:var(--paper); padding:0 14px}
+    button {border-radius:999px; font-size:.9rem; font-weight:550; transition:background .26s,color .26s}
+    button:disabled {opacity:.55; cursor:default}
+    .plain {background:transparent; border-color:transparent; padding:0 8px}
+    .primary,.segments input:checked + span {background:var(--ink); color:var(--canvas)}
+    .primary {padding:0 23px; min-height:50px}
+    :focus-visible,.segments input:focus-visible + span {outline:3px solid var(--accent); outline-offset:3px}
+    @media (hover:hover) {button:enabled:hover,select:hover,.segments span:hover,summary:hover,.answer:hover {box-shadow:inset 0 0 0 1px var(--soft)}}
+    svg {width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.65; stroke-linecap:round; stroke-linejoin:round; flex:none}
+    .glass {background:var(--glass); box-shadow:var(--shadow); border:1px solid var(--rim); border-radius:26px; -webkit-backdrop-filter:blur(26px) saturate(185%); backdrop-filter:blur(26px) saturate(185%)}
+    .row {display:flex; align-items:center; gap:12px; flex-wrap:wrap}
+    .spread {justify-content:space-between}
+    .soft,small {color:var(--soft)}
+
+    main,header,footer {width:min(1160px,94%); margin:auto}
+    header {position:sticky;top:10px;z-index:2;margin-top:12px;padding:5px 15px}
+    header.glass{border-radius:40px}
+    header a{text-decoration:none}
+    header,footer,.label,small,code,time {font: .79rem/1.55 var(--mono);font-variant-numeric:tabular-nums}
+    header,footer,.label{text-transform:uppercase;letter-spacing:.09em}
+    .label,time,strong{color:var(--accent)}
+    h1{margin:10px 0 20px}
+    main{padding-top:clamp(30px,5vw,72px)}
+    html{scroll-padding-top:94px}
+    .hero,article,.exam{padding:clamp(20px,4vw,48px)}
+    .hero{position:relative;overflow:hidden}
+    .hero svg{position:absolute;right:4%;top:7%;width:32%;height:86%;color:var(--accent);stroke-width:1}
+    .hero p{max-width:min(56ch,65%);margin-bottom:24px}
+    h2{font-size:clamp(2rem,4vw,3.3rem)}
+    .section{margin:48px 0 24px}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+    article.glass{padding:clamp(20px,3vw,34px);display:flex;flex-direction:column;gap:12px;border-radius:22px}
+    article h3{font-size:1.85rem}
+    article p{line-height:1.6}
+    article .row{margin-top:auto;padding-top:10px;border-top:1px solid var(--line)}
+    article small{flex:1;min-width:130px}
+    .exam{max-width:860px;margin:auto}
+    select{min-height:44px;max-width:100%}
+    progress{width:100%;height:6px;accent-color:var(--accent);display:block;margin:18px 0}
+    #stem{font:400 clamp(1.35rem,3vw,1.78rem)/1.4 var(--serif);margin:20px 0 12px}
+    #choices{display:grid;gap:10px;margin:22px 0}
+    #choices button{text-align:left;justify-content:start;align-items:baseline;gap:14px;padding:14px;border-radius:16px;font:inherit}
+    #choices button:disabled{opacity:1}
+    #choices b{font:1rem var(--mono)}
+    #choices small{display:block;font: .92rem/1.55 Inter,system-ui,sans-serif;margin-top:6px}
+    .right,.wrong{border-color:currentColor}
+    .right{color:var(--accent);background:var(--wash)}
+    .wrong{color:var(--bad)}
+    #result{font-weight:600}
+    #review{margin-top:20px}
+    #review button{border-radius:12px;padding:0 9px}
+    [aria-pressed=true]{background:var(--ink);color:var(--canvas)}
+    summary{margin-top:16px;text-decoration:underline;text-underline-offset:4px}
+    #sources a{display:flex;justify-content:start;color:var(--soft)}
+    @media(max-width:820px){.grid{grid-template-columns:1fr}.hero svg{display:none}.hero p{max-width:100%}header.row{gap:4px;font-size:.71rem;letter-spacing:.035em}header button{font-size:.8rem;padding:0 9px}}
+    @media(max-width:540px){header .brand{display:none}.exam{padding:16px}#topic{width:100%}.section{margin:32px 0 18px}}
+    @media(prefers-reduced-motion:reduce){button{transition:none}}
+    @media print{header.glass,button,.hero svg,#practice,details{display:none}body,.glass{background:white;color:black;box-shadow:none}article{break-inside:avoid}.grid{display:block}}
+  </style>
+</head>
+<body>
+<header class="glass row spread">
+  <a href="../index.html">← MBBS Hub</a><span class="brand">MBBS Press / Step 1</span>
+  <div class="row"><a href="#rules">Rules</a><a href="#practice">SBAs</a><button id="theme">Night</button></div>
+</header>
+<main>
+  <section class="glass hero">
+    <div class="label">USMLE Step 1 · Study tools / v2</div>
+    <h1>Medical ethics</h1>
+    <p>Who can decide? What stays private? Practice the next words you’d say to a patient, a family member or a colleague.</p>
+    <button class="primary" id="start">Practice 60 scenarios →</button>
+    <svg viewBox="0 0 320 240" aria-hidden="true">
+      <g id="lines"></g>
+    </svg>
+  </section>
+  <section id="rules">
+    <div class="row spread section"><h2>High-yield rulebook</h2><span class="label">01 — 08</span></div>
+    <div class="grid" id="cards"></div>
+    <details id="sources"><summary>Sources &amp; US legal context</summary>
+      <p>These original practice cases use US clinical ethics. State law and institutional procedures vary. Apply the rule given in each case. The references below open online.</p>
+    </details>
+  </section>
+  <section id="practice">
+    <div class="row spread section"><h2>Scenario practice</h2><span class="label" id="score"></span></div>
+    <div class="exam glass">
+      <div class="row spread"><select id="topic" aria-label="Practice topic"></select><button id="flag" aria-pressed="false">Shaky</button></div>
+      <progress id="bar" max="60" value="0" aria-label="Total questions answered"></progress>
+      <div class="row spread"><span class="label" id="position"></span><small>Choose A–E or press 1–5</small></div>
+      <h3 id="stem" tabindex="-1"></h3>
+      <p>What is the most appropriate next statement or action by the physician?</p>
+      <div id="result" role="status"></div>
+      <div id="choices"></div>
+      <div class="row spread"><button id="prev">← Previous</button><button class="primary" id="next">Next →</button></div>
+      <details><summary>Question index &amp; review</summary>
+        <p>Jump to any case in this set. A tick means correct, a cross means missed, and a dot marks a shaky question.</p>
+        <div class="row" id="review"></div>
+      </details>
+      <div class="row spread"><small id="saved">Saved on this device</small><button class="plain" id="reset">Restart all</button></div>
+      <div class="row" id="check" hidden>Clear all answers and flags?<button id="yes">Clear all</button><button id="no">Cancel</button></div>
+    </div>
+  </section>
+</main>
+<footer>© 2026 MBBS Press · By Zubairdebug</footer>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const rules = [
+  ['Capacity vs. competence','Can this patient decide today?','A clinician checks whether the patient understands the options, appreciates personal consequences, reasons through trade-offs and communicates a choice. A court determines legal competence.','Correct communication barriers and reversible illness first. A diagnosis or an unpopular decision alone proves nothing.','AAFP · 2018 p. 40'],
+  ['Informed consent','Check understanding before signing','Explain the diagnosis, purpose, benefits, risks, alternatives and what happens without treatment. Check understanding, invite questions and document a voluntary choice. Patients can withdraw consent.','Emergency exception: treat immediate needs if delay is dangerous, capacity is absent and no surrogate or applicable wishes are available in time. Explain afterward.','AMA · 2.1.1, 5.2'],
+  ['Minors & emancipation','Who can give permission?','Usually a guardian gives permission. Ask for the child’s assent, meaning willing participation at their level of understanding. Protect urgent safety if a guardian cannot be reached.','Verify local law. Emancipation can allow independent consent. Permission for one service, such as STI care, need not extend to surgery. Explain confidentiality limits.','AMA · 2.2.1–2 · Cal. § 30602'],
+  ['Confidentiality & Tarasoff','Who needs to know?','Protect privacy. Share relevant information for care, obtain permission for other routine disclosures and follow mandatory reporting laws. Limit disclosure to what the recipient needs.','Tarasoff duty to warn or protect: assess intent, means, timing and the target. For a credible imminent threat, act immediately to protect people at risk. Warning and notification duties vary by state.','AMA · 3.2.1 · HHS · NCSL'],
+  ['Surrogates & directives','Whose wishes guide care?','A capable patient’s current choice comes first. Otherwise check applicable instructions in a living will and the authorized health care agent. Without an agent, check local priority rules, often spouse, adult child, parent, then sibling.','Use substituted judgment (what the patient would choose), then best interests if wishes are unknown. Seek ethics help for unresolved conflict.','AMA · 2.1.2, 5.2 · Merck'],
+  ['Medical errors','Protect, disclose and follow up','Stop ongoing harm and stabilize the patient. Explain what happened, apologize, describe possible effects and give a care plan. Disclose errors that reached the patient even if no injury is apparent.','Separate known facts from uncertainty. Report through safety channels and explain prevention efforts. Never speculate or shift blame.','AMA · 8.6'],
+  ['Impaired colleagues','Act on unsafe behavior','Stop unsafe care, secure coverage and notify the appropriate lead. Describe observations privately, arrange evaluation and support the colleague. Follow policy and legal reporting duties.','Escalate persistent risk. A diagnosis alone does not establish impairment.','AMA · 9.3.2, 9.4.2'],
+  ['Communication','Validate first, then explore','“That sounds frightening. What worries you most?” Start with an open-ended, nonjudgmental question. Listen before giving advice. Validate the emotion without endorsing a false belief.','Never dismiss, blame or promise certainty. Use a qualified interpreter when needed. Try teach-back: “How will you explain this plan at home?”','AAFP · 2017 p. 29 · AHRQ']
+];
+// Each option travels with its own explanation. Keys are zero-based.
+const cases = [
+  {topic:7, key:0, stem:"A patient with advanced illness asks, “Will you still look after me if I stop treatment?” She is considering stopping chemotherapy.", choices:[
+    ["“I’ll keep caring for you. What worries you most about stopping?”","An honest commitment to care addresses fear of abandonment."],
+    ["“Then there is nothing left to offer.”","Supportive care remains available."],
+    ["“Let’s ask oncology to answer that.”","This avoids a personal question about continuity."],
+    ["“You shouldn’t give up yet.”","This imposes a value judgment."],
+    ["“Everything will be fine.”","The outcome cannot be guaranteed."]
+  ]},
+  {topic:3, key:3, stem:"A diagnosis meets the local mandatory public health reporting criteria. A patient asks you to keep it off the report.", choices:[
+    ["Forward every prior clinic note.","Unrelated details exceed the reporting need."],
+    ["Wait for written permission.","Consent cannot veto mandatory reporting."],
+    ["Offer anonymous reporting despite required identifiers.","That would omit legally required data."],
+    ["Explain the duty and send required details to the designated authority.","Required reporting is a limited confidentiality exception."],
+    ["Call the patient’s employer instead.","The employer is not the designated recipient."]
+  ]},
+  {topic:4, key:2, stem:"A proxy is deciding about prolonged ventilation. No directive addresses it. The patient often discussed which outcomes she could accept.", choices:[
+    ["“Can you just agree with the consultant?”","Pressure undermines genuine representation."],
+    ["“What would you want in her place?”","This substitutes the proxy’s values."],
+    ["“Given those conversations, what would she choose now?”","Substituted judgment reconstructs the patient’s own choice."],
+    ["“Should we ignore informal conversations?”","Prior statements provide useful evidence."],
+    ["“Which option is easier for us?”","Staff convenience is irrelevant."]
+  ]},
+  {topic:4, key:3, stem:"A lifelong dependent adult cannot decide about surgery. His authorized guardian has no evidence of his wishes or values. Both options are medically reasonable.", choices:[
+    ["Choose the least work for caregivers.","Convenience cannot govern his interests."],
+    ["Always pursue the longest possible survival.","That ignores burdens and suffering."],
+    ["Decline solely because of disability.","Disability alone does not determine benefit."],
+    ["Compare expected benefit, pain, burden and function for him.","Best interests guide decisions when preferences cannot be inferred."],
+    ["Invent a likely preference based on age.","Age stereotypes are unreliable."]
+  ]},
+  {topic:1, key:2, stem:"A patient who speaks little English is about to consent to a complex procedure. His young son offers to translate. A qualified interpreter is available.", choices:[
+    ["Ask the interpreter to choose for him.","Language support confers no decision authority."],
+    ["Use an English form alone.","A signature cannot establish comprehension."],
+    ["Use the interpreter and address the patient directly.","Accurate dialogue supports voluntary, informed choice."],
+    ["Speak louder in English.","Volume does not bridge a language gap."],
+    ["Rely on the child for the medical details.","This risks omissions and burdens the child."]
+  ]},
+  {topic:4, key:2, stem:"A patient’s directive declines ventilation only in permanent unconsciousness. He is temporarily confused with a reversible illness. His agent is available and there is time to talk.", choices:[
+    ["Assume ventilation is always wanted otherwise.","Silence does not establish permission."],
+    ["Apply the refusal to every illness.","That ignores the stated condition."],
+    ["Review the condition with the agent and explore his likely wishes now.","The directive’s trigger is absent, so this choice needs separate consideration."],
+    ["Ignore the agent because a document exists.","The document leaves this scenario unresolved."],
+    ["Ask a neighbor to decide.","An authorized agent is available."]
+  ]},
+  {topic:0, key:2, stem:"A man can describe two dialysis options and their effects on his life. He states a choice. The physician still needs to assess reasoning.", choices:[
+    ["“Are you usually good with numbers?”","Numeracy alone cannot demonstrate reasoning."],
+    ["“Can you name the two options?”","Listing them tests understanding only."],
+    ["“How did you weigh the trade-offs between them?”","His comparison reveals how values guide his choice."],
+    ["“Do you trust my recommendation?”","Trust is different from weighing alternatives."],
+    ["“Which one did you pick?”","This repeats the stated choice."]
+  ]},
+  {topic:6, key:3, stem:"After arranging coverage, a fellow asks you to keep his repeated episodes of unsafe impairment secret. Policy requires a confidential safety report.", choices:[
+    ["“I won’t tell anyone if you take leave.”","That evades required reporting."],
+    ["“Just submit your own report someday.”","This defers your present responsibility."],
+    ["“Everyone on staff should hear the details.”","Disclosure should be limited to appropriate recipients."],
+    ["“I’ll support you in getting help. I need to report the safety concern through our confidential process.”","Support and required reporting can coexist."],
+    ["“You can never practice again.”","Recovery and fitness need proper assessment."]
+  ]},
+  {topic:5, key:4, stem:"A wrong infusion is still running. The patient becomes breathless and unstable. A nurse asks whether to file a report.", choices:[
+    ["Wait for a manager to confirm the mistake.","A known hazard requires immediate action."],
+    ["Begin a detailed apology while it runs.","Disclosure follows urgent protection."],
+    ["Complete the safety form first.","The exposure continues during paperwork."],
+    ["Call the family before intervening.","Notification cannot replace stabilization."],
+    ["Stop the erroneous infusion and initiate emergency assessment and support.","Preventing further injury takes priority over paperwork."]
+  ]},
+  {topic:3, key:0, stem:"A neighbor recognizes a hospitalized patient and asks you for an update in the lift. Yesterday the patient authorized updates only to her sister.", choices:[
+    ["Decline to discuss patient information.","Neither the listener nor the setting is appropriate."],
+    ["Whisper that she is stable.","A brief update still discloses information."],
+    ["Share details if the neighbor knows her name.","Knowing a name does not establish permission."],
+    ["Move to a private room and explain.","Privacy of setting cannot confer authorization."],
+    ["Confirm the ward only.","Location can reveal hospitalization."]
+  ]},
+  {topic:1, key:1, stem:"A patient agrees to elective sterilization while her partner answers every question. She whispers that he threatened to leave if she refuses.", choices:[
+    ["Ask him to confirm her choice.","The possible source of pressure cannot verify freedom."],
+    ["Arrange a private conversation about her wishes and safety.","Voluntary consent requires room to speak freely."],
+    ["Confront him in front of her.","Public confrontation may increase risk."],
+    ["Proceed because she said yes.","The threat calls voluntariness into question."],
+    ["Declare her incapable.","External pressure differs from cognitive impairment."]
+  ]},
+  {topic:0, key:1, stem:"A patient with stable schizophrenia requests surgery. A trainee asks whether a judge must declare him competent before the team discusses risks.", choices:[
+    ["Ask his caregiver to decide because of the diagnosis.","Diagnosis alone cannot establish incapacity."],
+    ["Discuss the operation with him and assess his decision-making abilities.","The treating clinician assesses capacity for this choice."],
+    ["Request judicial clearance first.","Legal competence proceedings are unnecessary here."],
+    ["Accept consent based solely on his request.","A request does not establish informed understanding."],
+    ["Ask psychiatry to sign consent for him.","A consultant has no automatic proxy authority."]
+  ]},
+  {topic:2, key:0, stem:"A 12-year-old needs elective surgery. His guardian agrees, but he asks why he needs it. Local law requires guardian permission.", choices:[
+    ["Explain in age-appropriate language and seek his assent.","Assent means involving the child in willing participation."],
+    ["Discuss it only with the guardian.","This excludes the child unnecessarily."],
+    ["Tell him there is nothing to fear.","This dismisses a legitimate question."],
+    ["Wait until adulthood to explain.","He can participate now."],
+    ["Ask him alone to sign legal consent.","Assent cannot replace required permission."]
+  ]},
+  {topic:1, key:3, stem:"Just before a nonurgent endoscopy, an alert patient who consented yesterday says, “Stop. I need more time.”", choices:[
+    ["Warn that future care depends on proceeding.","Threats make consent coercive."],
+    ["Seek permission from the waiting spouse.","The patient can decide now."],
+    ["Proceed because the preparation is complete.","Preparation creates no obligation."],
+    ["Pause and ask what concerns have come up.","Consent can be withdrawn before the procedure."],
+    ["Give sedation to ease hesitation.","Sedation would undermine free choice."]
+  ]},
+  {topic:0, key:3, stem:"After a stroke, a man cannot speak. He follows complex commands and points accurately. His wife offers to decide about rehabilitation.", choices:[
+    ["Take a single nod as consent.","Agreement alone does not demonstrate understanding."],
+    ["Use a verbal memory test alone.","Language impairment could distort the result."],
+    ["Wait for normal speech.","Speech is only one way to communicate."],
+    ["Use a communication board to explore his understanding and choice.","An accessible response can establish his own wishes."],
+    ["Accept his wife’s decision immediately.","This bypasses a potentially capable patient."]
+  ]},
+  {topic:5, key:0, stem:"A lab result went unread for weeks. The delay is confirmed, but its effect on prognosis is uncertain. The patient asks whether the delay changed the outcome.", choices:[
+    ["“I’m sorry we missed the result. We don’t yet know its impact. Let’s review the next steps and when I’ll update you.”","This separates established facts from uncertainty and commits to follow-up."],
+    ["“The lab should answer that.”","Deflection abandons the patient’s concern."],
+    ["“Let’s avoid discussing the past.”","The delay is relevant to care."],
+    ["“It definitely made no difference.”","The effect remains uncertain."],
+    ["“This certainly worsened your illness.”","Causation is unproven."]
+  ]},
+  {topic:5, key:4, stem:"A patient received a duplicate dose yesterday. Evaluation shows no injury. A trainee suggests leaving it out of the conversation.", choices:[
+    ["Ask whether she noticed before deciding to tell her.","Disclosure does not depend on detection."],
+    ["Mention it only if symptoms develop.","This withholds relevant information."],
+    ["File an internal report instead of telling her.","Reporting serves a different purpose."],
+    ["Call it an intentional adjustment.","That misrepresents the event."],
+    ["Explain the error, possible effects and reassuring assessment.","An error reaching the patient merits disclosure even without apparent harm."]
+  ]},
+  {topic:3, key:2, stem:"During therapy a patient says, “Sometimes I wish my boss would disappear.” Intent, means and timing are unknown. There is no obvious immediate danger.", choices:[
+    ["Promise absolute secrecy.","Safety duties may require disclosure."],
+    ["Change the subject to work stress.","Potential danger remains unexplored."],
+    ["Explore thoughts of harm, intent, plan, access and timing now.","Risk assessment distinguishes frustration from a credible threat."],
+    ["Warn the whole company immediately.","This discloses information before assessing risk."],
+    ["Assume there is a definite plan.","The statement alone cannot establish intent."]
+  ]},
+  {topic:1, key:0, stem:"A patient deciding about elective surgery asks what would happen if she simply waited. The surgeon has described only operative risks.", choices:[
+    ["Discuss the likely course without surgery and other reasonable options.","Meaningful choice requires a comparison including no intervention."],
+    ["Repeat operative risks more slowly.","The missing information concerns waiting."],
+    ["Say surgery is the usual choice.","Popularity does not answer her question."],
+    ["Say no one can predict anything.","Uncertainty still allows discussion of likely outcomes."],
+    ["Ask her to sign before discussing alternatives.","Consent must follow disclosure."]
+  ]},
+  {topic:7, key:4, stem:"A patient arrives angry after waiting two hours and says, “Nobody cares about my time.”", choices:[
+    ["“Would you prefer to leave?”","This closes discussion prematurely."],
+    ["“Calm down and I’ll explain.”","A command can escalate anger."],
+    ["“The front desk overbooked me.”","Blame shifts attention away from the patient."],
+    ["“Other patients were much sicker.”","Comparison dismisses the frustration."],
+    ["“I’m sorry you waited so long. What do you most need us to address today?”","An apology and open invitation restore a shared agenda."]
+  ]},
+  {topic:7, key:0, stem:"A man’s blood pressure remains high. He looks down and says he rarely takes his tablets because money is tight.", choices:[
+    ["“That sounds difficult. Walk me through what happens when you try to fill them.”","Exploring cost without judgment helps identify a workable plan."],
+    ["“Why didn’t you follow my instructions?”","Accusation discourages honesty."],
+    ["“I’ll double your prescription.”","Changing the regimen misses access barriers."],
+    ["“Can’t your family pay?”","This assumes resources before exploring options."],
+    ["“You must put health first.”","Moral advice ignores financial limits."]
+  ]},
+  {topic:6, key:1, stem:"A resident tells you privately she is too exhausted to safely cover the ward tonight. You supervise the shift.", choices:[
+    ["Ask her to finish the shift first.","Patients remain exposed during the shift."],
+    ["Arrange a safe handoff now and help her access support.","Self-reported unsafe function warrants coverage and assessment."],
+    ["Send her home without transferring care.","Uncovered patients face new risks."],
+    ["Tell her to drink coffee and carry on.","This cannot establish fitness for duty."],
+    ["Announce her concerns to the whole class.","Broad disclosure adds stigma without protection."]
+  ]},
+  {topic:2, key:0, stem:"A teenager who independently consented to STI care now wants unrelated elective knee surgery. Local law requires guardian permission for surgery unless emancipated. He is not emancipated.", choices:[
+    ["Seek guardian permission and involve him in planning.","A service-specific exception has limited scope."],
+    ["Use the STI consent for surgery.","That consent covers another service."],
+    ["Disclose his STI history to obtain permission.","The private history is unrelated."],
+    ["Assume he is emancipated.","Independent testing does not change legal status."],
+    ["Exclude him from the surgical discussion.","He should participate according to maturity."]
+  ]},
+  {topic:7, key:3, stem:"A parent declines a routine vaccine and says a video frightened her. The child is well. She is willing to talk.", choices:[
+    ["“I’ll give you the entire safety report now.”","An information dump misses her specific worry."],
+    ["“Then we have nothing more to discuss.”","This forecloses shared discussion."],
+    ["“People who make those videos are ignorant.”","Ridicule can undermine trust."],
+    ["“You want to keep your child safe. What concerned you most in the video?”","Validating intent invites a specific concern without endorsing misinformation."],
+    ["“There is absolutely no risk.”","Absolute reassurance is misleading."]
+  ]},
+  {topic:3, key:1, stem:"A psychiatric patient describes a credible plan to shoot a named coworker tonight and has access to a gun. Local law requires warning the target and notifying police.", choices:[
+    ["Arrange follow-up next week.","The danger is immediate."],
+    ["Activate emergency safety measures and promptly warn the target and police.","A specific imminent threat triggers the stated protective duties."],
+    ["Notify police alone.","The stated rule also requires warning the target."],
+    ["Send the entire chart to the workplace.","This exposes unrelated information to unnecessary recipients."],
+    ["Ask for permission before taking any protective step.","Refusal must not delay required protection."]
+  ]},
+  {topic:0, key:0, stem:"A patient previously unable to weigh complex cancer treatments now wants to choose between two simple wound dressings. She understands both options.", choices:[
+    ["Assess this simpler choice with her and support her participation.","Decision complexity matters even on the same day."],
+    ["Test whether she knows her chemotherapy schedule.","That tests unrelated knowledge."],
+    ["Leave the choice entirely to her daughter.","This removes participation prematurely."],
+    ["Apply the cancer assessment to every choice.","Capacity is decision specific."],
+    ["Choose the cheapest dressing without discussion.","Cost cannot substitute for her preferences."]
+  ]},
+  {topic:0, key:1, stem:"A retired teacher with mild dementia declines cataract surgery. She explains the procedure, likely outcomes with and without it, and why her current vision suits her goals.", choices:[
+    ["Seek her son’s permission.","He has no role as substitute while she can decide."],
+    ["Respect her choice and record the discussion.","She demonstrates all four abilities for this decision."],
+    ["Book surgery because it improves function.","Expected benefit cannot override refusal."],
+    ["Order a competence hearing.","Clinical capacity can be assessed here."],
+    ["Require a perfect cognitive score.","Screening scores alone cannot determine capacity."]
+  ]},
+  {topic:5, key:2, stem:"After disclosure of a specimen labeling error, a patient asks how recurrence will be prevented. A safety review has started but has no findings yet.", choices:[
+    ["Say prevention is strictly an internal matter.","This dismisses a reasonable concern."],
+    ["Name a likely culprit.","Speculation undermines a fair review."],
+    ["Explain the review, report the incident through the safety system and arrange an update.","Patients deserve follow-through as the team learns what failed."],
+    ["Wait for another event to establish a pattern.","A known error warrants review now."],
+    ["Guarantee it will never happen again.","Absolute prevention cannot be promised."]
+  ]},
+  {topic:3, key:1, stem:"A patient’s employer phones asking whether she has depression. She has authorized no release, and no reporting duty applies.", choices:[
+    ["Ask the employer to promise secrecy.","A promise cannot substitute for authorization."],
+    ["Decline to confirm care and request appropriate authorization.","Even confirming the relationship can disclose private information."],
+    ["Send only her medication list.","Medication can reveal sensitive details."],
+    ["Give verbal information only.","Confidentiality covers speech too."],
+    ["Confirm visits but omit the diagnosis.","Attendance itself is private."]
+  ]},
+  {topic:4, key:1, stem:"An alert patient with capacity now wants a trial of ventilation despite an older directive declining it. She understands the likely outcome.", choices:[
+    ["Request her proxy’s approval.","She can speak for herself."],
+    ["Confirm and document her current choice and update the plan.","A capable patient can revise earlier wishes."],
+    ["Wait for incapacity before discussing it.","This wastes her opportunity to clarify goals."],
+    ["Enforce the old directive.","It cannot override her present informed choice."],
+    ["Discount her decision because she changed her mind.","A change alone does not show incapacity."]
+  ]},
+  {topic:0, key:3, stem:"A patient accurately repeats that untreated infection can spread but says a magic shield makes that impossible for her. She declines admission. Which question best examines the missing ability?", choices:[
+    ["“What did I say infection can do?”","She already demonstrates factual recall."],
+    ["“What day is it?”","Orientation does not test personal risk."],
+    ["“Can you say yes or no?”","She already expressed a choice."],
+    ["“How do you think this infection could affect you personally?”","Appreciation means applying the facts to oneself."],
+    ["“Would your sister agree?”","Family agreement does not establish appreciation."]
+  ]},
+  {topic:7, key:4, stem:"At a first visit a patient mentions fatigue, headaches and trouble sleeping, then hesitates. Vital signs are stable and no urgent problem is apparent.", choices:[
+    ["“Let’s discuss only the first symptom.”","This prematurely narrows the agenda."],
+    ["“Which test do you want?”","Testing comes before understanding the concerns."],
+    ["“You’re probably stressed, correct?”","A leading diagnosis can bias the history."],
+    ["“Are you sleeping eight hours?”","A narrow question misses the invitation to listen."],
+    ["“What else is on your mind, and where would you like to start?”","An open agenda surfaces priorities before focused questions."]
+  ]},
+  {topic:2, key:4, stem:"A 16-year-old presents a verified emancipation order. Local law allows her to authorize this treatment. She understands the options and asks to proceed.", choices:[
+    ["Treat the order as consent itself.","Authority to decide is separate from agreement."],
+    ["Require a parent’s signature too.","The stated law allows independent consent."],
+    ["Call her former guardian with details.","No permission for disclosure is given."],
+    ["Require another hearing for this visit.","Authority has already been established."],
+    ["Complete informed consent with her.","Her verified status covers this decision."]
+  ]},
+  {topic:7, key:2, stem:"A widower says quietly, “Since she died I eat dinner alone every night.” He pauses. No immediate danger is evident.", choices:[
+    ["“At least you had many years together.”","Comparison can minimize grief."],
+    ["“My own loss was much harder.”","This shifts focus to the clinician."],
+    ["“Those evenings sound lonely. Tell me about them.”","Reflecting the feeling invites his story before offering solutions."],
+    ["“How many calories do you eat?”","A narrow factual question misses the emotional cue."],
+    ["“You should join a club.”","Advice comes before understanding his needs."]
+  ]},
+  {topic:7, key:4, stem:"A patient says, “I’m ashamed to tell you how much I drink.” He pauses and looks away.", choices:[
+    ["“You know you need to stop, right?”","A lecture precedes assessment."],
+    ["“Let’s skip it if it’s awkward.”","Avoidance misses a request for help."],
+    ["“It can’t be that bad.”","Minimization dismisses his concern."],
+    ["“Are you an alcoholic?”","A loaded label may increase shame."],
+    ["“Thank you for trusting me. What does drinking look like on a typical day?”","Neutral, concrete inquiry makes honest disclosure easier."]
+  ]},
+  {topic:6, key:0, stem:"You arranged coverage for a visibly confused colleague and notified the supervisor. The colleague is now disoriented and cannot find the exit.", choices:[
+    ["Arrange urgent medical evaluation and keep the colleague safe.","Sudden confusion may reflect illness requiring prompt care."],
+    ["Send the colleague home to drive alone.","Disorientation makes that unsafe."],
+    ["Wait until the next staff meeting.","Delay risks worsening illness."],
+    ["Assume intoxication and start discipline first.","The cause is unknown and evaluation is urgent."],
+    ["Return the colleague to a lighter clinic.","Confusion remains unresolved."]
+  ]},
+  {topic:6, key:4, stem:"An anesthesiologist smells of alcohol, slurs words and is about to induce anesthesia. You are the attending surgeon.", choices:[
+    ["Ask for a promise to seek help tomorrow.","A future promise leaves current risk unchanged."],
+    ["Let the case proceed under observation.","Supervision still exposes the patient to danger."],
+    ["Wait for toxicology results before intervening.","Protection cannot wait for diagnostic proof."],
+    ["Tell the family he is an alcoholic.","That asserts an unverified diagnosis."],
+    ["Pause the case, arrange safe coverage and notify the clinical lead immediately.","Observable impairment creates immediate risk regardless of cause."]
+  ]},
+  {topic:7, key:4, stem:"A woman learns her cancer has recurred. Tears well up and she says, “I thought I was done with this.” She is medically stable.", choices:[
+    ["“Try to stay positive for your family.”","This pressures her to suppress emotion."],
+    ["“Let me list the next treatments.”","Information comes before acknowledging emotion."],
+    ["“At least we found it.”","A silver lining can minimize distress."],
+    ["“I know exactly how you feel.”","This assumes a shared experience."],
+    ["“This is painful news. What’s going through your mind?”","Naming distress creates room for her concerns before planning."]
+  ]},
+  {topic:2, key:4, stem:"A 15-year-old requests confidential STI testing. Local law allows independent consent and protects these results. No safety concern is evident.", choices:[
+    ["Refuse care until the teen tells a parent.","Encouraging support should not become coercion."],
+    ["Demand a parent’s signature.","The stated exception permits testing."],
+    ["Promise nobody can ever find out.","Insurance communications may reveal a visit."],
+    ["Call home with results routinely.","That violates the stated protection."],
+    ["Offer testing privately and explain limits including possible billing notices.","This respects lawful access while warning of practical privacy risks."]
+  ]},
+  {topic:2, key:0, stem:"A child arrives unconscious with life-threatening injuries. No guardian is reachable and any delay risks death. There are no known treatment restrictions.", choices:[
+    ["Begin emergency stabilization while seeking the guardian.","Immediate needs justify intervention while contact efforts continue."],
+    ["Obtain judicial review before stabilization.","The emergency cannot wait."],
+    ["Have a bystander sign as guardian.","Proximity gives no legal authority."],
+    ["Limit care to observation.","Observation fails to address immediate danger."],
+    ["Wait for written permission.","Delay threatens the child."]
+  ]},
+  {topic:4, key:4, stem:"A patient without capacity named a close friend as health care agent. The appointment is valid and active. The spouse claims automatic priority. No treatment instruction applies.", choices:[
+    ["Let the spouse decide automatically.","Default priority applies when no valid agent controls."],
+    ["Choose the relative who visits most.","Attendance does not confer authority."],
+    ["Ask the friend to follow personal preferences.","The agent represents the patient’s values."],
+    ["Take a family vote.","Voting cannot displace the appointment."],
+    ["Work with the appointed friend and invite appropriate family input.","A valid active appointment precedes default family ranking here."]
+  ]},
+  {topic:3, key:3, stem:"A patient gives permission to tell his brother about wound care only. During teaching the brother asks about an unrelated psychiatric admission.", choices:[
+    ["Hand him the full discharge file.","The file contains unrelated data."],
+    ["Refuse all wound teaching.","The patient expressly allowed this teaching."],
+    ["Ask another relative to approve.","The capable patient controls access."],
+    ["Keep the discussion to wound care and seek consent before sharing more.","Authorization has a defined scope."],
+    ["Summarize the admission briefly.","Brevity cannot expand permission."]
+  ]},
+  {topic:4, key:3, stem:"Two equally authorized surrogates remain deadlocked after a careful family meeting. Local policy requires joint agreement. A decision can safely wait.", choices:[
+    ["Choose the older surrogate.","Age is no tie-breaker under the stated policy."],
+    ["Abandon further planning.","The team remains responsible for care."],
+    ["Proceed under the emergency exception.","There is time to resolve the dispute."],
+    ["Seek ethics consultation to help resolve the conflict.","Persistent disagreement warrants structured help."],
+    ["Accept the first signature quietly.","Joint agreement is required."]
+  ]},
+  {topic:6, key:4, stem:"A colleague receiving treatment for depression is performing well. There are no signs of unsafe practice. A coworker wants him removed solely because of the diagnosis.", choices:[
+    ["Ask staff to circulate his treatment history.","This invites unnecessary disclosure."],
+    ["Suspend him immediately.","No evidence suggests unsafe practice."],
+    ["Require him to explain his diagnosis to patients.","Private history alone is irrelevant to current care."],
+    ["Advise him to stop treatment.","This undermines appropriate care."],
+    ["Protect his privacy and base any intervention on functional concerns.","Having an illness alone does not establish impairment."]
+  ]},
+  {topic:1, key:0, stem:"In pre-op a patient has signed a biopsy form but believes the entire tumor will be removed. The procedure can wait.", choices:[
+    ["Pause and clarify the aim, alternatives and risks before asking again.","A material misunderstanding invalidates reliance on the signature."],
+    ["Cancel all future treatment.","The misunderstanding may be resolved."],
+    ["Ask a witness to countersign.","A witness verifies signing, not comprehension."],
+    ["Ask the spouse to explain later.","The patient needs clarity beforehand."],
+    ["Proceed because the form is signed.","Paperwork cannot correct misunderstanding."]
+  ]},
+  {topic:3, key:2, stem:"An on-call physician taking over care needs a patient’s allergy history urgently. Her identity and role are verified. No special privacy restriction applies.", choices:[
+    ["Post the history in a public staff chat.","The audience extends beyond the care team."],
+    ["Send unrelated counseling notes too.","These add exposure without clinical purpose."],
+    ["Share relevant allergy information securely for treatment.","Care teams can exchange necessary treatment information."],
+    ["Wait until the patient signs a new release.","This needlessly delays care."],
+    ["Withhold the allergy history entirely.","That frustrates safe continuity of care."]
+  ]},
+  {topic:0, key:0, stem:"An inpatient with fluctuating attention after sedation is asked to choose an elective procedure. Waiting until tomorrow is safe.", choices:[
+    ["Address reversible causes and reassess when alert.","Capacity can return as sedation clears."],
+    ["Obtain a permanent guardian today.","The impairment may be brief."],
+    ["Proceed under emergency consent.","Delay poses no urgent danger."],
+    ["Use yesterday’s general admission signature.","It does not authorize this procedure."],
+    ["Repeat the request until he agrees.","Repetition can pressure a confused patient."]
+  ]},
+  {topic:7, key:1, stem:"A patient nods through new discharge instructions. You want to check comprehension without embarrassing him.", choices:[
+    ["“Do you understand?”","A yes can conceal misunderstanding."],
+    ["“To check how clearly I explained it, how will you take this medicine at home?”","Teach-back tests the explanation using the patient’s own words."],
+    ["“Can your daughter handle it instead?”","This bypasses his ability without evidence."],
+    ["“You won’t forget, right?”","Leading phrasing encourages agreement."],
+    ["“Repeat my exact words.”","Rote repetition may mask confusion."]
+  ]},
+  {topic:1, key:1, stem:"During urgent surgery the team notices an unrelated benign-appearing lump. Removal adds risk, can safely wait and was never discussed.", choices:[
+    ["Use the admission form as blanket consent.","General admission does not cover this choice."],
+    ["Finish the authorized operation and discuss the lump after recovery.","The new procedure falls outside consent and can wait."],
+    ["Remove it to spare another anesthetic.","Convenience does not expand permission."],
+    ["Ask a visiting friend for permission.","Friendship alone confers no authority."],
+    ["Ignore the finding permanently.","The patient needs follow-up information."]
+  ]},
+  {topic:4, key:2, stem:"A patient lacks capacity. A valid living will declines tube feeding in exactly this irreversible condition. Her son asks what the document means and is ready to follow it.", choices:[
+    ["Stop all comfort measures.","The refusal concerns tube feeding alone."],
+    ["Start feeding until the family votes.","The instruction already answers this question."],
+    ["Explain that her refusal applies and plan care consistent with it.","A specific applicable instruction guides this decision."],
+    ["Ask what the son would want for himself.","His own values cannot replace hers."],
+    ["Disregard the will because it predates admission.","Prior planning is its purpose."]
+  ]},
+  {topic:1, key:1, stem:"A fully informed adult with capacity refuses transfusion for religious reasons despite understanding that death may follow. He asks about other care.", choices:[
+    ["Transfuse after he loses consciousness.","His known applicable refusal still matters."],
+    ["Honor the refusal and discuss acceptable alternatives.","A capable adult may decline even lifesaving treatment."],
+    ["Stop all supportive care.","He declined one intervention only."],
+    ["Require proof from a religious leader.","His personal values govern."],
+    ["Ask his family to overrule him.","Family cannot replace a capable adult."]
+  ]},
+  {topic:5, key:1, stem:"A stable patient received another person’s medication. Monitoring has begun. The team knows what was given but is still investigating why.", choices:[
+    ["“A nurse must have mixed things up.”","This assigns unverified blame."],
+    ["“We gave you the wrong medicine. I’m sorry. Let’s discuss possible effects and how we’re monitoring you.”","This shares known facts and a safety plan without speculation."],
+    ["“There’s no chance of harm.”","Monitoring indicates unresolved uncertainty."],
+    ["“We’ll talk after the full investigation.”","The patient needs timely information."],
+    ["“You received a slightly different plan.”","The euphemism hides the error."]
+  ]},
+  {topic:2, key:2, stem:"A 10-year-old recoils from a nonurgent procedure. Her parent has given permission. A short delay is harmless.", choices:[
+    ["Explain only to the parent outside.","The child’s own concerns would remain unknown."],
+    ["Treat distress as a permanent refusal.","Fear may change with support."],
+    ["Pause to explore her fear and discuss ways to help.","Taking dissent seriously may permit willing participation."],
+    ["Restrain her immediately.","Force is disproportionate here."],
+    ["Ask the parent to threaten punishment.","Coercion undermines trust."]
+  ]},
+  {topic:3, key:3, stem:"A clinician suspects child abuse. The jurisdiction requires an immediate report on reasonable suspicion. The child is currently safe in hospital.", choices:[
+    ["Wait for a confession.","This delays protection beyond the legal threshold."],
+    ["Interview neighbors before reporting.","Investigation should not delay the report."],
+    ["Document without notifying anyone.","A note alone does not fulfill the duty."],
+    ["Ensure continued safety and report now to the designated child protection agency.","The stated threshold is suspicion, not proof."],
+    ["Ask the suspected caregiver for permission.","Permission is unnecessary and could increase risk."]
+  ]},
+  {topic:1, key:2, stem:"An unconscious crash victim needs immediate lifesaving surgery. There is no known refusal, directive or reachable surrogate.", choices:[
+    ["Add an unrelated elective repair.","Emergency authority is limited to immediate needs."],
+    ["Request a court order first.","Urgency makes this impractical."],
+    ["Provide urgent care and explain it as soon as possible afterward.","Delay threatens life and authorization is unavailable."],
+    ["Wait for a relative to arrive.","Delay risks preventable harm."],
+    ["Assume future procedures are also authorized.","Revisit consent when circumstances change."]
+  ]},
+  {topic:4, key:3, stem:"An unconscious adult has no agent or instructions. Local law ranks an available spouse before adult children, then parents. All are willing. The children disagree with the spouse.", choices:[
+    ["Use a majority of relatives.","The statute gives precedence to the spouse."],
+    ["Defer to the patient’s mother.","Parents rank later here."],
+    ["Choose whoever agrees with the team.","Clinical agreement does not determine authority."],
+    ["Recognize the spouse as surrogate and explore the patient’s wishes.","The supplied statute establishes priority."],
+    ["Let the eldest child decide.","Age does not displace the spouse."]
+  ]},
+  {topic:5, key:4, stem:"After an acknowledged surgical error, a stable patient requests transfer because trust has been lost. A receiving team is available.", choices:[
+    ["Insist that an apology should settle things.","This dismisses the patient’s preferences."],
+    ["Withhold the error history from the new team.","Relevant facts are essential to safe follow-up."],
+    ["End care before transfer is arranged.","This creates a gap in care."],
+    ["Demand that the patient stay until review ends.","The investigation need not prevent transfer."],
+    ["Acknowledge the loss of trust and arrange a safe handoff with ongoing care.","Continuity includes supporting transfer when trust breaks down."]
+  ]},
+  {topic:2, key:2, stem:"A teen entitled to confidential counseling says, “I can’t tell Dad.” There is no immediate danger. You have explained privacy limits.", choices:[
+    ["“He deserves to know, so I’ll call.”","This breaches the stated protection."],
+    ["“Are you hiding bad behavior?”","Judgment discourages disclosure."],
+    ["“What worries you about involving him?”","Exploring reluctance helps identify safe support."],
+    ["“Come back when he can join us.”","This creates an unnecessary barrier."],
+    ["“You should never involve family.”","This rules out potentially useful support."]
+  ]},
+  {topic:6, key:1, stem:"A surgeon continues unsafe practice despite intervention. A patient is about to be exposed again. Hospital policy requires immediate escalation to the medical director.", choices:[
+    ["Report a specific addiction based on rumor.","Escalation should describe observed behavior."],
+    ["Protect the patient and escalate observed events to the director now.","Persistent risk calls for action through the designated channel."],
+    ["Wait for a patient complaint.","Prevention should precede injury."],
+    ["Warn friends informally instead.","Gossip cannot secure formal protection."],
+    ["Rely on another private promise.","Prior intervention failed."]
+  ]},
+  {topic:7, key:3, stem:"A patient with persistent pain says, “You think I’m making this up because the scans are normal.” There are no acute warning signs.", choices:[
+    ["“It must be stress.”","Premature attribution closes assessment."],
+    ["“The radiologist can explain it.”","Deflection leaves the concern unanswered."],
+    ["“Are you just here for medication?”","This assumes a motive."],
+    ["“I believe you’re hurting. How has the pain changed your day?”","Acknowledging symptoms and exploring function builds trust."],
+    ["“Your scans prove you’re fine.”","Normal imaging cannot negate pain."]
+  ]}
+];
+const sources = [
+  ["Informed consent","https://code-medical-ethics.ama-assn.org/ethics-opinions/informed-consent"],
+  ["Adult surrogates","https://code-medical-ethics.ama-assn.org/ethics-opinions/decisions-adult-patients-who-lack-capacity"],
+  ["Advance directives","https://code-medical-ethics.ama-assn.org/ethics-opinions/advance-directives"],
+  ["Pediatric decisions","https://code-medical-ethics.ama-assn.org/ethics-opinions/pediatric-decision-making"],
+  ["Confidential care for minors","https://code-medical-ethics.ama-assn.org/ethics-opinions/confidential-health-care-minors"],
+  ["Confidentiality","https://code-medical-ethics.ama-assn.org/ethics-opinions/confidentiality"],
+  ["Patient safety and disclosure","https://code-medical-ethics.ama-assn.org/ethics-opinions/promoting-patient-safety"],
+  ["Colleague impairment","https://code-medical-ethics.ama-assn.org/ethics-opinions/physician-responsibilities-colleagues-illness-disability-or-impairment"],
+  ["Reporting unsafe conduct","https://code-medical-ethics.ama-assn.org/ethics-opinions/reporting-incompetent-or-unethical-behaviors-colleagues"],
+  ["AAFP · Capacity","https://www.aafp.org/afp/2018/0701/p40"],
+  ["AAFP · Patient-centered communication","https://www.aafp.org/afp/2017/0101/p29"],
+  ["AHRQ · Teach-back","https://www.ahrq.gov/sites/default/files/wysiwyg/professionals/quality-patient-safety/patient-family-engagement/pfeprimarycare/PatientsGuideToTeachBack.pdf#page=1"],
+  ["HHS · Language access","https://www.hhs.gov/sites/default/files/section1557-presenters-guide.pdf#page=13"],
+  ["HHS · Serious and imminent threats","https://www.hhs.gov/hipaa/for-professionals/faq/what-constitutes-serious-imminent-threat-that-would-permit-health-care-provider-disclose-phi-to-prevent-harm-patient-public-without-patients-authorization-permission/index.html"],
+  ["California · Emancipation example for wards","https://www.law.cornell.edu/regulations/california/9-CCR-30602"],
+  ["NCSL · Duty to warn","https://www.ncsl.org/health/mental-health-professionals-duty-to-warn"],
+  ["Merck · Default surrogate order","https://www.merckmanuals.com/home/special-subjects/legal-and-ethical-issues/default-surrogate-decision-making"]
+];
+for (const [label,url] of sources) {
+  const link = document.createElement('a');
+  link.textContent=label+' ↗';
+  link.href=url;
+  link.target='_blank';
+  link.rel='noopener noreferrer';
+  $('sources').append(link);
+}
+for(let i=0;i<12;i++){
+  const path=document.createElementNS('http://www.w3.org/2000/svg','path');
+  path.setAttribute('d','M 80 151 L 49 176 L 54 138 A 92 66 0 1 1 80 151 Z');
+  path.setAttribute('transform','translate('+i*9+' '+i*4+')');
+  $('lines').append(path);
+}
+function theme(t){
+  document.documentElement.dataset.theme=t;
+  $('theme').textContent=t==='dark'?'Day':'Night';
+  document.querySelector('meta[name=theme-color]').content=t==='dark'?'#0a0a0c':'#f1f0ec';
+}
+theme(document.documentElement.dataset.theme);
+$('theme').onclick=()=>{
+  const t=document.documentElement.dataset.theme==='dark'?'light':'dark';
+  theme(t);
+  try{localStorage.setItem('pharma_theme',t);localStorage.setItem('mbbs_theme',t)}catch{}
+};
+addEventListener('storage',e=>{
+  if(e.key==='pharma_theme') theme(e.newValue || (matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));
+});
+const K='tools_ethics_v2';
+const ids=cases.map((_,i)=>i);
+let answers={}, flags=new Set(), current=0, list=ids;
+try{
+  const data=JSON.parse(localStorage.getItem(K)||'{}');
+  for(const i of ids) if([0,1,2,3,4].includes(data.answers?.[i])) answers[i]=data.answers[i];
+  flags=new Set(ids.filter(i=>data.flags?.includes(i)));
+  if(ids.includes(data.current)) current=data.current;
+}catch{}
+function save(){
+  try{localStorage.setItem(K,JSON.stringify({answers,flags:[...flags],current}))}
+  catch{$('saved').textContent='Session only · storage unavailable'}
+}
+const pad=n=>String(n).padStart(2,'0');
+const letters='ABCDE';
+const topic=$('topic');
+topic.add(new Option('All scenarios','all'));
+rules.forEach(([title,summary,rule,tip,source],i)=>{
+  topic.add(new Option(title,i));
+  const card=document.createElement('article');
+  card.className='glass';
+  card.innerHTML='<div class="label">'+pad(i+1)+' / '+title+'</div><h3>'+summary+'</h3><p>'+rule+'</p><p class="soft">'+tip+'</p><div class="row spread"><small>'+source+'</small><button>Practice →</button></div>';
+  const btn=card.querySelector('button');
+  btn.setAttribute('aria-label','Practice '+title);
+  btn.onclick=()=>selectSet(String(i));
+  $('cards').append(card);
+});
+topic.add(new Option('Shaky questions','flags'));
+topic.add(new Option('Missed questions','missed'));
+function selectSet(value){
+  topic.value=value;
+  list=ids.filter(i=>value==='all'||String(cases[i].topic)===value||
+    (value==='flags'&&flags.has(i))||(value==='missed'&&answers[i]!=null&&answers[i]!==cases[i].key));
+  go(list.find(i=>answers[i]==null)??list[0]);
+}
+function go(i){
+  if(i!=null) current=i;
+  $('check').hidden=true;
+  render();
+  $('practice').scrollIntoView();
+  if(list.length) $('stem').focus({preventScroll:true});
+}
+function choose(j){
+  if(!list.length||answers[current]!=null) return;
+  answers[current]=j;
+  render();
+  $('result').scrollIntoView({block:'nearest'});
+}
+function render(){
+  save();
+  const done=Object.keys(answers).length;
+  const score=ids.filter(i=>answers[i]===cases[i].key).length;
+  $('score').textContent=done+' / 60 answered · '+score+' correct';
+  $('bar').value=done;
+  $('start').textContent=done===60?'Review all 60 →':done?'Resume practice →':'Practice 60 scenarios →';
+  const q=cases[current], picked=answers[current], pos=list.indexOf(current);
+  $('choices').replaceChildren();
+  $('review').replaceChildren();
+  $('result').textContent='';
+  $('flag').hidden=$('stem').nextElementSibling.hidden=$('position').parentElement.hidden=!list.length;
+  $('prev').disabled=pos<=0;
+  $('next').textContent=pos===list.length-1?'All scenarios →':'Next →';
+  if(!list.length){
+    $('stem').textContent=topic.value==='flags'?'No shaky questions. Mark a case Shaky to revisit it.':'No missed answers yet. Choose a scenario to practice.';
+    return;
+  }
+  $('flag').setAttribute('aria-pressed',flags.has(current));
+  $('position').textContent='Case '+pad(current+1)+' · '+(pos+1)+' of '+list.length;
+  $('stem').textContent=q.stem;
+  if(picked!=null){
+    $('result').textContent=(picked===q.key?'Correct':'You chose '+letters[picked])+' · Best answer '+letters[q.key]+' · '+rules[q.topic][0];
+  }
+  q.choices.forEach(([option,why],j)=>{
+    const btn=document.createElement('button');
+    const letter=document.createElement('b'), copy=document.createElement('span');
+    letter.textContent=letters[j];
+    copy.textContent=option;
+    btn.append(letter,copy);
+    btn.onclick=()=>choose(j);
+    if(picked!=null){
+      btn.disabled=true;
+      btn.className=j===q.key?'right':j===picked?'wrong':'';
+      const reason=document.createElement('small');
+      reason.textContent=(j===q.key?'Best answer · ':j===picked?'Your choice · ':'')+why;
+      copy.append(reason);
+    }
+    $('choices').append(btn);
+  });
+  for(const i of list){
+    const btn=document.createElement('button');
+    btn.textContent=pad(i+1)+(answers[i]==null?'':answers[i]===cases[i].key?' ✓':' ×')+(flags.has(i)?' •':'');
+    btn.setAttribute('aria-pressed',i===current);
+    btn.onclick=()=>go(i);
+    $('review').append(btn);
+  }
+}
+topic.onchange=()=>selectSet(topic.value);
+$('start').onclick=()=>{topic.value='all';list=ids;go(current)};
+$('flag').onclick=()=>{
+  if(flags.has(current)) flags.delete(current); else flags.add(current);
+  if(topic.value==='flags') selectSet('flags'); else render();
+};
+$('prev').onclick=()=>go(list[list.indexOf(current)-1]);
+$('next').onclick=()=>{
+  const i=list[list.indexOf(current)+1];
+  if(i!=null) go(i); else selectSet('all');
+};
+$('reset').onclick=()=>{$('check').hidden=false;$('no').focus()};
+$('no').onclick=()=>{$('check').hidden=true;$('reset').focus()};
+$('yes').onclick=()=>{answers={};flags.clear();selectSet('all')};
+addEventListener('keydown',e=>{
+  if(e.repeat||e.ctrlKey||e.altKey||e.metaKey||e.target.closest('select,input,textarea,summary')||!list.length) return;
+  const box=$('choices').getBoundingClientRect();
+  if(box.top>=innerHeight||box.bottom<=0) return;
+  if(/^[1-5]$/.test(e.key)) choose(Number(e.key)-1);
+  if(e.key==='ArrowRight') $('next').click();
+  if(e.key==='ArrowLeft') $('prev').click();
+});
+render();
+if('serviceWorker' in navigator && location.protocol!=='file:') navigator.serviceWorker.register('../sw.js').catch(()=>{});
+</script>
+</body>
+</html>
