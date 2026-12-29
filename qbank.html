@@ -715,7 +715,7 @@
         <button id="review" class="primary">Review answers</button>
         <button id="retry" hidden></button>
         <button id="new">New block</button>
-        <a class="map-link" id="resultsMap" href="./qbmap.html">See progress on map ↗</a>
+        <a class="map-link" id="resultsMap" href="./qbmap.html">Replay on QBank map ↗</a>
         <button type="button" data-exams aria-haspopup="dialog">Exam history</button>
         <button type="button" data-mistakes aria-haspopup="dialog" hidden>Mistake review deck</button>
       </div>
@@ -1298,6 +1298,8 @@
     map.set('focus',block.mapFocus || focus);
     if (block.mapPeer) map.set('peer',block.mapPeer);
     if (block.mapTerm) map.set('term',block.mapTerm);
+    if (block.mapItem) map.set('item',block.mapItem);
+    if (block.run) map.set('replay',block.run);
     $('resultsMap').href = './qbmap.html?' + map;
     const total = entries.length, hits = entries.filter(correct).length, skipped = total - entries.filter(answered).length;
     updateSun(total - skipped);
@@ -1329,8 +1331,8 @@
   }
   $('review').onclick = () => { block.pos = 0; enterBlock(); };
   function retry(prior,entries,mode){
-    const {mapFocus,mapPeer,mapTerm} = prior;
-    const context = mapFocus ? {mapFocus,mapPeer,mapTerm} : {};
+    const {mapFocus,mapPeer,mapTerm,mapItem} = prior;
+    const context = mapFocus ? {mapFocus,mapPeer,mapTerm,mapItem} : {};
     if(!exams)return startBlock(mode,entries.map(e=>e.index),context);
     block=exams.start(prior.built,mode,entries,prior.run);
     Object.assign(block,context);
@@ -1451,7 +1453,7 @@
       form.elements.track.value = track;
       updateSetup();
       startBlock('tutor',indices,{
-        mapFocus:params.get('focus'),mapPeer:params.get('peer'),mapTerm:params.get('term')
+        mapFocus:params.get('focus'),mapPeer:params.get('peer'),mapTerm:params.get('term'),mapItem:params.get('item')
       });
       return;
     }

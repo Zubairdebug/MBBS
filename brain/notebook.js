@@ -465,11 +465,48 @@
   updateVisibility();
   const palette=node('div','nb-palette');
   palette.setAttribute('role','toolbar');
-  palette.setAttribute('aria-label','Annotate selection');
+  palette.setAttribute('aria-label','Selection tools');
   palette.hidden=true;
   document.body.append(palette);
-  let draft,delay;
+  let draft,delay,floating;
+  function clearActions(){
+    floating?.remove();
+    floating=null;
+    for(const b of palette.querySelectorAll('[data-term-action]'))b.remove();
+  }
+  // Reading tools also work inside a chapter dialog or a revision panel,
+  // where there is no stable annotation anchor. Keep one selection toolbar.
+  function termActions(range,annotate){
+    const text=range.toString().replace(/\s+/g,' ').trim();
+    if(!text || text.length>150 || !/\p{L}/u.test(text))return;
+    const parent=range.startContainer.nodeType===3?range.startContainer.parentElement:range.startContainer;
+    if(!parent.closest || parent.closest('#say-term,#term-dictionary,script,style,input,textarea,select,[contenteditable=true]'))return;
+    const rect=range.getBoundingClientRect();
+    if(!rect.height)return;
+    const actions=[];
+    if(window.studyDictionary){
+      const lookup=button('Look up',()=>window.studyDictionary.open(text),'nb-lookup');
+      lookup.setAttribute('aria-haspopup','dialog');
+      actions.push(lookup);
+    }
+    if(window.studyPronunciation)actions.push(window.studyPronunciation.speaker(text));
+    if(!actions.length)return;
+    for(const action of actions){
+      action.dataset.termAction='';
+      action.addEventListener('pointerdown',e=>e.preventDefault());
+      action.addEventListener('click',dismiss,true);
+    }
+    if(annotate){cancel.before(...actions);return;}
+    const bar=floating=node('div','nb-palette nb-floating');
+    if(bar.showPopover)bar.popover='manual';
+    bar.append(...actions);
+    (parent.closest('dialog[open]')||document.body).append(bar);
+    bar.showPopover?.();
+    bar.style.left=Math.max(8,Math.min(innerWidth-bar.offsetWidth-8,rect.right-bar.offsetWidth/2))+'px';
+    bar.style.top=Math.max(8,rect.bottom+bar.offsetHeight+16<innerHeight?rect.bottom+10:rect.top-bar.offsetHeight-10)+'px';
+  }
   function dismiss(){
+    clearActions();
     palette.hidden=true;
     getSelection()?.removeAllRanges();
   }
@@ -485,7 +522,8 @@
   function selectionChanged(){
     if(palette.matches(':focus-within')) return;
     const sel=getSelection();
-    if(!sel?.rangeCount || sel.isCollapsed || document.querySelector('dialog[open]')){
+    clearActions();
+    if(!sel?.rangeCount || sel.isCollapsed){
       palette.hidden=true;
       return;
     }
@@ -495,6 +533,7 @@
     const m=first.closest('.mod');
     if(!m || !/^m\d+$/.test(m.id) || !m.contains(last) || first.closest(skip) || last.closest(skip)){
       palette.hidden=true;
+      termActions(range,false);
       return;
     }
     const {text,nodes}=indexText(m);
@@ -523,6 +562,7 @@
     draft=match?.r || {chapter,m:+m.id.slice(1),start,quote,before:text.slice(Math.max(0,start-48),start),
       after:text.slice(end,end+48),note:'',prompt:'',track:bd?'BD Practice':'Both',color:'gold'};
     const rect=range.getBoundingClientRect();
+    termActions(range,true);
     palette.hidden=false;
     const w=palette.offsetWidth,h=palette.offsetHeight;
     const x=Math.max(8,Math.min(innerWidth-w-8,(rect.left+rect.right-w)/2));
@@ -535,7 +575,7 @@
   }
   document.addEventListener('selectionchange',schedule);
   document.addEventListener('keydown',e=>{
-    if(e.key==='Escape' && !palette.hidden){e.preventDefault();e.stopImmediatePropagation();dismiss();}
+    if(e.key==='Escape' && (!palette.hidden || floating)){e.preventDefault();e.stopImmediatePropagation();dismiss();}
   },true);
   document.addEventListener('click',e=>{
     if(muted || !getSelection()?.isCollapsed || !e.target.closest('.mod') || e.target.closest(skip+',a,summary,label')) return;
@@ -551,6 +591,7 @@
     frame=requestAnimationFrame(()=>{
       frame=0;
       if (!css) overlay();
+      if(floating)clearActions();
       if(!palette.hidden && !palette.matches(':focus-within')) palette.hidden=true;
     });
   }

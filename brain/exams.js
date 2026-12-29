@@ -123,8 +123,11 @@
       r.onsuccess=()=>resolve(r.result);
     });
   }
-  async function list(){
-    return (await read()).filter(b=>accessible(b)&&valid(b)&&!b.deleted)
+  async function list(knownRuns){
+    const rows=await read();
+    // Avoid reviving deleted or inaccessible attempts from the mistake ledger.
+    if(knownRuns instanceof Set)for(const row of rows)knownRuns.add(row.run);
+    return rows.filter(b=>accessible(b)&&valid(b)&&!b.deleted)
       .sort((a,b)=>(b.completed||b.started)-(a.completed||a.started));
   }
   async function put(row,owner){

@@ -1,0 +1,34 @@
+/* One unobtrusive choice above the safe area, outside the sticky header. */
+html body .rp-prompt,html body .rp-warning {
+  --rp-paper:#fcfbf7;--rp-ink:#171917;--rp-soft:#eaeae6;
+  position:fixed;inset:auto auto max(16px,env(safe-area-inset-bottom)) 50%;z-index:1100;
+  transform:translateX(-50%);box-sizing:border-box;display:flex;align-items:center;
+  justify-content:center;gap:6px;flex-wrap:wrap;
+  width:max-content;max-width:calc(100vw - 20px);margin:0;padding:7px;border:0;border-radius:28px;
+  background:var(--rp-paper);color:var(--rp-ink);box-shadow:0 6px 28px #0002,0 1px 4px #0002;
+  font:500 14px/1.45 Inter,system-ui,sans-serif;letter-spacing:normal;text-transform:none;
+}
+html:is([data-theme=dark],[data-theme=arrakis]) body :is(.rp-prompt,.rp-warning) {
+  --rp-paper:#222528;--rp-ink:#f7f5ef;--rp-soft:#363b3d;
+}
+html[data-theme=arrakis] body :is(.rp-prompt,.rp-warning) {
+  --rp-paper:#2d241c;--rp-ink:#fff3df;--rp-soft:#483929;
+}
+html body .rp-prompt[hidden] {display:none!important}
+html body .rp-prompt span {padding-inline:10px;font:500 13px/1.4 'JetBrains Mono',monospace;color:inherit}
+html body .rp-prompt button {
+  appearance:none;display:inline-flex;align-items:center;justify-content:center;
+  min-height:44px;min-width:44px;width:auto;margin:0;padding:8px 14px;border-radius:24px;
+  cursor:pointer;box-shadow:none;border:0;color:var(--rp-ink);background:var(--rp-soft);
+  font:inherit;letter-spacing:normal;text-transform:none;
+}
+html body .rp-prompt button:first-of-type {background:var(--rp-ink);color:var(--rp-paper)}
+html body .rp-prompt button:last-of-type {font-size:21px;padding-inline:6px;background:none}
+html body .rp-prompt button:focus-visible {outline:2px solid var(--rp-ink);outline-offset:2px}
+html body .rp-warning {padding:12px 20px}
+@media(max-width:490px){
+  html body .rp-prompt {gap:4px;padding:6px}
+  html body .rp-prompt:has(button:nth-of-type(3)) span {width:100%;text-align:center;padding-top:4px}
+  html body .rp-prompt button {padding-inline:11px}
+}
+@media print {html body :is(.rp-prompt,.rp-warning) {display:none!important}}

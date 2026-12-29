@@ -63,3 +63,111 @@ e.answer = e.q.a;
 e.q = {...e.q,q:e.q.q+' changed'};
 assert.equal(link(retry).a.answered,0);
 console.log('Paired drills, retries, revised questions and connection changes OK.');
+
+require('../brain/home.js');
+const cards = require('../brain/bridges.js');
+const mistakes = require('../brain/mistakes.js');
+const clinical = api.clinicalIndex(data,cards,window.BRAIN_HOME);
+for (const track of ['us','mbbs']) {
+  const m=view(track), edges=api.clinicalLinks(m,clinical);
+  assert.equal(edges.length,cards.length);
+  assert.equal(new Set(edges.map(e=>e.id)).size,edges.length);
+  for(const edge of edges){
+    if(edge.card.std)assert(!edge.rows.length);
+    for(const [i,side] of edge.sides.entries()) {
+      assert(side.href.startsWith('./'+m.chapters.get(side.id).path));
+      assert(edge.groups[i].every(r=>r.q.chapter.id===side.id));
+    }
+    if(!edge.paired){assert.equal(edge.strength,null);continue;}
+    const ids=api.drill(edge.groups);
+    assert.equal(api.resolve(items,track,ids).length,ids.length);
+    assert.notEqual(ids[0].split('/')[0],ids[1].split('/')[0]);
+  }
+  console.log(track,edges.filter(e=>e.paired).length,'paired clinical bridges');
+}
+const day=86400000, now=Date.UTC(2026,5,15,12);
+const rows=c.rows, q=rows[0].q, id=api.ref(q), key=c.id+'#m'+q.m;
+const old=snapshot(now-4*day,rows), other=snapshot(now-day,rows);
+const read=k=>k===c.key?JSON.stringify(Array.from({length:c.count},(_,i)=>'m'+(i+1))):null;
+const sample=(blocks,options={})=>api.progress(data,'us',blocks,exams,read,{now,...options});
+const stats=blocks=>sample(blocks).chapters.get(c.id).stats;
+assert.equal(stats([]).state,'gap');
+assert.equal(stats([snapshot(now,[rows[0]])]).state,'learning');
+assert.equal(stats([old,{...old,completed:old.completed+10}]).retests,0);
+assert.equal(stats([old,other]).state,'cleared');
+assert.equal(stats([old,other]).repeated,rows.length);
+assert.equal(sample([old,other],{end:1}).chapters.get(c.id).stats.read,null);
+const wrong=(q.a+1)%q.o.length;
+const miss=(run,completed)=>({...snapshot(completed,[]),run,entries:[{q,answer:wrong}]});
+const errors=[miss('a',now-3*day),miss('b',now-day)];
+const row=[now-2*day,wrong,q.a,mistakes.edition(q)];
+const extra=api.extraMistakes(data,new Set(['a','b','deleted']),{
+  ['q/'+id+'/a']:row,['q/'+id+'/deleted']:row,['q/'+id+'/remote']:row,
+  ['q/'+id+'/stale']:[...row.slice(0,3),row[3]+1]
+},mistakes.edition);
+const leads=sample(errors,{extra});
+const [pair]=api.confusions(leads);
+assert.equal(pair.count,3);
+assert.equal(pair.rows.length,1);
+assert(pair.open && pair.chosen===api.clean(q.o[wrong][0]));
+assert.equal(leads.chapters.get(c.id).stats.state,'lead');
+assert.equal(api.moves(leads,[])[0].m.id,key);
+const repaired=sample([...errors,snapshot(now,rows)],{extra});
+assert(!api.confusions(repaired)[0].open);
+const lapse=sample([old,miss('lapse',now-2000),snapshot(now,rows)]);
+assert.equal(lapse.byId.get(id).repeats,false);
+assert.equal(lapse.byId.get(id).retained,0);
+const fsrs=require('../brain/fsrs.js');
+const bridge=clinical.find(e=>e.sides.length===2);
+const pack={manifest:{built:'test',cards:4},modules:{[c.id]:{[q.m]:[0,1,2,3],[q.m+1]:[1]}},
+  terms:new Map([[bridge.sides[0].label,{ids:[0,1,2],focus:new Set([1])}]])};
+const today=api.day(now);
+const daily={'f/test-4/0':[now,today-1,0,1,1,1,1,2,0,1,0,0,1],
+  'f/test-4/1':[now,today+4,0,4,3,2,0,2,0,4,0,0,1],
+  'f/test-4/2':[now,today,now+1000,1,1,1,0,1,0,0,0,1,1],
+  'f/other-4/3':[now,today,0,2,3,2,0,1,0,1,0,0,1]};
+const deck=(data,time=now)=>{
+  const records=fsrs.rows(data,'test-4');
+  return api.reviewIndex({pack,stamp:'test-4',schedule:fsrs.overlay({},records),records},s=>s,time);
+};
+const reviews=deck(daily);
+const empty=model.modules.get(key).stats, reading=sample([]).modules.get(key).stats;
+const rated=sample([],{reviews}), learned=rated.modules.get(key).stats;
+assert.equal(empty.reveal,0);
+const exploring=level=>api.progress(data,'us',[],exams,()=>null,{
+  places:{[c.id]:{m:q.m,trail:{[q.m]:level}}}
+}).modules.get(key).stats;
+assert(exploring(1).reveal>0 && exploring(4).reveal>exploring(1).reveal);
+assert(exploring(4).reveal<reading.reveal);
+assert.equal(exploring(4).read,0);
+assert.equal(exploring(4).gap,false);
+assert.equal(exploring(4).ready,0);
+assert(reading.reveal>0 && learned.reveal>reading.reveal);
+assert(sample([old],{reviews}).modules.get(key).stats.reveal>learned.reveal);
+assert.equal(learned.answered,0);
+assert.equal(learned.due,1);
+assert.equal(learned.scheduled,3);
+assert.equal(rated.chapters.get(c.id).stats.scheduled,3);
+assert.equal(reviews.scopes.get(c.id+'#m'+(q.m+1))[0],reviews.all[1]);
+assert.equal(reviews.all[2].credit,0);
+assert.equal(reviews.all[3].reviewed,false);
+const mistakesOnly=api.reviewIndex({pack,stamp:'test-4',records:new Map(),schedule:{
+  0:{pending:true,due:today},1:{due:today+2,ivl:2,reps:2,lapses:0}
+}},s=>s,now);
+assert.equal(mistakesOnly.all[0].reviewed,false);
+assert.equal(mistakesOnly.all[0].isDue,true);
+assert.equal(mistakesOnly.all[0].credit,0);
+assert(mistakesOnly.all[1].credit>0);
+assert(deck(daily,now+1001).all[2].isDue);
+assert(deck(daily,now+10*day).all[1].credit<reviews.all[1].credit);
+assert.equal(deck({...daily,fsrs:[now,0]}).all[1].reviewed,false);
+const supported=api.clinicalLinks(rated,[bridge])[0];
+assert(supported.ends[0].signal>0);
+assert.equal(supported.ends[1].signal,0);
+assert.equal(supported.strength,bridge.sides.every(side=>side.questions.some(x=>rated.byId.has(x.id)))?0:null);
+const past=sample([old],{reviews,past:true});
+assert.equal(past.modules.get(key).stats.scheduled,0);
+assert.equal(api.clinicalLinks(past,[bridge])[0].cards.length,0);
+console.log('Anki deduplication, due times, fog, recall support and replay isolation OK.');
+assert.equal(sample([old],{now:now+40*day}).modules.get(key).stats.refresh,true);
+console.log('Recall days, reading, history, paired evidence, deduplication, priorities and schedules OK.');

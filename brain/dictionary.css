@@ -1,0 +1,88 @@
+/* Keep the swatches together and each selection action reachable by touch. */
+html body .nb-palette.nb-floating {
+  inset:auto;margin:0;width:max-content;height:max-content;flex-wrap:nowrap;
+}
+html body .nb-palette .nb-lookup {white-space:nowrap;letter-spacing:normal}
+@media(max-width:440px){
+  html body .nb-palette[role=toolbar]:has(.nb-lookup) {
+    width:246px;max-width:calc(100vw - 16px);border-radius:22px;
+    flex-wrap:wrap;justify-content:center;gap:3px;padding:5px;
+  }
+  html body .nb-palette[role=toolbar]:has(.nb-lookup) .nb-swatches {
+    flex:0 0 100%;justify-content:space-around;
+  }
+  html body .nb-palette[role=toolbar]:has(.nb-lookup) button {padding-inline:8px}
+}
+html:has(#term-dictionary[open]) {overflow:hidden}
+html body dialog#term-dictionary {
+  --td-ink:#161816;--td-muted:#50534f;--td-chip:#ebece6;--td-line:#191c1a20;
+  --td-paper:rgba(252,251,247,.95);--td-contrast:#fcfbf7;
+  position:fixed;box-sizing:border-box;inset:0;margin:auto;padding:0 24px 20px;
+  width:min(480px,calc(100vw - 28px));height:fit-content;max-width:none;
+  max-height:82vh;max-height:82dvh;overflow:auto;overscroll-behavior:contain;
+  border:0;border-radius:25px;transform:none;box-shadow:0 18px 60px #1113;
+  color:var(--td-ink);background:var(--td-paper);
+  -webkit-backdrop-filter:blur(26px) saturate(165%);backdrop-filter:blur(26px) saturate(165%);
+  font:400 16px/1.6 Inter,system-ui,sans-serif;letter-spacing:normal;text-align:left;
+  text-transform:none;overflow-wrap:anywhere;scroll-padding-top:66px;
+}
+html:is([data-theme=dark],[data-theme=arrakis]) body dialog#term-dictionary {
+  --td-paper:rgba(27,29,31,.96);--td-ink:#f7f6f0;--td-muted:#c7c6bf;--td-chip:#36383a;--td-line:#f9f8f129;--td-contrast:#191b1a;
+}
+html[data-theme=arrakis] body dialog#term-dictionary {
+  --td-paper:rgba(43,34,26,.97);--td-ink:#fff3df;--td-muted:#e4d5bf;--td-chip:#483929;--td-contrast:#2c2219;
+}
+html body dialog#term-dictionary:not([open]),html #term-dictionary [hidden] {display:none!important}
+html body dialog#term-dictionary[open] {display:block}
+html #term-dictionary::backdrop {background:rgba(12,13,14,.30)}
+html #term-dictionary :is(.td-bar,.td-title,.td-chips) {display:flex;align-items:center;gap:6px}
+html #term-dictionary .td-bar {
+  position:sticky;top:0;z-index:1;background:var(--td-paper);
+  margin:0 -24px 6px;padding:9px 16px 6px 24px;
+}
+html #term-dictionary .td-micro,html #term-dictionary p.td-source {
+  font:500 12px/1.55 'JetBrains Mono',monospace;color:var(--td-muted);
+}
+html #term-dictionary .td-micro {margin-right:auto;text-transform:uppercase;letter-spacing:.08em;font-size:11px}
+html #term-dictionary .td-title {justify-content:space-between;margin-bottom:8px}
+html #term-dictionary #td-term,html #term-dictionary h3 {
+  font:400 35px/1.1 'Newsreader',Georgia,serif;
+  color:inherit;letter-spacing:-.02em;text-transform:none;margin:0;padding:0;
+}
+html #term-dictionary h3 {font-size:24px;margin-top:14px}
+html #term-dictionary p {color:inherit;font:inherit;margin:5px 0;padding:0;max-width:100%}
+html #term-dictionary p.td-full {font-weight:600}
+html #term-dictionary p.td-credit {font:500 13px/1.55 Inter,system-ui,sans-serif;color:var(--td-muted);margin:6px 0 15px}
+html #term-dictionary p.td-source {margin:4px 0 12px}
+html #term-dictionary details {
+  border:0;border-top:1px solid var(--td-line);border-radius:0;margin:0;padding:0;
+  background:none;box-shadow:none;
+}
+html #term-dictionary .td-body {padding-top:1px}
+html #term-dictionary :is(button,a,summary) {
+  box-sizing:border-box;min-height:44px;min-width:44px;width:auto;
+  padding:10px 0;margin:0;text-transform:none;letter-spacing:normal;
+  cursor:pointer;color:inherit;font:500 15px/1.5 Inter,system-ui,sans-serif;
+  background:none;box-shadow:none;border:none;
+}
+html #term-dictionary summary {display:list-item;list-style:revert}
+html #term-dictionary summary::after {content:none}
+html #term-dictionary :is(a,button) {
+  display:inline-flex;align-items:center;justify-content:center;max-width:100%;white-space:normal;
+  padding-inline:12px;border-radius:24px;background:var(--td-chip);text-decoration:none;
+}
+html #term-dictionary button.td-close {padding:0;font-size:22px;flex:none}
+html #term-dictionary button.say-play {width:44px;padding:0}
+html #term-dictionary .td-search {margin-top:12px;color:var(--td-contrast);background:var(--td-ink);padding-inline:18px}
+html #term-dictionary .td-chips {flex-wrap:wrap;margin-bottom:16px}
+html #term-dictionary .td-passage {padding:4px 0 13px}
+html #term-dictionary .td-passage a {padding:8px 0;background:none;text-decoration:underline;text-underline-offset:4px}
+html #term-dictionary .td-refs {border:0;color:var(--td-muted)}
+html #term-dictionary .td-refs summary {font-size:14px}
+html #term-dictionary :focus-visible {outline:2px solid var(--td-ink);outline-offset:2px}
+@media(max-width:480px){
+  html body dialog#term-dictionary {padding-inline:18px}
+  html #term-dictionary .td-bar {margin-inline:-18px;padding-inline:18px 12px}
+  html #term-dictionary #td-term {font-size:30px}
+}
+@media print {html body dialog#term-dictionary[open] {display:none}}

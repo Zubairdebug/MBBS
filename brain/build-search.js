@@ -69,5 +69,6 @@ module.exports=function buildSearch(books,graph,decode) {
     }
   }
   const terms=graph.names.map(([name,,def,,,,also])=>[name,also,def]);
-  return {chapters,rows,terms};
+  const dictionary=require('./build-dictionary.js')(books,graph,decode);
+  return {chapters,rows,terms,dictionary};
 };

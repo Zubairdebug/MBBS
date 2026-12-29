@@ -528,6 +528,7 @@
     const find = dictionary([...terms.keys()].filter(t => t.length >= 4 && !generic.has(t)).map(t => [t,t]));
     return source => find(plain(source));
   };
+  matcher.plain = plain;
   matcher.version = '6:' + JSON.stringify(topics);
   matcher.topics = topics;
   if (typeof module !== 'undefined') module.exports = matcher;

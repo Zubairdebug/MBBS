@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="MED RESURRECTION" />
   <link rel="icon" type="image/svg+xml" href="./icons/mark.svg" />
-  <link rel="preload" as="script" href="./assets/slide-case.js?v=3" />
+  <link rel="preload" as="script" href="./assets/slide-case.js?v=4" />
   <script>
     // A local file has no web origin from which to install a manifest.
     if (location.protocol !== 'file:') {
@@ -680,17 +680,35 @@
     }
     .case-zoom .tray { min-height: 0; height: 100%; aspect-ratio: auto; }
     .case-zoom .case-bar {
-      display: flex; align-items: center; justify-content: space-between; gap: 14px; min-width: 0;
+      display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 14px; min-width: 0;
       padding: 10px clamp(14px, 3vw, 44px); background: linear-gradient(var(--canvas-bg), transparent);
     }
     .case-bar > div { min-width: 0; }
     #case-title { font: 400 clamp(21px, 3.2vw, 36px)/1.2 var(--disp); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .case-hint { margin-top: 4px; font: 500 11px/1.35 var(--mono); color: var(--ink-secondary); }
     .case-hint .touch, .case-hint .mouse { display: none; }
+    .case-view[data-pan] #case-progress { display: none; }
     .case-zoom .case-view[data-pan] .mouse { display: inline; }
     @media (pointer: coarse) {
       .case-zoom .case-view[data-pan] .mouse { display: none; }
       .case-zoom .case-view[data-pan] .touch { display: inline; }
+    }
+    /* Keep Review and Open under the same fingertip as parts come and go. */
+    .case-actions { display: grid; grid-template-columns: 138px 78px 96px; align-items: center; gap: 6px; }
+    .case-bar .ctl { min-height: 44px; font-size: 12px; }
+    #case-subject { --stain: var(--sys); font: 500 12px/1.2 var(--mono); padding-left: 6px; }
+    #case-parts { display: flex; gap: 3px; }
+    #case-parts .ctl { flex: 1; padding-inline: 6px; }
+    #case-go { padding-inline: 6px; }
+    @media (max-width: 720px) {
+      .case-zoom .case-bar { gap: 6px; padding: 6px 10px; }
+      .case-bar .ctl { font-size: 11px; padding-inline: 10px; }
+      .case-actions { grid-template-columns: 138px 66px 78px; }
+      .case-hint { margin-top: 0; }
+    }
+    @media (max-width: 559px) {
+      .case-actions { grid-column: 1 / -1; grid-row: 2; grid-template-columns: 138px 1fr 1fr; }
+      #case-done { grid-column: 3; grid-row: 1; }
     }
     .case-zoom .case-view .tray-controls { margin-block: 6px max(8px, 1.6vh); }
     @media (max-height: 500px) {
@@ -700,6 +718,25 @@
       .case-hint { margin-top: 0; }
     }
     #case-model[data-over] { cursor: pointer; }
+    #case-peek {
+      position: fixed; inset: 0 auto auto 0; z-index: 24; pointer-events: none;
+      width: min(284px, 100vw - 24px); padding: 11px 15px; border-radius: 12px;
+      color: var(--ink-primary); background: color-mix(in srgb, var(--paper) 91%, transparent);
+      -webkit-backdrop-filter: blur(15px); backdrop-filter: blur(15px);
+      box-shadow: 0 12px 38px -12px var(--cast); font: 500 11px/1.4 var(--mono);
+    }
+    .peek-meta { display: flex; justify-content: space-between; color: var(--ink-secondary); }
+    #peek-code { --stain: var(--sys); font-size: inherit; color: var(--ink-primary); }
+    #peek-title { margin: 4px 0 3px; font: 400 24px/1.05 var(--disp); text-wrap: balance; }
+    #peek-scope { font: 400 13px/1.35 var(--sans); color: var(--ink-secondary); }
+    #peek-scope, #peek-title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+    #peek-counts { margin: 8px 0 6px; }
+    #case-peek .rail { margin-bottom: 8px; height: 3px; }
+    #case-peek .rail i { background: var(--sys); transition: none; }
+    #peek-hint { color: var(--ink-secondary); }
+    #case-peek.gripped { width: max-content; padding-block: 10px; text-align: center; }
+    #case-peek.gripped .peek-details { display: none; }
+    #case-peek.gripped #peek-hint { color: var(--ink-primary); }
     .dragging, .dragging * { cursor: grabbing !important; }
     .slots { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
     .slots .slide { min-width: 48px; min-height: 44px; font: 500 13px/1 var(--mono); }
@@ -872,12 +909,12 @@
     .part-row, #slide-parts, .plate-actions { display: flex; align-items: center; flex-wrap: wrap; }
     .part-row { container-type: inline-size; gap: 5px 12px; margin-bottom: 14px; }
     #slide-parts { gap: 5px; }
-    #slide-parts button {
+    :is(#slide-parts, #case-parts) button {
       padding: 0 clamp(9px, 1vw, 14px); border-radius: var(--r-sm); color: var(--ink-secondary);
       background: color-mix(in srgb, var(--ink-primary) 5%, transparent); font-size: 12px;
       text-transform: none; transition: background-color var(--silk);
     }
-    #slide-parts button[aria-pressed="true"] {
+    :is(#slide-parts, #case-parts) button[aria-pressed="true"] {
       background: color-mix(in srgb, var(--sys) 15%, transparent); color: var(--ink-primary);
       box-shadow: inset 0 0 0 1px var(--sys); font-weight: 650;
     }
@@ -898,7 +935,7 @@
     #go { justify-content: space-between; min-width: 190px; gap: 22px; border-radius: 7px; }
     #go span[aria-hidden] { font-size: 19px; line-height: 1; }
     @media (hover: hover) {
-      #slide-parts button:hover { background-color: color-mix(in srgb, var(--sys) 12%, transparent); }
+      :is(#slide-parts, #case-parts) button:hover { background-color: color-mix(in srgb, var(--sys) 12%, transparent); }
     }
     .tray-controls {
       display: flex; align-items: center; justify-content: center; gap: 12px;
@@ -1782,12 +1819,18 @@
             <div class="case-bar">
               <div>
                 <p id="case-title" aria-live="polite"></p>
-                <p class="case-hint"><span id="case-scale"></span><span class="touch"> · Two fingers to pan</span><span class="mouse"> · Alt-drag to pan</span></p>
+                <p class="case-hint"><span id="case-scale"></span> · <span id="case-progress"></span><span class="touch">Two fingers to pan</span><span class="mouse">Alt-drag to pan</span></p>
+              </div>
+              <div class="case-actions">
+                <span id="case-subject" class="subject-code"></span>
+                <div id="case-parts" role="group" aria-label="Choose a chapter part" hidden></div>
+                <button type="button" class="ctl br" id="case-review" aria-haspopup="dialog" aria-controls="dossier">Review</button>
+                <a class="ctl solid" id="case-go"><span id="case-action"></span><span aria-hidden="true">→</span></a>
               </div>
               <button type="button" id="case-done" class="ctl br" aria-keyshortcuts="Escape">Done</button>
             </div>
             <div class="tray" id="tray">
-              <canvas id="case-model" hidden aria-label="3D mahogany slide case. Drag along the slides to browse. Drag the case or Shift-drag to rotate. Scroll or pinch to zoom. Use two fingers or Alt-drag to pan. Double-click to reset. Tap the closed lid to open it."></canvas>
+              <canvas id="case-model" hidden aria-label="3D mahogany slide case. Drag along the slides to preview chapters. Hold a slide, then pull up and release to open its lab report. Drag the case or Shift-drag to rotate. Scroll or pinch to zoom. Use two fingers or Alt-drag to pan. Double-click to reset. Tap the closed lid to open it."></canvas>
               <div id="slots" class="slots" role="group" aria-label="Chapter slides"></div>
             </div>
             <div class="tray-controls">
@@ -2094,7 +2137,17 @@
     <input type="file" id="bk-file" accept="application/json,.json" aria-label="Backup file" tabindex="-1" hidden />
   </dialog>
 
-  <script src="./assets/slide-case.js?v=3"></script>
+  <div id="case-peek" aria-hidden="true" hidden>
+    <div class="peek-details">
+      <div class="peek-meta"><span id="peek-code" class="subject-code"></span><span id="peek-complete"></span></div>
+      <p id="peek-title"></p>
+      <p id="peek-scope"></p>
+      <p id="peek-counts"></p>
+    </div>
+    <div class="rail"><i id="peek-meter"></i></div>
+    <p id="peek-hint"></p>
+  </div>
+  <script src="./assets/slide-case.js?v=4"></script>
   <script src="./brain/mistakes.js"></script>
   <script src="./brain/anki.js" defer></script>
   <script src="./brain/daily.js" defer></script>
@@ -2196,9 +2249,9 @@
       { id: 'path_ch03', subject: 'Pathology', dir: 'pathology/', code: '03', title: 'Hemodynamic Disorders, Thromboembolism & Shock', short: 'Hemodynamics', file: 'hemodynamic_disorders.html', modules: 14, sba: 140, cards: 130, key: 'path_ch03_v1', shaky: 'path_ch03_shaky_',
         scope: 'Fluid balance, bleeding, thrombosis, embolism, infarction and shock. Includes four interactive labs, OSPE stations, timed blocks and DU Prof practice.',
         words: 'general pathology robbins haemodynamic edema oedema effusion starling transudate exudate light criteria hyperemia congestion nutmeg liver hemorrhage haemorrhage platelet hemostasis haemostasis coagulation PT aPTT mixing fibrin vwf hemophilia ITP TTP HUS DIC thrombosis virchow zahn dvt pulmonary embolism PE fat air amniotic infarct shock septic sepsis hemodynamics dengue' },
-      { id: 'path_ch04', subject: 'Pathology', dir: 'pathology/', code: '04', title: 'Immunopathology & Amyloidosis', short: 'Immunopathology', file: 'gen_04_immunopathology_amyloidosis.html', modules: 14, sba: 25, cards: 64, key: 'path_ch04_v1', shaky: 'path_ch04_shaky_',
+      { id: 'path_ch04', subject: 'Pathology', dir: 'pathology/', code: '04', title: 'Immunopathology & Amyloidosis', short: 'Immunopathology', file: 'gen_04_immunopathology_amyloidosis.html', modules: 14, sba: 155, cards: 134, key: 'path_ch04_v1', shaky: 'path_ch04_shaky_',
         scope: 'From antigen presentation to immune injury, graft rejection, immunodeficiency and amyloid deposits. Compare four pathways, interpret immune panels and examine Congo red under polarized light.',
-        words: 'general pathology immunology MHC HLA T cells hypersensitivity anaphylaxis tolerance SLE lupus antibodies autoimmunity Sjogren Sjögren scleroderma sclerosis myositis transplant graft rejection GVHD Bruton SCID CGD HIV AIDS immunodeficiency amyloid amyloidosis congophilic congo red AL AA ATTR' }
+        words: 'general pathology immunology MHC HLA T cells hypersensitivity anaphylaxis tolerance SLE lupus antibodies autoimmunity Sjogren Sjögren scleroderma sclerosis myositis transplant graft rejection GVHD Bruton SCID CGD HIV AIDS immunodeficiency amyloid amyloidosis congophilic congo red AL AA ATTR OSPE immunofluorescence autoantibody comparator SAQ viva flashcards anki' }
     ];
     // Everything else the search can find. `card` scrolls to a phase of the Case Archive.
     // A subject's `phase` files it in the index, and its `tone` colours everything it owns.
@@ -2341,7 +2394,14 @@
       return id === 'gi_ch09a' ? 'gi_pharma' : id;
     }
     // Chapters record themselves as last opened. Failing that, use the furthest unfinished one.
+    function readingPlaces(){
+      return window.hubSync?.mergePlaces?.(read('mbbs_reading_places_v1')) || {};
+    }
     function pickChapter(all) {
+      const places=readingPlaces();
+      const latest=all.filter(c=>places[c.id]?.m<=c.modules)
+        .sort((a,b)=>places[b.id].updated-places[a.id].updated)[0];
+      if(latest) return [latest,'Reading'];
       const last = all.find((c) => c.id === lastPharmaId());
       if (last) return [last, 'Last opened'];
       const open = all.filter((c) => c.done && c.pct < 1).sort((a, b) => b.pct - a.pct)[0];
@@ -2467,10 +2527,59 @@
     };
     const scopeOf = (v) => slideScopes[v.art] || v.scope;
 
+    const peek = $('case-peek');
+    let peekTimer;
+    function showPeek(id, cursor, amount = null, released = false) {
+      clearTimeout(peekTimer);
+      if (!id || document.querySelector('dialog[open]')) {
+        peek.hidden = true;
+        return;
+      }
+      const v = now(id), pulling = amount !== null;
+      if (peek.hidden || peek.dataset.id !== id) {
+        const part = v.parts.find(p => p.id === picked) || partFor(v);
+        peek.dataset.id = id;
+        peek.dataset.tone = v.tone;
+        $('peek-code').textContent = subjectCode(part);
+        $('peek-title').textContent = v.title;
+        $('peek-scope').textContent = scopeOf(v);
+        $('peek-counts').textContent = `${part.modules} modules · ${part.sba} SBAs · ${part.cards} cards`;
+        $('peek-complete').textContent = Math.round(part.pct * 100) + '% complete';
+        $('peek-meter').style.transform = 'scaleX(' + part.pct + ')';
+      }
+      peek.classList.toggle('gripped', pulling);
+      const hint = !pulling ? 'Hold, then pull up to review' : amount < 1 ? 'Pull up to open report' : 'Release to open report';
+      if ($('peek-hint').textContent !== hint) $('peek-hint').textContent = hint;
+      if (pulling) $('peek-meter').style.transform = 'scaleX(' + amount + ')';
+      peek.hidden = false;
+      const w = peek.offsetWidth, h = peek.offsetHeight;
+      const rect = $('case-model').getBoundingClientRect();
+      const enlarged = root.classList.contains('case-zoom');
+      const top = enlarged ? rect.top + 8 : 10;
+      const bottom = enlarged ? rect.bottom - 8 : innerHeight - 10;
+      // Dock above the rack on tall screens, leaving the other slides
+      // exposed. Move to the other end if the finger reaches that area.
+      const tall = enlarged && rect.height > h * 2 + 96;
+      const side = cursor.x + 48 + w <= innerWidth - 12 ? cursor.x + 48 :
+        cursor.x >= w + 60 ? cursor.x - 48 - w : cursor.x - w / 2;
+      const x = pulling || (tall && rect.width < 600) ? rect.left + (rect.width - w) / 2 : side;
+      const y = pulling ? rect.bottom - h - 12 : tall ? (cursor.y > top + h + 40 ? top : bottom - h) :
+        cursor.y - h - 64 >= top ? cursor.y - h - 64 : cursor.y + 52;
+      peek.style.transform = `translate(${Math.round(clamp(12,x,innerWidth-w-12))}px,${Math.round(clamp(top,y,bottom-h))}px)`;
+      if (released) peekTimer = setTimeout(() => showPeek(), 900);
+    }
+    addEventListener('scroll', () => showPeek(), { passive: true });
+
     // The DOM controls remain the keyboard and screen-reader interface, and
     // a usable chapter picker on devices with WebGL disabled.
     const slideCase = window.createSlideCase?.($('case-model'), $('case-reset'), {
       calm, hold: () => hold(), lidButton: $('case-lid'), doneButton: $('case-done'), scaleLabel: $('case-scale'),
+      preview: showPeek,
+      inspectSlide(id) {
+        if (id !== active || view !== 'tray' || document.querySelector('dialog[open]')) return false;
+        openDossier(slideAt());
+        return true;
+      },
       select(id) {
         browsed = true;
         if (id !== active) { activate(id); slideTick(); }
@@ -2601,32 +2710,43 @@
     }
 
     // The plate describes the whole volume. The controls and dossier share one part selection.
+    const plateParts = $('slide-parts'), caseParts = $('case-parts');
+    const caseGo = $('case-go'), caseReview = $('case-review'), caseActions = caseGo.parentElement;
     let picked = '';
     function choosePart(part) {
       picked = part.id;
       updateAmbience();
-      for (const b of $('slide-parts').children) b.setAttribute('aria-pressed', b.dataset.part === part.id);
+      for (const group of [plateParts, caseParts]) {
+        for (const b of group.children) b.setAttribute('aria-pressed', b.dataset.part === part.id);
+      }
       $('slide-stamp').textContent = `CASE ${part.code} · ${part.done}/${part.modules} MODULES`;
+      $('case-progress').textContent = progressOf(part);
       $('slide-shaky').hidden = !part.shaky_n;
       $('slide-shaky').textContent = part.shaky_n ? `ACTIVE LEADS: ${count(part.shaky_n)}` : '';
       const action = actionOf(part);
-      const label = action === 'Start' ? 'Open chapter' : action + ' ' + (now(active).parts.length > 1 ? part.code : 'chapter');
-      glass.href = $('go').href = hrefOf(part);
+      const many = now(active).parts.length > 1;
+      const label = action === 'Start' ? 'Open chapter' : action + ' ' + (many ? part.code : 'chapter');
+      glass.href = $('go').href = caseGo.href = hrefOf(part);
       glass.setAttribute('aria-label', 'Open chapter: ' + part.title);
       $('go-text').textContent = label;
-      $('go').setAttribute('aria-label', label + ': ' + part.title);
-      $('go').title = part.title;
+      $('case-action').textContent = action === 'Start' ? 'Open' : action;
+      for (const link of [$('go'), caseGo]) {
+        link.setAttribute('aria-label', label + ': ' + part.title);
+        link.title = part.title;
+      }
     }
-    $('slide-parts').addEventListener('click', (e) => {
+    function pickPart(e) {
       const b = e.target.closest('[data-part]');
       if (!b) return;
       browsed = true;
       choosePart(now(active).parts.find(p => p.id === b.dataset.part));
-    });
+    }
+    plateParts.addEventListener('click', pickPart);
+    caseParts.addEventListener('click', pickPart);
 
     function paintPlate(v) {
       const panel = $('specimen'), changed = panel.dataset.id !== v.id;
-      const many = v.parts.length > 1, parts = $('slide-parts');
+      const many = v.parts.length > 1;
       const serial = serialOf(v);
       $('now').textContent = serial + ' / ' + SHELF.length;
       $('part-progress').innerHTML = `Vol · ${v.done}/${v.modules}<span class="unit"> modules</span>`;
@@ -2635,12 +2755,20 @@
         panel.dataset.tone = v.tone;
         $('active-title').textContent = v.title;
         $('case-title').textContent = v.title;
+        caseReview.setAttribute('aria-label', 'Review ' + v.title);
         $('active-scope').textContent = scopeOf(v);
-        const refocus = parts.contains(document.activeElement);
-        $('part-row').hidden = !many;
-        parts.innerHTML = many ? v.parts.map(p =>
-          `<button type="button" class="ctl" data-part="${p.id}" title="${esc(p.title)}" aria-label="${esc(p.code + ' · ' + p.title)}">${esc(p.code)} · ${esc(p.short.replace('Antimicrobials', 'ABX'))}</button>`).join('') : '';
-        if (refocus) $('go').focus({ preventScroll: true });
+        $('part-row').hidden = caseParts.hidden = !many;
+        $('case-subject').hidden = many;
+        $('case-subject').textContent = subjectOf(v) + ' ' + v.code;
+        caseActions.dataset.tone = v.tone;
+        for (const group of [plateParts, caseParts]) {
+          const refocus = group.contains(document.activeElement);
+          group.innerHTML = many ? v.parts.map(p => {
+            const text = group === caseParts ? p.code : p.code + ' · ' + p.short.replace('Antimicrobials', 'ABX');
+            return `<button type="button" class="ctl" data-part="${p.id}" title="${esc(p.title)}" aria-label="${esc(p.code + ' · ' + p.title)}">${esc(text)}</button>`;
+          }).join('') : '';
+          if (refocus) (group === caseParts ? caseGo : $('go')).focus({ preventScroll: true });
+        }
       }
       const part = !changed && browsed && v.parts.find(p => p.id === picked);
       choosePart(part || partFor(v));
@@ -3268,7 +3396,34 @@
     $('prev').addEventListener('click', () => step(1));
     $('next').addEventListener('click', () => step(-1));
     $('more').addEventListener('click', () => openDossier($('more')));
-    let suppressClick = false, tapFrame = 0;
+    caseReview.addEventListener('click', () => openDossier(caseReview));
+    let suppressClick = false, tapFrame = 0, actionTap;
+    // The first tap after a flick can lose its native click. Give the browser
+    // one frame to deliver it before activating the same control ourselves.
+    function queueTap(control) {
+      tapFrame = requestAnimationFrame(() => {
+        if (!control.getClientRects().length || document.querySelector('dialog[open]')) return;
+        suppressClick = true;
+        control.click();
+      });
+    }
+    caseActions.addEventListener('pointerdown', e => {
+      // Freeze any remaining scrub steps at the chapter under the finger.
+      slideCase?.cancel();
+      cancelAnimationFrame(tapFrame);
+      suppressClick = false;
+      actionTap = e.isPrimary && e.pointerType === 'touch' ? e : null;
+    });
+    caseActions.addEventListener('pointerup', e => {
+      const down = actionTap;
+      actionTap = null;
+      if (!down || e.pointerId !== down.pointerId || e.timeStamp - down.timeStamp > 500 ||
+          Math.hypot(e.clientX - down.clientX, e.clientY - down.clientY) >= 8) return;
+      const control = down.target.closest('.ctl');
+      if (control && control.contains(e.target)) queueTap(control);
+    });
+    caseActions.addEventListener('pointercancel', () => { actionTap = null; });
+    caseActions.addEventListener('click', slideClick, true);
     function selectSlide(b) {
       browsed = true;
       if (b.dataset.id !== active) { activate(b.dataset.id); slideTick(); }
@@ -3280,6 +3435,7 @@
       if (suppressClick && e.detail) {
         suppressClick = false;
         e.preventDefault();
+        e.stopPropagation();
         return;
       }
       cancelAnimationFrame(tapFrame);
@@ -3370,13 +3526,7 @@
         drag = null;
         if (e.type !== 'pointerup') return;
         suppressClick = Math.hypot(e.clientX - was.x, e.clientY - was.y) >= 8;
-        // Let the native click land before opening a report. The first tap
-        // after a flick sometimes gets no click, so handle it next frame.
-        const b = !suppressClick && e.pointerType === 'touch' && e.target.closest('#light-slide');
-        if (b) tapFrame = requestAnimationFrame(() => {
-          suppressClick = true;
-          glass.click();
-        });
+        if (!suppressClick && e.pointerType === 'touch' && e.target.closest('#light-slide')) queueTap(glass);
         return;
       }
       // Project the last 100 ms of motion briefly. A pause or cancel has no inertia.
@@ -3514,21 +3664,46 @@
     const rest = 'translate3d(0,0,0) scale(1) rotateX(-5deg) rotateY(-58deg)';
 
     // Match the displayed glass to the smaller sample on the report.
+    function reportSource() {
+      return slideCase?.extractedBounds ||
+        (root.classList.contains('case-zoom') ? slideBounds(active) : glass.getBoundingClientRect());
+    }
     function unfoldReport(source, closing = false) {
       const sheet = dossier.querySelector('.report-paper'), glass = dossier.querySelector('.report-glass');
       const ink = dossier.querySelectorAll('.d-top, .letterhead > div, .d-body > :not(.letterhead)');
-      for (const el of [sheet, glass, ...ink]) el.getAnimations().forEach(a => a.cancel());
+      for (const el of [sheet, glass, ...ink]) el.getAnimations({subtree: el === glass}).forEach(a => a.cancel());
+      // Measure before the letterhead's resting rotation so the first
+      // frame coincides with the face of the extracted WebGL slide.
+      glass.style.transform = 'none';
       const r = sheet.getBoundingClientRect(), g = glass.getBoundingClientRect();
+      glass.style.transform = '';
       const x = source.left - r.left, y = source.top - r.top;
       const sx = source.width / r.width, sy = source.height / r.height;
-      const timing = { duration: closing ? 320 : 620, direction: closing ? 'reverse' : 'normal', easing: 'cubic-bezier(.32,.04,.2,1)' };
+      const extracted = !!slideCase?.extractedBounds;
+      const timing = { duration: closing ? 380 : 620, direction: closing ? 'reverse' : 'normal', easing: 'cubic-bezier(.32,.04,.2,1)' };
       // The numbered specimen itself lands on the letterhead. Keep it separate
       // from the paper so neither the ink nor the stain stretches as it opens.
-      const dx = source.left - g.left, dy = source.top - g.top, scale = source.width / glass.offsetWidth;
-      glass.animate([
-        { transform: `translate(${dx}px,${dy}px) scale(${scale})` },
-        { transform: 'translateY(7%) rotate(-4deg)' }
-      ], timing);
+      const dx = source.left - g.left, dy = source.top - g.top, scale = source.width / g.width;
+      const start = `translate(${dx}px,${dy}px) scale(${scale},${extracted ? source.height / g.height : scale})`;
+      const overlap = .22;
+      const transfer = glass.animate([
+        { transform: start, opacity: extracted ? 0 : 1 },
+        ...(extracted ? [{ transform: start, opacity: 1, offset: overlap }] : []),
+        { transform: 'translateY(7%) rotate(-4deg)', opacity: 1 }
+      ], { ...timing, fill: 'both' });
+      if (extracted) {
+        // Align the tab and coverslip with the glass before the slide
+        // shrinks into the report. The same overlap plays backwards on exit.
+        slideCase.blendReport(transfer, overlap);
+        glass.querySelector('b').animate([
+          { width: '18.3%', fontSize: g.width * .056 + 'px', offset: overlap },
+          { width: '34%', fontSize: getComputedStyle(glass.querySelector('b')).fontSize }
+        ], { ...timing, fill: 'both' });
+        glass.querySelector('.coverslip').animate([
+          { top: '3%', right: '10%', width: '20%', offset: overlap },
+          { top: '6%', right: '12%', width: '32%' }
+        ], { ...timing, fill: 'both' });
+      }
       for (const el of ink) el.animate([{ opacity: 0 }, { opacity: 0, offset: .56 }, { opacity: 1 }], timing);
       return sheet.animate([
         { opacity: 0 },
@@ -3550,7 +3725,7 @@
       dossier.showModal();
       dossier.scrollTop = 0;
       $('d-go').focus({ preventScroll: true });
-      if (!calm()) unfoldReport(glass.getBoundingClientRect());
+      if (!calm()) unfoldReport(reportSource());
     }
     function turnTo(id) {
       if (!id || shutting) return;
@@ -3572,7 +3747,8 @@
       if (calm()) { dossier.close(); return; }
       shutting = true;
       if (dossier.classList.contains('report')) {
-        const a = unfoldReport(glass.getBoundingClientRect(), true);
+        if (slideCase?.extractedBounds) dossier.scrollTop = 0;
+        const a = unfoldReport(reportSource(), true);
         a.onfinish = () => dossier.close();
         return;
       }
@@ -3588,9 +3764,13 @@
     dossier.addEventListener('cancel', (e) => { if (e.target === dossier) { e.preventDefault(); closeDossier(); } });
     dossier.addEventListener('close', () => {
       shutting = false;
+      slideCase?.returnSlide();
       dossier.classList.remove('report', 'shut');
       restPose();
-      if (!document.querySelector('dialog[open]')) (dossierTrigger === $('more') ? dossierTrigger : slideAt()).focus({ preventScroll: true });
+      if (!document.querySelector('dialog[open]')) {
+        const trigger = dossierTrigger === $('more') || dossierTrigger === caseReview ? dossierTrigger : slideAt();
+        trigger.focus({ preventScroll: true });
+      }
     });
     $('d-close').addEventListener('click', closeDossier);
     $('d-mode').addEventListener('click', () => {
@@ -3761,9 +3941,12 @@
       $('desk-arch-n').textContent = count(state.length);
       $('session-pulse').style.setProperty('--remaining', (total ? 100 - 100 * done / total : 100) + '%');
 
-      const cue = label === 'Start here' ? 'Start here' : next.pct === 1 ? 'Revisit' : 'Resume';
-      $('cue').href = hrefOf(next);
-      $('cue').setAttribute('aria-label', `${cue}: ${next.title}`);
+      const place=readingPlaces()[next.id];
+      const m=place?.m<=next.modules ? place.m : 0;
+      const cue = m ? 'Resume' : label === 'Start here' ? 'Start here' : next.pct === 1 ? 'Revisit' : 'Resume';
+      $('cue').href = hrefOf(next)+(m?'?continue=1#m'+m:'');
+      $('cue').title=next.title+(m?' · Module '+m:'');
+      $('cue').setAttribute('aria-label', cue+' '+$('cue').title);
       $('cue-text').textContent = cue !== 'Start here' && partsText(now(resume)) ? `${cue} ${next.code}` : cue;
 
       const leads = sum(state, (c) => c.shaky_n);
@@ -4028,6 +4211,7 @@
     const KINDS = ['sbas', 'cards', 'viva'];
     const OURS = new Set(['pharma', 'mbbs', 'brain', ...CHAPTERS.flatMap((c) => [c.key, c.shaky].map((k) => k.split('_')[0]))]);
     const SRS = 'mbbs_anking_srs_v1';
+    const PLACES = 'mbbs_reading_places_v1';
     const NOTES = 'mbbs_annotations_v1';
     const MISTAKES = 'mbbs_anking_mistakes_v1';
     const DAILY = 'mbbs_anking_daily_v1';
@@ -4069,6 +4253,7 @@
     }
     // One value from a file, or undefined if it is not something a chapter could have saved.
     function sift(key, v) {
+      if (key === PLACES) return isMap(v) ? hub?.mergePlaces?.(v) : undefined;
       if (key === NOTES) return isMap(v) ? hub?.mergeAnnotations?.(v) : undefined;
       if (key === DECKS) return isMap(v) ? hub?.mergeDecks?.(v) : undefined;
       if (key === DAILY) return isMap(v) ? hub?.mergeDaily?.(v) : undefined;
@@ -4102,6 +4287,7 @@
           plan.set(key, JSON.stringify(replace ? v : hub.mergeAnnotations(current,v)));
         }
         else if (replace || mine === null || fresh.some((p) => key.startsWith(p))) plan.set(key, text);
+        else if (key === PLACES) plan.set(key, JSON.stringify(hub.mergePlaces(mine,v)));
         else if (key === SRS) plan.set(key, JSON.stringify(hub.mergeSchedule(mine, v)));
         else if (key === MISTAKES) plan.set(key, JSON.stringify(hub.mergeMistakes(mine, v)));
         else if (key === DECKS) plan.set(key, JSON.stringify(hub.mergeDecks(mine,v)));
@@ -4302,6 +4488,7 @@
       hub = window.hubSync;
       if (!hub) return;
       hub.start([...OURS]);
+      if(read('mbbs_reading_places_v1')) render();
       updateSyncStatus();
       $('btn-sync').disabled = false;
       $('btn-sync').addEventListener('click', () => { undo = null; incoming = null; showSync(hub.error ? why(hub.error) : '', Boolean(hub.error)); backup.showModal(); });
@@ -4309,6 +4496,7 @@
       sheet.addEventListener('click', (e) => { const act = e.target.closest('[data-sy]')?.dataset.sy; if (act) syncDo(act); });
       backup.addEventListener('close', () => { syncView = false; });
       addEventListener('hubsync:google', (e) => { if (e.detail.token) withGoogle(e.detail.token); else showSync(why(e.detail.error), true); });
+      addEventListener('hubsync:places', render);
       addEventListener('hubsync:changed', () => { browsed = false; render(); if (dossier.open && !shutting) fillDossier(active); });
       addEventListener('hubsync:status', () => {
         updateSyncStatus();
@@ -4366,7 +4554,7 @@
       if (dossier.open) { if (by) { e.preventDefault(); const id = step(by); if (id) turnTo(id); } return; }
       if (document.querySelector('dialog[open]')) return;
       if (e.key === 'Enter' && (e.target === document.body || e.target === root || slots.contains(e.target)
-          || e.target.matches('#slide-parts [aria-pressed="true"]'))) {
+          || e.target.matches(':is(#slide-parts, #case-parts) [aria-pressed="true"]'))) {
         e.preventDefault();
         if (!e.repeat) $('go').click();
         return;

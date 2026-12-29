@@ -47,4 +47,29 @@ function device(role) {
   assert.deepEqual(Object.keys(a.api.mergeAnnotations({nmalformed:{...first,color:'bad'},nabc:first})),[]);
   assert.equal(a.api.mergeAnnotations({nabcdef789:{...first,track:'BD Practice'}}).nabcdef789.prompt,'');
   console.log('Notebook sync passed. Two devices, chapter refresh, ratings, deletion and validation.');
+
+  const places='mbbs_reading_places_v1';
+  const row={updated:100,m:4,depth:'deep',top:-3320,offset:140,index:70,
+    mark:'paragraph',first:'start',last:'end',section:'heading',opened:['why-0']};
+  a.store[places]=JSON.stringify({ans_part1:row});
+  b.store[places]=JSON.stringify({ans_part1:{...row,updated:90},path_ch01:{...row,m:5,depth:'core'}});
+  await a.api.run();await b.api.run();await a.api.run();
+  const synced=JSON.parse(a.store[places]);
+  assert.deepEqual(synced,JSON.parse(b.store[places]));
+  assert.deepEqual(synced.ans_part1,row);
+  assert.equal(synced.path_ch01.depth,'core');
+  assert.deepEqual(Object.keys(a.api.mergePlaces({bad:{...row,m:-1},invalid:{...row,opened:[{}]}})),[]);
+  const here={ans_part1:{...row,trail:{1:3,4:2,5:8},since:0}};
+  const there={ans_part1:{...row,updated:90,trail:{1:1,3:4},since:0}};
+  assert.deepEqual({...a.api.mergePlaces(here,there).ans_part1.trail},{1:3,3:4,4:2});
+  assert.deepEqual({...a.api.mergePlaces(there,here).ans_part1.trail},{1:3,3:4,4:2});
+  const restarted={ans_part1:{...row,updated:121,trail:{1:1},since:120}};
+  assert.deepEqual({...a.api.mergePlaces(here,restarted).ans_part1.trail},{1:1});
+  a.store[places]=JSON.stringify({...synced,ans_part1:{updated:120,reset:true,depth:'core'}});
+  await a.api.run();await b.api.run();await chapter.api.run();
+  assert.equal(JSON.parse(b.store[places]).ans_part1.reset,true);
+  assert.equal(JSON.parse(chapter.store[places]).ans_part1.reset,true);
+  assert.equal(JSON.parse(chapter.store[places]).path_ch01.m,5);
+  assert(!JSON.parse(a.store.hubsync_base).state[places]);
+  console.log('Reading sync passed. Independent chapters, newest position, depth, disclosures and offline reset.');
 })().catch(e=>{console.error(e);process.exitCode=1;});

@@ -1,0 +1,183 @@
+/* Shared study typography. Use local, unmodified faces in every layout,
+   including legacy chapters with no embedded fonts. Licenses in ../fonts/. */
+@font-face{font-family:"Instrument Serif";font-style:normal;font-weight:400;font-display:swap;src:url("../fonts/instrument-serif-latin-400-normal.woff2") format("woff2")}
+@font-face{font-family:"Instrument Serif";font-style:italic;font-weight:400;font-display:swap;src:url("../fonts/instrument-serif-latin-400-italic.woff2") format("woff2")}
+@font-face{font-family:Newsreader;font-style:normal;font-weight:300 800;font-display:swap;src:url("../fonts/newsreader-latin-wght-normal.woff2") format("woff2")}
+@font-face{font-family:Inter;font-style:normal;font-weight:100 900;font-display:swap;src:url("../fonts/inter-latin-wght-normal.woff2") format("woff2")}
+@font-face{font-family:"JetBrains Mono";font-style:normal;font-weight:300 800;font-display:swap;src:url("../fonts/jetbrains-mono-latin-wght-normal.woff2") format("woff2")}
+
+@media screen {
+  :root {
+    --type-display:"Instrument Serif",Georgia,serif;
+    --type-story:Newsreader,"Source Serif 4",Georgia,serif;
+    --type-copy:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+    --type-data:"JetBrains Mono",ui-monospace,Consolas,monospace;
+    --type-weight:400;
+    --type-strong:640;
+  }
+  html[data-theme=dark],html[data-theme=arrakis] {--type-weight:430;--type-strong:660}
+  html[data-study] {
+    --mono:var(--type-data);
+    --sans:var(--type-copy);
+    --disp:var(--type-display);
+    --serif:var(--type-story);
+    font-kerning:normal;
+    font-optical-sizing:auto;
+  }
+  html[data-study] body {font-family:var(--type-copy);font-weight:var(--type-weight)}
+  html[data-study=chapter][data-theme=dark] {--ink-muted:#b7bbc0}
+  html[data-study=chapter][data-theme=arrakis] {--ink-muted:#d4bea1}
+  html[data-study=chapter] :is(.hero,.hero-grid,.hero-copy,.mod,.ly,.drug-h,.ly-h) {min-width:0}
+  /* Size titles against the available column, including iPad split view. */
+  html[data-study=chapter] .hero div:has(> h1) {container-type:inline-size;min-width:0}
+  @media (max-width:700px) {
+    /* Some older heroes center a column flex item. Size containment would
+       otherwise collapse its intrinsic width and the type inside it. */
+    html[data-study=chapter] .hero div:has(> h1) {inline-size:100%;box-sizing:border-box}
+  }
+  html[data-study=chapter] body .hero h1 {
+    font:400 clamp(44px,calc(5.8vw + 12px),86px)/1.015 var(--type-display);
+    font-size:min(clamp(44px,calc(5.8vw + 12px),86px),16.5cqi);
+    letter-spacing:-.025em;text-wrap:balance;overflow-wrap:anywhere;max-width:100%;
+    margin-block:clamp(24px,3vw,44px) clamp(16px,1.8vw,24px);
+  }
+  html[data-study=chapter] body .hero h1.type-long {
+    font-size:min(clamp(43px,calc(5.6vw + 11px),82px),14.4cqi);
+  }
+  html[data-study=chapter] .hero h1 :is(i,em,.type-turn) {
+    font:italic 400 1em/1.015 var(--type-display);letter-spacing:inherit;
+  }
+  html[data-study=chapter] body .hero h1 + p:not(.micro,.mono,.src) {
+    font:var(--type-weight) clamp(20px,calc(17px + .58vw),25px)/1.48 var(--type-story);
+    max-width:40ch;text-wrap:pretty;letter-spacing:0;overflow-wrap:anywhere;
+  }
+  html[data-study=chapter] .hero :is(.chapter-no,.eyebrow,.kicker,.micro) {
+    font:500 clamp(11px,1vw,13px)/1.6 var(--type-data);letter-spacing:.095em;
+    text-transform:uppercase;overflow-wrap:anywhere;
+  }
+
+  /* Heading levels are specific to the teaching body. Figure labels, small
+     card titles and the outline retain their own optical sizes. */
+  html[data-study=chapter] body .mod :is(.mod-head,.mhead) > h2,
+  html[data-study=chapter] body .mod > h2:first-of-type {
+    font:400 clamp(36px,calc(22px + 3.2vw),64px)/1.065 var(--type-display);
+    max-width:min(100%,27ch);letter-spacing:-.019em;text-wrap:balance;
+    margin-block:12px 16px;overflow-wrap:anywhere;
+  }
+  html[data-study=chapter] body .mod > h3,
+  html[data-study=chapter] body .mod .ly > h3,
+  html[data-study=chapter] body .mod > .body > h3 {
+    font:400 clamp(29px,calc(21px + 1.8vw),44px)/1.13 var(--type-display);
+    text-wrap:balance;letter-spacing:-.012em;max-width:34ch;overflow-wrap:anywhere;
+  }
+  html[data-study=chapter] .mod :is(.ly > h4,.drug-h h4,.st-h h4,.stage h3,.stage h4,.figure-title) {
+    font:500 clamp(21px,calc(17px + .72vw),27px)/1.28 var(--type-story);
+    letter-spacing:-.009em;text-wrap:pretty;
+  }
+  html[data-study=chapter] body .mod :is(.body,.ly,.pt,.note,.primer,.mod-head,.mhead,.drug,.why,.ans) > p:not(.src,.micro,.mono,.label,.soft,.kicker,.meta,.ly-n,.stem,.qs,.q),
+  html[data-study=chapter] body .mod > p:not(.src,.micro,.mono,.label,.soft,.kicker,.meta,.qs,.q),
+  html[data-study=chapter] body .mod :is(.ly,.why,.primer,.note,.drug) > :is(ul,ol) > li,
+  html[data-study=chapter] body .mod .why li {
+    font-family:var(--type-copy);font-weight:var(--type-weight);
+    font-size:var(--read-size,17px);line-height:var(--read-line,1.8);
+    max-width:min(100%,var(--read-width,64ch));text-wrap:pretty;
+    letter-spacing:normal;overflow-wrap:anywhere;
+  }
+  html[data-study=chapter] .mod :is(.ly,.why,.primer,.note) > :is(ul,ol) > li + li {margin-block-start:.42em}
+  html[data-study=chapter] body .mod :is(.mod-head,.mhead) > p:not(.micro,.mono,.src,.meta),
+  html[data-study=chapter] body .mod > p:is(.case,.lead,.lede,.intro),
+  html[data-study=chapter] body .mod .case > p:not(.src,.micro,.mono) {
+    font-family:var(--type-story);font-size:calc(var(--read-size,17px) * 1.23);
+    line-height:calc(var(--read-line,1.8) * .87);max-width:min(100%,var(--read-width,64ch),58ch);
+    font-weight:var(--type-weight);letter-spacing:0;text-wrap:pretty;
+  }
+  html[data-study=chapter] .mod :is(p,li,dd,td) :is(strong,b,dfn):not(.mono,.term-key) {
+    font-weight:var(--type-strong);
+  }
+  html[data-study=chapter] .mod :is(p,li,dd) > em {font-style:italic}
+  html[data-study=chapter] .mod :is(.ly-n,.micro,.mono,.kicker,.stem,code),
+  html[data-study=chapter] body .mod .src {
+    font-family:var(--type-data);font-variant-numeric:tabular-nums;
+  }
+  html[data-study=chapter] body .mod .src {
+    /* Legacy chapters set the entire source font with !important. */
+    font:var(--type-weight) 13px/1.6 var(--type-data) !important;
+    font-variant-numeric:tabular-nums;letter-spacing:0;text-transform:none;
+    color:var(--rd-dim,var(--ink-secondary));overflow-wrap:anywhere;
+  }
+  html[data-study=chapter] .mod .ly-h {row-gap:6px}
+  html[data-study=chapter] .mod .ly-h .src {min-width:0}
+  html[data-study=chapter] body .mod :is(.drug-h,.ly-h) > .mono {letter-spacing:.055em}
+
+  /* Preserve line boxes in formulas and keep each number beside its unit.
+     Raw Unicode indices and the chapter's own sub/sup markup stay intact. */
+  :is(html[data-study] main,.ak,dialog) :is(p,li,td,th,dd,dt,h2,h3,h4,.choice,#stem,.ak-deck) :is(sup,sub) {
+    font-size:.745em;line-height:0;position:relative;vertical-align:baseline;letter-spacing:0;
+  }
+  :is(html[data-study] main,.ak,dialog) :is(p,li,td,th,dd,dt,h2,h3,h4,.choice,#stem,.ak-deck) sup {top:-.48em}
+  :is(html[data-study] main,.ak,dialog) :is(p,li,td,th,dd,dt,h2,h3,h4,.choice,#stem,.ak-deck) sub {bottom:-.22em}
+  html body span.study-quantity,html[data-study] :is(.dose,.formula,.units,.metrics output,.readout output,output.num) {
+    font-family:var(--type-data);font-variant-numeric:lining-nums tabular-nums;
+    font-variant-ligatures:none;letter-spacing:0;
+  }
+  html body span.study-quantity {font-size:.92em;font-weight:500;line-height:inherit;white-space:nowrap}
+  html[data-study] main table:not(.calendar) {
+    font-family:var(--type-copy);font-variant-numeric:tabular-nums;
+    font-size:clamp(15px,calc(14px + .18vw),17px);font-weight:var(--type-weight);
+  }
+  html[data-study] main table :is(th,td) {line-height:1.6;letter-spacing:0}
+  html[data-study] main table th {font-family:var(--type-copy);font-weight:var(--type-strong);text-wrap:pretty}
+  html[data-study] main table tbody th[scope=row] {font-weight:600}
+  html[data-study] main table :is(.num,.mono,code) {font-family:var(--type-data)}
+
+  /* Do not change view boxes, text coordinates, sizes, clinical colours or
+     Recall opacity. Keep numeric diagram labels on a fixed-width face. */
+  html[data-study=chapter] :is(figure.stage,[data-stage],.hero) svg text:not(.mono,.num,.tn,.tm,[font-family*="Mono"]) {
+    font-family:var(--type-copy);font-variant-numeric:tabular-nums;
+  }
+  html[data-study=chapter] :is(figure.stage,[data-stage],.hero) svg text:is(.mono,.num,.tn,.tm,[font-family*="Mono"]) {
+    font-family:var(--type-data);font-variant-numeric:tabular-nums;
+  }
+  html[data-study=chapter] .stage :is(figcaption,.frameNote,.st-c,.st-l,.st-r,.readout) {
+    font-family:var(--type-copy);text-wrap:pretty;
+  }
+
+  /* Exams, viva, flashcards, subject catalogues and the two maps. */
+  html[data-study=desk] main :is(h1,h2):not(.vh,.micro,.mono,.label),
+  html[data-study=qbmap] :is(h1,h2) {font-family:var(--type-display);font-weight:400;letter-spacing:-.018em}
+  html[data-study=desk] main :is(.lede,.lead,.intro > p:not(.mono,.label),.ask .q) {
+    font-family:var(--type-story);font-weight:var(--type-weight);text-wrap:pretty;
+  }
+  html[data-study=desk] body #stem,html body #revision #cardFront,
+  html[data-study=chapter] body :is(.mod .q,.panel .q,.qs,.vq,.cmp-q,.fc-s .big,.question-text,.patientStem),
+  html[data-study=chapter] :is(#exam,#practiceBody,#studyroom) :is(.q,.qs,.face:not(.back),.fc-s .big,.vq,.ask),
+  html[data-study=chapter] #practiceBody .cardface .turner > span:first-child,
+  html body .ak .ak-deck,html body .ak .ak-deck p {
+    font-family:var(--type-story);font-weight:450;
+    font-size:clamp(21px,calc(18px + .55vw),26px);line-height:1.53;
+    text-wrap:pretty;letter-spacing:0;overflow-wrap:anywhere;max-width:62ch;
+  }
+  html[data-study=desk] :is(#choices .choice,#explanation,#cardBack,.reason,.card p,.exam p) {
+    font-family:var(--type-copy);font-weight:var(--type-weight);
+  }
+  html[data-study] :is(#clock,#cardCount,#exam-time,#block-status,.mono,.counts,.timer) {
+    font-family:var(--type-data);font-variant-numeric:tabular-nums;
+  }
+  html[data-study=qbmap] {--display:var(--type-display)}
+  /* On the bookshelf these selectors are confined to already-open tools. */
+  html body :is(dialog.ak .ak-title,.nb-dialog .nb-head h2,.us-find .us-top h3,#read-title,#practice-title),
+  html body #term-dictionary #td-term,html body #say-term #say-title {
+    font-family:var(--type-display);font-weight:400;letter-spacing:-.012em;text-wrap:balance;
+  }
+  html body #term-dictionary p.td-definition,html body .us-find .us-preview .us-quote {
+    font-family:var(--type-story);font-weight:var(--type-weight);font-size:21px;line-height:1.52;
+  }
+  html body :is(.ak .ak-meta,.us-find .us-meta,.nb-dialog .nb-meta,#term-dictionary p.td-source) {
+    font-family:var(--type-data);font-variant-numeric:tabular-nums;
+  }
+  @media(max-width:600px) {
+    html[data-study=chapter] .mod .ly-h {flex-wrap:wrap}
+    html[data-study=chapter] .mod .ly-h .src {text-align:start}
+    html[data-study=chapter] .mod .src {max-width:100%}
+  }
+}

@@ -484,7 +484,7 @@
         if (finished && r < 8) { g.fillStyle = tone; g.beginPath(); g.arc(x, y, r * 0.55, 0, TAU); g.fill(); }
         if (finished && colour.mastery) g.shadowBlur = 0;
         if (u.mod && unsure.has(u.mod.i)) { g.strokeStyle = colour.hot; g.lineWidth = 2; g.beginPath(); g.arc(x, y, r + 3, 0, TAU); g.stroke(); }
-        if (u.mod && r >= 8) { g.fillStyle = finished ? colour.bg : colour.ink; g.font = "500 10px 'Geist Mono', monospace"; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(u.mod.m, x, y + 0.5); }
+        if (u.mod && r >= 8) { g.fillStyle = finished ? colour.bg : colour.ink; g.font = "500 10px 'JetBrains Mono', monospace"; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(u.mod.m, x, y + 0.5); }
       });
       // Book hubs, each with a ring that fills as its modules are finished.
       const alpha = focus?.path ? 0.15 : 1;
@@ -496,7 +496,7 @@
         g.beginPath(); g.arc(x, y, size, 0, TAU); g.fill();
         g.strokeStyle = colour.bg; g.lineWidth = Math.max(0.8, size * 0.045); g.globalAlpha = alpha * 0.9;
         g.beginPath(); g.arc(x, y, size * 0.84, 0, TAU); g.stroke();
-        g.fillStyle = colour.bg; g.globalAlpha = alpha; g.font = `600 ${Math.round(size * 0.98)}px 'Geist Mono', monospace`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(b.v.code, x, y + size * 0.05);
+        g.fillStyle = colour.bg; g.globalAlpha = alpha; g.font = `600 ${Math.round(size * 0.98)}px 'JetBrains Mono', monospace`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(b.v.code, x, y + size * 0.05);
         g.strokeStyle = b.tone; g.lineWidth = 1.2; g.globalAlpha = alpha * 0.6;
         g.beginPath(); g.arc(x, y, size + 3.5, 0, TAU); g.stroke();
         if (b.done) {
@@ -537,11 +537,11 @@
         return true;
       };
       const centre = focus?.centre;
-      if (centre && shown(dots[centre.i])) write(centre.name, sx(pin(centre.i).x), sy(pin(centre.i).y) - 18, "600 14px 'Source Serif 4', Georgia, serif", colour.hot, 'center', true);
+      if (centre && shown(dots[centre.i])) write(centre.name, sx(pin(centre.i).x), sy(pin(centre.i).y) - 18, "600 14px Inter, system-ui, sans-serif", colour.hot, 'center', true);
       if (focus?.lens || focus?.path) {
         // On long routes adjacent landmarks can be close together. Try both
         // sides of each dot and keep the complete sequence in the case file.
-        const font = "600 13px 'Source Serif 4', Georgia, serif";
+        const font = "600 13px Inter, system-ui, sans-serif";
         g.font = font;
         const right = keep.sel && w >= 850 ? w - 380 : w;
         const landmarks = [...pins.values()];
@@ -558,7 +558,7 @@
         });
         return;
       }
-      if (focus?.ends && !intro) focus.set.forEach((i) => { const d = dots[i]; write(d.n.name, sx(d.x), sy(d.y) - d.size * scale * 1.3 - 11, "600 13.5px 'Source Serif 4', Georgia, serif", colour.ink, 'center', true); });
+      if (focus?.ends && !intro) focus.set.forEach((i) => { const d = dots[i]; write(d.n.name, sx(d.x), sy(d.y) - d.size * scale * 1.3 - 11, "600 13.5px Inter, system-ui, sans-serif", colour.ink, 'center', true); });
 
       // Book titles sit just outside their cluster.
       books.forEach((b) => {
@@ -587,11 +587,11 @@
       });
       if (intro || focus?.ends) return;
       if (centre) {
-        focus.set.forEach(i => { const d = dots[i]; if (d.n !== centre && shown(d)) write(d.n.name, sx(d.x), sy(d.y) + 11, "400 12px 'Source Serif 4', Georgia, serif", colour.ink); });
+        focus.set.forEach(i => { const d = dots[i]; if (d.n !== centre && shown(d)) write(d.n.name, sx(d.x), sy(d.y) + 11, "400 12px Inter, system-ui, sans-serif", colour.ink); });
         return;
       }
       const named = hubs.find((u) => u.mod && u.mod.i === (hoverMod ?? preview?.mod ?? keep.sel?.mod));
-      if (named) write(`${named.mod.m}. ${named.mod.title.length > 56 ? `${named.mod.title.slice(0, 54)}…` : named.mod.title}`, sx(named.x), sy(named.y) - 22, "600 13.5px 'Source Serif 4', Georgia, serif", colour.ink, 'center', true);
+      if (named) write(`${named.mod.m}. ${named.mod.title.length > 56 ? `${named.mod.title.slice(0, 54)}…` : named.mod.title}`, sx(named.x), sy(named.y) - 22, "600 13.5px Inter, system-ui, sans-serif", colour.ink, 'center', true);
       // A whole book lit up from afar: its main names stand round the outside, each on a fine leader.
       const vol = preview?.vol ?? keep.sel?.vol ?? (preview?.mod !== undefined ? vols.findIndex((v) => v.parts.includes(mods[preview.mod].c)) : undefined);
       if (focus && k <= 0.6 && vol !== undefined) {
@@ -601,7 +601,7 @@
         for (const d of main) {
           if (put >= (small ? 6 : 10)) break;
           const a = Math.atan2(d.y - b.y, d.x - b.x), c = Math.cos(a), n = Math.sin(a), x = cx + c * (rim + 12), y = cy + n * (rim + 12);
-          if (!write(d.n.name, x + (c < 0 ? -4 : 4), y, `${d.n.drug ? 500 : 400} ${small ? 11 : 12}px 'Source Serif 4', Georgia, serif`, d.n.drug ? b.tone : colour.soft, c < 0 ? 'right' : 'left')) continue;
+          if (!write(d.n.name, x + (c < 0 ? -4 : 4), y, `${d.n.drug ? 500 : 400} ${small ? 11 : 12}px Inter, system-ui, sans-serif`, d.n.drug ? b.tone : colour.soft, c < 0 ? 'right' : 'left')) continue;
           g.strokeStyle = b.tone; g.lineWidth = 0.8; g.globalAlpha = 0.35;
           g.beginPath(); g.moveTo(sx(d.x), sy(d.y)); g.lineTo(x, y); g.stroke();
           g.strokeStyle = colour.bg; put++;
@@ -612,7 +612,7 @@
         const pool = dots.filter((d) => shown(d) && (!focus || focus.set.has(d.n.i))).filter((d) => { const x = sx(d.x), y = sy(d.y); return x > 0 && x < w && y > 0 && y < h; });
         pool.sort((a, b) => b.n.links.length - a.n.links.length || b.n.n - a.n.n);
         let written = 0;
-        for (const d of pool) { if (written > 140) break; if (write(d.n.name, sx(d.x), sy(d.y) + d.size * scale + 7, `${d.n.drug ? 600 : 400} 12.5px 'Source Serif 4', Georgia, serif`, d.n.drug ? colour.ink : colour.soft)) written++; }
+        for (const d of pool) { if (written > 140) break; if (write(d.n.name, sx(d.x), sy(d.y) + d.size * scale + 7, `${d.n.drug ? 600 : 400} 12.5px Inter, system-ui, sans-serif`, d.n.drug ? colour.ink : colour.soft)) written++; }
       }
     }
 

@@ -215,6 +215,8 @@
     flat in int mat;
     uniform sampler2D timber, ink;
     uniform vec3 eye;
+    uniform mat4 model;
+    uniform vec2 exposure;
     uniform vec4 specimen;
     uniform vec2 spacing;
     out vec4 frag;
@@ -233,7 +235,7 @@
       bool indexCard=mat==8;
       float fromTop=(indexCard ? .58 : .465)-local.y;
       float x=local.x+1.485;
-      float edge=1.-abs(n.z);
+      float edge=1.-abs(normalize(face).z);
       float fresnel=pow(max(0.,1.-abs(dot(n,v))),3.2);
       float flash=glint(r,key,150.)+.86*glint(r,cool,95.);
       float diagonal=r.x+.26*r.y+.54+.18*local.x-.094*local.y;
@@ -274,7 +276,8 @@
         // through the cut edges. No coplanar decal or extra depth pass.
         vec2 offset=local.xy-vec2(.881,.251);
         vec3 invRadius=1./vec3(.269,.269,specimen.w*.38);
-        vec3 q=vec3(offset,local.z)*invRadius, dir=normalize(v*invRadius);
+        // The ellipsoid lives in the slide, even when turned toward the eye.
+        vec3 q=vec3(offset,local.z)*invRadius, dir=normalize((v*mat3(model))*invRadius);
         vec3 closest=q-dir*dot(q,dir);
         float depth=1.-dot(closest,closest);
         if(depth>0.) {
@@ -282,7 +285,7 @@
           vec4 drop=texture(ink,vec2(.699+surface.x*.099,(specimen.x+.69-surface.y*.296)*specimen.y));
           // Steepen the optical normal at the meniscus so the key light
           // catches the wet edge before the stain fades to clear glass.
-          vec3 meniscus=normalize(surface*invRadius*vec3(1.85,1.85,1.));
+          vec3 meniscus=normalize(mat3(model)*(surface*invRadius*vec3(1.85,1.85,1.)));
           vec3 ray=reflect(-v,meniscus);
           vec3 crimson=drop.rgb*vec3(1.09,.81,1.34)+.026*br;
           crimson+=gold*(.56*glint(ray,key,110.)+.12*band(ray.y-.78,.065)+.27*glint(ray,vec3(.73,.34,.61),75.))
@@ -300,7 +303,7 @@
       color*=.63+.37*smoothstep(.32,1.38,pos.y);
       return vec4(color+br*.021,min(1.,opacity));
     }
-    void main() {
+    void material() {
       if(mat==10) {
         // Ground contact falls off independently along each edge of the footprint.
         vec2 d=abs(pos.xz)-vec2(1.71,5.65);
@@ -387,6 +390,10 @@
       if(mat<3) wood+=gold*.67*band(dot(normalize(norm),key)-.94,.075)*max(0.,1.-rough);
       if(mat<3) wood*=.92+.08*sin(local.z*.47+1.27);
       frag=vec4(wood,1.);
+    }
+    void main() {
+      material();
+      frag*=vec4(vec3(exposure.x),exposure.y);
     }`;
 
   function program(gl) {
@@ -403,7 +410,7 @@
     if(!gl.getProgramParameter(p,gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p));
     gl.useProgram(p);
     const uniforms={};
-    for(const name of ['model','eye','rightAxis','upAxis','back','lens','specimen','spacing','timber','ink'])
+    for(const name of ['model','eye','rightAxis','upAxis','back','lens','specimen','spacing','timber','ink','exposure'])
       uniforms[name]=gl.getUniformLocation(p,name);
     return uniforms;
   }
@@ -612,7 +619,7 @@
       gl.uniformMatrix4fv(u.model,false,model);
       gl.drawArrays(gl.TRIANGLES,mesh.start,mesh.count);
     }
-    function render(cam,panes,total,active,spacing) {
+    function render(cam,panes,total,active,spacing,pull) {
       gl.viewport(0,0,gl.drawingBufferWidth,gl.drawingBufferHeight);
       gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
       gl.uniform3fv(u.eye,cam.eye);
@@ -620,6 +627,7 @@
       gl.uniform3fv(u.upAxis,cam.up);
       gl.uniform3fv(u.back,cam.back);
       gl.uniform4fv(u.lens,cam.lens);
+      gl.uniform2f(u.exposure,pull ? 1-.66*pull.turn : 1,1);
       gl.uniform2fv(u.spacing,spacing);
       gl.uniform4f(u.specimen,0,1/total,0,0);
       gl.disable(gl.BLEND);
@@ -632,15 +640,44 @@
       // Parallel convex prisms cannot intersect. Sort by the eye's absolute
       // distance along Z, including when the eye sits between two panes.
       panes.sort((a,b)=>abs(cam.eye[2]-b.z)-abs(cam.eye[2]-a.z));
-      for(const pane of panes) {
+      function drawSlide(pane) {
         gl.uniform4f(u.specimen,pane.i,1/total,Number(pane.id===active),pane.thickness);
         draw(pane.mesh,pane.model);
+      }
+      const free=pull?.turn>0 ? pull.pane : null;
+      for(const pane of panes) if(pane!==free) drawSlide(pane);
+      if(free && pull.opacity>0) {
+        gl.uniform2f(u.exposure,1,pull.opacity);
+        drawSlide(free);
       }
     }
     return {render,print,build};
   }
 
-  window.createSlideCase=function(canvas,reset,{calm,hold,select,lidButton,doneButton,scaleLabel}) {
+  // Lift straight out of the groove before turning the specimen to face
+  // the reader. Interpolate in screen space so an end-on view works too.
+  function liftSlide(pull,cam,pose,rect) {
+    const {pane,amount}=pull, {width,height}=rect;
+    const rise=smooth(0,.45,amount), t=pull.turn=smooth(.45,1,amount);
+    const at=[0,floor+paneHeight/2+pane.lift*(1-rise)+1.22*rise,pane.z];
+    if(!t) {pane.model=frame(at);return;}
+    const [u,v]=cam.screen(at);
+    const depth=dot(sub(cam.eye,at),cam.back);
+    const d=depth+(44-depth)*t, focal=cam.lens[0]*width/2;
+    const span=min(width*.72,height*1.26,440);
+    const ray=cam.ray(u+(.5-u)*t,v+(.40-v)*t);
+    const centre=sub(cam.eye,mul(ray,d/dot(ray,cam.back)));
+    const size=d*((1-t)/depth+t*span/(paneWidth*focal));
+    const a=Math.atan2(sin(pose.yaw),cos(pose.yaw))*t, b=pose.tilt*t;
+    const normal=[-sin(a)*cos(b),sin(b),cos(a)*cos(b)];
+    const level=[cos(a),0,sin(a)], roll=.016*cos(pose.tilt)*sin(2*pose.yaw)*t;
+    const across=add(mul(level,cos(roll)),mul(cross(normal,level),sin(roll)));
+    pane.model=frame(centre,mul(across,size),mul(cross(normal,across),size),mul(normal,size));
+    const h=span*paneHeight/paneWidth;
+    pull.source=new DOMRect(rect.left+(width-span)/2,rect.top+height*.40-h/2,span,h);
+  }
+
+  window.createSlideCase=function(canvas,reset,{calm,hold,select,preview,inspectSlide,lidButton,doneButton,scaleLabel}) {
     const gl=canvas.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'low-power'});
     if(!gl) return null;
     const stage=canvas.parentElement;
@@ -653,6 +690,7 @@
     let closed=false, travel=1, lidOpen=1;
     let gpu,meshes,items=[],stains=[],panes=[],shaky=[],active,hover,cam,raf=0,last=0;
     let focus=[0,1,0], gesture, scrub, spacing, over=false, visible=true, dirty=true;
+    let gripTimer, pull=null;
     function expand(enabled) {
       if(expanded===enabled) return;
       expanded=enabled;
@@ -679,8 +717,8 @@
     }
     function setClosed(value) {
       if(closed===!!value) return;
+      cancel();
       closed=!!value;
-      scrub=null;
       highlight(null);
       hold();
       if(lidButton) {
@@ -691,7 +729,8 @@
     }
     const toggleLid=()=>setClosed(!closed);
     function load(chapters,drops) {
-      scrub=null;
+      cancel();
+      pull=null;
       items=chapters; stains=drops; dirty=true;
       if(!gpu) return;
       // One archival slip between chapters. Outside the indexed set,
@@ -715,6 +754,12 @@
       request();
     }
     function update(id,flags) {
+      if(id!==active && pull && id!==pull.pane.id) {
+        // Paging within a report changes which specimen returns to the rack.
+        const next=panes.find(p=>p.primary && p.id===id);
+        if(pull.phase==='report' && next) pull.pane=next;
+        else cancel();
+      }
       if(scrub && id!==active && id!==items[scrub.index].id) scrub=null;
       if(flags.some((flag,i)=>shaky[i]!==flag)) dirty=true;
       shaky=flags;
@@ -774,7 +819,29 @@
         }
         p.model=frame([0,floor+(p.primary?paneHeight:stockHeight)*.5+p.lift,p.z]);
       }
-      gpu.render(cam,panes,items.length,active,spacing);
+      if(pull) {
+        // The letterhead and prism share the same animation clock, including
+        // reverse playback. Leave an empty slot while the report is open.
+        pull.opacity=pull.phase==='report'?0:1;
+        if(pull.phase==='report' && pull.blend) {
+          const {animation,overlap}=pull.blend;
+          const progress=animation.effect.getComputedTiming().progress;
+          if(progress!==null) pull.opacity=1-smooth(0,overlap,progress);
+          if(animation.playState==='running') moving=true;
+          else pull.blend=null;
+        }
+        const speed=instant || pull.phase==='drag'?1:dt/360;
+        pull.amount=clamp(ease(pull.amount,pull.target,42,.003),pull.amount-speed,pull.amount+speed);
+        if(pull.phase==='return' && !pull.amount) pull=null;
+        else liftSlide(pull,cam,pose,rect);
+      }
+      gpu.render(cam,panes,items.length,active,spacing,pull);
+      // Hand the face-on glass to the report, leaving its slot empty.
+      if(pull?.phase==='open' && pull.amount===1) {
+        pull.phase='report';
+        if(!inspectSlide(pull.pane.id)) returnSlide();
+        request();
+      }
       last=moving?time:0;
       if(moving) request();
     }
@@ -841,6 +908,7 @@
       // Ignore sideways detours onto wood. A hit here only checks that
       // we're still on glass, never which moving slide happens to be on top.
       if(abs(dx*uy-dy*ux)>s.tolerance && !pick(e.clientX,e.clientY)) return;
+      s.cursor=coords(e);
       const pos=marks[s.origin]+dx*ux+dy*uy;
       // A little hysteresis prevents chatter at a slot boundary.
       while(s.target+1<marks.length && pos>marks[s.target]*.4+marks[s.target+1]*.6) s.target++;
@@ -862,11 +930,38 @@
           s.next=time+45;
           select(id);
         }
+        if(startHere || step || !gesture) preview?.(id,s.cursor,null,!gesture);
       }
       if(s.index!==s.target) request();
       else if(!gesture) scrub=null;
     }
+    function grip(g) {
+      if(gesture!==g || g.moved || closed || lidOpen<.99 || !scrub || pointers.size!==1) return;
+      const pane=panes.find(p=>p.primary && p.id===g.tap);
+      if(!pane || document.querySelector('dialog[open]')) return;
+      scrub=null;
+      if(active!==g.tap) select(g.tap);
+      highlight(null);
+      g.mode='pull';
+      g.distance=min(clamp(canvas.clientHeight*.22,56,112),max(32,g.y*.75));
+      pull={pane,phase:'drag',amount:0,target:.12,turn:0};
+      canvas.classList.add('dragging');
+      preview?.(g.tap,g,0);
+      request();
+    }
+    function pullAmount(g,e) {
+      return clamp((g.y-e.clientY)/g.distance,0,1);
+    }
+    function returnSlide() {
+      if(!pull) return;
+      pull.phase='return';
+      pull.target=0;
+      request();
+    }
     function cancel() {
+      clearTimeout(gripTimer);
+      preview?.();
+      if(pull && pull.phase!=='report') returnSlide();
       for(const id of pointers.keys()) if(canvas.hasPointerCapture(id)) canvas.releasePointerCapture(id);
       pointers.clear();
       gesture=null;
@@ -903,6 +998,10 @@
     const coords=e=>({x:e.clientX,y:e.clientY});
     canvas.addEventListener('pointerdown',e=>{
       if(e.button!==0 || pointers.size===2) return;
+      if(pull?.phase==='open' || pull?.phase==='report') return;
+      clearTimeout(gripTimer);
+      preview?.();
+      if(pull) returnSlide();
       hold();
       scrub=null;
       canvas.setPointerCapture(e.pointerId);
@@ -918,6 +1017,10 @@
         gesture={...coords(e),start:coords(e),tap:hit?.id,time:e.timeStamp,moved:false,
           mode:panning?'pan':scrub?'scrub':'orbit'};
         goal.yaw=pose.yaw;goal.tilt=pose.tilt;
+        if(scrub) {
+          preview?.(hit.id,gesture);
+          if(inspectSlide) gripTimer=setTimeout(grip,340,gesture);
+        }
       } else {
         const {x,y,gap}=pair();
         focusAt(x,y);
@@ -927,9 +1030,11 @@
     });
     canvas.addEventListener('pointermove',e=>{
       if(!pointers.has(e.pointerId)) {
-        if(!gesture && e.pointerType!=='touch' && !e.buttons) {
+        if(!gesture && !pull && e.pointerType!=='touch' && !e.buttons) {
           over=true;
-          highlight(pick(e.clientX,e.clientY)?.id);
+          const id=pick(e.clientX,e.clientY)?.id;
+          highlight(id);
+          preview?.(id===lidTarget?null:id,coords(e));
         }
         return;
       }
@@ -945,7 +1050,15 @@
       const g=gesture;
       const dx=e.clientX-g.x,dy=e.clientY-g.y;
       if(!g.moved && hypot(dx,dy)<=5) return;
+      clearTimeout(gripTimer);
       g.moved=true;
+      if(g.mode==='pull') {
+        const amount=pullAmount(g,e);
+        pull.target=.12+.88*amount;
+        preview?.(g.tap,coords(e),amount);
+        request();
+        return;
+      }
       if(g.mode==='scrub') {
         trackScrub(g,e);
         return;
@@ -969,6 +1082,7 @@
     });
     function finish(e) {
       if(!pointers.delete(e.pointerId)) return;
+      clearTimeout(gripTimer);
       if(pointers.size) {
         const [p]=pointers.values();
         gesture={mode:'orbit',...p,time:e.timeStamp,moved:true};
@@ -978,14 +1092,26 @@
       gesture=null;
       highlight(null);
       canvas.classList.remove('dragging');
-      if(e.type!=='pointerup') {scrub=null;return;}
+      if(e.type!=='pointerup') {cancel();return;}
+      if(g.mode==='pull') {
+        preview?.();
+        if(pullAmount(g,e)<1) returnSlide();
+        else {
+          pull.phase='open';
+          pull.target=1;
+          request();
+        }
+        return;
+      }
       if(g.mode==='scrub') {
         if(g.moved) {
           trackScrub(g,e);
-          if(!scrub?.started) scrub=null;
+          if(!scrub?.started) {scrub=null;preview?.();}
+          else preview?.(active,coords(e),null,true);
           return;
         }
         scrub=null;
+        preview?.(g.tap,coords(e),null,true);
       }
       if(!g.moved && hypot(e.clientX-g.start.x,e.clientY-g.start.y)<=5) {
         if(g.tap===lidTarget) setClosed(false);
@@ -997,9 +1123,17 @@
       }
     }
     for(const event of ['pointerup','pointercancel','lostpointercapture']) canvas.addEventListener(event,finish);
-    canvas.addEventListener('pointerleave',()=>{over=false;highlight(null);});
+    canvas.addEventListener('contextmenu',e=>e.preventDefault());
+    canvas.addEventListener('pointerleave',()=>{
+      over=false;
+      if(!gesture) {
+        highlight(null);
+        if(!scrub) preview?.();
+      }
+    });
     canvas.addEventListener('wheel',e=>{
       if(gesture || !e.deltaY) return;
+      preview?.();
       scrub=null;
       e.preventDefault();
       const unit=e.deltaMode===1?16:e.deltaMode===2?canvas.clientHeight:1;
@@ -1013,6 +1147,11 @@
     lidButton?.addEventListener('click',toggleLid);
     doneButton?.addEventListener('click',exitZoom);
     document.addEventListener('keydown',e=>{
+      if(e.key==='Escape' && (gesture || pull?.phase==='open')) {
+        e.preventDefault();
+        cancel();
+        return;
+      }
       if(expanded && e.key==='Escape' && !document.querySelector('dialog[open]')) {
         e.preventDefault();
         exitZoom();
@@ -1021,6 +1160,7 @@
     canvas.addEventListener('webglcontextlost',e=>{
       e.preventDefault();
       gpu=null;
+      pull=null;
       cancel();
       ready(false);
     });
@@ -1036,13 +1176,21 @@
       }
     }
     canvas.addEventListener('webglcontextrestored',init);
+    window.addEventListener('blur',cancel);
     new ResizeObserver(request).observe(stage);
     window.addEventListener('resize',request);
     new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;if(visible) request();}).observe(stage);
     const reprint=()=>{dirty=true;request();};
     document.fonts.ready.then(reprint);
     init();
-    return {load,update,bounds,cancel,reprint,toggleLid,setClosed,exitZoom,
-      get busy(){return (closed && !!gpu) || over || !!gesture || !!scrub;}};
+    return {load,update,bounds,cancel,reprint,toggleLid,setClosed,exitZoom,returnSlide,
+      blendReport(animation,overlap) {
+        if(pull?.phase==='report') {
+          pull.blend={animation,overlap};
+          request();
+        }
+      },
+      get extractedBounds(){return pull?.phase==='report'?pull.source:null;},
+      get busy(){return (closed && !!gpu) || over || !!gesture || !!scrub || !!pull;}};
   };
 })();

@@ -160,7 +160,8 @@
   function launch(action,part=''){
     const token=Date.now().toString(36);
     const link=new URL('../qbank.html',location.href);
-    const reading=passage?.id.slice(1) || '';
+    const place=window.readingResume?.remember(token,passage);
+    const reading=String(place?.m || passage?.id.slice(1) || '');
     const y=Math.max(0,Math.round(scrollY));
     const opened=passage ? [...passage.querySelectorAll('details')].flatMap((el,i)=>el.open?[i]:[]) : [];
     const offset=passage?.getBoundingClientRect().top;
@@ -210,6 +211,12 @@
   function restorePassage(){
     const url=new URL(location.href);
     if(!url.searchParams.has('readY')) return;
+    // Older practice links only carry a pixel offset. New links carry a
+    // passage, which the shared resume handler restores after layout.
+    try {
+      const token=url.searchParams.get('resume');
+      if(JSON.parse(sessionStorage.getItem('mbbs.reading.returns')||'{}')[token]?.chapter===chapter) return;
+    } catch {}
     const y=Number(url.searchParams.get('readY'));
     let saved;
     try { saved=JSON.parse(sessionStorage.getItem('mbbs_practice_return')); } catch {}

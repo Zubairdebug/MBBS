@@ -30,6 +30,7 @@
   const fail = (code) => Object.assign(new Error(code), { code });
 
   // ── What is synced ──────────────────────────────────────────────────
+  const PLACES = 'mbbs_reading_places_v1';
   const NOTES = 'mbbs_annotations_v1';
   const SRS = 'mbbs_anking_srs_v1';
   const MISTAKES = 'mbbs_anking_mistakes_v1';
@@ -45,8 +46,13 @@
     'path_ch03_v1', 'path_ch03_shaky_sbas', 'path_ch03_shaky_cards', 'path_ch03_shaky_viva',
     'path_ch03_mistakes', 'path_ch03_seen', 'path_ch03_forms', 'path_ch03_prof'
   ]);
+  const immunopathologyKeys = new Set([
+    'path_ch04_v1', 'path_ch04_shaky_sbas', 'path_ch04_shaky_cards', 'path_ch04_shaky_viva',
+    'path_ch04_mistakes', 'path_ch04_seen', 'path_ch04_forms', 'path_ch04_prof'
+  ]);
   const synced = (key, prefixes) => key.startsWith('path_ch03_') ? hemodynamicsKeys.has(key) :
-    key.startsWith('resp_ch09b_') ? respiratoryKeys.has(key) : key === NOTES || key === SRS || key === MISTAKES || key === DAILY || key === DECKS || (!key.startsWith('mbbs_anking_') &&
+    key.startsWith('path_ch04_') ? immunopathologyKeys.has(key) :
+    key.startsWith('resp_ch09b_') ? respiratoryKeys.has(key) : key === PLACES || key === NOTES || key === SRS || key === MISTAKES || key === DAILY || key === DECKS || (!key.startsWith('mbbs_anking_') &&
     /^[\w-]{1,80}$/.test(key) && !/_theme$/.test(key) && prefixes.includes(key.split('_')[0]));
   function snapshot() {
     const prefixes = json(KEYS) || [], data = {};
@@ -89,10 +95,49 @@
     return out;
   }
 
-  // Union immutable attempts. Treat a rating and a manual action as separate
-  // timestamped records, never as sets of numbers to merge element by element.
-  // Each passage has a stable ID. Retain small deletion records so a device
-  // reconnecting after offline study cannot resurrect a removed highlight.
+  // Reading positions are independent per chapter. A reset is a dated
+  // record too, so an offline copy cannot silently undo it.
+  function mergePlaces(...copies) {
+    const out={};
+    const integer=(v,min,max)=>Number.isSafeInteger(v) && v>=min && v<=max;
+    for(const raw of copies){
+      const rows=open(raw);
+      if(!isMap(rows)) continue;
+      for(const [id,r] of Object.entries(rows)){
+        if(!/^[a-z][\w-]{0,79}$/i.test(id) || Object.hasOwn(Object.prototype,id) || !isMap(r) ||
+           !integer(r.updated,1,Number.MAX_SAFE_INTEGER) || !['core','deep'].includes(r.depth)) continue;
+        const {updated,depth}=r;
+        let value={updated,depth,reset:true};
+        if(r.reset!==true){
+          const {m,top,offset,index,mark,first,last,section,opened}=r;
+          if(!integer(m,1,10000) || !integer(index,-1,100000) ||
+             ![top,offset].every(n=>integer(n,-10000000,10000000)) ||
+             !Array.isArray(opened) || opened.length>2000 ||
+             ![mark,first,last,section,...opened].every(v=>typeof v==='string' && /^[a-z0-9-]{0,32}$/.test(v))) continue;
+          value={updated,depth,m,top,offset,index,mark,first,last,section,opened};
+          if(isMap(r.trail)){
+            value.trail={};
+            value.since=integer(r.since,0,updated)?r.since:0;
+            for(const [module,level] of Object.entries(r.trail)){
+              if(/^[1-9]\d{0,3}$/.test(module)&&integer(level,1,4))value.trail[module]=level;
+            }
+          }
+        }
+        const old=out[id];
+        const latest=!old || updated>old.updated || (updated===old.updated && canon(value)>canon(old))?value:old;
+        out[id]=latest;
+        // Keep the newest cursor, but combine landmarks from both devices
+        // within the same reading period. Never restore a reset trail.
+        if(old?.trail && value.trail && old.since===value.since){
+          for(const [module,level] of Object.entries((latest===old?value:old).trail))
+            latest.trail[module]=Math.max(latest.trail[module]||0,level);
+        }
+      }
+    }
+    return out;
+  }
+
+  // Keep deletion records so an offline copy cannot resurrect a highlight.
   function mergeAnnotations(...copies) {
     const result = {};
     for (const copy of copies) {
@@ -122,6 +167,8 @@
     return result;
   }
 
+  // Union immutable attempts. Treat a rating and a manual action as separate
+  // timestamped records, never as sets of numbers to merge element by element.
   function mergeMistakes(...copies) {
     const out = {};
     for (const copy of copies) {
@@ -254,6 +301,10 @@
     const prefixes = json(KEYS) || [], out = {};
     new Set([...Object.keys(mine), ...Object.keys(theirs)]).forEach((key) => {
       if (!synced(key, prefixes)) return;
+      if (key === PLACES) {
+        out[key] = JSON.stringify(mergePlaces(mine[key],theirs[key]));
+        return;
+      }
       if (key === NOTES) {
         out[key] = JSON.stringify(mergeAnnotations(mine[key],theirs[key]));
         return;
@@ -367,6 +418,7 @@
     delete state[DAILY];
     delete state[DECKS];
     delete state[NOTES];
+    delete state[PLACES];
     write(BASE, JSON.stringify({ uid, state }));
   }
 
@@ -397,7 +449,15 @@
         saveBase(uid, merged);
         if (changed) tell('changed');
       } else {
-        // Only annotations can be applied while a chapter is reading. They
+        // Apply reading records without moving an active reader.
+        if (merged[PLACES]) {
+          const local=read(PLACES), next=JSON.stringify(mergePlaces(local,merged[PLACES]));
+          if (next!==local) {
+            if (!write(PLACES,next)) throw fail('STORAGE');
+            tell('places');
+          }
+        }
+        // Annotations are also safe to apply while a chapter is open. They
         // re-render from storage and never overwrite in-memory lesson progress.
         if (merged[NOTES]) {
           const local=read(NOTES), next=JSON.stringify(mergeAnnotations(local,merged[NOTES]));
@@ -481,7 +541,7 @@
   }
   const api = window.hubSync = {
     exams,
-    on, at: 0, error: null, run, mergeAnnotations, mergeSchedule, mergeMistakes, mergeDaily, mergeDecks, validDeck,
+    on, at: 0, error: null, run, mergePlaces, mergeAnnotations, mergeSchedule, mergeMistakes, mergeDaily, mergeDecks, validDeck,
     user: () => json(SESSION)?.email || null,
     profile() {
       const s = json(SESSION);

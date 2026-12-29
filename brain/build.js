@@ -99,6 +99,17 @@ function readMarkup(html, only) {
       modules.push(module);
       continue;
     }
+    // Keep the original provenance at section level, separate from the
+    // searchable prose. A section reference is not a glossary citation.
+    if (!close && module && searchDepth && /(?:^| )src(?: |$)/.test(cls) && !VOID.has(tag)) {
+      const end = html.indexOf('</' + tag + '>', tags.lastIndex);
+      if (end > tags.lastIndex && end - tags.lastIndex < 2000) {
+        const ref = decode(html.slice(tags.lastIndex, end).replace(/<[^>]*>/g, '')).replace(/\s+/g, ' ').trim();
+        const refs = module.references ||= new Map();
+        if (!refs.has(anchor)) refs.set(anchor, new Set());
+        if (ref) refs.get(anchor).add(ref);
+      }
+    }
     // Keep local ward guidance out of shared sentences and self-tests.
     if (!close && (DROP.has(tag) || QUIET.test(cls) || /\bdata-local-practice\b/.test(attrs))) { if (!VOID.has(tag)) hidden = { tag, depth: 1 }; continue; }
     // A module is named by its h1 if it has one (NSAIDs), else by its first h2.
@@ -296,10 +307,12 @@ books.forEach(({ c, source }) => Object.values(literal(source, 'PF') || {}).forE
   add(n, DRUG, cells, 5 + c.i / 100, c);
 })));
 const KEEP_WHOLE = /^(glove\s+and\s+stocking|culture\s+and\s+sensitivity|spinal\s+vs\.?\s+epidural)$/i;
-books.forEach(({ c, source }) => {
+books.forEach((book) => {
+  const { c, source } = book;
   const g = literal(source, 'GLOSS') || literal(source, 'GLOSSARY_TERMS') || literal(source, 'termDefs');
   const rows = typeof g === 'string' ? g.trim().split('\n').map((l) => l.split('|')) : Array.isArray(g) ? g.map((x) => (x.term ? [x.term, x.def] : x)) : Object.entries(g || {});
   if (!rows.length) problems.push(`${c.path}: no glossary found`);
+  book.glossary = rows.map(([name, def, clue]) => [fixCorruptedGloss(tidy(name), def), def, clue]);
   // The older chapters set their glossaries in Title Case.
   const calm = (n) => (/^(cns_|thyroid)/.test(c.id) ? n.replace(/(?<=[\p{L})] )[A-Z](?=[a-z]{3,}\b)/gu, (x) => x.toLowerCase()) : n);
   // "AT1 and AT2 receptors" and "Exudate vs transudate" are two names each. Leave brackets and fixed phrases whole.

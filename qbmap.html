@@ -65,14 +65,29 @@
   </script>
   <link rel="stylesheet" href="./brain/qbmap.css">
   <script src="./brain/graph.js" defer></script>
+  <script src="./brain/home.js" defer></script>
+  <script src="./brain/bridges.js" defer></script>
   <script src="./brain/qbank.js" defer></script>
   <script src="./brain/practice-data.js" defer></script>
   <script src="./sync.js" defer></script>
   <script src="./brain/exams.js" defer></script>
+  <script src="./brain/mistakes.js" defer></script>
+  <script src="./brain/ankimatch.js" defer></script>
+  <script src="./brain/anki.js" data-qbmap defer></script>
   <script src="./brain/qbmap-model.js" defer></script>
+  <script src="./brain/qbmap-anki.js" defer></script>
+  <script src="./brain/qbmap-canvas.js" defer></script>
   <script src="./brain/qbmap.js" defer></script>
 </head>
 <body>
+  <svg hidden aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="network" viewBox="0 0 32 32"><path d="M6 12 16 5l10 12-16 10-4-15 13 5-3-12M10 27l9-10h7"/>
+      <g fill="var(--bg)"><circle cx="6" cy="12" r="3"/><circle cx="16" cy="5" r="3"/><circle cx="26" cy="17" r="3"/><circle cx="10" cy="27" r="3"/><circle cx="19" cy="17" r="2"/></g></symbol>
+    <symbol id="sliders" viewBox="0 0 24 24"><path d="M3 6h5m4 0h9M3 12h10m4 0h4M3 18h2m4 0h12"/><circle cx="10" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="7" cy="18" r="2"/></symbol>
+    <symbol id="fit" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="find" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.8"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="clock" viewBox="0 0 24 24"><path d="M4 5v5h5M4 10a8.5 8.5 0 1 1 1 7M12 7v5l3 2"/></symbol>
+  </svg>
   <header>
     <nav aria-label="Main">
       <a href="./index.html" class="brand">← MED RESURRECTION</a>
@@ -84,58 +99,95 @@
     </div>
   </header>
   <main>
-    <div class="heading">
-      <div>
-        <h1>QBank <i>map</i></h1>
-        <p id="coverage" role="status">Reading your exam history…</p>
-      </div>
+    <div class="mast">
+      <div class="title"><svg aria-hidden="true"><use href="#network"/></svg><h1>QBank <i>map</i></h1></div>
+      <div class="progress"><p id="coverage" role="status">Reading your exam history…</p>
+        <div id="discovery" class="mono"></div></div>
+      <button class="pill" id="ankiBtn" disabled>Anki</button>
       <div id="track" class="switch" role="group" aria-label="Exam track">
-        <button value="us">USMLE Step 1</button><button value="mbbs">MBBS Prof</button>
+        <button value="us" aria-pressed="true">USMLE Step 1</button><button value="mbbs">MBBS Prof</button>
       </div>
     </div>
     <p id="notice" role="alert" hidden></p>
-    <noscript>Turn on JavaScript to read local exam history and build the map.</noscript>
+    <noscript>Turn on JavaScript to build your QBank map.</noscript>
     <div id="content" hidden>
-      <section class="spread" aria-label="Connected chapters">
-        <div class="atlas">
+      <section id="stage" aria-label="Question map">
+        <div class="viewport">
           <div class="toolbar">
-            <label><span class="tag">Focus chapter</span><select id="focus"></select></label>
-            <div id="pager">
-              <button id="prev" aria-label="Previous connections">←</button>
-              <span id="page"></span>
-              <button id="next" aria-label="Next connections">→</button>
+            <div class="switch glass" id="lens" role="group" aria-label="Map view">
+              <button value="atlas" aria-pressed="true">Mastery atlas</button>
+              <button value="leads">Active leads</button>
+              <button value="moves">Next best moves</button>
+            </div>
+            <div class="utility glass">
+              <button id="indexBtn" aria-label="Search map and browse list" aria-keyshortcuts="/" title="Search map (/)"><svg><use href="#find"/></svg><span>Map index</span></button>
+              <button id="displayBtn" aria-expanded="false" aria-controls="display" aria-label="Display controls" title="Display controls"><svg><use href="#sliders"/></svg></button>
             </div>
           </div>
-          <div id="plot" role="group" aria-label="Select a chapter to see its shared questions"></div>
-          <p class="legend"><span>Correct</span><span>Missed</span><span>Untested</span></p>
+          <div id="display" class="glass" hidden>
+            <h3>Display</h3>
+            <label>Fog of war<input type="checkbox" id="fog" checked></label>
+            <label>Illusion gaps<input type="checkbox" id="gaps" checked></label>
+            <label>Clinical bridges<input type="checkbox" id="clinical" checked></label>
+            <label>Confusion threads<input type="checkbox" id="confusion" checked></label>
+            <label>Shared terms<input type="checkbox" id="shared" checked></label>
+            <label>Labels<select id="density"><option value="quiet">Sparse</option><option value="auto" selected>Auto</option><option value="all">Dense</option></select></label>
+            <button id="defaults">Reset display</button>
+          </div>
+          <canvas id="plot" tabindex="0" aria-label="QBank graph. Arrow keys pan, plus and minus zoom, zero resets. Press slash to search all nodes and links."></canvas>
+          <div id="tooltip" class="glass" hidden></div>
+          <div id="empty" class="glass" hidden></div>
+          <div id="moves" class="glass" hidden></div>
+          <div class="mapfoot">
+            <div class="legend">
+              <span>Untested</span><span>Learning</span><span>Active lead</span><span>Illusion gap</span><span>Cleared</span><span id="cardLegend" hidden>Anki</span>
+            </div>
+            <div class="glass zoom"><button id="out" aria-label="Zoom out">−</button><output id="scale">100%</output><button id="in" aria-label="Zoom in">+</button>
+              <button id="reset" title="Fit and reset positions" aria-label="Reset graph"><svg><use href="#fit"/></svg></button></div>
+          </div>
         </div>
-        <div id="details"></div>
+        <aside id="drawer" aria-label="Map inspector" class="glass" hidden>
+          <div class="drawerbar"><button id="back">← Map index</button><button id="close" aria-label="Close inspector">×</button></div>
+          <div id="details" tabindex="-1"></div>
+        </aside>
       </section>
-      <details class="guide">
-        <summary>How do connections grow?</summary>
-        <p>Each ring counts questions in one chapter. A coloured tick shows the last answer you submitted for that question. Skips and unfinished blocks leave it unchanged. Questions shared by both tracks carry the same result.</p>
-        <p>A line means the same term appears in question stems from both chapters. It does not imply a medical relationship. Its solid portion grows with the lower of the two correct percentages for that term. Try both sides to extend it.</p>
-        <p>Suggestions favour misses, one-sided progress and reading you haven’t tested. Drills alternate chapters and put misses and shaky questions first. Read marks and shaky flags guide practice without adding to your score.</p>
-      </details>
+      <section id="timeline" aria-label="Progress time machine">
+        <div class="when"><svg aria-hidden="true"><use href="#clock"/></svg><div><b id="date">Today</b><div class="mono" id="step"></div></div></div>
+        <div class="scrub"><button id="prev" aria-label="Previous snapshot">←</button><input id="time" type="range" aria-label="Completed blocks through this point" min="0" max="0" value="0"><button id="next" aria-label="Next snapshot">→</button></div>
+        <div class="timeactions"><button id="live">Live</button><button id="replay" class="pill">Replay block ↗</button></div>
+      </section>
+      <div class="guide">
+        <details><summary>How to read the map</summary>
+          <p>Fog of war starts with chapter outlines. A saved reading position begins to reveal a module. Mark it read, rate a linked card or submit a question to see more. Scrolling alone never marks anything complete. A wrong answer uncovers a weak spot. Correct answers and later recall brighten the route. Open Display to lift the fog without changing your progress.</p>
+          <p>Zoom past 250% for individual Anki diamonds. Tap one to preview or rate the card. Open Anki in any chapter, module or connection for the full list. The extra arc shows support from recall. A shared card counts once in its chapter. Previewing a card leaves the map unchanged.</p>
+          <p>Large hubs have more questions. Tiny satellites are modules. Zoom in to see them, drag a hub to move it, or drag the background to pan. Select a line to inspect it. Double-click the background or use Reset to fit. Use the map index (/) for keyboard access to every chapter, module and link.</p>
+          <p>The outer ring tracks reading. The inner arc counts correct answers across the whole question pool. Accuracy uses attempted questions only. A dashed amber ring flags an illusion gap when at least half the material is marked read and accuracy is below 65% or untested. A miss or shaky question takes priority in red.</p>
+          <p>Cleared requires all reading, at least 80% coverage, at least five attempts on distinct questions (or the entire pool if smaller), 85% accuracy, no open leads and consecutive correct results on different days for at least half the attempted questions. These are study targets.</p>
+          <p>Clinical bridges use reviewed explanations. Practice counts stem or correct-option mentions in the designated chapters. The solid part tracks the lower correct fraction. Both sides need later-day success to thicken the line. Thin grey links only show matching stem words. Red dashed loops mark repeated wrong choices.</p>
+          <p>Short strokes from each end of a link show Anki support. Recalling the exact term in a cloze strengthens that end. Longer intervals give more weight. Due cards fade until reviewed. Only submitted questions change QBank accuracy and only QBank results and reading can clear a chapter.</p>
+          <p>Next best moves weigh misses, repeated errors, read but untested questions, review dates, weak connections and question counts. Without a schedule, 30 days since testing triggers an estimated refresh.</p>
+          <p>History uses the last submitted answer for each current question. A shared question counts in both tracks. Skips leave prior results intact. Past snapshots omit reading, shaky flags and card schedules because those records have no historical snapshots.</p>
+        </details>
+        <button id="blind" class="pill">Blind bridge recall →</button>
+      </div>
       <section id="modules" aria-labelledby="chapter">
         <div class="heading">
           <div><span class="tag" id="subject"></span><h2 id="chapter"></h2></div>
-          <a id="chapterDrill" class="pill"></a>
+          <select id="focus" aria-label="Choose chapter"></select>
         </div>
         <div class="tools">
           <input id="search" type="search" aria-label="Find a module" placeholder="Find a module">
           <select id="filter" aria-label="Filter module questions">
-            <option value="all">All questions</option>
-            <option value="missed">Missed</option>
-            <option value="ready">Read but untested</option>
-            <option value="shaky">Shaky</option>
+            <option value="all">All questions</option><option value="missed">Missed</option>
+            <option value="ready">Read but untested</option><option value="shaky">Shaky</option>
             <option value="unseen">Untested</option>
           </select>
+          <a id="chapterDrill" class="pill"></a>
         </div>
         <div id="list"></div>
       </section>
     </div>
   </main>
-  <footer>© 2026 MBBS · BY ZUBAIRDEBUG <a href="./brain/index.html#map">Evidence map ↗</a></footer>
+  <footer>© 2026 MED RESURRECTION · BY ZUBAIRDEBUG <a href="./brain/index.html#map">Evidence map ↗</a></footer>
 </body>
 </html>

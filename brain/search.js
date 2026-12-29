@@ -73,7 +73,7 @@
     }
     return {add,query,suggest};
   }
-  if(typeof module!=='undefined' && module.exports){module.exports={fold,plain,vocabulary,distance};return;}
+  if(typeof module!=='undefined' && module.exports){module.exports={fold,plain,vocabulary,distance,equivalents};return;}
   const owner=document.currentScript, current=owner.dataset.chapter, subject=owner.dataset.subject;
   const file=path=>new URL(path,owner.src).href;
   const chapterLink=c=>new URL('../'+c.path,owner.src);
@@ -471,10 +471,14 @@
       }));
     }else render(groups,used);
   }
-  function open(){
-    if(dialog.open)return;
+  function open(initial=''){
+    if(typeof initial!=='string')initial='';
+    if(dialog.open){
+      if(initial && library)set({q:initial});
+      return;
+    }
     dialog.showModal();
-    input.value='';input.focus();
+    input.value=initial;input.focus();
     helper.replaceChildren();results.replaceChildren();
     notice.textContent='Opening search…';
     filters.open=false;filters.hidden=true;
@@ -485,7 +489,7 @@
         opened=true;
       }
       filters.hidden=false;
-      set({s:subject,c:current,k:document.getElementById('setup')?'SBA':'',q:input.value});
+      set(initial?{q:input.value}:{s:subject,c:current,k:document.getElementById('setup')?'SBA':'',q:input.value});
     }).catch(()=>{
       notice.textContent='Search files unavailable. Reconnect and reload to save them for offline use.';
       results.append(btn('Retry',()=>{dialog.close();open();}));
@@ -513,7 +517,10 @@
   dialog.addEventListener('close',()=>{
     serial++;clearTimeout(timer);packRows=[];packState='';buttons=[];results.replaceChildren();input.value='';
   });
-  window.studySearch={open};
+  window.studySearch={open,fold,equivalents,
+    library:()=>load('search-data','MBBS_SEARCH_DATA'),
+    passage:(c,m,index,title)=>locate({c,m,index,title})
+  };
   const trigger='[data-study-find],#btn-search,button#b-gloss,button#b-find,button#find,button[data-dialog="search"][aria-label],button#search[data-act="search"]';
   document.addEventListener('click',e=>{
     if(!e.target.closest(trigger) || dialog.open || e.target.closest('dialog'))return;
@@ -587,6 +594,7 @@
     view.onclose=()=>view.remove();
     view.addEventListener('keydown',e=>e.stopPropagation());
     view.showModal();
+    dispatchEvent(new Event('study:preview'));
   }
   async function jump(){
     const params=new URLSearchParams(location.search);

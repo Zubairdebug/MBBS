@@ -72,6 +72,10 @@ These standards apply to every subject. Use `pharma/cns_part3.html` as a referen
 
 Embed licensed WOFF2 faces with their notices in the chapter. Keep fallback fonts and test Unicode symbols and superscripts. Let headings wrap naturally. Keep critical clinical text in high-contrast ink. Use the chapter accent for orientation. Add supporting colours consistently across the hero, prose cues, model, legend and chart.
 
+The shared reader loads `assets/typography.css` through `assets/study.css` and runs `assets/notation.js` through the chapter’s existing `brain/anki.js` entry point. Use a single `.hero h1` with a short `<em>` phrase, a following introductory paragraph, `.mod-head > h2` and `.src` for sources. Keep teaching prose inside `.body` or `.ly` and let the reading controls set its size, line spacing and width. Avoid fixed heights on headings and paragraphs.
+
+Use real Unicode Greek letters and semantic `<sub>` and `<sup>` for indices. Keep a value and its unit together in the source text. The reader styles common quantities without changing their text. Mark unusual units with `class="dose"` and numeric SVG labels with `class="num"`. Verify long names, source wrapping, symbols and tables with the largest reading setting, including offline. When updating fonts, keep the local files and notices in `fonts/` and the offline list in `sw.js` in sync.
+
 | Meaning | Colour | Second cue |
 | --- | --- | --- |
 | Normal flow or excitation | Cobalt or teal | Directional arrow, named route |
@@ -286,6 +290,24 @@ Run `python scripts/verify_chapter.py <file.html>` after editing. Complete “Ve
 The deferred chapter entry point below also loads `assets/study.css` and `assets/reading.js` without requiring an AnKing pack. Keep an `h2` in each numbered `.mod` and use `.top` or `.mast` on the navigation header. Use `.scroll` around wide tables and `.st-v` around the interactive SVG in a `figure.stage`. Leave native diagram controls available. Reading preferences use `mbbs_reading_v1` on this device. Focus mode lasts for the current page.
 
 Check the Reading preview and reset, Focus and Escape, native Recall and Full Forms, table scroll buttons, enlarged diagram controls and printable sheet. Test at 375, 820 and 1280 px with normal and reduced motion. Keep the standalone chapter usable when the shared scripts are unavailable.
+
+### Cross-chapter previews
+
+Use ordinary relative chapter links in a teaching module or a `.bridge`. Include the target heading ID whenever possible, for example `<a class="bridge" href="../pharma/cvs_part1.html#m8-loop-diuretics">Loop diuretics</a>`. Without an anchor the shared reader uses the link and its surrounding explanation to suggest a related section, falling back to the chapter introduction. Use `data-chapter-preview` on a teaching link outside a module, or `data-no-preview` on a direct navigation link.
+
+Keep each teaching module in a numbered `.mod` element with its own heading, source tags and inline diagrams. The shared preview isolates the module from progress, annotations, network requests and further chapter links. Check the original link, expanded view and return to reading with the chapter saved offline.
+
+### Instant medical dictionary
+
+Selecting text in a chapter offers **Look up** alongside pronunciation. Keep definitions in `GLOSS`, abbreviations in `ABBR` or `fullForms`, and authored name clues in `DECODER`. Use a numbered module and stable anchored headings for teaching passages. Keep original textbook page tags in `.src` elements in the relevant section. The popup labels these as section sources. It lists comparisons from the chapter separately from terms that appear together on the map.
+
+The shared chapter loader adds this feature automatically. Run `node brain/build.js` to refresh the local study index after a content change, then `node scripts/check_dictionary.js`. If a new subject uses different data shapes, add the mapping to `brain/build-dictionary.js`. Check an ambiguous abbreviation, a cross-subject term and a missing definition offline. The dictionary stores no personal collection.
+
+### Medical pronunciation
+
+The shared chapter loader below adds speakers to glossary terms, decoder labels and the text selection menu. It works without a card pack. Keep the standard `#gl-list dt` and `#p-decoder #d-l code` markup. In a new layout, mark a plain label with `data-pronounce` or specify the exact term, for example `<strong data-pronounce="Levodopa">Levodopa</strong>`. Keep the label outside buttons. The reader adds a speaker automatically when a list renders or changes.
+
+Check that filtering leaves one speaker per term and that selecting prose still offers Note and the highlight colours. Test Normal, Slow, Stop, Save and Reset with a local English voice. Corrections belong to this browser on this device. Never route selections to an online voice when a local voice is missing.
 
 ### Inline AnKing teaching cards
 
