@@ -140,6 +140,119 @@
       e.preventDefault();e.stopImmediatePropagation();focus(false);
     }
   },true);
+  const chapter=document.querySelector('script[data-chapter]')?.dataset.chapter;
+  const practice=node('dialog','read-panel');
+  practice.id='chapter-practice';
+  practice.setAttribute('aria-labelledby','practice-title');
+  const heading=node('h2','','Practice');
+  heading.id='practice-title';
+  const header=node('div','read-head');
+  header.append(heading,button('Close',()=>practice.close()));
+  const scope=node('select','');
+  scope.setAttribute('aria-label','Practice scope');
+  scope.add(new Option('Whole chapter',''));
+  for(const m of modules){
+    const num=m.id.slice(1);
+    const name=m.querySelector('h2')?.textContent.trim().replace(/\s+/g,' ') || '';
+    scope.add(new Option('Module '+num+' · '+name,num));
+  }
+  let passage;
+  function launch(action,part=''){
+    const token=Date.now().toString(36);
+    const link=new URL('../qbank.html',location.href);
+    const reading=passage?.id.slice(1) || '';
+    const y=Math.max(0,Math.round(scrollY));
+    const opened=passage ? [...passage.querySelectorAll('details')].flatMap((el,i)=>el.open?[i]:[]) : [];
+    const offset=passage?.getBoundingClientRect().top;
+    try {
+      sessionStorage.setItem('mbbs_practice_return',JSON.stringify({chapter,token,reading,opened,offset}));
+    } catch {}
+    link.search=new URLSearchParams({practice:action,chapter,from:token,reading,y});
+    if(part) link.searchParams.set('module',part);
+    location.assign(link.href);
+  }
+  const links=node('div','read-links');
+  for(const [id,name] of [['exam','SBA exam'],['cards','Flashcards'],['mistakes','Review mistakes']]){
+    links.append(button(name,()=>launch(id,scope.value),id==='exam'?'read-btn read-primary':'read-btn'));
+  }
+  practice.append(header,scope,links);
+  // Reuse each chapter's own navigation for the local exam formats.
+  const local=node('div','read-local');
+  const chapterLinks=[...document.querySelectorAll('[data-jump],[data-tab],[data-room],a[href^="#"]')];
+  function localLink(target){
+    practice.close();
+    target.click();
+    if(target.hash) document.getElementById(target.hash.slice(1))?.scrollIntoView();
+    if(target.hasAttribute('data-tab') || target.hasAttribute('data-room')){
+      target.scrollIntoView({block:'center'});
+    }
+  }
+  for(const [name,re,id] of [['Viva',/^(prof )?viva\b/i,'p-viva'],['Written',/^written\b/i,'p-write'],['OSPE',/^(OSPE|spotters)\b/i,'p-spot']]){
+    const target=chapterLinks.find(el=>re.test(el.textContent.trim()));
+    if(target) local.append(button(name,()=>localLink(target)));
+    else if(document.getElementById(id)?.closest('.mod')){
+      const link=button(name,()=>practice.close());
+      link.dataset.jump=id;
+      local.append(link);
+    }
+  }
+  if(local.childElementCount) practice.append(node('p','read-note','In this chapter'),local);
+  // Old saved blocks, manual notes and chapter-specific exports remain reachable.
+  const tools=node('details','');
+  tools.append(node('summary','','Chapter tools'));
+  const legacy=node('div','read-local');
+  for(const [name,pattern] of [['Exam tools',/^(SBAs?|Exam)$/i],['Card tools',/^(Flashcards|Cards|Cards & Anki)$/i],['Notebook',/^(Mistakes|Notebook|Saved · See notebook)$/i]]){
+    const target=chapterLinks.find(el=>pattern.test(el.textContent.trim()));
+    if(target) legacy.append(button(name,()=>localLink(target)));
+  }
+  if(legacy.childElementCount){ tools.append(legacy); practice.append(tools); }
+  if(chapter) document.body.append(practice);
+  function restorePassage(){
+    const url=new URL(location.href);
+    if(!url.searchParams.has('readY')) return;
+    const y=Number(url.searchParams.get('readY'));
+    let saved;
+    try { saved=JSON.parse(sessionStorage.getItem('mbbs_practice_return')); } catch {}
+    const m=saved?.chapter===chapter && saved.token===url.searchParams.get('resume') &&
+      modules.find(el=>el.id==='m'+saved.reading);
+    if(m) [...m.querySelectorAll('details')].forEach((el,i)=>{el.open=saved.opened.includes(i);});
+    url.searchParams.delete('resume');
+    url.searchParams.delete('readY');
+    history.replaceState(history.state,'',url);
+    let stopped=false;
+    const stop=()=>{stopped=true;};
+    for(const type of ['pointerdown','touchstart','wheel','keydown']) addEventListener(type,stop,{once:true,passive:true});
+    function restore(){
+      if(stopped) return;
+      const top=m && m.getClientRects().length ? scrollY+m.getBoundingClientRect().top-saved.offset : y;
+      scrollTo({top,behavior:'instant'});
+    }
+    const settle=()=>requestAnimationFrame(()=>requestAnimationFrame(restore));
+    settle(); document.fonts.ready.then(settle);
+    if(document.readyState!=='complete') addEventListener('load',settle,{once:true});
+    setTimeout(settle,450);
+  }
+  restorePassage();
+  // Dedicated shortcuts share the same destination. Keep the chapter's
+  // original panels, exam-room anchors, teaching checks and export tools.
+  const routes={'p-exam':'exam','p-cards':'cards','p-mis':'mistakes','m7 sba':'exam','m7 cards':'cards','m7 mistakes':'mistakes',
+    '#m13-question-bank':'exam','#m13-cards':'cards','#m13-misses':'mistakes'};
+  if(chapter) document.addEventListener('click',e=>{
+    if(e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    const trigger=e.target.closest('[data-jump],[data-room],[data-tab],a[href^="#m13-"]');
+    if(!trigger) return;
+    let action=routes[trigger.dataset.jump || trigger.getAttribute('href')];
+    const label=trigger.textContent.trim();
+    if(trigger.matches('[data-room],[data-tab]')){
+      if(/^SBAs?$/i.test(label)) action='exam';
+      if(/^Flashcards$/i.test(label)) action='cards';
+      if(/^Mistakes$/i.test(label)) action='mistakes';
+    }
+    if(!action || /^Exam room/i.test(label) || !e.isTrusted) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    passage=modules.find(m=>m.getBoundingClientRect().bottom>90 && m.getBoundingClientRect().top<innerHeight);
+    launch(action);
+  },true);
   for(const m of modules){
     const h=m.querySelector('h2');
     if(!h) continue;
@@ -154,6 +267,20 @@
     quiet.setAttribute('aria-pressed','false');
     quiet.title='Hide navigation and study prompts until you exit focus';
     bar.append(options,quiet);
+    if(chapter){
+      const start=button('Practice',()=>{
+        passage=m;
+        scope.value='';
+        for(const option of scope.options){
+          if(!option.value) continue;
+          const label=option.text.replace(/^Current · /,'');
+          option.text=option.value===m.id.slice(1) ? 'Current · '+label : label;
+        }
+        practice.showModal();
+      });
+      start.setAttribute('aria-haspopup','dialog');
+      bar.append(start);
+    }
     h.after(bar);
   }
   // Scroll direction hysteresis keeps small trackpad movements from

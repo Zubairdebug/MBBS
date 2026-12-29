@@ -19,7 +19,8 @@
   const EDITIONS = [['nsaid_', 'nsaid_build_version'], ['diabetes_', 'diabetes_ch08_build']];
   const OPEN = 'mbbs-chapter';
 
-  const on = Boolean(CONFIG.apiKey && CONFIG.projectId);
+  // Local-only readers leave uploads to the hub, including for signed-in accounts.
+  const on = !document.currentScript?.hasAttribute?.('data-local-only') && Boolean(CONFIG.apiKey && CONFIG.projectId);
   const isHub = document.currentScript?.dataset.role === 'hub';
 
   const read = (key) => { try { return localStorage.getItem(key); } catch (e) { return null; } };
@@ -29,6 +30,7 @@
   const fail = (code) => Object.assign(new Error(code), { code });
 
   // ── What is synced ──────────────────────────────────────────────────
+  const NOTES = 'mbbs_annotations_v1';
   const SRS = 'mbbs_anking_srs_v1';
   const MISTAKES = 'mbbs_anking_mistakes_v1';
   const DAILY = 'mbbs_anking_daily_v1';
@@ -44,7 +46,7 @@
     'path_ch03_mistakes', 'path_ch03_seen', 'path_ch03_forms', 'path_ch03_prof'
   ]);
   const synced = (key, prefixes) => key.startsWith('path_ch03_') ? hemodynamicsKeys.has(key) :
-    key.startsWith('resp_ch09b_') ? respiratoryKeys.has(key) : key === SRS || key === MISTAKES || key === DAILY || key === DECKS || (!key.startsWith('mbbs_anking_') &&
+    key.startsWith('resp_ch09b_') ? respiratoryKeys.has(key) : key === NOTES || key === SRS || key === MISTAKES || key === DAILY || key === DECKS || (!key.startsWith('mbbs_anking_') &&
     /^[\w-]{1,80}$/.test(key) && !/_theme$/.test(key) && prefixes.includes(key.split('_')[0]));
   function snapshot() {
     const prefixes = json(KEYS) || [], data = {};
@@ -89,6 +91,37 @@
 
   // Union immutable attempts. Treat a rating and a manual action as separate
   // timestamped records, never as sets of numbers to merge element by element.
+  // Each passage has a stable ID. Retain small deletion records so a device
+  // reconnecting after offline study cannot resurrect a removed highlight.
+  function mergeAnnotations(...copies) {
+    const result = {};
+    for (const copy of copies) {
+      const data = open(copy);
+      if (!isMap(data)) continue;
+      for (const [id,r] of Object.entries(data)) {
+        if (!/^n[\da-z-]{8,72}$/.test(id) || !isMap(r) ||
+            !Number.isSafeInteger(r.updated) || r.updated<=0) continue;
+        let value = {updated:r.updated, deleted:true};
+        if (r.deleted!==true) {
+          if (typeof r.chapter!=='string' || !/^[\w-]{1,80}$/.test(r.chapter) ||
+              !Number.isSafeInteger(r.m) || r.m<1 || !Number.isSafeInteger(r.start) || r.start<0 ||
+              !['gold','mint','rose','blue'].includes(r.color) ||
+              !['Both','MBBS','USMLE','BD Practice'].includes(r.track) ||
+              !Object.entries({quote:4000, before:48, after:48, note:4000, prompt:500})
+                .every(([k,max])=>typeof r[k]==='string' && r[k].length<=max) ||
+              !r.quote.trim()) continue;
+          const {updated,chapter,m,start,quote,before,after,note,track,color,prompt}=r;
+          value={updated,chapter,m,start,quote,before,after,note,track,color,
+            prompt:track==='BD Practice'?'':prompt, shaky:r.shaky===true};
+        }
+        const old=result[id];
+        if (!old || value.updated>old.updated || (value.updated===old.updated &&
+            (value.deleted && !old.deleted || !!value.deleted===!!old.deleted && canon(value)>canon(old)))) result[id]=value;
+      }
+    }
+    return result;
+  }
+
   function mergeMistakes(...copies) {
     const out = {};
     for (const copy of copies) {
@@ -97,7 +130,7 @@
       for (const [id, row] of Object.entries(data)) {
         if (!Array.isArray(row) || !row.every(n => Number.isSafeInteger(n) && n >= 0)) continue;
         if (/^q\/[\w-]{1,80}\/[\w-]{1,80}\/[\w-]{1,64}$/.test(id)) {
-          if (row.length !== 4 || row[1] > 4 || row[2] > 4) continue;
+          if (row.length !== 4 || row[1] > 10 || row[2] > 10) continue;
         } else if (/^[rs]\/[\w.:+-]{1,100}\/\d+$/.test(id)) {
           if (id[0] === 's' ? row.length !== 2 || row[1] > 2 :
               row.length !== 4 || row[1] > 6 || row[2] > 1000000) continue;
@@ -221,6 +254,10 @@
     const prefixes = json(KEYS) || [], out = {};
     new Set([...Object.keys(mine), ...Object.keys(theirs)]).forEach((key) => {
       if (!synced(key, prefixes)) return;
+      if (key === NOTES) {
+        out[key] = JSON.stringify(mergeAnnotations(mine[key],theirs[key]));
+        return;
+      }
       if (key === DECKS) {
         out[key] = JSON.stringify(mergeDecks(mine[key],theirs[key]));
         return;
@@ -329,6 +366,7 @@
     delete state[MISTAKES];
     delete state[DAILY];
     delete state[DECKS];
+    delete state[NOTES];
     write(BASE, JSON.stringify({ uid, state }));
   }
 
@@ -358,7 +396,18 @@
         });
         saveBase(uid, merged);
         if (changed) tell('changed');
-      } else saveBase(uid, mine);
+      } else {
+        // Only annotations can be applied while a chapter is reading. They
+        // re-render from storage and never overwrite in-memory lesson progress.
+        if (merged[NOTES]) {
+          const local=read(NOTES), next=JSON.stringify(mergeAnnotations(local,merged[NOTES]));
+          if (next!==local) {
+            if (!write(NOTES,next)) throw fail('STORAGE');
+            tell('annotations');
+          }
+        }
+        saveBase(uid, mine);
+      }
       api.at = Date.now();
       return;
     }
@@ -432,7 +481,7 @@
   }
   const api = window.hubSync = {
     exams,
-    on, at: 0, error: null, run, mergeSchedule, mergeMistakes, mergeDaily, mergeDecks, validDeck,
+    on, at: 0, error: null, run, mergeAnnotations, mergeSchedule, mergeMistakes, mergeDaily, mergeDecks, validDeck,
     user: () => json(SESSION)?.email || null,
     profile() {
       const s = json(SESSION);
@@ -483,6 +532,9 @@
     if (!reviewTimer && json(SESSION)) reviewTimer = setTimeout(flushReviews, 15000);
   });
   addEventListener('anking:pause', flushReviews);
+  addEventListener('annotations:changed', () => {
+    if (!reviewTimer && json(SESSION)) reviewTimer = setTimeout(flushReviews, 2500);
+  });
   addEventListener('mistakes:changed', () => {
     if (!reviewTimer && json(SESSION)) reviewTimer = setTimeout(flushReviews, 15000);
   });

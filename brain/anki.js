@@ -12,7 +12,25 @@
     sheet.rel='stylesheet';
     sheet.href=new URL('../assets/study.css',matcherURL).href;
     reading.src=new URL('../assets/reading.js',matcherURL).href;
-    document.head.append(sheet,reading);
+    const notebook=document.createElement('script');
+    notebook.src=new URL('notebook.js',matcherURL).href;
+    notebook.dataset.chapter=chapter;
+    // Some early chapters predate the deferred sync include. Install it
+    // once before the notebook reads or validates any progress records.
+    reading.addEventListener('load',()=>{
+      if (window.hubSync || document.querySelector('script[src*="sync.js"]')) {
+        document.head.append(notebook);
+        return;
+      }
+      const sync=document.createElement('script');
+      sync.src=new URL('../sync.js',matcherURL).href;
+      sync.onload=()=>document.head.append(notebook);
+      document.head.append(sync);
+    },{once:true});
+    const search=document.createElement('script');
+    search.src=new URL('search.js',matcherURL).href;
+    search.dataset.chapter=chapter;
+    document.head.append(sheet,reading,search);
   }
   const dailyHub = document.getElementById('daily-review');
   const $ = (selector, root = document) => root.querySelector(selector);
@@ -937,13 +955,13 @@
     }
     reader(content, ids, false, !drill?.preview, reasons, drill);
   }
-  function sessionPlan(moduleIds) {
+  function sessionPlan(moduleIds, scopeChapter = chapter) {
     const plan = element('div', undefined, 'ak-plan');
     const scopeLabel = element('label'), scope = element('select');
     scopeLabel.append(element('span', 'Chapter / Scope', 'ak-meta'), scope);
     if (moduleIds) {
       scope.add(new Option('This module', 'module'));
-      scope.add(new Option('Whole chapter', chapter));
+      scope.add(new Option('Whole chapter', scopeChapter));
     } else {
       scope.add(new Option('Active chapters and all due reviews', 'due'));
       const linked = linkedChapters();
@@ -957,7 +975,7 @@
           group.append(new Option(c.label + ' · Original', 'original:' + c.id));
         if (group.children.length) scope.append(group);
       }
-      if (chapter && pack.chapters[chapter]) scope.value = chapter;
+      if (scopeChapter && pack.chapters[scopeChapter]) scope.value = scopeChapter;
     }
     const filterLabel = element('label'), filter = element('select');
     filterLabel.append(element('span', 'Review status', 'ak-meta'), filter);
@@ -1086,6 +1104,17 @@
     }).observe($('#view'), { childList: true, subtree: true });
   }
 
+  window.ankingScope = async (id,m) => {
+    try {
+      if (!packReady || pack?.pending) await refresh(true);
+      if (!pack) return settings();
+      const ids = m ? pack.modules?.[id]?.[m] : pack.chapters[id];
+      if (!ids?.length) return settings('No matching AnKing cards here. Choose a different scope.');
+      showDialog(m ? 'AnKing · Module ' + m : 'AnKing · Chapter');
+      content.append(sessionPlan(m ? ids : null,id));
+    } catch { settings('Could not load these cards. Check browser storage and reload.'); }
+  };
+
   function moduleControls() {
     if (!chapter) return;
     all('.ak-module,.ak-count').forEach(el => el.remove());
@@ -1172,6 +1201,39 @@
   // Never read the question from the rendered answers or cache it between blocks.
   const related = $('#ak-related'), savedButton = $('#ak-saved');
   let questionView, rankQuestion, packReady = false;
+  // Read pack text in bounded batches. Imported HTML is never attached to
+  // search results and a preview does not grade or advance a review.
+  window.ankingSearch={
+    async scan(accept,active) {
+      if (!packReady && !dbError) await new Promise(resolve=>addEventListener('anking:ready',resolve,{once:true}));
+      if(dbError) throw Error(dbError);
+      const current=pack;
+      if(!current) return false;
+      const membership=new Map();
+      for(const [id,ids] of Object.entries(current.chapters)){
+        if(id==='unsorted') continue;
+        for(const i of ids){
+          if(!membership.has(i)) membership.set(i,[]);
+          membership.get(i).push(id);
+        }
+      }
+      for(let i=0;active() && current===pack && i<current.manifest.cards;i+=250){
+        const batch=await new Promise((resolve,reject)=>{
+          const req=database.transaction('cards').objectStore('cards').getAll(IDBKeyRange.lowerBound(i),250);
+          req.onsuccess=()=>resolve(req.result);
+          req.onerror=()=>reject(req.error);
+        });
+        if(!active() || current!==pack) break;
+        for(const card of batch){
+          const {Text,...extra}=card.fields;
+          accept(card.id,membership.get(card.id)||[card.chapter],clozes(Text,card.cloze,true),
+            Object.values(extra).join(' '),card.topic,card.tags);
+        }
+      }
+      return true;
+    },
+    preview(id){showDialog('AnKing · Preview');reader(content,[id]);}
+  };
   const bookmarkKey = () => 'mbbs_anking_bookmarks_v1:' + pack.manifest.built + ':' + pack.manifest.cards;
   function bookmarks() {
     const ids = JSON.parse(localStorage.getItem(bookmarkKey()) || '[]');
@@ -1389,6 +1451,15 @@
     await loading.get(file);
     check(window[symbol]);
   }
+  // The hub loads questions only when a review actually needs them.
+  async function practiceBank() {
+    await Promise.all([dependency('qbank.js','MBBS_QBANK'),dependency('graph.js','BRAIN')]);
+    const bank = window.MBBS_QBANK;
+    if (bank.includesProf) return bank;
+    await dependency('practice-data.js','MBBS_PRACTICE');
+    const items = bank.items.concat(window.MBBS_PRACTICE.prof);
+    return {...bank, items, total:items.length, includesProf:true};
+  }
   if (dailyHub) window.ankingDaily = {
     read: dailyRead, today, schedule, settings: () => settings(),
     scheduler:() => fs, policy,
@@ -1397,12 +1468,12 @@
     async linkOutcomes(events) {
       if (!events.length || !pack) return [];
       const current=pack;
-      await Promise.all([dependency('qbank.js','MBBS_QBANK'),dependency('graph.js','BRAIN')]);
+      const bank=await practiceBank();
       if (!current.rank) {
         const index=await matchPack(current,true);
         current.rank=window.ankingMatcher.questions(index,window.BRAIN.names);
       }
-      const source=new Map(window.MBBS_QBANK.items.map(q=>[q.chapter.id+'/'+q.id,q]));
+      const source=new Map(bank.items.map(q=>[q.chapter.id+'/'+q.id,q]));
       const links=new Map(),result=[];
       for (const e of events) {
         const q=source.get(e.ref);
@@ -1466,12 +1537,12 @@
       let cards = [], unavailable = false;
       if (Object.keys(errors).some(k => k.startsWith('q/'))) {
         try {
-          await Promise.all([dependency('qbank.js','MBBS_QBANK'),dependency('graph.js','BRAIN')]);
+          const bank=await practiceBank();
           if (!current.rank) {
             const index = await matchPack(current,true);
             current.rank = window.ankingMatcher.questions(index, window.BRAIN.names);
           }
-          const sources = mistakes.questions(errors, window.MBBS_QBANK);
+          const sources = mistakes.questions(errors, bank);
           cards = mistakes.collect(sources, current.rank, packStamp()).map(c => ({
             ...c, ...mistakes.progress(errors,c), chapter:c.links[0].source.q.chapter.id
           }));
@@ -1537,7 +1608,7 @@
     pack = next;
     packReady = true;
     rankQuestion = next?.rank;
-    if (related || dailyHub) dispatchEvent(new Event('anking:ready'));
+    dispatchEvent(new Event('anking:ready'));
     savedCount();
     showRelated();
     all('[data-anki-settings]').forEach(el => {
@@ -1601,7 +1672,7 @@
       addEventListener('pageshow', e => { if (e.persisted) refresh(); });
     } catch {
       dbError = database && !fs ? 'AnKing scheduling files are missing. Reconnect and reload to save them offline.' : 'Private storage is unavailable. Enable browser storage and reload this page.';
-      if (related || dailyHub) dispatchEvent(new Event('anking:ready'));
+      dispatchEvent(new Event('anking:ready'));
       showRelated();
       moduleControls();
       if (modal.open) settings();

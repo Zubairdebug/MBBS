@@ -108,6 +108,8 @@
       fields.set(q.chapter.id,q.chapter.title);
       if (!selected.chapter || q.chapter.id === selected.chapter) topics.add(topic(q));
     }
+    if (selected.chapter && !fields.has(selected.chapter)) fields.set(selected.chapter,chapters.find(c=>c.id===selected.chapter)?.title || selected.chapter);
+    if (selected.topic) topics.add(selected.topic);
     const result = el('div', null, 'md-filters');
     const states = view === 'cards' ? [['','Active'],['Due','Due now'], ...['Unresolved','Learning','Mastered','Suspended','Removed'].map(s => [s,s])]
       : [['','All questions'],['Open','Needs retry'],['Passed','Passed retry'], ...['Unresolved','Learning','Mastered'].map(s => [s,s])];
@@ -137,6 +139,7 @@
   }
   function retry(source) {
     const { q } = source;
+    if (window.practiceRetry?.(q)) { dialog.close(); return; }
     const heading = el('h3', 'Retry original question');
     heading.tabIndex = -1;
     body.replaceChildren(button('Back to deck', () => render(true)), heading, el('p', plain(q.q)));
@@ -246,7 +249,8 @@
       return;
     }
     const tabs = row();
-    for (const [name, count] of [['cards',cards.length], ['questions',sources.length]]) {
+    const cardCount = cards.filter(c=>c.links.some(l=>inScope(l.source))).length;
+    for (const [name, count] of [['cards',cardCount], ['questions',sources.filter(inScope).length]]) {
       const b = button((name === 'cards' ? 'Cards' : 'Questions') + ' (' + count + ')', () => chooseView(name));
       b.id = 'md-' + name;
       b.setAttribute('aria-pressed', String(name === view));
@@ -295,10 +299,11 @@
     dialog.scrollTop = scroll;
   }
   let filterOpen;
-  async function open(chapter) {
+  async function open(chapter, module) {
     const token = ++generation;
     selected = defaults();
     selected.chapter = chapter || '';
+    if (chapter && module) selected.topic = modules.get(chapter+'/'+module) || 'Module '+module;
     filterOpen = !!chapter || innerWidth > 520;
     if (!dialog.open) dialog.showModal();
     dialog.scrollTop = 0;
@@ -315,12 +320,16 @@
         } catch { packError = 'Card matching is unavailable. Check storage or reconnect and reload. Your questions are available below.'; }
         rebuild();
       }
-      view = cards.length ? 'cards' : 'questions';
+      view = cards.some(c=>c.links.some(l=>inScope(l.source))) ? 'cards' : 'questions';
       render(true);
     } catch { body.replaceChildren(); warn('Could not open the deck. Check browser storage and reload.'); }
   }
   document.getElementById('md-close').onclick = () => dialog.close();
-  for (const trigger of triggers) trigger.onclick = () => open();
+  window.openMistakeDeck = open;
+  for (const trigger of triggers) trigger.onclick = () => {
+    const scope = trigger.closest('#setup') && window.studyPractice?.scope();
+    open(scope?.chapter,scope?.module);
+  };
   dialog.addEventListener('close', () => {
     generation++;
     body.replaceChildren();

@@ -113,7 +113,8 @@ function device(initial) {
   assert.equal(mine['q/ans_part2/q2/other'][1],2);
   assert(!remote.mbbs_anking_bookmarks_v1);
   assert.equal(Object.keys(mine).length,count()+1);
-  assert.deepEqual(Object.keys(a.api.mergeMistakes({bad:[1],'q/a/b/c':[1,7,2,3]})),[]);
+  assert.deepEqual(Object.keys(a.api.mergeMistakes({bad:[1],'q/a/b/c':[1,11,2,3]})),[]);
+  assert.deepEqual(Object.keys(a.api.mergeMistakes({'q/a/b/c':[1,10,7,3]})),['q/a/b/c']);
   const daily = JSON.parse(a.storage[key]);
   assert.deepEqual(daily, JSON.parse(b.storage[key]));
   assert.deepEqual(daily.fsrs,fsrs);

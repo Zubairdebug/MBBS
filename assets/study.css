@@ -54,6 +54,22 @@
     -webkit-backdrop-filter:var(--rd-blur);backdrop-filter:var(--rd-blur);
     overflow:auto;overscroll-behavior:contain;color-scheme:inherit;
   }
+  #chapter-practice select {
+    display:block;width:100%;min-height:48px;margin:20px 0 14px;padding:10px;
+    font:500 15px/1.5 var(--rd-sans);color:var(--rd-fg);background:var(--rd-paper);
+    border:1px solid var(--rd-line);border-radius:12px;text-overflow:ellipsis;
+  }
+  #chapter-practice .read-links {display:grid;gap:10px}
+  #chapter-practice .read-local {display:flex;gap:8px;flex-wrap:wrap}
+  #chapter-practice .read-note {margin:18px 0 10px}
+  #chapter-practice summary {
+    font:500 14px/1.5 var(--rd-sans);cursor:pointer;min-height:44px;
+    padding:14px 0 10px;color:var(--rd-fg)
+  }
+  @media(max-width:450px){
+    html[data-study] .read-bar {gap:5px}
+    html[data-study] .read-bar .read-btn {padding-inline:10px;gap:5px}
+  }
   .read-panel::backdrop {background:rgb(9 12 13 / .48)}
   .read-head,.read-foot {display:flex;align-items:center;justify-content:space-between;gap:14px}
   .read-foot button {flex:none;white-space:nowrap}
@@ -222,12 +238,52 @@
       animation:study-enter var(--rd-silk) both;
     }
     @keyframes study-enter {from {opacity:.45}to{opacity:1}}
-    ::view-transition-old(root),::view-transition-new(root) {animation-duration:180ms;animation-timing-function:ease-out}
+    /* Chapter styles load after first paint. Animate the arriving surface
+       locally so cross-document snapshots cannot cancel navigation. */
+    html[data-study=desk] #setup {animation:study-enter 180ms ease-out}
   }
   @media(prefers-reduced-motion:reduce) {
     html[data-study] :is(.read-mast,.read-btn,.fc-in,#choices .answer),#block-meter::-webkit-progress-value {transition:none}
-    ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*) {animation:none!important}
   }
 }
-@view-transition {navigation:auto}
+html[data-study=desk] #controls {
+  position:sticky;bottom:0;z-index:5;background:var(--paper);
+  padding:10px 0 max(10px,env(safe-area-inset-bottom));
+}
+html[data-study=desk] #question :is(button,textarea,summary) {scroll-margin-bottom:130px}
+#returnChapter {display:flex;margin:0 auto 12px}
+#returnChapter[hidden] {display:none}
+#advanced {margin-top:14px}
+#advanced summary,#reviewOptions summary,#explanation summary {
+  padding:12px 0;min-height:44px;cursor:pointer;line-height:1.5;font-weight:550;
+}
+#scopeLabel {font-weight:400;overflow-wrap:anywhere}
+#scopeLabel:not(:empty)::before {content:' · '}
+#advanced .fields {margin-top:10px}
+#advanced .fields>div:last-child {grid-column:1/-1}
+#tracks {margin:20px 0}
+#revision {width:min(640px,94vw);overflow-wrap:anywhere;padding:clamp(16px,4vw,32px)}
+#revision #cardFilter {width:auto;max-width:100%}
+#revision :is(#cardBack,#cardFront) {white-space:pre-line;line-height:1.6}
+#revision #cardFront {margin:16px 0}
+#revision .row {gap:10px}
+#revision #cardCount {margin-top:24px}
+@media(max-width:650px) {
+  html[data-study=desk] #setup {--pad:16px}
+  html[data-study=desk] #setup .intro {padding-bottom:10px}
+  html[data-study=desk] #setup .intro .label {display:none}
+  html[data-study=desk] #setup #resetFilters {order:3}
+  html[data-study=desk] #setup #start {order:2}
+  html[data-study=desk] #setup .start>div {order:1}
+  html[data-study=desk] #setup #advanced summary {display:block;font-size:14px}
+  #advanced summary::before {content:'+ '}
+  #advanced[open] summary::before {content:'− '}
+  html[data-study=desk] #setup .intro h1 {font-size:2.7rem;margin:6px 0}
+  html[data-study=desk] #setup .intro #art {height:100%}
+  html[data-study=desk] #tracks {margin:12px 0}
+  html[data-study=desk] #setup .fields {gap:12px}
+  html[data-study=desk] #setup .start {padding-top:12px;gap:10px}
+  html[data-study=desk] #advanced {margin-top:6px}
+  html[data-study=desk] #setup #description {margin:6px 0 12px}
+}
 @media print { .read-bar,.read-cue,.read-visual,.read-panel,.read-exit {display:none!important} }

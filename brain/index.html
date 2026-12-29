@@ -671,9 +671,8 @@
         </svg>
       </a>
       <nav class="views" aria-label="Map views">
-        <a class="ctl" href="#test"><span class="nav-ix" aria-hidden="true">01</span>Test</a>
-        <a class="ctl" href="#map"><span class="nav-ix" aria-hidden="true">02</span><span><span class="full-name">Evidence </span>Map</span></a>
-        <a class="ctl" href="#weak"><span class="nav-ix" aria-hidden="true">03</span><span><span class="full-name">Active </span>Leads</span></a>
+        <a class="ctl" href="#map"><span class="nav-ix" aria-hidden="true">01</span><span><span class="full-name">Evidence </span>Map</span></a>
+        <a class="ctl" href="#weak"><span class="nav-ix" aria-hidden="true">02</span><span><span class="full-name">Active </span>Leads</span></a>
       </nav>
     </div>
     <div class="map-tools">
@@ -862,7 +861,7 @@
       };
       view.innerHTML = `<div class="head"><h1>${esc(vol.title)}</h1><p>${vol.subject} · ${vol.code}</p></div>
         <p class="lede">Every name in this book, under the module that says most about it. Drugs are in bold. An arrow marks a name other books use too.</p>
-        <div class="acts"><button type="button" class="ctl solid" data-test="${v}">Test me on this book</button>${vol.parts.map((c) => `<a class="ctl line" href="${hrefOf(c)}">Open ${esc(vol.parts.length > 1 ? chs[c].code : 'chapter')} →</a>`).join('')}</div>
+        <div class="acts"><button type="button" class="ctl solid" data-test="${v}">Fill the gap · This book</button>${vol.parts.map((c) => `<a class="ctl line" href="${hrefOf(c)}">Open ${esc(vol.parts.length > 1 ? chs[c].code : 'chapter')} →</a>`).join('')}</div>
         <div class="sort" role="group" aria-label="Show">${[['all', 'All'], ['drug', 'Drugs'], ['term', 'Terms']].map(([k, t]) => `<button type="button" class="ctl" data-sort="${k}" aria-pressed="${sort === k}">${t}</button>`).join('')}</div>
         ${vol.parts.map((c) => `${vol.parts.length > 1 ? `<h2>${esc(chs[c].title)}</h2>` : ''}${mine.filter((m) => m.c === c && !m.skip).map(row).join('') || '<p class="lede">None of these in this part.</p>'}`).join('')}
         ${loose.length ? `<section class="mod"><h3><span class="mono"></span>Only in the glossary or a drug table</h3><div class="names">${loose.map((n) => nameLink(n, v)).join('')}</div></section>` : ''}
@@ -918,7 +917,7 @@
       const hidden = n.listed.filter((c) => !n.places.some((p) => mods[p[0]].c === c));
       $('card').innerHTML = `${n.def ? `<p>${esc(n.def)}</p>` : first !== undefined ? `<p class="mono">No glossary entry. Your chapter says:</p>${quote(first, n)}` : '<p>No one-line definition in your glossaries.</p>'}
         ${n.also.length ? `<p class="mono" style="margin-top:10px">Also written ${esc(n.also.slice(0, 4).join(', '))}</p>` : ''}
-        ${n.quiz.length ? `<div class="acts"><button type="button" class="ctl line" data-drill="${n.i}">Test me on this</button></div>` : ''}
+        ${n.quiz.length ? `<div class="acts"><button type="button" class="ctl line" data-drill="${n.i}">Fill the gap · This name</button></div>` : ''}
         <h3>Taught in</h3><ul class="rows">${seen.map(([m, anchor]) => `<li><a class="row" href="${hrefOf(mods[m].c, anchor)}">${chip(chs[mods[m].c].vol)}<span class="t">${esc(mods[m].title)}</span><span class="mono">${esc(chs[mods[m].c].short)} ${mods[m].m}${done.has(m) ? ' ✓' : ''}</span></a></li>`).join('')}${hidden.map((c) => `<li><a class="row" href="${hrefOf(c)}">${chip(chs[c].vol)}<span class="t">${esc(chs[c].title)}</span><span class="mono">Glossary</span></a></li>`).join('')}</ul>
         ${n.links.length ? `<h3>Appears with</h3><ul class="rows">${n.links.slice(0, 20).map((l) => `<li><button type="button" class="row" data-n="${other(l, n).i}">${chip(other(l, n).vol)}<span class="t">${esc(other(l, n).name)}</span><span class="mono">${plural(l.n, 'time')}</span></button></li>`).join('')}</ul>` : ''}`;
     }
@@ -937,9 +936,9 @@
       const top = (m) => names.filter((n) => n.places[0]?.[0] === m.i).sort((a, b) => b.n - a.n).slice(0, 4).map((n) => n.name).join(', ');
       view.innerHTML = `<div class="head"><h1>Active Leads</h1><p>${none ? 'Clean table. No active leads.' : [missed.length && `${missed.length} missed`, shaky.length && `${shaky.reduce((s, x) => s + x.n, 0)} shaky`].filter(Boolean).join(', ') || 'Unfinished chapters'}</p></div>
         <p class="lede">${none ? 'Names you miss in tests, questions you mark Shaky and unfinished modules will appear here.' : 'Review names you missed, questions you marked Shaky and chapters you started.'}</p>
-        ${none ? '<div class="acts"><a class="ctl solid" href="#test">Start a test</a></div>' : ''}
+        ${none ? '<div class="acts"><a class="ctl solid" href="#test">Fill the gap · All books</a></div>' : ''}
         ${chs.some(c => window.mbbsMistakes?.unresolved(c.id).length) ? '<div class="acts"><a class="ctl solid" href="../qbank.html#mistakes">Review QBank mistakes</a></div>' : ''}
-        ${missed.length ? `<h2>Missed in tests</h2><div class="names" style="margin-left:0">${missed.map((n) => nameLink(n)).join('')}</div><div class="acts"><button type="button" class="ctl solid" data-do-missed>Test these again</button></div>` : ''}
+        ${missed.length ? `<h2>Missed in tests</h2><div class="names" style="margin-left:0">${missed.map((n) => nameLink(n)).join('')}</div><div class="acts"><button type="button" class="ctl solid" data-do-missed>Fill the gap · Missed names</button></div>` : ''}
         ${shaky.length ? `<h2>Marked shaky</h2><ul class="rows">${shaky.map((x) => { const m = mods.find((k) => k.c === x.c && k.m === x.m); return `<li><a class="row" href="${hrefOf(x.c, m?.a)}">${chip(chs[x.c].vol)}<span class="t">${esc(m ? m.title : chs[x.c].title)}</span><span class="mono">${esc(chs[x.c].short)}${m ? ` ${m.m}` : ''} · ${x.n} shaky</span></a></li>`; }).join('')}</ul>` : ''}
         ${begun.map((x) => `<h2>${esc(x.c.title)}</h2><p class="mono">${plural(x.left.length, 'module')} left</p><ul class="rows">${x.left.slice(0, 5).map((m) => `<li><a class="row" href="${hrefOf(x.i, m.a)}">${chip(x.c.vol)}<span class="t">${esc(m.title)}</span><span class="mono">${esc(top(m))}</span></a></li>`).join('')}</ul>`).join('')}`;
     }
@@ -947,7 +946,7 @@
     // ── Getting around: the address says which view, so Back works ──
     let shown = null;
     function route() {
-      const hash = location.hash.slice(1), [key, raw = ''] = hash.split(/=(.*)/s);
+      const hash = location.hash.slice(1) || 'map', [key, raw = ''] = hash.split(/=(.*)/s);
       let val = '';
       try { val = decodeURIComponent(raw); } catch (e) { /* a broken address opens the test */ }
       watch?.disconnect(); web?.destroy(); web = null; mid = null; progress();

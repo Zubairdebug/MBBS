@@ -64,13 +64,16 @@ function readMarkup(html, only) {
     .replace(/<(b|strong)([^>]*)>([^<]+)<\/\1>(?=[A-Z])/g, '$3. ');
   const tags = /<(\/?)([a-zA-Z][\w-]*)((?:[^>"']|"[^"]*"|'[^']*')*)>|([^<]+|<)/g;
   const modules = only ? [only] : [], sentences = [];
+  // The map historically associates trailing print sheets with the last
+  // module. Search needs a real module boundary for passage links.
+  let searchDepth = 0;
   let module = only || null, anchor = only ? only.anchor : '', buffer = '', title = null, hidden = null, t;
   const flush = (tag) => {
     const text = decode(buffer).replace(/\s+/g, ' ').replace(/^(?:· *)+|(?: *·)+ *$/g, '').trim();
     buffer = '';
     if (!module || text.length < 8) return;
     const parts = tag === 'tr' ? [text] : text.split(/(?<=[.!?])\s+(?=[A-Z0-9“])/);
-    parts.forEach((s) => sentences.push({ text: s, module, anchor, row: tag === 'tr' }));
+    parts.forEach((s) => sentences.push({ text: s, module, anchor, row: tag === 'tr', outside: !only && !searchDepth }));
   };
   while ((t = tags.exec(html))) {
     const [, close, rawTag, attrs, text] = t;
@@ -91,6 +94,7 @@ function readMarkup(html, only) {
       if (!n) { hidden = { tag, depth: 1 }; module = null; continue; } // a printed sheet, not a module
       // Chapters built before the shared layout open a module by #m3, not by the section's own id.
       anchor = /^module-/.test(id) ? `m${n}` : id;
+      searchDepth = 1;
       module = { m: n, title: '', anchor };
       modules.push(module);
       continue;
@@ -105,6 +109,7 @@ function readMarkup(html, only) {
     if (!close && /^m\d+-/.test(id) && /^h[234]$/.test(tag)) { flush(); anchor = id; }
     if (tag === 'td' || tag === 'th') { if (close) buffer += ' · '; continue; }
     if (BLOCK.has(tag)) flush(close ? tag : undefined); else if (tag === 'br') buffer += ' ';
+    if (searchDepth && /^(section|article)$/.test(tag)) searchDepth += close ? -1 : 1;
   }
   flush();
   return { modules, sentences };
@@ -519,6 +524,11 @@ const home = {
   }))
 };
 const files = { 'graph.js': `window.BRAIN=${JSON.stringify(graph)};`, 'sentences.js': `window.BRAIN_TEXT=${JSON.stringify(texts)};`, 'home.js': `window.BRAIN_HOME=${JSON.stringify(home)};` };
+const searchData = require('./build-search.js')(books, graph, decode);
+files['search-data.js'] = 'window.MBBS_SEARCH_DATA=' + JSON.stringify(searchData) + ';';
+if (process.argv.includes('--search-only')) {
+  for (const name of Object.keys(files)) if (name !== 'search-data.js') delete files[name];
+}
 Object.keys(files).forEach((f) => { files[f] = `/* Built by brain/build.js. Do not edit by hand. */\n${files[f]}\n`; });
 
 // ── Report & Audit ─────────────────────────────────────────────────

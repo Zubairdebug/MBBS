@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0C0E10">
+  <link rel="icon" href="./icons/mark.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <title>QBank map | MED RESURRECTION</title>
+  <script>
+    // A local file has no web origin from which to install a manifest.
+    if (location.protocol !== 'file:') {
+      document.head.append(Object.assign(document.createElement('link'), { rel: 'manifest', href: 'manifest.webmanifest' }));
+    }
+    // Inline so the saved theme and browser chrome are ready before the first stylesheet.
+    const deskTheme = (() => {
+      const colors = { dark: '#0C0E10', arrakis: '#16120F' };
+      const valid = value => typeof value === 'string' && Object.hasOwn(colors, value);
+      const root = document.documentElement;
+      let preference;
+      function applyTheme(value) {
+        const mode = valid(value) ? value : 'dark';
+        preference = mode;
+        if (root.dataset.theme !== mode) root.dataset.theme = mode;
+        document.querySelector('meta[name="theme-color"]').content = colors[mode];
+        document.querySelectorAll('.theme-switch button').forEach(button => {
+          button.setAttribute('aria-pressed', button.value === mode);
+        });
+      }
+      function save(value) {
+        try {
+          localStorage.setItem('pharma_theme', value);
+          localStorage.setItem('mbbs_theme', value);
+        } catch { /* The control still works without storage. */ }
+      }
+      function syncTheme(event) {
+        let primary, mirror;
+        try {
+          primary = localStorage.getItem('pharma_theme');
+          mirror = localStorage.getItem('mbbs_theme');
+        } catch { applyTheme(preference); return; }
+        // The primary wins on boot. Also accept a live change from a mirror-only tab.
+        const mirrored = event?.key === 'mbbs_theme' && event.newValue === mirror && valid(mirror);
+        applyTheme(mirrored || !primary ? mirror : primary);
+        // Migrate on load without overriding a live light-mode choice in a classic chapter.
+        if (event && !valid(event.newValue)) return;
+        if (primary !== preference || mirror !== preference) save(preference);
+      }
+      syncTheme();
+      addEventListener('DOMContentLoaded', () => {
+        applyTheme(preference);
+        document.querySelector('.theme-switch').addEventListener('click', event => {
+          const button = event.target.closest('button');
+          if (!button) return;
+          applyTheme(button.value);
+          save(button.value);
+        });
+      });
+      addEventListener('storage', event => {
+        if (event.key === 'pharma_theme' || event.key === 'mbbs_theme' || event.key === null) syncTheme(event);
+      });
+      addEventListener('pageshow', event => { if (event.persisted) syncTheme(); });
+      return { applyTheme, valid };
+    })();
+  </script>
+  <link rel="stylesheet" href="./brain/qbmap.css">
+  <script src="./brain/graph.js" defer></script>
+  <script src="./brain/qbank.js" defer></script>
+  <script src="./brain/practice-data.js" defer></script>
+  <script src="./sync.js" defer></script>
+  <script src="./brain/exams.js" defer></script>
+  <script src="./brain/qbmap-model.js" defer></script>
+  <script src="./brain/qbmap.js" defer></script>
+</head>
+<body>
+  <header>
+    <nav aria-label="Main">
+      <a href="./index.html" class="brand">← MED RESURRECTION</a>
+      <a href="./qbank.html">QBank</a>
+      <a href="./brain/index.html#map" class="evidence">Evidence map</a>
+    </nav>
+    <div class="theme-switch switch" role="group" aria-label="Theme">
+      <button value="dark">NYC</button><button value="arrakis">Arrakis</button>
+    </div>
+  </header>
+  <main>
+    <div class="heading">
+      <div>
+        <h1>QBank <i>map</i></h1>
+        <p id="coverage" role="status">Reading your exam history…</p>
+      </div>
+      <div id="track" class="switch" role="group" aria-label="Exam track">
+        <button value="us">USMLE Step 1</button><button value="mbbs">MBBS Prof</button>
+      </div>
+    </div>
+    <p id="notice" role="alert" hidden></p>
+    <noscript>Turn on JavaScript to read local exam history and build the map.</noscript>
+    <div id="content" hidden>
+      <section class="spread" aria-label="Connected chapters">
+        <div class="atlas">
+          <div class="toolbar">
+            <label><span class="tag">Focus chapter</span><select id="focus"></select></label>
+            <div id="pager">
+              <button id="prev" aria-label="Previous connections">←</button>
+              <span id="page"></span>
+              <button id="next" aria-label="Next connections">→</button>
+            </div>
+          </div>
+          <div id="plot" role="group" aria-label="Select a chapter to see its shared questions"></div>
+          <p class="legend"><span>Correct</span><span>Missed</span><span>Untested</span></p>
+        </div>
+        <div id="details"></div>
+      </section>
+      <details class="guide">
+        <summary>How do connections grow?</summary>
+        <p>Each ring counts questions in one chapter. A coloured tick shows the last answer you submitted for that question. Skips and unfinished blocks leave it unchanged. Questions shared by both tracks carry the same result.</p>
+        <p>A line means the same term appears in question stems from both chapters. It does not imply a medical relationship. Its solid portion grows with the lower of the two correct percentages for that term. Try both sides to extend it.</p>
+        <p>Suggestions favour misses, one-sided progress and reading you haven’t tested. Drills alternate chapters and put misses and shaky questions first. Read marks and shaky flags guide practice without adding to your score.</p>
+      </details>
+      <section id="modules" aria-labelledby="chapter">
+        <div class="heading">
+          <div><span class="tag" id="subject"></span><h2 id="chapter"></h2></div>
+          <a id="chapterDrill" class="pill"></a>
+        </div>
+        <div class="tools">
+          <input id="search" type="search" aria-label="Find a module" placeholder="Find a module">
+          <select id="filter" aria-label="Filter module questions">
+            <option value="all">All questions</option>
+            <option value="missed">Missed</option>
+            <option value="ready">Read but untested</option>
+            <option value="shaky">Shaky</option>
+            <option value="unseen">Untested</option>
+          </select>
+        </div>
+        <div id="list"></div>
+      </section>
+    </div>
+  </main>
+  <footer>© 2026 MBBS · BY ZUBAIRDEBUG <a href="./brain/index.html#map">Evidence map ↗</a></footer>
+</body>
+</html>

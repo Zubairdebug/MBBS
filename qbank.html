@@ -10,7 +10,7 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
   <link rel="icon" type="image/svg+xml" href="./icons/mark.svg" />
-  <title>Step 1 QBank | MED RESURRECTION</title>
+  <title>Practice QBank | MED RESURRECTION</title>
   <script>
     // Inline so the saved theme and browser chrome are ready before the first stylesheet.
     const deskTheme = (() => {
@@ -563,15 +563,21 @@
     @media(prefers-reduced-motion:reduce) {
       *,*::before,*::after {animation:none!important; transition:none!important}
     }
+    .map-link { font-size:.9rem; font-weight:550; text-decoration:underline; text-underline-offset:5px; padding:0 8px }
   </style>
   <script src="./brain/qbank.js" defer></script>
   <script src="./brain/graph.js" defer></script>
+  <script src="./brain/practice-data.js" defer></script>
+  <script src="./brain/practice.js" defer></script>
+  <script src="./brain/notebook.js" defer></script>
+  <script src="./brain/search.js" defer></script>
   <script src="./brain/mistakes.js" defer></script>
   <script src="./brain/anki.js" defer></script>
   <script src="./brain/mistakedeck.js" defer></script>
   <script src="./assets/spice.js" defer></script>
   <script src="./sync.js" defer></script>
   <script src="./brain/exams.js" defer></script>
+  <script src="./brain/qbmap-model.js" defer></script>
   <script src="./brain/analytics-export.js" defer></script>
   <script src="./brain/exam-history.js" defer></script>
   <link rel="stylesheet" href="./brain/exam-history.css">
@@ -609,10 +615,11 @@
     <div class="ecg" id="ecg" aria-hidden="true"></div>
   </header>
   <main>
+    <button type="button" id="returnChapter" hidden>← Return to chapter</button>
     <form class="paper" id="setup">
       <div class="intro">
-        <div class="label">MED RESURRECTION · USMLE STEP 1</div>
-        <h1>Step 1 <i>QBank</i></h1>
+        <div class="label">MED RESURRECTION · PRACTICE</div>
+        <h1><i>QBank</i></h1>
         <p id="bankInfo" class="soft mono" role="status">Loading questions…</p>
         <svg id="art" viewBox="0 0 380 224" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
           <defs>
@@ -648,7 +655,13 @@
           </g>
         </svg>
       </div>
-      <h2>Block setup</h2>
+      <fieldset id="tracks">
+        <legend>Exam track</legend>
+        <div class="segments">
+          <label><input type="radio" name="track" value="us" checked><span>USMLE Step 1</span></label>
+          <label><input type="radio" name="track" value="mbbs"><span>MBBS Prof</span></label>
+        </div>
+      </fieldset>
       <div class="fields">
         <fieldset>
           <legend>Mode</legend>
@@ -666,16 +679,25 @@
             <label><input type="radio" name="size" value="40" checked><span>40</span></label>
           </div>
         </fieldset>
+      </div>
+      <details id="advanced">
+        <summary>Advanced filters <span id="scopeLabel"></span></summary>
+        <button type="button" data-study-find aria-haspopup="dialog">Search questions and chapters</button>
+        <div class="fields">
         <div><label class="field" for="subject">Subject</label><select id="subject"><option value="">All subjects</option></select></div>
         <div><label class="field" for="chapter">Chapter</label><select id="chapter"><option value="">All chapters</option></select></div>
-      </div>
-      <p class="soft" id="description"></p>
+        <div><label class="field" for="practiceModule">Module / topic</label><select id="practiceModule" disabled><option value="">Select a chapter first</option></select></div>
+        </div>
+      </details>
       <div class="row spread start">
         <div aria-live="polite"><div id="plan"></div><div class="soft mono" id="pool"></div></div>
         <button type="button" id="resetFilters" hidden>Reset filters</button>
         <button class="primary" id="start" disabled>Start block <svg aria-hidden="true"><use href="#i-next"/></svg></button>
       </div>
+      <p class="soft" id="description"></p>
       <div class="row review-tools">
+        <a class="map-link" id="setupMap" href="./qbmap.html">QBank map ↗</a>
+        <button type="button" id="flashcards" aria-haspopup="dialog">Flashcards</button>
         <button type="button" data-exams aria-haspopup="dialog">Exam history</button>
         <button type="button" data-mistakes aria-haspopup="dialog" hidden>Mistake review deck</button>
         <button id="ak-saved" type="button" hidden aria-haspopup="dialog"></button>
@@ -693,6 +715,7 @@
         <button id="review" class="primary">Review answers</button>
         <button id="retry" hidden></button>
         <button id="new">New block</button>
+        <a class="map-link" id="resultsMap" href="./qbmap.html">See progress on map ↗</a>
         <button type="button" data-exams aria-haspopup="dialog">Exam history</button>
         <button type="button" data-mistakes aria-haspopup="dialog" hidden>Mistake review deck</button>
       </div>
@@ -722,6 +745,8 @@
         <div id="choices" role="group" aria-labelledby="stem"></div>
         <p class="soft" id="hint">Right-click an option or tap its strike icon to rule it out. Repeat to undo.</p>
         <section class="explanation" id="explanation" hidden></section>
+        <details id="reviewOptions" hidden>
+          <summary>Notes, bookmarks &amp; related cards</summary>
         <div id="exam-markup" hidden>
           <button id="exam-bookmark" aria-pressed="false">Bookmark</button>
           <label for="exam-note">Personal note</label>
@@ -729,6 +754,7 @@
         </div>
         <section id="ak-related" hidden aria-label="Related AnKing cards"></section>
         <div id="md-question" class="row review-tools" hidden><button type="button" data-mistakes aria-haspopup="dialog" hidden>Mistake review deck</button></div>
+        </details>
         <div class="row spread" id="controls">
           <button id="prev">Previous</button>
           <button id="finish" class="plain">Submit block</button>
@@ -744,6 +770,23 @@
   <footer>© 2026 <span class="brand-name"><b>MED</b> RESURRECTION</span> · By zubairdebug</footer>
   <p id="md-warning" role="alert" hidden></p>
   <p id="exam-warning" role="alert" hidden></p>
+  <dialog id="revision" aria-labelledby="revisionTitle">
+    <div class="row spread"><h2 id="revisionTitle">Flashcards</h2><button type="button" id="revisionClose">Done</button></div>
+    <p id="revisionScope" class="soft"></p>
+    <div class="row"><select id="cardFilter" aria-label="Card type">
+      <option value="">All chapter cards</option><option value="notes">My highlights</option><option value="shaky">Shaky only</option>
+      <option value="viva">Prof viva</option><option value="us">Step 1</option>
+    </select><button id="linkedCards">AnKing</button></div>
+    <p class="mono" id="cardCount" role="status"></p>
+    <h3 id="cardFront"></h3>
+    <p id="cardBack" hidden></p>
+    <div class="row">
+      <button id="cardFlip" class="primary">Show answer</button>
+      <button id="cardShaky" hidden>Shaky</button><button id="cardKnown" hidden>Got it</button>
+      <button id="cardSkip">Skip</button>
+    </div>
+    <p id="cardWarning" role="alert"></p>
+  </dialog>
   <dialog id="exam-history" aria-labelledby="eh-title"></dialog>
   <dialog id="mistakes" aria-labelledby="md-title">
     <div class="md-head row spread"><h2 id="md-title">Mistake review deck</h2><button type="button" id="md-close">Close</button></div>
@@ -893,7 +936,8 @@
       });
     }
     try {
-      if (block) sessionStorage.setItem(sessionKey, JSON.stringify(block));
+      if (block) sessionStorage.setItem(sessionKey, JSON.stringify({...block,
+        practiceFrom:new URLSearchParams(location.search).get('from')}));
       else sessionStorage.removeItem(sessionKey);
     } catch { /* Storage can be disabled. Keep the current block in memory. */ }
     return pendingSave;
@@ -986,9 +1030,17 @@
   function updateSetup() {
     const subject = $('subject').value;
     const chapter = $('chapter').value;
+    const module = Number($('practiceModule').value);
+    const track = form.elements.track.value;
+    const map = new URLSearchParams({track});
+    if (chapter) map.set('focus',chapter);
+    $('setupMap').href = './qbmap.html?' + map;
+    const shortName = window.BRAIN?.chapters.find(c=>c.id===chapter)?.short;
+    $('scopeLabel').textContent = chapter ? (shortName || $('chapter').selectedOptions[0].text) + (module ? ' · Module ' + module : '') : subject;
     pool = bank.items.map((_, i) => i).filter(i => {
-      const c = bank.items[i].chapter;
-      return (!subject || c.subject === subject) && (!chapter || c.id === chapter);
+      const q = bank.items[i], c = q.chapter;
+      return (q.t === 'both' || (track === 'us' ? q.t === 'us' : ['bd','prof'].includes(q.t))) &&
+        (!module || q.m === module) && (!subject || c.subject === subject) && (!chapter || c.id === chapter);
     });
     const size = Math.min(pool.length, Number(form.elements.size.value));
     const mode = form.elements.mode.value, duration = durations[mode];
@@ -1006,7 +1058,7 @@
       $('pool').textContent += priority ? ' · ' + Math.min(size, priority) + ' from weak topics or chapters first.'
         : ' · No matching weak spots. Using the filtered pool.';
     }
-    $('resetFilters').hidden = !subject && !chapter;
+    $('resetFilters').hidden = !!size && !subject && !chapter;
     $('start').disabled = !size;
   }
   function chapters() {
@@ -1019,6 +1071,7 @@
   }
   form.onchange = e => {
     if (e.target === $('subject')) chapters();
+    if (['subject','chapter'].includes(e.target.id)) window.studyPractice?.modules();
     updateSetup();
   };
   addEventListener('storage', e => {
@@ -1028,7 +1081,7 @@
   addEventListener('mistakes:changed', () => {
     if (bank && !form.hidden && form.elements.mode.value === 'gom') updateSetup();
   });
-  $('resetFilters').onclick = () => { $('subject').value = ''; chapters(); updateSetup(); $('subject').focus(); };
+  $('resetFilters').onclick = () => { $('subject').value = ''; chapters(); window.studyPractice?.modules(); updateSetup(); $('advanced').open = true; $('subject').focus(); };
   function logMistakes(entries,attempt=block) {
     if (!window.mbbsMistakes) return;
     attempt.run ||= window.mbbsMistakes.runId();
@@ -1041,15 +1094,17 @@
       $('md-warning').textContent = 'Could not save mistakes. Check browser storage. Your block can continue.';
     }
   }
-  function startBlock(mode, indices) {
+  function startBlock(mode, indices, mapContext = {}) {
     if(exams){
       block=exams.start(bank.built,mode,indices.map(index=>({index,q:bank.items[index]})));
+      block.track=form.elements.track.value;
+      Object.assign(block,mapContext);
       enterBlock();
       return;
     }
     const entries = indices.map(index => ({ index, answer:null, flag:false, strikes:[] }));
     const end = durations[mode] ? Date.now() + durations[mode] * entries.length : null;
-    block = { built: bank.built, mode, pos: 0, entries, end, done: false };
+    block = { built: bank.built, track:form.elements.track.value, mode, pos: 0, entries, end, done: false, ...mapContext };
     enterBlock();
   }
   form.onsubmit = event => {
@@ -1094,7 +1149,8 @@
     if (compact.matches) $('navigation').open = false;
     const n = block.entries.length;
     $('number').textContent = 'Question ' + (pos + 1) + ' of ' + n;
-    $('mode').textContent = block.done ? 'Block review' : modeNames[block.mode];
+    $('mode').textContent = (block.track === 'mbbs' ? 'MBBS · ' : 'Step 1 · ') + (block.done ? 'Block review' : modeNames[block.mode]);
+    $('reviewOptions').open=false;
     $('exam-leave').hidden=!historyUI;
     $('exam-leave').textContent=block.done?'Exam history':'Save & exit';
     $('exam-time').hidden=!historyUI;
@@ -1138,6 +1194,7 @@
   const revealed = entry => block.done || (block.mode === 'tutor' && answered(entry));
   function drawChoices() {
     const entry = current(), q = question(entry), show = revealed(entry);
+    $('reviewOptions').hidden=!show;
     $('exam-markup').hidden=!show || !historyUI;
     $('exam-note').value=entry.note||'';
     bookmarkLabel(entry);
@@ -1165,7 +1222,9 @@
     const picked = answered(entry) ? ' · You chose ' + letter(entry.answer) : '';
     panel.innerHTML = `<div class="verdict ${status}" role="status"><strong>${result}</strong><span>${picked} · Answer ${letter(q.a)}</span></div>
       <h3>Explanation</h3><p>${prose(q.e)}</p>
+      <details><summary>Answer choices explained</summary>
       ${q.o.map(([, why], i) => why ? `<p class="reason${i === q.a ? ' key' : ''}"><b>${letter(i)}${i === q.a ? ' · Correct' : ''}.</b> ${prose(why)}</p>` : '').join('')}
+      </details>
       <a href="${esc(q.chapter.href)}" target="_blank" rel="noopener">${esc(q.chapter.title)} · Module ${q.m} ↗</a>`;
   }
   function bookmarkLabel(e){
@@ -1234,6 +1293,12 @@
   function results() {
     screen('results');
     const { entries } = block;
+    const map = new URLSearchParams({track:block.track || 'us'});
+    const focus = question(entries.find(e => !correct(e)) || entries[0]).chapter.id;
+    map.set('focus',block.mapFocus || focus);
+    if (block.mapPeer) map.set('peer',block.mapPeer);
+    if (block.mapTerm) map.set('term',block.mapTerm);
+    $('resultsMap').href = './qbmap.html?' + map;
     const total = entries.length, hits = entries.filter(correct).length, skipped = total - entries.filter(answered).length;
     updateSun(total - skipped);
     $('resultTitle').textContent = block.expired ? 'Time expired · Submitted automatically' : 'Block complete';
@@ -1264,8 +1329,12 @@
   }
   $('review').onclick = () => { block.pos = 0; enterBlock(); };
   function retry(prior,entries,mode){
-    if(!exams)return startBlock(mode,entries.map(e=>e.index));
+    const {mapFocus,mapPeer,mapTerm} = prior;
+    const context = mapFocus ? {mapFocus,mapPeer,mapTerm} : {};
+    if(!exams)return startBlock(mode,entries.map(e=>e.index),context);
     block=exams.start(prior.built,mode,entries,prior.run);
+    Object.assign(block,context);
+    block.track=prior.track || 'us';
     enterBlock();
   }
   $('retry').onclick = () => retry(block,block.entries.filter(e=>!correct(e)),'tutor');
@@ -1279,7 +1348,7 @@
     window.scrollTo(0, 0);
     form.elements.mode.value = 'timed';
     form.elements.size.value = '40';
-    if(bank?.items?.length)$('resetFilters').click();
+    if(bank?.items?.length)updateSetup();
   };
   async function openHistory(){
     await pendingSave;
@@ -1332,7 +1401,7 @@
     if (e.key === '/') { e.preventDefault(); $('openLabs').click(); return; }
     if ($('workspace').hidden) return;
     if (e.key.toLowerCase() === 's') { if (!e.repeat) $('stillsuit').click(); return; }
-    if (/^[1-5]$/.test(e.key)) choose(Number(e.key) - 1);
+    if (/^[1-9]$/.test(e.key)) choose(Number(e.key) - 1);
     else if (e.key === 'ArrowRight') go(block.pos + 1);
     else if (e.key === 'ArrowLeft') go(block.pos - 1);
     else if (e.key.toLowerCase() === 'f' && !block.done) $('flag').click();
@@ -1353,9 +1422,44 @@
     $('bankInfo').textContent = `${bank.total.toLocaleString('en')} questions · ${count} chapters · ${subjects.size} subjects`;
     for (const subject of subjects) $('subject').add(new Option(subject, subject));
     chapters();
+    const launch = window.studyPractice?.init(async () => {
+      if (block && !block.done) {
+        timing();
+        if (exams && !await save()) { track(); return false; }
+      }
+      return true;
+    }, q => {
+      const index = bank.items.indexOf(q);
+      if (form.hidden || index < 0) return false;
+      if (q.t !== 'both') form.elements.track.value = q.t === 'us' ? 'us' : 'mbbs';
+      startBlock('tutor', [index]);
+      return true;
+    });
     updateSetup();
+    if (launch || new URLSearchParams(location.search).has('lookup')) return;
+    // Consume a map drill once. Refresh then uses the usual saved block.
+    const url = new URL(location.href), params = url.searchParams;
+    if (params.has('drill')) {
+      const track = params.get('track'), ids = params.getAll('drill');
+      const indices = window.qbMapModel?.resolve(bank.items,track,ids);
+      params.delete('drill');
+      history.replaceState(history.state,'',url);
+      if (!indices?.length) {
+        warning('This set is unavailable in the current bank. Open the QBank map to choose a new set.');
+        return;
+      }
+      form.elements.track.value = track;
+      updateSetup();
+      startBlock('tutor',indices,{
+        mapFocus:params.get('focus'),mapPeer:params.get('peer'),mapTerm:params.get('term')
+      });
+      return;
+    }
     let saved;
     try { saved = JSON.parse(sessionStorage.getItem(sessionKey)); } catch {}
+    const from = new URLSearchParams(location.search).get('from');
+    if (from && saved?.practiceFrom !== from) return;
+    if (saved?.track === 'mbbs') { form.elements.track.value='mbbs'; updateSetup(); }
     if(exams && saved){
       const previous=exams.fromSession(saved,bank);
       if(!previous || !exams.accessible(previous)){

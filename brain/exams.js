@@ -13,7 +13,7 @@
   };
   const score=entries=>Math.round(100*entries.filter(e=>ordinal(e)==='correct').length/entries.length);
   const elapsed=entries=>entries.reduce((sum,e)=>sum+(e.ms||0),0);
-  const title=b=>b.name||modes[b.mode]+' · '+b.entries.length+' questions';
+  const title=b=>b.name||(b.track==='mbbs'?'MBBS · ':'')+modes[b.mode]+' · '+b.entries.length+' questions';
   const label=b=>day(b.completed||b.started);
   const shortId=v=>typeof v==='string' && /^[\w-]{1,120}$/.test(v);
   const time=v=>Number.isSafeInteger(v) && v>=0 && v<8640000000000000;
@@ -24,7 +24,7 @@
       text(c.href,300) && /^\.\/[\w-]+\/[\w-]+\.html#m\d+$/.test(c.href) &&
       shortId(q.id) && Number.isSafeInteger(q.m) && q.m>0 && text(q.q) && text(q.e) &&
       !/\[BD Practice\]|Bangladesh Clinical Practice \(Divergent from USMLE\)/i.test(q.q) &&
-      Array.isArray(q.o) && q.o.length>=2 && q.o.length<=5 &&
+      Array.isArray(q.o) && q.o.length>=2 && q.o.length<=11 &&
       q.o.every(o=>Array.isArray(o) && o.length===2 && o.every(v=>text(v))) &&
       Number.isInteger(q.a) && q.a>=0 && q.a<q.o.length;
   }

@@ -13,6 +13,12 @@
    seen    true when the chapters teach it but no single sentence names both ends. Check by hand first.
    std     true when it is not in any chapter yet. The card then says "Standard teaching". */
 const BRIDGES = [
+  { a: 'Anaphylaxis', b: 'Histamine', type: 'bridge',
+    home: { from: 'path_ch04#m2', to: 'autacoids_ch11', type: 'pharma_patho',
+      why: 'Histamine contributes to vascular leak, but blocking it alone cannot reverse anaphylactic shock.' },
+    q: 'Why can itching improve while allergic shock continues?',
+    chain: ['Crosslinked IgE triggers mast cell release of histamine and other mediators.', 'Vessel dilation, fluid escape and airway narrowing can persist even when itching subsides.'],
+    pearl: 'Improving skin symptoms do not establish circulatory recovery.' },
   { a: 'Thromboxane A₂', b: 'Aspirin', type: 'bridge', seen: true,
     home: { from: 'path_ch03#m3', to: 'nsaid', type: 'pharma_patho',
       why: 'Aspirin inhibits platelet cyclooxygenase, reducing thromboxane production and weakening recruitment of neighboring platelets.' },

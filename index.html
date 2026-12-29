@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="MED RESURRECTION" />
   <link rel="icon" type="image/svg+xml" href="./icons/mark.svg" />
-  <link rel="preload" as="script" href="./assets/slide-case.js" />
+  <link rel="preload" as="script" href="./assets/slide-case.js?v=3" />
   <script>
     // A local file has no web origin from which to install a manifest.
     if (location.protocol !== 'file:') {
@@ -663,10 +663,42 @@
       #active-scope { font-size: 14px; }
     }
 
-    /* The camera, its hit tests and shadows share one clipped viewport. */
+    /* The inline tray always provides the reference width for 1×. */
     .case-stage { min-width: 0; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
     .tray { position: relative; isolation: isolate; width: 100%; aspect-ratio: 3 / 2; }
     #case-model { position: absolute; inset: 0; display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+    .case-bar { display: none; }
+    /* Give the same canvas the whole window, keeping its pointer capture
+       and leaving the surrounding cards in place for the return trip. */
+    html.case-zoom { overflow: hidden; }
+    .case-zoom body > :is(header, main, footer) { visibility: hidden; }
+    .case-zoom #slide-tray { animation-duration: 0s; }
+    .case-zoom .case-stage { visibility: visible; width: 100%; aspect-ratio: 3 / 2; margin-bottom: 54px; }
+    .case-zoom .case-view {
+      position: fixed; inset: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto;
+      padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    }
+    .case-zoom .tray { min-height: 0; height: 100%; aspect-ratio: auto; }
+    .case-zoom .case-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 14px; min-width: 0;
+      padding: 10px clamp(14px, 3vw, 44px); background: linear-gradient(var(--canvas-bg), transparent);
+    }
+    .case-bar > div { min-width: 0; }
+    #case-title { font: 400 clamp(21px, 3.2vw, 36px)/1.2 var(--disp); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .case-hint { margin-top: 4px; font: 500 11px/1.35 var(--mono); color: var(--ink-secondary); }
+    .case-hint .touch, .case-hint .mouse { display: none; }
+    .case-zoom .case-view[data-pan] .mouse { display: inline; }
+    @media (pointer: coarse) {
+      .case-zoom .case-view[data-pan] .mouse { display: none; }
+      .case-zoom .case-view[data-pan] .touch { display: inline; }
+    }
+    .case-zoom .case-view .tray-controls { margin-block: 6px max(8px, 1.6vh); }
+    @media (max-height: 500px) {
+      .case-zoom .case-bar { padding-block: 2px; }
+      .case-zoom .case-view .tray-controls { margin-block: 0; }
+      #case-title { font-size: 20px; }
+      .case-hint { margin-top: 0; }
+    }
     #case-model[data-over] { cursor: pointer; }
     .dragging, .dragging * { cursor: grabbing !important; }
     .slots { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
@@ -1649,7 +1681,7 @@
       </div>
       <nav class="tools" aria-label="Hub">
         <div class="destinations">
-          <a class="ctl" href="./qbank.html" aria-label="Step 1 QBank"><span><span class="wide">Step 1 </span>QBank</span></a>
+          <a class="ctl" href="./qbank.html" aria-label="MBBS and USMLE QBank"><span>QBank</span></a>
           <button type="button" class="ctl" id="daily-open" aria-label="Daily AnKing review" aria-haspopup="dialog" aria-controls="daily-review" hidden><span><span class="wide">Daily </span>Review</span></button>
         </div>
         <div class="study-actions">
@@ -1745,26 +1777,35 @@
         </button>
       </div>
       <div class="workbench wrap">
-        <div class="case-stage" id="case-stage" role="group" aria-label="Microscope slide box. Browse with the arrow keys. Enter opens the selected chapter.">
-          <div class="tray" id="tray">
-            <canvas id="case-model" hidden aria-label="3D mahogany slide case. Drag to rotate, scroll or pinch to zoom, double-click to reset. Tap the closed lid to open it or select a slide to see its chapter."></canvas>
-            <div id="slots" class="slots" role="group" aria-label="Chapter slides"></div>
-          </div>
-          <div class="tray-controls">
-            <button type="button" class="turn" id="prev" aria-label="Higher slide number" aria-keyshortcuts="ArrowLeft"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
-            <p class="now" id="now"></p>
-            <button type="button" class="turn" id="next" aria-label="Lower slide number" aria-keyshortcuts="ArrowRight"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
-            <button type="button" class="ctl" id="turning"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path/></svg></button>
-            <button type="button" class="ctl" id="tray-sound" aria-label="Slide sounds" aria-pressed="true">
-              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M3 9h4l5-4v14l-5-4H3Z"/><path id="sound-waves"/>
-              </svg>
-            </button>
-            <button type="button" class="ctl" id="case-reset" hidden aria-label="Reset 3D view" title="Reset view · Drag to rotate, scroll or pinch to zoom">
-              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6M4 10a8 8 0 1 1 1 7"/></svg>
-              <span>Reset</span>
-            </button>
-            <button type="button" class="ctl" id="case-lid" hidden aria-controls="case-model" aria-pressed="false">Close lid</button>
+        <div class="case-stage" id="case-stage">
+          <div class="case-view" role="group" aria-label="Microscope slide box. Browse with the arrow keys. Enter opens the selected chapter.">
+            <div class="case-bar">
+              <div>
+                <p id="case-title" aria-live="polite"></p>
+                <p class="case-hint"><span id="case-scale"></span><span class="touch"> · Two fingers to pan</span><span class="mouse"> · Alt-drag to pan</span></p>
+              </div>
+              <button type="button" id="case-done" class="ctl br" aria-keyshortcuts="Escape">Done</button>
+            </div>
+            <div class="tray" id="tray">
+              <canvas id="case-model" hidden aria-label="3D mahogany slide case. Drag along the slides to browse. Drag the case or Shift-drag to rotate. Scroll or pinch to zoom. Use two fingers or Alt-drag to pan. Double-click to reset. Tap the closed lid to open it."></canvas>
+              <div id="slots" class="slots" role="group" aria-label="Chapter slides"></div>
+            </div>
+            <div class="tray-controls">
+              <button type="button" class="turn" id="prev" aria-label="Higher slide number" aria-keyshortcuts="ArrowLeft"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
+              <p class="now" id="now"></p>
+              <button type="button" class="turn" id="next" aria-label="Lower slide number" aria-keyshortcuts="ArrowRight"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+              <button type="button" class="ctl" id="turning"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path/></svg></button>
+              <button type="button" class="ctl" id="tray-sound" aria-label="Slide sounds" aria-pressed="true">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M3 9h4l5-4v14l-5-4H3Z"/><path id="sound-waves"/>
+                </svg>
+              </button>
+              <button type="button" class="ctl" id="case-reset" hidden aria-label="Reset 3D view" title="Reset view · Drag to rotate, scroll or pinch to zoom">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6M4 10a8 8 0 1 1 1 7"/></svg>
+                <span>Reset</span>
+              </button>
+              <button type="button" class="ctl" id="case-lid" hidden aria-controls="case-model" aria-pressed="false">Close lid</button>
+            </div>
           </div>
         </div>
         <div class="specimen" id="specimen">
@@ -1847,6 +1888,7 @@
       <p class="go">
         <button type="button" class="ctl br" id="ties-next">Show another</button>
         <button type="button" class="ctl br ties-test" id="ties-test" aria-pressed="false">Blind review</button>
+        <a class="ctl" href="./qbmap.html">QBank map →</a>
         <a class="ctl" href="./brain/index.html#map">Full evidence map →</a>
       </p>
     </section>
@@ -1858,6 +1900,7 @@
       <div class="head"><h2 id="cat-title">Case Archive</h2><p id="ix-count" role="status"></p></div>
       <dl class="totals" id="totals"></dl>
       <div class="archive-tools">
+        <button class="ctl br" type="button" data-notebook aria-haspopup="dialog">My notebook</button>
         <a class="ctl br" href="./tools/biostats.html">Biostatistics · Lab &amp; 25 SBAs →</a>
         <a class="ctl br" href="./tools/ethics.html">Ethics · Rulebook &amp; 60 SBAs →</a>
       </div>
@@ -2051,7 +2094,7 @@
     <input type="file" id="bk-file" accept="application/json,.json" aria-label="Backup file" tabindex="-1" hidden />
   </dialog>
 
-  <script src="./assets/slide-case.js"></script>
+  <script src="./assets/slide-case.js?v=3"></script>
   <script src="./brain/mistakes.js"></script>
   <script src="./brain/anki.js" defer></script>
   <script src="./brain/daily.js" defer></script>
@@ -2073,6 +2116,8 @@
   <script src="./brain/decks.js" defer></script>
   <script src="./brain/analytics-model.js" defer></script>
   <script src="./brain/analytics-export.js" defer></script>
+  <script src="./brain/notebook.js" defer></script>
+  <script src="./brain/search.js" defer></script>
   <script src="./brain/analytics.js" defer></script>
   <script>
     // =========================================================================
@@ -2150,7 +2195,10 @@
         words: 'general pathology robbins janeway rubor calor tumor dolor functio laesa vasodilation permeability oedema edema exudate transudate light criteria leukocyte neutrophil margination rolling selectin integrin icam pecam diapedesis chemotaxis il-8 ltb4 c5a phagocytosis opsonin lad chediak higashi cgd nadph oxidase mpo respiratory burst nets inflammasome nlrp3 histamine prostaglandin leukotriene tnf il-1 il-6 cytokine chemokine complement mac bradykinin angioedema fever crp esr hepcidin leukemoid abscess pus ulcer pericarditis macrophage m1 m2 th1 granuloma langhans tuberculosis sarcoidosis crohn caseating granulation tissue angiogenesis vegf tgf-beta collagen scurvy primary secondary intention keloid hypertrophic scar contracture dehiscence fracture callus wound healing ospe spotter' },
       { id: 'path_ch03', subject: 'Pathology', dir: 'pathology/', code: '03', title: 'Hemodynamic Disorders, Thromboembolism & Shock', short: 'Hemodynamics', file: 'hemodynamic_disorders.html', modules: 14, sba: 140, cards: 130, key: 'path_ch03_v1', shaky: 'path_ch03_shaky_',
         scope: 'Fluid balance, bleeding, thrombosis, embolism, infarction and shock. Includes four interactive labs, OSPE stations, timed blocks and DU Prof practice.',
-        words: 'general pathology robbins haemodynamic edema oedema effusion starling transudate exudate light criteria hyperemia congestion nutmeg liver hemorrhage haemorrhage platelet hemostasis haemostasis coagulation PT aPTT mixing fibrin vwf hemophilia ITP TTP HUS DIC thrombosis virchow zahn dvt pulmonary embolism PE fat air amniotic infarct shock septic sepsis hemodynamics dengue' }
+        words: 'general pathology robbins haemodynamic edema oedema effusion starling transudate exudate light criteria hyperemia congestion nutmeg liver hemorrhage haemorrhage platelet hemostasis haemostasis coagulation PT aPTT mixing fibrin vwf hemophilia ITP TTP HUS DIC thrombosis virchow zahn dvt pulmonary embolism PE fat air amniotic infarct shock septic sepsis hemodynamics dengue' },
+      { id: 'path_ch04', subject: 'Pathology', dir: 'pathology/', code: '04', title: 'Immunopathology & Amyloidosis', short: 'Immunopathology', file: 'gen_04_immunopathology_amyloidosis.html', modules: 14, sba: 25, cards: 64, key: 'path_ch04_v1', shaky: 'path_ch04_shaky_',
+        scope: 'From antigen presentation to immune injury, graft rejection, immunodeficiency and amyloid deposits. Compare four pathways, interpret immune panels and examine Congo red under polarized light.',
+        words: 'general pathology immunology MHC HLA T cells hypersensitivity anaphylaxis tolerance SLE lupus antibodies autoimmunity Sjogren Sjögren scleroderma sclerosis myositis transplant graft rejection GVHD Bruton SCID CGD HIV AIDS immunodeficiency amyloid amyloidosis congophilic congo red AL AA ATTR' }
     ];
     // Everything else the search can find. `card` scrolls to a phase of the Case Archive.
     // A subject's `phase` files it in the index, and its `tone` colours everything it owns.
@@ -2165,8 +2213,7 @@
       { group: 'Subjects', title: 'Surgery', phase: 4, tone: 'phase4', card: 'phase-4', status: 'Planned', words: 'phase 4 clinical' },
       { group: 'Subjects', title: 'Obstetrics & Gynaecology', phase: 4, tone: 'phase4', card: 'phase-4', status: 'Planned', words: 'phase 4 clinical gynecology' },
       { group: 'Subjects', title: 'Pediatrics', phase: 4, tone: 'phase4', card: 'phase-4', status: 'Planned', words: 'phase 4 clinical paediatrics child' },
-      { group: 'General Pathology roadmap', code: '04', title: 'Immunopathology & Amyloidosis', href: 'pathology/index.html#ch-04', status: 'Up next', words: 'hypersensitivity autoimmune sle transplant congo red' },
-      { group: 'General Pathology roadmap', code: '05', title: 'Neoplasia', href: 'pathology/index.html#ch-05', status: 'Planned', words: 'cancer tumor tumour oncogene metastasis grading staging marker' },
+      { group: 'General Pathology roadmap', code: '05', title: 'Neoplasia', href: 'pathology/index.html#ch-05', status: 'Up next', words: 'cancer tumor tumour oncogene metastasis grading staging marker' },
       { group: 'General Pathology roadmap', code: '06', title: 'Genetic & Environmental Pathology', href: 'pathology/index.html#ch-06', status: 'Planned', words: 'down syndrome marfan arsenic lead vitamin nutrition' }
     ];
     const START_WITH = 'cvs_part1';
@@ -2198,7 +2245,8 @@
       blood_ch07: { sba: '#m19-exam', refs: 'Blueprint Vol. 1 Ch. 7 (pp. 512–558) · Katzung Ch. 33, 34, 57 · Golan Ch. 23, 45 · Lippincott Ch. 13, 44 · First Aid 2026 · Boron 3e · WHO & KDIGO 2026' },
       path_ch01: { sba: '#m19-question-bank', refs: 'Robbins & Cotran Ch. 2 · Pathoma Ch. 1 · First Aid Pathology' },
       path_ch02: { sba: '#m22-question-bank', refs: 'Robbins & Cotran Ch. 3 · Pathoma Ch. 2 · First Aid Pathology · Janeway, selected sections' },
-      path_ch03: { sba: '#m13-question-bank', refs: 'Robbins 11e Ch. 4 · Pathoma Ch. 4 · First Aid 2026' }
+      path_ch03: { sba: '#m13-question-bank', refs: 'Robbins 11e Ch. 4 · Pathoma Ch. 4 · First Aid 2026' },
+      path_ch04: { sba: '#m13-question-bank', refs: 'Robbins 11e Ch. 6 · Janeway 10e · Pathoma Chs. 1–2 · First Aid 2026' }
     };
 
     // ── Cover emblems. 120-unit square, one foil colour: q quiet line, f solid, d stipple ──
@@ -2248,6 +2296,7 @@
         abx_part2: poly([0, 1, 2, 3, 4, 5].map((i) => pt(52, i * 60 - 90))) + poly([0, 1, 2].map((i) => pt(32, i * 120 - 90))) + span(3, (i) => { const a = i * 120 - 90; return p(`M${pt(32, a)}L${pt(52, a)}M${pt(32, a)}L${pt(52, a - 60)}M${pt(32, a)}L${pt(52, a + 60)}`); }) + poly([0, 1, 2].map((i) => pt(32, i * 120 + 30)), 'q') + span(6, (i) => c(...at(52, i * 60 - 90), 2.6, 'f')) + span(3, (i) => c(...at(32, i * 120 - 90), 2.6, 'f')),
         // Normal nucleus, pyknosis, karyorrhexis, karyolysis
         path_ch03: p('M10 37Q45 43 66 27L94 10M10 83Q45 77 66 93L94 110M111 33L79 53Q69 60 79 67L111 87') + span(6, i => p('M'+(21+6*i)+' 80Q'+(34+4*i)+' '+(29+7*i)+' 69 71L75 96', i%2?'q':'')) + c(29,53,4) + c(50,44,3) + c(78,32,4) + c(91,24,3),
+        path_ch04: p('M56 110V68Q56 60 47 51L16 18M64 110V68Q64 60 73 51L104 18M44 60L10 25M76 60L110 25M55 71H65M55 79H65M24 36L30 31M90 31L96 36') + c(12,12,7) + c(108,12,7) + c(60,60,49,'d'),
         path_ch01: c(33, 33, 23) + c(33, 33, 9) + c(35, 31, 2.4, 'f') + c(87, 33, 23) + c(87, 33, 5.2, 'f') + c(33, 87, 23) + [[29, 82, 2.4], [37, 85, 1.8], [31, 91, 2.8], [39, 92, 1.5], [25, 88, 1.4], [35, 78, 1.3]].map(([x, y, r]) => c(x, y, r, 'f')).join('') + c(87, 87, 23, 'd') + c(87, 87, 9, 'd'),
         // Granuloma: caseum, epithelioid cells, lymphocyte cuff
         path_ch02: c(60, 60, 13, 'd') + c(60, 60, 8, 'd') + c(60, 60, 3, 'd') + span(11, (i) => { const a = i * 360 / 11, [x, y] = at(25, a); return `<ellipse cx="${n(x)}" cy="${n(y)}" rx="8" ry="4.6" transform="rotate(${n(a)} ${n(x)} ${n(y)})"/>` + c(x, y, 1.5, 'f'); }) + span(24, (i) => c(...at(40, i * 15), 2.7, 'f')) + span(32, (i) => c(...at(49, i * 11.25), 1.7, 'q')),
@@ -2350,7 +2399,8 @@
       'vol Pharmacology 13': { cloth: '#176A72', foil: '#F1DC93', set: 'serif', art: [1.3, 0.14, 62] },
       path_ch01: { cloth: '#5A1027', foil: '#F6A9B8', set: 'sans', art: [1.02, 0.02, 58] },
       path_ch02: { cloth: '#7E1B3A', foil: '#F6DCC6', set: 'serif', art: [1.34, 0, 64], marbled: true },
-      path_ch03: { cloth: '#631530', foil: '#F3C796', set: 'serif', art: [1.03, 0, 62] }
+      path_ch03: { cloth: '#631530', foil: '#F3C796', set: 'serif', art: [1.03, 0, 62] },
+      path_ch04: { cloth: '#731E43', foil: '#F2D3AD', set: 'serif', art: [0.95, 0, 63] }
     };
     const dressOf = (c) => ({ cloth: `color-mix(in oklab, var(--dye) ${[84, 60, 94, 70][SHELF.indexOf(c) % 4]}%, #0D0B0A)`, ink: IVORY, foil: '#F0D9A8', set: ['serif', 'sans', 'disp', 'mono'][SHELF.indexOf(c) % 4], art: [1.1, 0, 60], ...DRESS[c.id] });
     const volOf = (chapterId) => SHELF.find((v) => v.parts.some((p) => p.id === chapterId)).id;
@@ -2391,7 +2441,7 @@
 
     // Serial numbers ascend from right to left, towards the hinge.
     const mod = (a, n) => ((a % n) + n) % n;
-    const tray = $('tray'), slots = $('slots'), glass = $('light-slide');
+    const slots = $('slots'), glass = $('light-slide');
     const lightTable = $('light-table'), preview = $('slide-preview');
     let geo = null, pos = 0, to = 0, drag = null, ticking = 0;
     const slotVol = (j) => geo.shown[mod(j, geo.n)];
@@ -2412,14 +2462,15 @@
       abx_part1: 'Antibiotics, resistance and infections',
       path_ch01: 'Cell stress, necrosis and apoptosis',
       path_ch02: 'Inflammation, healing and scars',
-      path_ch03: 'Blood flow, clotting and shock'
+      path_ch03: 'Blood flow, clotting and shock',
+      path_ch04: 'Immune injury, grafts and amyloid deposits'
     };
     const scopeOf = (v) => slideScopes[v.art] || v.scope;
 
     // The DOM controls remain the keyboard and screen-reader interface, and
     // a usable chapter picker on devices with WebGL disabled.
     const slideCase = window.createSlideCase?.($('case-model'), $('case-reset'), {
-      calm, hold: () => hold(), lidButton: $('case-lid'),
+      calm, hold: () => hold(), lidButton: $('case-lid'), doneButton: $('case-done'), scaleLabel: $('case-scale'),
       select(id) {
         browsed = true;
         if (id !== active) { activate(id); slideTick(); }
@@ -2539,7 +2590,7 @@
 
     function measure(shown = geo.shown) {
       // A volume change on the board can clear a subject filter while the tray is hidden.
-      const vw = view === 'tray' ? tray.getBoundingClientRect().width : geo.vw;
+      const vw = view === 'tray' ? caseStage.getBoundingClientRect().width : geo.vw;
       geo = { vw, shown, n: shown.length, loop: shown.length >= 6 };
     }
 
@@ -2583,6 +2634,7 @@
         panel.dataset.id = v.id;
         panel.dataset.tone = v.tone;
         $('active-title').textContent = v.title;
+        $('case-title').textContent = v.title;
         $('active-scope').textContent = scopeOf(v);
         const refocus = parts.contains(document.activeElement);
         $('part-row').hidden = !many;
@@ -3132,6 +3184,7 @@
         const refocus = document.activeElement?.closest('#desk-tabs, [data-panel]');
         if (view === 'tray') {
           stopMotion();
+          slideCase?.exitZoom();
           resetRack();
         }
         view = nextView;
@@ -3351,12 +3404,12 @@
     });
 
     new ResizeObserver(() => {
-      if (view !== 'tray' || !geo || tray.getBoundingClientRect().width === geo.vw) return;
+      if (view !== 'tray' || !geo || caseStage.getBoundingClientRect().width === geo.vw) return;
       resetRack();
       measure();
       jumpThere();
       sizeDossier();
-    }).observe(tray);
+    }).observe(caseStage);
 
     // ── Volume dossier ─────────────────────────────────────────────────
     const dossier = $('dossier'), pivot = $('d-pivot'), stage = $('d-stage');
@@ -3924,6 +3977,7 @@
       if (scroll) next.scrollIntoView({ block: 'nearest' });
     }
     function openJump() {
+      if(window.studySearch) return window.studySearch.open();
       if (box.open) return;
       q.value = '';
       search();
@@ -3943,6 +3997,7 @@
       el.classList.add('is-hit');
       el.addEventListener('animationend', () => el.classList.remove('is-hit'), { once: true });
     }
+    window.searchDestinations={items:INDEX,goToCard};
     $('btn-search').addEventListener('click', openJump);
     $('jump-close').addEventListener('click', () => box.close());
     $('none-reset').addEventListener('click', () => { q.value = ''; search(); q.focus(); });
@@ -3973,6 +4028,7 @@
     const KINDS = ['sbas', 'cards', 'viva'];
     const OURS = new Set(['pharma', 'mbbs', 'brain', ...CHAPTERS.flatMap((c) => [c.key, c.shaky].map((k) => k.split('_')[0]))]);
     const SRS = 'mbbs_anking_srs_v1';
+    const NOTES = 'mbbs_annotations_v1';
     const MISTAKES = 'mbbs_anking_mistakes_v1';
     const DAILY = 'mbbs_anking_daily_v1';
     const DECKS = 'mbbs_anking_decks_v1';
@@ -3980,7 +4036,8 @@
       /^[\w-]{1,80}$/.test(key) && OURS.has(key.split('_')[0]));
     const listKeys = (c) => [c.key, ...KINDS.map((k) => c.shaky + k)];
     const LISTS = new Set([...CHAPTERS.flatMap(listKeys), 'resp_ch09b_mistakes', 'resp_ch09b_seen', 'resp_ch09b_forms',
-      'path_ch03_mistakes', 'path_ch03_forms', 'path_ch03_prof', 'path_ch03_seen']);
+      'path_ch03_mistakes', 'path_ch03_forms', 'path_ch03_prof', 'path_ch03_seen',
+      'path_ch04_mistakes', 'path_ch04_forms', 'path_ch04_prof', 'path_ch04_seen']);
     // These chapters wipe progress that arrives without their edition marker, or with an older one.
     const EDITIONS = [['nsaid_', 'nsaid_build_version', 'NSAIDs'], ['diabetes_', 'diabetes_ch08_build', 'Diabetes']];
     const isMap = (v) => Boolean(v) && typeof v === 'object' && !Array.isArray(v);
@@ -3995,6 +4052,10 @@
       try {
         Object.keys(localStorage).filter((key) => isOurs(key) && !(key in data)).sort().forEach((key) => {
           const raw = read(key);
+          if (key === NOTES && hub?.mergeAnnotations) {
+            data[key] = Object.fromEntries(Object.entries(hub.mergeAnnotations(raw)).filter(([,r])=>r.track!=='BD Practice'));
+            return;
+          }
           if (key === SRS && hub?.mergeSchedule) {
             data[key] = hub.mergeSchedule(raw);
             return;
@@ -4008,6 +4069,7 @@
     }
     // One value from a file, or undefined if it is not something a chapter could have saved.
     function sift(key, v) {
+      if (key === NOTES) return isMap(v) ? hub?.mergeAnnotations?.(v) : undefined;
       if (key === DECKS) return isMap(v) ? hub?.mergeDecks?.(v) : undefined;
       if (key === DAILY) return isMap(v) ? hub?.mergeDaily?.(v) : undefined;
       if (key === MISTAKES) return isMap(v) ? hub?.mergeMistakes?.(v) : undefined;
@@ -4031,7 +4093,15 @@
         const v = sift(key, data[key]), mine = read(key);
         if (v === undefined) return;
         const text = typeof v === 'string' ? v : JSON.stringify(v);
-        if (replace || mine === null || fresh.some((p) => key.startsWith(p))) plan.set(key, text);
+        if (key === NOTES && mine !== null) {
+          const current = hub.mergeAnnotations(mine);
+          if (replace) for (const [id,row] of Object.entries(current)) {
+            if (row.track==='BD Practice') v[id]=row;
+            else if (!v[id]) v[id]={updated:Math.max(Date.now(),row.updated+1),deleted:true};
+          }
+          plan.set(key, JSON.stringify(replace ? v : hub.mergeAnnotations(current,v)));
+        }
+        else if (replace || mine === null || fresh.some((p) => key.startsWith(p))) plan.set(key, text);
         else if (key === SRS) plan.set(key, JSON.stringify(hub.mergeSchedule(mine, v)));
         else if (key === MISTAKES) plan.set(key, JSON.stringify(hub.mergeMistakes(mine, v)));
         else if (key === DECKS) plan.set(key, JSON.stringify(hub.mergeDecks(mine,v)));
@@ -4069,6 +4139,7 @@
       const scheduleChanged = () => {
         if (plan.has(DECKS)) dispatchEvent(new Event('decks:changed'));
         if (plan.has(SRS) || plan.has(DAILY)) dispatchEvent(new Event('anking:review'));
+        if (plan.has(NOTES)) dispatchEvent(new Event('annotations:changed'));
         if (plan.has(MISTAKES)) dispatchEvent(new Event('mistakes:changed'));
       };
       scheduleChanged();
@@ -4093,7 +4164,7 @@
       sheet.innerHTML = `<h2 id="bk-title">Back up your progress</h2>
         ${note ? `<p class="${wrong ? 'err' : ''}" role="${wrong ? 'alert' : 'status'}">${esc(note)}${undo && !wrong ? ' <button type="button" class="ctl br" data-bk="undo">Undo</button>' : ''}</p>` : ''}
         <p>This browser holds ${plural(sum(t.by, (n) => n), 'finished module')}, ${plural(t.shaky, 'shaky item')} and ${plural(t.slips, 'notebook mistake')}. The file carries all of it, with your settings, to another phone, tablet or laptop.</p>
-        <p>Includes ${plural(t.decks, 'custom deck')}, ${plural(t.adaptive, 'FSRS card record')}, ${plural(t.reviewed, 'Classic card record')}, history for ${plural(t.missed, 'missed QBank question')}, daily plan, activity and paused session. Cards and images stay on this device.</p>
+        <p>Includes ${plural(t.decks, 'custom deck')}, ${plural(t.adaptive, 'FSRS card record')}, ${plural(t.reviewed, 'Classic card record')}, history for ${plural(t.missed, 'missed QBank question')}, daily plan, activity, paused session and personal annotations. BD Practice highlights are excluded. AnKing cards and images stay on this device.</p>
         <div class="bk-acts"><button type="button" class="ctl solid" data-bk="save">Export .json<span aria-hidden="true">↓</span></button><button type="button" class="ctl br" data-bk="pick">Import a backup</button></div>`;
     }
     function showChoice(file) {
@@ -4268,7 +4339,7 @@
     addEventListener('keydown', (e) => { if (e.key === 'Tab') root.dataset.keys = ''; }, true);
     addEventListener('pointerdown', () => { delete root.dataset.keys; }, true);
     document.addEventListener('keydown', (e) => {
-      if (reader.open || document.querySelector('dialog.ak[open], #daily-review[open], #deck-library[open], #an-page[open]')) return;
+      if (reader.open || document.querySelector('.nb-dialog[open], dialog.ak[open], #daily-review[open], #deck-library[open], #an-page[open]')) return;
       const typing = e.target.closest && e.target.closest('input, textarea, select, [contenteditable]');
       if ((e.key.toLowerCase() === 'k' && (e.metaKey || e.ctrlKey)) || (e.key === '/' && !typing && !e.metaKey && !e.ctrlKey && !e.altKey)) { e.preventDefault(); if (backup.open) return; if (dossier.open) dossier.close(); openJump(); return; }
       if (typing || box.open || backup.open || shutting || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;

@@ -1,0 +1,50 @@
+// Two offline devices using the production upload/merge and a simulated account.
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const key='mbbs_annotations_v1';
+let remote={},version=0;
+function device(role) {
+  const store={hubsync_session:JSON.stringify({uid:'study',id:'stub',until:Date.now()+120000})};
+  Object.defineProperties(store,{
+    getItem:{value:k=>store[k]??null},
+    setItem:{value:(k,v)=>store[k]=v}
+  });
+  const window={};
+  const sandbox={window,localStorage:store,navigator:{},Event,
+    document:{currentScript:{dataset:{role}},addEventListener(){}},
+    dispatchEvent(){},addEventListener(){},setInterval(){},
+    fetch:async (url,opts)=>{
+      assert(url.includes('/documents/progress/study'));
+      if(opts.method==='PATCH'){
+        remote=JSON.parse(JSON.parse(opts.body).fields.state.stringValue);
+        version++;
+      }
+      return {ok:true,json:async()=>({updateTime:'v'+version,fields:{state:{stringValue:JSON.stringify(remote)}}})};
+    }
+  };
+  vm.runInNewContext(fs.readFileSync(require.resolve('../sync.js'),'utf8'),sandbox);
+  return {store,api:window.hubSync,read:()=>JSON.parse(store[key]||'{}')};
+}
+(async()=>{
+  const a=device('hub'),b=device('hub');
+  const first={updated:20,chapter:'ans_part1',m:1,quote:'A test passage',start:8,before:'',after:'more',
+    note:'বাংলা',color:'mint',track:'MBBS',prompt:'Recall?',shaky:false};
+  a.store[key]=JSON.stringify({nabcdef123:first});
+  b.store[key]=JSON.stringify({nabcdef456:{...first,track:'USMLE'}});
+  await a.api.run();await b.api.run();await a.api.run();
+  assert.deepEqual(a.read(),b.read());
+  assert.equal(Object.keys(a.read()).length,2);
+  assert.equal(a.read().nabcdef123.note,first.note);
+  a.store[key]=JSON.stringify({...a.read(),nabcdef123:{deleted:true,updated:30}});
+  b.store[key]=JSON.stringify({...b.read(),nabcdef456:{...first,updated:35,shaky:true}});
+  await a.api.run();await b.api.run();await a.api.run();
+  assert.deepEqual(a.read(),b.read());
+  assert.deepEqual(b.read().nabcdef123,{deleted:true,updated:30});
+  assert.equal(a.read().nabcdef456.shaky,true);
+  const chapter=device('chapter');
+  await chapter.api.run();
+  assert.deepEqual(chapter.read(),a.read());
+  assert(!JSON.parse(a.store.hubsync_base).state[key]);
+  assert.deepEqual(Object.keys(a.api.mergeAnnotations({nmalformed:{...first,color:'bad'},nabc:first})),[]);
+  assert.equal(a.api.mergeAnnotations({nabcdef789:{...first,track:'BD Practice'}}).nabcdef789.prompt,'');
+  console.log('Notebook sync passed. Two devices, chapter refresh, ratings, deletion and validation.');
+})().catch(e=>{console.error(e);process.exitCode=1;});

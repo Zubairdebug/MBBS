@@ -622,6 +622,8 @@
   <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png" />
   <script src="../assets/spice.js" defer></script>
   <link rel="stylesheet" href="../assets/study.css">
+  <script src="../brain/anki.js" defer></script>
+  <script src="../brain/search.js" data-subject="Pharmacology" defer></script>
 </head>
 <body>
   <div class="ambience-layer" aria-hidden="true"></div>
@@ -2193,6 +2195,7 @@
     // answers: an object holding saved SBA answers. build: a marker without which the chapter wipes its progress on opening.
     const CHAPTER_EXTRAS = {
       path_ch03: { lists: ['path_ch03_mistakes', 'path_ch03_forms', 'path_ch03_prof', 'path_ch03_seen'] },
+      path_ch04: { lists: ['path_ch04_mistakes', 'path_ch04_forms', 'path_ch04_prof', 'path_ch04_seen'] },
       nsaid: { build: 'nsaid_build_version' },
       diabetes_ch08: { build: 'diabetes_ch08_build' },
       endo_ch08c: { answers: 'endo_ch08c_state_v1' },
@@ -2204,7 +2207,8 @@
     const PATHOLOGY = [
       { id: 'path_ch01', title: 'Cell Injury, Cell Death & Adaptations', totalModules: 19 },
       { id: 'path_ch02', title: 'Acute & Chronic Inflammation & Tissue Repair', totalModules: 22 },
-      { id: 'path_ch03', title: 'Hemodynamic Disorders, Thromboembolism & Shock', totalModules: 14 }
+      { id: 'path_ch03', title: 'Hemodynamic Disorders, Thromboembolism & Shock', totalModules: 14 },
+      { id: 'path_ch04', title: 'Immunopathology & Amyloidosis', totalModules: 14 }
     ].map((c) => ({ ...c, subject: 'Pathology', storageKey: c.id + '_v1', shakyKeys: ['sbas', 'cards', 'viva'].map((k) => `${c.id}_shaky_${k}`) }));
     const trackedChapters = () => [...REGISTRY, ...PATHOLOGY].filter((c) => c.storageKey).map((c) => ({
       chapter: c,
