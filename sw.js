@@ -10,11 +10,11 @@ const PATIENCE = 5000;
 
 const HOME = new URL('index.html', registration.scope).href;
 const STUDY_TOOLS = ['qbank.html', 'tools/biostats.html', 'tools/ethics.html', 'brain/qbank.js', 'brain/anki.js'];
-const SHELL = ['index.html', 'brain/home.js', 'pharma/index.html', 'pharma/cns_part3.html', 'pathology/index.html', 'sync.js', ...STUDY_TOOLS];
+const SHELL = ['index.html', 'brain/home.js', 'pharma/index.html', 'pharma/ans_part1.html', 'pharma/ans_part2.html', 'pharma/cns_part3.html', 'pathology/index.html', 'sync.js', ...STUDY_TOOLS];
 const STATIC = [
   'manifest.webmanifest', 'icons/mark.svg', 'icons/icon-192.png', 'icons/icon-512.png',
   'icons/icon-maskable-192.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png',
-  'assets/desk.css?v=3', 'assets/med-resurrection.svg', 'assets/mahogany-case.png',
+  'assets/desk.css?v=2', 'assets/desk.css?v=3', 'assets/med-resurrection.svg', 'assets/mahogany-case.png',
   'fonts/instrument-serif-latin-400-normal.woff2', 'fonts/instrument-serif-latin-400-italic.woff2',
   'fonts/source-serif-4-latin-standard-normal.woff2', 'fonts/inter-latin-wght-normal.woff2',
   'fonts/geist-mono-latin-wght-normal.woff2'

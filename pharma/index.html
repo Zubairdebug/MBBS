@@ -838,15 +838,44 @@
         tags: ['21 Modules', '5 Simulators', '15 Interactive Diagrams', '144 SBAs', '138 Flashcards', '106 Prof Viva Cards', '219 Glossary Terms']
       },
       {
-        id: 'ans',
+        id: 'grp_ans',
+        code: '02',
         title: 'Autonomic Nervous System (ANS)',
         system: 'ANS',
-        ref: 'Blueprint Vol-1 • First Aid ANS',
-        status: 'planned',
-        file: '',
-        icon: 'activity',
-        desc: 'Cholinergics, anticholinergics, sympathomimetics, α/β-blockers, glaucoma & organophosphate poisoning.',
-        tags: ['Planned Next']
+        art: 'ans',
+        overview: 'Trace a signal from the spinal cord to the heart, lung, pupil and motor end plate.',
+        children: [
+          {
+            id: 'ans_part1',
+            title: 'ANS Part 1: ANS Physiology & Cholinergic Pharmacology',
+            system: 'ANS',
+            ref: 'Boron • Costanzo • Katzung Ch. 6–8 • Golan Ch. 10 • Lippincott Ch. 3–5 • First Aid 2026 • Blueprint Vol. 1 • Medicosis • Bangladesh SSK',
+            status: 'live',
+            file: './ans_part1.html',
+            altFile: 'ans_part1.html',
+            totalModules: 14,
+            storageKey: 'ans_p1_v1',
+            shakyKeys: ['ans_p1_shaky_sbas', 'ans_p1_shaky_cards', 'ans_p1_shaky_viva'],
+            icon: 'activity',
+            desc: 'Test the pressure reflex, disrupt a synapse, examine a narrow angle and follow a patient with organophosphate poisoning.',
+            tags: ['14 Modules', '6 Experiments', '28 Checkpoints', '145 SBAs', '112 Flashcards', '16 Viva Chains', '140 Glossary Terms']
+          },
+          {
+            id: 'ans_part2',
+            title: 'ANS Part 2: Adrenergic Pharmacology, Dopamine & Adrenaline Mastery, Sympatholytics & Glaucoma',
+            system: 'ANS',
+            ref: 'Boron • Costanzo • Katzung Ch. 6, 9–11 • Golan Ch. 11 • Lippincott Ch. 6–7 • First Aid 2026 • Blueprint Vol. 1 • Medicosis • DGHS',
+            status: 'live',
+            file: './ans_part2.html',
+            altFile: 'ans_part2.html',
+            totalModules: 14,
+            storageKey: 'ans_p2_v1',
+            shakyKeys: ['ans_p2_shaky_sbas', 'ans_p2_shaky_cards', 'ans_p2_shaky_viva'],
+            icon: 'activity',
+            desc: 'Change dopamine exposure, reverse the adrenaline response, test glucagon rescue and trace aqueous drainage.',
+            tags: ['14 Modules', '5 Experiments', '28 Checkpoints', '140 SBAs', '120 Flashcards', '21 Viva Chains', '155 Glossary Terms', '10 Ward Cases']
+          }
+        ]
       },
       {
         id: 'grp_cvs',
@@ -1141,7 +1170,8 @@
     const CARD_META = {
       gen_ch01: { code: '01', scope: 'Routes, ion trapping, ADME, dosing arithmetic, receptors, adverse reactions, trials and prescribing.' },
       nsaid: { code: '12', scope: 'COX and 5-LOX pathways, aspirin and paracetamol toxicity, DMARDs and gout.' },
-      ans: { code: '02', scope: 'Cholinergics, sympathomimetics, α/β-blockers, glaucoma and organophosphate poisoning.' },
+      ans_part1: { code: '02A', scope: 'Autonomic circuits, cholinergic drugs, neuromuscular weakness, poisoning and glaucoma.' },
+      ans_part2: { code: '02B', scope: 'Adrenergic pharmacology, dopamine, adrenaline, sympatholytics and glaucoma.' },
       cvs_part1: { code: '03A', scope: 'Cardiac and vascular physiology, diuretics, antihypertensives, heart failure and digoxin.' },
       cvs_part2: { code: '03B', scope: 'Rhythm and ECG, antiarrhythmics, angina and infarction, lipids, antithrombotics.' },
       renal_p1: { code: '04A', scope: 'Nephron, filtration and clearance, then every diuretic on its own segment, with resistance and bedside choice.' },

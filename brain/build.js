@@ -53,7 +53,8 @@ const BLOCK = new Set(['p', 'li', 'tr', 'h2', 'h3', 'h4', 'h5', 'dd', 'dt', 'div
 const DROP = new Set(['script', 'style', 'svg', 'button', 'select', 'textarea', 'thead', 'label', 'nav']);
 const QUIET = /(^| )(src|micro|ly-n|done-row|mono|m3-eyebrow|chip-[\w-]+)( |$)/;
 // Revision, exam, bedside-lab and contents modules repeat the whole chapter, so they would link everything to everything.
-const SKIP = /can i close|^recall|exam room|exam (&|and) |exam vault|exam suite|question bank|mastery room|practice room|^write it, order it|^defend it|^search|^outline|^keyboard|cheat sheet|^at the bedside|^the bedside:|prescriber\b|\bward lab\b/i;
+// Keep local protocols reachable by module, outside shared recall and cross-chapter examples.
+const SKIP = /^bangladesh clinical practice \(divergent from usmle\)|can i close|^recall|exam room|exam (&|and) |exam vault|exam suite|question bank|mastery room|practice room|^write it, order it|^defend it|^search|^outline|^keyboard|cheat sheet|^at the bedside|^the bedside:|prescriber\b|\bward lab\b/i;
 const digits = (s) => Number(/\d+/.exec(s)?.[0]);
 
 /** Turns markup into modules and sentences. A table row counts as one sentence. */
@@ -268,6 +269,8 @@ function add(raw, kind, def, rank, chapter) {
 const stop = (s) => { const t = tidy(s); return /[.!?]$/.test(t) ? t : `${t}.`; };
 const classTargetEffect = (p) => `${stop(`${p[2]}: ${p[3]}`)} ${stop(p[4])}`, classTarget = (a, b) => (p) => (p[b] === 'None' ? stop(p[a]) : `${stop(p[a])} Target: ${stop(p[b])}`);
 const DESCRIBE = {
+  ans_part1: p => stop(p[1]) + ' ' + stop(p[2]),
+  ans_part2: p => stop(p[1]) + ' ' + stop(p[2]),
   cvs_part1: classTargetEffect, cvs_part2: classTargetEffect, autacoids_ch11: classTargetEffect, diabetes_ch08: classTargetEffect,
   renal_p1: classTarget(1, 2), blood_ch07: classTarget(1, 2), nsaid: classTarget(1, 2), cns_part1: classTarget(1, 2), cns_part2: classTarget(1, 2), cns_part3: classTarget(1, 2), abx_part1: classTarget(6, 7), abx_part2: classTarget(6, 7),
   renal_p2: (p) => `${stop(p[2])} Used for: ${stop(p[1])}`, gen_ch01: (p) => stop(p[1])

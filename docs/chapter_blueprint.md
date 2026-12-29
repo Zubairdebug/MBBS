@@ -37,7 +37,8 @@ The repository’s `AGENTS.md` already points here. Include the following guidan
   4. Interactive SVG `.stage` figure(s) where mechanism or morphology benefits from manipulation.
   5. Socratic `.why.glass` (*"Ask why"*) progressive step-by-step reveal ending with a `<li class="trapli">` red `!` exam trap.
   6. Callouts used purposefully: `.note.bd` (Bangladesh / DU Prof / viva pearl), `.note.trap` (red warning), `.note.fix` (amber bedside rule), `.bridge` (`↔ Connects to ...` cross-chapter link).
-  7. `.vs.glass` 3-column reconciliation table whenever textbooks, modern guidelines, and Bangladesh ward reality diverge: **Classic textbook** vs **Updated guideline / trials** vs **Bangladesh (DGHS / BADAS / ward)**, ending with verdict rows (`Prof: write this` / `Step 1: pick this` / `Ward: do this`).
+  7. **Strict Separation of Divergent Bangladesh Guidelines**. Whenever a Bangladesh clinical guideline (DGHS, NTP, BMU, icddr,b, BADAS, BDNF) diverges from USMLE Step 1 / standard textbook protocols, **never** mix it inline inside the main USMLE/textbook modules or USMLE SBA stems/answers. Move all divergent Bangladesh protocols into a **dedicated separate section** titled **"Bangladesh Clinical Practice (Divergent from USMLE)"** and tag any Bangladesh-specific ward/OSPE cards clearly as `[BD Practice]`.
+     Keep all divergent schedules, local simulator doses and the full textbook/guideline/Bangladesh comparison with Prof, Step 1 and ward verdicts inside that separate section. Check the issuing authority and status. Keep divergent content out of shared revision sheets, answer explanations and mixed-track items.
   8. Tag at least **12–18** secondary/enrichment blocks with `class="deep"` so the `Full depth` / `Core review` (`D`) toggle meaningfully trims the page for exam-week revision.
   9. End each core module with a 2-question inline `CHK` checkpoint (`p-chkN`).
 - **Source honesty**: Include a penultimate/audit module (`"Can I close the book?"`) listing the source map, a disagreements/errata table (flagging known textbook typos), and honest gaps. Never fabricate doses, trial names, or guideline years—mark unverified doses explicitly or omit them.
@@ -223,16 +224,18 @@ For every anatomical, histological, or pathway SVG, apply the Structure Decoder 
 - **Target Scope**: `[List the core topics / drugs / lesions to include, and explicitly list anything OUT of scope for Part 2]`
 
 ### Required Module Progression
+**Strict Separation of Divergent Bangladesh Guidelines**. Whenever a Bangladesh clinical guideline (DGHS, NTP, BMU, icddr,b, BADAS, BDNF) diverges from USMLE Step 1 / standard textbook protocols, **never** mix it inline inside the main USMLE/textbook modules or USMLE SBA stems/answers. Move all divergent Bangladesh protocols into a **dedicated separate section** titled **"Bangladesh Clinical Practice (Divergent from USMLE)"** and tag any Bangladesh-specific ward/OSPE cards clearly as `[BD Practice]`.
+
 1. **Core Teaching Modules (Modules 1 to N)**:
    - Open Module 1 with 3–4 recurring clinical/patient anchors (*"People we will follow"*) referenced across the chapter.
-   - Every core module includes: `<details class="primer glass">`, numbered `.ly` layers with `.src` citations, `<dfn>` + `.gl-in` inline etymology, at least one `.why.glass` Socratic chain ending in `<li class="trapli">`, `.note.bd` / `.note.trap` / `.note.fix`, `.vs.glass` 3-column Textbook-vs-Guideline-vs-Bangladesh panels where relevant, `.deep` enrichment blocks (minimum 12–18 across the chapter), `.bridge` links, and a 2-question inline `CHK` panel (`p-chkN`).
+   - Every core module includes: `<details class="primer glass">`, numbered `.ly` layers with `.src` citations, `<dfn>` + `.gl-in` inline etymology, at least one `.why.glass` Socratic chain ending in `<li class="trapli">`, `.note.bd` / `.note.trap` / `.note.fix`, `.vs.glass` textbook comparisons with divergent Bangladesh guidance confined to its separate section, `.deep` enrichment blocks (minimum 12–18 across the chapter), `.bridge` links, and a 2-question inline `CHK` panel (`p-chkN`).
    - Build as many interactive `STAGES` as the material needs. Choose a mechanism and a visible consequence for each. Use the declarative `morph(svg, parse(S.draw(st)))` player with `ctrls`, `sl`, `steps`, `read(st)`, `say(st)`, `key`, Play/Pause/Step/Reset and Recall. Use an 840 × 380 viewBox with 24 px margins, ≥10 px label clearance, uncrossed leaders, `mirror(cx, halfSvg)` where anatomically correct, and gapped membranes. Keep motion, plots and readouts in sync.
 2. **Track-Specific Practice Room (Penultimate Modules)**:
    - **If Pharmacology**:
      - Drug/Spectrum Explorer (`p-spec`, `PF` table with filter pills)
      - Side-by-Side Drug Comparator (`p-cmp`)
      - INN Stem & Word-Root Decoder (`p-decoder`)
-     - Bangladesh Ward Prescription Cards (`p-rx`, 8–11 `RXC` cards — only verified doses)
+     - [BD Practice] Bangladesh Ward Prescription Cards in the dedicated section (`p-rx`, 8–11 `RXC` cards — only verified doses)
      - Clinical Sequence Trainer (`p-order`, 4–6 `ORDERS` emergency/ward sequences)
      - Interactive Ward / Case Lab (`p-ward` — or bespoke PK/regimen/ICU simulator if high-yield)
      - Written Exam Answer Trainer (`p-write`, 6–10 DU Prof short-note / SAQ prompts with model HTML + self-marking rubric)

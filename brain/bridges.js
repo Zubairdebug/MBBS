@@ -13,6 +13,20 @@
    seen    true when the chapters teach it but no single sentence names both ends. Check by hand first.
    std     true when it is not in any chapter yet. The card then says "Standard teaching". */
 const BRIDGES = [
+  { a: 'Carbidopa', b: 'Levodopa', type: 'mech', seen: true,
+    home: { from: 'ans_part2#m3', to: 'cns_part3', type: 'mechanism',
+      puzzle: 'How can an enzyme inhibitor outside the brain increase dopamine formation inside it?',
+      why: 'Carbidopa preserves circulating levodopa so more can enter the brain and be converted there.' },
+    q: 'Why pair carbidopa with levodopa when dopamine itself crosses the blood–brain barrier poorly?',
+    chain: ['Peripheral decarboxylase can convert levodopa into dopamine before it reaches the brain.', 'Carbidopa inhibits that peripheral conversion.', 'More levodopa reaches the amino acid carrier and enters the brain.', 'Central decarboxylase can still make dopamine.'],
+    pearl: 'Block conversion outside the brain and preserve it inside.' },
+  { a: 'Neostigmine', b: 'Glycopyrrolate', type: 'mech',
+    home: { from: 'ans_part1#m7', to: 'cns_part3', type: 'mechanism',
+      puzzle: 'How can a patient regain muscle strength after surgery without a dangerous slowing of the pulse?',
+      why: 'Glycopyrrolate limits the muscarinic effects of neostigmine while acetylcholine competes at muscle nicotinic receptors.' },
+    q: 'Why pair glycopyrrolate with neostigmine during reversal of a competitive muscle block?',
+    chain: ['Neostigmine slows acetylcholine breakdown.', 'Extra acetylcholine competes with the blocker at the muscle end plate.', 'At the heart, extra acetylcholine can slow the pacemaker.', 'Glycopyrrolate blocks muscarinic receptors and leaves muscle nicotinic receptors available.'],
+    pearl: 'One transmitter reaches two receptor families.' },
   // ── Kidney, pressure and potassium ──
   { a: 'Macula densa', b: 'Renin', type: 'phys',
     home: { from: 'renal_p1#m7', to: 'cvs_part1#m7', type: 'mechanism',
