@@ -13,6 +13,12 @@
    seen    true when the chapters teach it but no single sentence names both ends. Check by hand first.
    std     true when it is not in any chapter yet. The card then says "Standard teaching". */
 const BRIDGES = [
+  { a: 'Propranolol', b: 'Thyrotoxicosis', type: 'clin', seen: true,
+    home: { from: 'ans_part2', to: 'thyroid_adrenal_ch08#m6', type: 'mechanism',
+      why: 'Blocking cardiac beta receptors reduces tachycardia even while the thyroid continues to release stored hormone.' },
+    q: 'Why can a racing pulse settle before thyroid hormone stores fall?',
+    chain: ['Excess thyroid hormone increases cardiac responsiveness to catecholamines.', 'Propranolol blocks cardiac beta receptors while stored hormone is still circulating.'],
+    pearl: 'Improved pulse alone cannot confirm control of hormone production.' },
   { a: 'Carbidopa', b: 'Levodopa', type: 'mech', seen: true,
     home: { from: 'ans_part2#m3', to: 'cns_part3', type: 'mechanism',
       puzzle: 'How can an enzyme inhibitor outside the brain increase dopamine formation inside it?',

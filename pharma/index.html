@@ -974,18 +974,18 @@
           },
           {
             id: 'thyroid_adrenal_ch08',
-            title: 'Thyroid & Adrenal Steroids',
+            title: 'Pituitary, Thyroid & Adrenal Steroids',
             system: 'Endocrine',
             ref: 'Blueprint Vol. 2 Ch. 08 (pp. 606–644) • Golan 4e • Katzung 16e • Lippincott 8e • First Aid 2026',
             status: 'live',
             file: './thyroid_adrenal_pharmacology.html',
             altFile: 'thyroid_adrenal_pharmacology.html',
             icon: 'activity',
-            totalModules: 5,
+            totalModules: 14,
             storageKey: 'thyroid_adrenal_ch08_v1',
-            shakyKeys: ['thyroid_adrenal_ch08_shaky_sbas', 'thyroid_adrenal_ch08_shaky_cards'],
-            desc: 'Five-module thyroid/adrenal chapter: follicular biosynthesis, hypothyroidism and myxedema coma, six antithyroid classes and storm sequence, adrenal steroid receptor biology and pituitary bridge, six interactive SVGs, safe prescriber lab, 20 SBAs, 18 viva cards and 40+ glossary terms.',
-            tags: ['5 Modules', '6 Interactive SVGs', '20 Vignette SBAs', '18 Viva Cards', '40+ Glossary Terms']
+            shakyKeys: ['thyroid_adrenal_ch08_shaky_sbas', 'thyroid_adrenal_ch08_shaky_cards', 'thyroid_adrenal_ch08_shaky_viva'],
+            desc: 'Explore pituitary signals, thyroid emergencies and adrenal steroids in 14 modules and 5 simulators. Review 120 vignette SBAs, 120 flashcards, 11 ward cases and 183 glossary terms.',
+            tags: ['14 Modules', '5 Simulators', '120 SBAs', '120 Flashcards', '14 Viva Chains', '11 Ward Cases', '183 Glossary Terms']
           },
           {
             id: 'endo_ch08c',
@@ -1182,7 +1182,7 @@
       cns_part2: { code: '10B', scope: 'Dopamine & NMDA neurobiology, antidepressants, lithium & bipolar stabilizers, antipsychotics & EPS, stimulants/Yaba, and Alzheimer cognition.' },
       cns_part3: { code: '10C', scope: 'Seizures and status, movement disorders, general and local anaesthesia, and skeletal muscle relaxation.' },
       diabetes_ch08: { code: '08A', scope: 'Islet physiology, insulins, every glucose-lowering drug, ketoacidosis, HHS and GDM.' },
-      thyroid_adrenal_ch08: { code: '08B', scope: 'Thyroid synthesis, antithyroid drugs, thyroid storm and adrenal steroids.' },
+      thyroid_adrenal_ch08: { code: '08B', scope: 'Pituitary signals, water balance, thyroid synthesis and storm, adrenal steroids, tapering and crisis.' },
       endo_ch08c: { code: '08C', scope: 'Oestrogens, progestins, androgens, contraceptives, hormone replacement and bone drugs.' },
       autacoids_ch11: { code: '11', scope: 'Antihistamines, serotonin and migraine drugs, prostaglandins and leukotrienes.' },
       blood_ch07: { code: '07', scope: 'Hemostasis, anticoagulants, antiplatelets, fibrinolytics, iron, B12, folate, chelation and growth factors.' },
@@ -2154,7 +2154,7 @@
     const CHAPTER_EXTRAS = {
       nsaid: { build: 'nsaid_build_version' },
       diabetes_ch08: { build: 'diabetes_ch08_build' },
-      thyroid_adrenal_ch08: { answers: 'thyroid_adrenal_ch08_state_v1' }
+      thyroid_adrenal_ch08: { answers: 'thyroid_adrenal_ch08_state_v1', layout: 'thyroid_adrenal_ch08_layout14' }
     };
     // Chapters of other subjects. They are backed up here but not listed in this library.
     const PATHOLOGY = [
@@ -2165,6 +2165,7 @@
       chapter: c,
       keys: [c.storageKey, ...(c.shakyKeys || [])],
       answers: (CHAPTER_EXTRAS[c.id] || {}).answers,
+      layout: (CHAPTER_EXTRAS[c.id] || {}).layout,
       build: (CHAPTER_EXTRAS[c.id] || {}).build
     }));
     const isObject = (v) => Boolean(v) && typeof v === 'object' && !Array.isArray(v);
@@ -2212,8 +2213,9 @@
 
     function collectProgress() {
       const data = {};
-      trackedChapters().forEach(({ keys, answers, build }) => {
+      trackedChapters().forEach(({ keys, answers, build, layout }) => {
         keys.forEach((key) => { data[key] = cleanList(readArray(key)); });
+        if (layout && readStore(layout)) data[layout] = readStore(layout);
         if (answers) data[answers] = { answers: cleanAnswers(readObject(answers)) };
         if (build && readStore(build)) data[build] = readStore(build);
       });
@@ -2277,7 +2279,7 @@
     function planImport(data, replace) {
       const plan = new Map();
       const skipped = [];
-      trackedChapters().forEach(({ chapter, keys, answers, build }) => {
+      trackedChapters().forEach(({ chapter, keys, answers, build, layout }) => {
         // Older question numbers must not land on a newer build of the same chapter, or the reverse.
         const theirs = build ? Number(own(data, build)) || 0 : 0;
         const ours = build ? Number(readStore(build)) || 0 : 0;
@@ -2288,7 +2290,15 @@
           const incoming = own(data, key);
           // A key the file does not mention is left alone, even when replacing.
           if (incoming === undefined) return;
-          plan.set(key, JSON.stringify(cleanList(fresh ? incoming : [...readArray(key), ...cleanList(incoming)])));
+          // 08B kept the same storage key. Translate only the five starter topic IDs.
+          const current = (items, version) => {
+            if (!layout || key !== keys[0] || version) return cleanList(items);
+            const topics = { m1: 'm3', m2: 'm5', m3: 'm8', m4: 'm10', m5: 'm13' };
+            return cleanList(items).map(id => Object.hasOwn(topics, id) ? topics[id] : id);
+          };
+          const added = current(incoming, layout && own(data, layout));
+          plan.set(key, JSON.stringify(cleanList(fresh ? added : [...current(readArray(key), layout && readStore(layout)), ...added])));
+          if (layout && key === keys[0]) plan.set(layout, '1');
         });
         if (answers && own(data, answers) !== undefined) {
           const mine = readObject(answers);
