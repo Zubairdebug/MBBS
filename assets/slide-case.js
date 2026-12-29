@@ -803,12 +803,15 @@
       pointers.set(e.pointerId,coords(e));
       if(pointers.size===1) {
         const hit=pick(e.clientX,e.clientY);
-        gesture={...coords(e),start:coords(e),tap:hit?.id,time:e.timeStamp,moved:false};
+        // Lock the stroke to its starting surface, even across gaps in the rack.
+        const scrub=!closed && hit?.id && hit.id!==lidTarget && !e.shiftKey;
+        gesture={...coords(e),start:coords(e),tap:hit?.id,time:e.timeStamp,moved:false,
+          mode:scrub?'scrub':'orbit',last:scrub?hit.id:null};
         goal.yaw=pose.yaw;goal.tilt=pose.tilt;
       } else {
         const {x,y,gap}=pair();
         focusAt(x,y);
-        gesture={gap,zoom:goal.zoom,moved:true};
+        gesture={mode:'pinch',gap,zoom:goal.zoom,moved:true};
         highlight(null);
       }
     });
@@ -830,6 +833,17 @@
       const dx=e.clientX-g.x,dy=e.clientY-g.y;
       if(!g.moved && hypot(dx,dy)<=5) return;
       g.moved=true;
+      if(g.mode==='scrub') {
+        const id=pick(e.clientX,e.clientY)?.id;
+        if(id && id!==lidTarget) {
+          highlight(id);
+          if(id!==g.last) {
+            g.last=id;
+            select(id);
+          }
+        }
+        return;
+      }
       highlight(null);
       canvas.classList.add('dragging');
       const k=2*PI/canvas.getBoundingClientRect().width;
@@ -845,17 +859,18 @@
       if(!pointers.delete(e.pointerId)) return;
       if(pointers.size) {
         const [p]=pointers.values();
-        gesture={...p,time:e.timeStamp,moved:true};
+        gesture={mode:'orbit',...p,time:e.timeStamp,moved:true};
         return;
       }
       const g=gesture;
       gesture=null;
+      highlight(null);
       canvas.classList.remove('dragging');
       if(e.type!=='pointerup') return;
       if(!g.moved && hypot(e.clientX-g.start.x,e.clientY-g.start.y)<=5) {
         if(g.tap===lidTarget) setClosed(false);
         else if(g.tap && !closed) select(g.tap);
-      } else if(!calm() && e.timeStamp-g.time<60 && g.vx!=null) {
+      } else if(g.mode==='orbit' && !calm() && e.timeStamp-g.time<60 && g.vx!=null) {
         goal.yaw+=g.vx*45;
         goal.tilt=clamp(goal.tilt+g.vy*45,.025,PI/2);
         request();
