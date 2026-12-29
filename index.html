@@ -1618,6 +1618,7 @@
       *, *::before, *::after { animation: none !important; transition: none !important; }
     }
   </style>
+  <script src="./assets/spice.js" defer></script>
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -1992,6 +1993,9 @@
       { id: 'gi_pharma', code: '09A', title: 'Gastrointestinal Physiology & Pharmacology', short: 'Gastrointestinal', file: 'gi_pharmacology.html', modules: 14, sba: 125, cards: 138, key: 'gi_ch09a_v1', shaky: 'gi_ch09a_shaky_',
         scope: 'Acid and ulcer defense, emesis, intestinal transport, IBS and IBD, liver disease, bile and pancreatic enzymes.',
         words: 'GI gastrointestinal gastric ulcer reflux GERD Helicobacter pylori PPI P-CAB omeprazole pantoprazole vonoprazan famotidine cimetidine antacids misoprostol sucralfate bismuth antiemetics ondansetron aprepitant vomiting nausea metoclopramide domperidone gastroparesis laxatives diarrhea diarrhoea constipation psyllium lactulose linaclotide PEG ORS SGLT1 cholera loperamide IBS IBD Crohn colitis azathioprine allopurinol TPMT mesalamine biologics infliximab vedolizumab natalizumab methylnaltrexone sulfasalazine clopidogrel senna CINV cirrhosis varices octreotide ceftriaxone ascites encephalopathy rifaximin gallstones ursodiol UDCA cholestyramine pancrelipase' },
+      { id: 'resp_pharma', code: '09B', title: 'Respiratory Physiology & Pharmacology — Asthma, COPD, Cough, PAH, CF & IPF', short: 'Respiratory', file: 'respiratory_pharmacology.html', modules: 14, sba: 45, cards: 110, key: 'resp_ch09b_v1', shaky: 'resp_ch09b_shaky_',
+        scope: 'Airway tone and HPV, inhaler spacer physics, asthma biologics, GINA MART, GOLD ABE COPD, cough/mucolytics, PAH, CFTR and IPF.',
+        words: 'respiratory asthma COPD cough PAH cystic fibrosis CF IPF pulmonary hypertension bronchial smooth muscle spirometry FEV1 FVC methacholine hypoxic vasoconstriction HPV spacer pMDI DPI nebulizer albuterol salbutamol levalbuterol terbutaline formoterol salmeterol indacaterol vilanterol olodaterol LABA SABA MART GINA GOLD budesonide fluticasone beclomethasone mometasone ciclesonide prednisone methylprednisolone ipratropium tiotropium umeclidinium aclidinium glycopyrrolate revefenacin SAMA LAMA zileuton montelukast zafirlukast AERD Samter cromolyn theophylline aminophylline CYP1A2 omalizumab mepolizumab reslizumab benralizumab dupilumab tezepelumab TSLP status asthmaticus magnesium sulfate silent chest roflumilast PDE4 azithromycin varenicline bupropion NRT dextromethorphan codeine benzonatate guaifenesin acetylcysteine NAC dornase alfa rhDNase oxymetazoline rhinitis medicamentosa bosentan ambrisentan macitentan sildenafil tadalafil riociguat epoprostenol treprostinil iloprost selexipag sotatercept ivacaftor lumacaftor tezacaftor elexacaftor Trikafta DF508 G551D pirfenidone nintedanib timolol' },
       { id: 'cns_part1', code: '10A', title: 'Central Nervous System, Part 1', short: 'CNS 1', file: 'cns_part1.html', modules: 17, sba: 80, cards: 88, key: 'cns1_app_completed', shaky: 'cns1_shaky_',
         scope: 'Synapse and blood-brain barrier, sedative-hypnotics, alcohols and toxic alcohols, pain and opioids.',
         words: 'cns neurophysiology action potential synapse neurotransmitter glutamate nmda ampa gaba glycine dopamine serotonin noradrenaline orexin endorphin enkephalin dynorphin blood brain barrier p-glycoprotein redistribution sedative hypnotic insomnia anxiety benzodiazepine diazepam lorazepam oxazepam temazepam midazolam alprazolam chlordiazepoxide clonazepam flumazenil barbiturate phenobarbitone phenobarbital thiopental porphyria zolpidem zaleplon eszopiclone buspirone ramelteon suvorexant ethanol alcohol zero order acetaldehyde wernicke korsakoff thiamine delirium tremens ciwa disulfiram naltrexone acamprosate methanol ethylene glycol formic acid oxalic acid fomepizole osmolar gap anion gap yaba methamphetamine varenicline nicotine pain nociceptor dorsal horn periaqueductal grey opioid opiate morphine pethidine meperidine fentanyl remifentanil methadone codeine tramadol tapentadol oxycodone loperamide buprenorphine pentazocine nalbuphine naloxone methylnaltrexone clonidine tolerance withdrawal' },
@@ -2036,7 +2040,6 @@
       { group: 'Subjects', title: 'Surgery', phase: 4, tone: 'phase4', card: 'phase-4', status: 'Planned', words: 'phase 4 clinical' },
       { group: 'Subjects', title: 'Obstetrics & Gynaecology', phase: 4, tone: 'phase4', card: 'phase-4', status: 'Planned', words: 'phase 4 clinical gynecology' },
       { group: 'Subjects', title: 'Pediatrics', phase: 4, tone: 'phase4', card: 'phase-4', status: 'Planned', words: 'phase 4 clinical paediatrics child' },
-      { group: 'Pharmacology', code: '09B', title: 'Respiratory Pharmacology: Asthma, COPD, Cough & Pulmonary Vascular', href: 'pharma/index.html', status: 'Planned', words: 'asthma copd salbutamol cough pulmonary vascular' },
       { group: 'General Pathology roadmap', code: '03', title: 'Hemodynamic Disorders, Thrombosis & Shock', href: 'pathology/index.html#ch-03', status: 'Up next', words: 'edema embolism infarct virchow dic haemodynamic' },
       { group: 'General Pathology roadmap', code: '04', title: 'Immunopathology & Amyloidosis', href: 'pathology/index.html#ch-04', status: 'Planned', words: 'hypersensitivity autoimmune sle transplant congo red' },
       { group: 'General Pathology roadmap', code: '05', title: 'Neoplasia', href: 'pathology/index.html#ch-05', status: 'Planned', words: 'cancer tumor tumour oncogene metastasis grading staging marker' },
@@ -2058,6 +2061,7 @@
       renal_p2: { sba: '#m14-exam', refs: 'Costanzo Ch. 6, 7, 9 · Boron · Katzung Ch. 15, 23, 42 · Golan Ch. 32 · First Aid 2026 · Robbins 11e · UKKA 2026 · CDC & MSF cholera' },
       diabetes_ch08: { sba: '#m20-exam', refs: 'Blueprint Vol. 2 Ch. 08 (pp. 565–605) · Golan 4e · Katzung 16e · Lippincott 8e · First Aid 2026' },
       gi_pharma: { sba: '#exam', refs: 'Blueprint Vol. 2 pp. 645–691 · Boron 3e · Costanzo 7e · Katzung Ch. 62 · Golan Ch. 47 · Lippincott Ch. 42 · First Aid 2026' },
+      resp_pharma: { sba: '#exam', refs: 'Blueprint Vol. 1 Ch. 04 · Boron 3e · Costanzo 7e · Golan 4e · Katzung 16e Ch. 20 · Lippincott 8e Ch. 41 · First Aid 2026 · GINA/GOLD 2025–2026' },
       endo_ch08c: { sba: '#exam', refs: 'Blueprint Vol. 2 pp. 619–635, 866–871 · Boron 3e · Costanzo 7e · Golan 4e · Katzung 16e · Lippincott 8e · First Aid 2026' },
       thyroid_adrenal_ch08: { sba: '#exam', refs: 'Blueprint Vol. 2 Ch. 08 (pp. 606–644) · Boron 3e · Costanzo 7e · Golan 4e · Katzung 16e · Lippincott 8e · First Aid 2026' },
       cns_part1: { sba: '#m17-exam', refs: 'Blueprint Vol. 2 Ch. 10 (pp. 695–745) · Katzung Ch. 21–23, 31, 32 · Golan Ch. 9, 13, 18 · Lippincott Ch. 16, 21 · Costanzo 7e · Boron 3e · Stahl 5e · First Aid 2026 · WHO 2018 · ASAM 2020 · Beers 2023 · DGHS Methanol 2021' },
@@ -2101,6 +2105,7 @@
         diabetes_ch08: poly(span(6, (i) => `${pt(52, i * 60 - 90)}|`).split('|').filter(Boolean), 'q') + span(6, (i) => { const [x, y] = at(30, i * 60 - 90); return p(`M${pt(6, i * 60 - 90)}L${pt(17, i * 60 - 90)}`) + c(x, y, 13) + c(x, y, 5, 'q'); }) + c(60, 60, 3.6, 'f'),
         // A follicle, with the steroid nucleus where the colloid would be
         gi_pharma: p('M41 8Q40 29 47 41Q60 67 28 64C4 63 2 96 30 102L35 88Q20 79 40 81C95 126 126 18 83 18Q68 17 59 27Q54 32 54 8') + p('M48 8Q47 51 65 35C104 6 109 93 49 80M43 75C98 90 102 16 69 41Q56 51 52 44M49 71C86 83 96 35 75 45Q62 58 54 53', 'q'),
+        resp_pharma: p('M55 12V46M65 12V46M55 46L34 64M65 46L86 64M34 64L22 76M34 64L38 82M86 64L98 76M86 64L82 82') + c(20, 80, 6, 'q') + c(39, 88, 6, 'q') + c(100, 80, 6, 'q') + c(81, 88, 6, 'q') + c(60, 26, 2, 'f'),
         endo_ch08c: c(60, 60, 52) + c(60, 60, 40) + span(28, i => c(...at(46, i * 360 / 28), 3.5, 'q')) + c(48, 74, 20) + c(48, 74, 15) + c(51, 71, 5, 'f'),
         thyroid_adrenal_ch08: c(60, 60, 53) + c(60, 60, 40) + span(20, (i) => p(`M${pt(40, i * 18)}L${pt(53, i * 18)}`, 'q') + c(...at(46.5, i * 18 + 9), 1.7, 'f')) + `<g transform="translate(-2 -1)">` + hex(44, 70, 9) + hex(59.6, 70, 9) + hex(67.4, 56.5, 9) + p('M75.2 52L83.8 49.2 89.1 56.5 83.8 63.8 75.2 61') + '</g>',
         // Synapse
@@ -2207,6 +2212,7 @@
       'vol Pharmacology 4': { cloth: '#14586A', foil: '#B4E8F0', set: 'mono', art: [1.08, 0, 58] },
       blood_ch07: { cloth: '#B9DAD3', ink: '#0A3B37', foil: '#0F766E', set: 'disp', art: [1.26, 0.09, 67] },
       gi_pharma: { cloth: '#0B5754', foil: '#D7ECBC', set: 'disp', art: [1.18, 0, 66] },
+      'vol Pharmacology 9': { cloth: '#0D5C52', foil: '#DCEFC8', set: 'disp', art: [1.18, 0, 62] },
       endo_ch08c: { cloth: '#134E49', foil: '#EAD3A2', set: 'serif', art: [1.15, 0, 60] },
       'vol Pharmacology 8': { cloth: '#1F7A68', foil: '#FFE1A0', set: 'disp', art: [1.2, 0.02, 60] },
       'vol Pharmacology 10': { cloth: '#0B3440', foil: '#F5C84B', set: 'sans', art: [1.12, 0, 60] },
