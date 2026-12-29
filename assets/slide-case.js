@@ -482,7 +482,7 @@
     return limit;
   }
 
-  function camera({yaw,tilt,zoom},focus,lidOpen,bailOpen,width,baseWidth,maxHeight) {
+  function camera({yaw,tilt,zoom},focus,lidOpen,bailOpen,baseWidth,width,height,pan,offset) {
     const back=[-sin(yaw)*cos(tilt),sin(tilt),cos(yaw)*cos(tilt)];
     const level=[cos(yaw),0,sin(yaw)], roll=.016*cos(tilt)*sin(2*yaw);
     const right=add(mul(level,cos(roll)),mul(cross(back,level),sin(roll))), up=cross(back,right);
@@ -521,20 +521,22 @@
       include([side*.16,.39,6.04]);
       include(point(lid,[side*.09,.03,11.66]));
     }
-    // Start in the 3:2 tray, then use the side gutters and grow vertically
-    // before limiting zoom. Keep a clear border even for an off-centre pinch.
-    const baseHeight=Math.round(baseWidth*2/3), pad=clamp(width*.035,12,30);
-    const fit=min((baseWidth-2*pad)/(r-l),(baseHeight-2*pad)/(h-b));
-    const limit=min(3.2,(width-2*pad)/(r-l)/fit,(max(baseHeight,maxHeight)-2*pad)/(h-b)/fit);
-    const scale=fit*min(zoom,limit);
-    const height=max(baseHeight,Math.ceil((h-b)*scale+2*pad));
+    // The original 1536 × 1024 tray defines 1×. Enlarging the viewport
+    // exposes more of the scene without changing its pixels per unit.
+    const fit=min(1496/(r-l),986/(h-b))*baseWidth/1536;
+    const scale=fit*zoom, ox=(l+r)/2, oy=(b+h)/2;
     const [fx,fy]=project(focus);
-    function centre(lo,hi,target,size) {
-      const mid=(lo+hi)/2, room=max(0,((size-2*pad)/scale-(hi-lo))/2);
-      return mid+clamp((target-mid)*max(0,1-fit/scale),-room,room);
+    // Keep the box centred while it fits. At detail magnifications allow
+    // either end to be brought fully into view with a little breathing room.
+    function panRange(span,size) {
+      const extra=max(0,(span*scale-size)/2);
+      return extra+min(16,extra);
     }
+    const range=[panRange(r-l,width),panRange(h-b,height)];
+    const bias=[(ox-fx)*(scale-fit),(fy-oy)*(scale-fit)];
+    const shift=range.map((limit,i)=>clamp(bias[i]+pan[i],-limit,limit)+offset[i]);
     const sx=2*scale/width, sy=2*scale/height;
-    const lens=[distance*sx,distance*sy,-centre(l,r,fx,width)*sx,-centre(b,h,fy,height)*sy];
+    const lens=[distance*sx,distance*sy,-ox*sx+2*shift[0]/width,-oy*sy-2*shift[1]/height];
     function screen(p) {
       const [x,y]=project(p);
       return [.5+(x*sx+lens[2])*.5,.5-(y*sy+lens[3])*.5];
@@ -542,7 +544,7 @@
     function ray(x,y) {
       return unit(sub(add(mul(right,(x*2-1-lens[2])/lens[0]),mul(up,(1-y*2-lens[3])/lens[1])),back));
     }
-    return {back,right,up,eye,lens,lid,stay,bail,screen,ray,height,limit};
+    return {back,right,up,eye,lens,lid,stay,bail,screen,ray,range,bias};
   }
 
   function renderer(gl) {
@@ -638,17 +640,39 @@
     return {render,print,build};
   }
 
-  window.createSlideCase=function(canvas,reset,{calm,hold,select,lidButton}) {
+  window.createSlideCase=function(canvas,reset,{calm,hold,select,lidButton,doneButton,scaleLabel}) {
     const gl=canvas.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'low-power'});
     if(!gl) return null;
     const stage=canvas.parentElement;
+    const host=stage.closest('.case-stage') || stage, view=stage.parentElement;
+    const pan=[0,0];
+    let expanded=false, expansion=0;
     const pointers=new Map();
     const pose={...home}, goal={...home};
     const lidTarget=Symbol('lid');
     let closed=false, travel=1, lidOpen=1;
     let gpu,meshes,items=[],stains=[],panes=[],shaky=[],active,hover,cam,raf=0,last=0;
     let focus=[0,1,0], gesture, scrub, spacing, over=false, visible=true, dirty=true;
+    function expand(enabled) {
+      if(expanded===enabled) return;
+      expanded=enabled;
+      document.documentElement.classList.toggle('case-zoom',enabled);
+      if(!enabled) {
+        pan.fill(0);
+        view.removeAttribute('data-pan');
+        if(document.activeElement===doneButton) reset.focus({preventScroll:true});
+      }
+    }
+    function exitZoom() {
+      if(!expanded) return;
+      cancel();
+      goal.zoom=pose.zoom=1;
+      expansion=0;
+      expand(false);
+      request();
+    }
     function ready(enabled) {
+      if(!enabled) exitZoom();
       stage.classList.toggle('model-ready',enabled);
       reset.hidden=canvas.hidden=!enabled;
       if(lidButton) lidButton.hidden=!enabled;
@@ -703,8 +727,7 @@
     function paint(time) {
       raf=0;
       if(!visible || !gpu) return;
-      const width=canvas.clientWidth, baseWidth=stage.clientWidth;
-      if(!width || !baseWidth) return;
+      if(!host.clientWidth) return;
       if(scrub?.started) advanceScrub(time);
       if(dirty) {gpu.print(items,shaky,stains);dirty=false;}
       const dt=last?clamp(time-last,1,68):16;
@@ -721,17 +744,24 @@
       const step=instant?1:dt/620;
       travel=clamp(ease(travel,closed?0:1,55,.005),travel-step,travel+step);
       lidOpen=smooth(.24,1,travel);
-      const previousHeight=cam?.height;
-      // Reserve the actual space below the tray for the controls, including
-      // the second row on narrow phones. Don't expand past the screen edge.
-      const controls=stage.parentElement.clientHeight-stage.clientHeight;
-      const room=innerHeight-max(0,stage.getBoundingClientRect().top)-controls-10;
-      cam=camera(pose,focus,lidOpen,smooth(0,.24,travel),width,baseWidth,Math.floor(room));
-      if(cam.height!==previousHeight) stage.style.setProperty('--case-height',cam.height+'px');
-      // Round up in small increments to avoid reallocating the WebGL
-      // drawing buffer for every pixel of a pinch or orbit.
-      const pixels=min(2304,Math.round(width*min(3,max(1.6,devicePixelRatio))));
-      const rows=min(2304,64*Math.ceil(cam.height*pixels/width/64));
+      const inspect=goal.zoom>(expanded?1.001:1.01);
+      expansion=ease(expansion,inspect?1:0,68,.002);
+      expand(inspect || expansion>0);
+      const slot=host.getBoundingClientRect(), rect=canvas.getBoundingClientRect();
+      const {width,height}=rect;
+      if(!width || !height) return;
+      // Ease the centre from the original slot to the larger canvas. The
+      // same lens drives rendering, touch rays and the scrub positions.
+      const offset=expanded?[(slot.left+slot.width/2-rect.left-width/2)*(1-expansion),
+        (slot.top+slot.width/3-rect.top-height/2)*(1-expansion)]:[0,0];
+      cam=camera(pose,focus,lidOpen,smooth(0,.24,travel),slot.width,width,height,pan,offset);
+      if(expanded) {
+        view.toggleAttribute('data-pan',cam.range.some(r=>r>0));
+        const label=pose.zoom.toFixed(2)+'×';
+        if(scaleLabel && scaleLabel.textContent!==label) scaleLabel.textContent=label;
+      }
+      const density=min(3,max(1.6,devicePixelRatio),2304/max(width,height));
+      const pixels=Math.round(width*density), rows=Math.round(height*density);
       if(canvas.width!==pixels) canvas.width=pixels;
       if(canvas.height!==rows) canvas.height=rows;
       for(const p of panes) {
@@ -861,6 +891,15 @@
       const [a,b]=pointers.values();
       return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,gap:max(1,hypot(a.x-b.x,a.y-b.y))};
     }
+    function panBy(dx,dy) {
+      if(!expanded || !cam) return;
+      const {range,bias}=cam;
+      for(const [i,delta] of [dx,dy].entries()) {
+        if(!range[i]) {pan[i]=0;continue;}
+        const here=clamp(bias[i]+pan[i],-range[i],range[i]);
+        pan[i]=clamp(here+delta,-range[i],range[i])-bias[i];
+      }
+    }
     const coords=e=>({x:e.clientX,y:e.clientY});
     canvas.addEventListener('pointerdown',e=>{
       if(e.button!==0 || pointers.size===2) return;
@@ -869,19 +908,20 @@
       canvas.setPointerCapture(e.pointerId);
       pointers.set(e.pointerId,coords(e));
       if(pointers.size===1) {
-        const hit=pick(e.clientX,e.clientY);
+        const panning=expanded && e.altKey;
+        const hit=panning?null:pick(e.clientX,e.clientY);
         // Lock the stroke to its starting surface, even across gaps in the rack.
         if(!closed && hit?.id && hit.id!==lidTarget && !e.shiftKey) {
           goal.zoom=pose.zoom;
           scrub=startScrub(hit);
         }
         gesture={...coords(e),start:coords(e),tap:hit?.id,time:e.timeStamp,moved:false,
-          mode:scrub?'scrub':'orbit'};
+          mode:panning?'pan':scrub?'scrub':'orbit'};
         goal.yaw=pose.yaw;goal.tilt=pose.tilt;
       } else {
         const {x,y,gap}=pair();
         focusAt(x,y);
-        gesture={mode:'pinch',gap,zoom:min(goal.zoom,cam?.limit??3.2),moved:true};
+        gesture={mode:'pinch',x,y,gap,zoom:goal.zoom,moved:true};
         highlight(null);
       }
     });
@@ -895,7 +935,10 @@
       }
       pointers.set(e.pointerId,coords(e));
       if(pointers.size===2) {
-        goal.zoom=clamp(gesture.zoom*pair().gap/gesture.gap,.65,cam?.limit??3.2);
+        const {x,y,gap}=pair();
+        panBy(x-gesture.x,y-gesture.y);
+        gesture.x=x;gesture.y=y;
+        goal.zoom=clamp(gesture.zoom*gap/gesture.gap,.65,3.2);
         request();
         return;
       }
@@ -909,6 +952,12 @@
       }
       highlight(null);
       canvas.classList.add('dragging');
+      if(g.mode==='pan') {
+        panBy(dx,dy);
+        Object.assign(g,coords(e));
+        request();
+        return;
+      }
       const k=2*PI/canvas.getBoundingClientRect().width;
       const elapsed=max(9,e.timeStamp-g.time);
       g.vx=clamp(dx*k/elapsed,-.015,.015);
@@ -956,13 +1005,19 @@
       const unit=e.deltaMode===1?16:e.deltaMode===2?canvas.clientHeight:1;
       focusAt(e.clientX,e.clientY);
       highlight(null);
-      const limit=cam?.limit??3.2;
-      goal.zoom=clamp(min(goal.zoom,limit)*Math.exp(-e.deltaY*unit*(e.ctrlKey ? .008 : .0016)),.65,limit);
+      goal.zoom=clamp(goal.zoom*Math.exp(-e.deltaY*unit*(e.ctrlKey ? .008 : .0016)),.65,3.2);
       request();
     },{passive:false});
     canvas.addEventListener('dblclick',restore);
     reset.addEventListener('click',restore);
     lidButton?.addEventListener('click',toggleLid);
+    doneButton?.addEventListener('click',exitZoom);
+    document.addEventListener('keydown',e=>{
+      if(expanded && e.key==='Escape' && !document.querySelector('dialog[open]')) {
+        e.preventDefault();
+        exitZoom();
+      }
+    });
     canvas.addEventListener('webglcontextlost',e=>{
       e.preventDefault();
       gpu=null;
@@ -987,7 +1042,7 @@
     const reprint=()=>{dirty=true;request();};
     document.fonts.ready.then(reprint);
     init();
-    return {load,update,bounds,cancel,reprint,toggleLid,setClosed,
+    return {load,update,bounds,cancel,reprint,toggleLid,setClosed,exitZoom,
       get busy(){return (closed && !!gpu) || over || !!gesture || !!scrub;}};
   };
 })();
