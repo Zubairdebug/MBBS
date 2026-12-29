@@ -1,8 +1,20 @@
-/* The pack stays in this origin's IndexedDB. Only numeric review schedules
-   enter localStorage, progress backups and optional account sync. */
+/* The pack stays in this origin's IndexedDB. Bookmark IDs stay local to this
+   pack and browser. Schedules and QBank mistake records travel with progress. */
 (() => {
   'use strict';
   const chapter = document.currentScript.dataset.chapter;
+  const matcherURL = new URL('ankimatch.js', document.currentScript.src).href;
+  // Every chapter already includes this deferred entry point. Reading
+  // controls are independent of pack loading and IndexedDB availability.
+  if (chapter) {
+    document.documentElement.dataset.study='chapter';
+    const sheet=document.createElement('link'), reading=document.createElement('script');
+    sheet.rel='stylesheet';
+    sheet.href=new URL('../assets/study.css',matcherURL).href;
+    reading.src=new URL('../assets/reading.js',matcherURL).href;
+    document.head.append(sheet,reading);
+  }
+  const dailyHub = document.getElementById('daily-review');
   const $ = (selector, root = document) => root.querySelector(selector);
   const all = (selector, root = document) => Array.from(root.querySelectorAll(selector));
   const element = (tag, text, cls) => {
@@ -155,6 +167,41 @@
     });
   }
 
+  // Older packs have only coarse chapter assignments. Build the module
+  // index once on device in bounded batches, without touching the schedule.
+  async function matchPack(info, questions = !!related) {
+    await dependency('ankimatch.js','ankingMatcher');
+    const version = window.ankingMatcher.version;
+    const bank = questions ? (window.MBBS_QBANK?.built || 'local') + ':' + (window.BRAIN?.names?.length || 0) : null;
+    const cached = await read('info', 'modules');
+    if (cached && cached.version === version && cached.built === info.manifest.built &&
+        (!bank || cached.bank === bank)) return cached.index;
+    const { add, index } = window.ankingMatcher(info.names || {}, bank ? window.BRAIN?.names : []);
+    let count = 0;
+    while (count < info.manifest.cards) {
+      const batch = await new Promise((resolve, reject) => {
+        const store = database.transaction('cards').objectStore('cards');
+        const request = store.getAll(IDBKeyRange.lowerBound(count), 250);
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+      check(batch.length);
+      for (const card of batch) {
+        check(card.id === count++);
+        add(card);
+      }
+    }
+    // Another tab may have changed packs while this tab was reading.
+    const tx = database.transaction('info', 'readwrite');
+    const store = tx.objectStore('info');
+    const current = store.get('pack');
+    current.onsuccess = () => {
+      if (current.result?.manifest.built === info.manifest.built)
+        store.put({ version, bank, built: info.manifest.built, index }, 'modules');
+    };
+    return index;
+  }
+
   const style = element('style');
   style.textContent = `
     [data-anki-name][hidden], .ak [hidden], [data-ak-off] {display:none!important}
@@ -165,6 +212,7 @@
       text-align:left; letter-spacing:normal; text-transform:none; overflow-wrap:anywhere; box-sizing:border-box;
     }
     [data-theme=dark] .ak {--ak-bg:#19191c; --ak-fg:#f4f3ee; --ak-muted:#c0c0b8; --ak-line:#ffffff30; --ak-mark:#5ce0cb; --ak-tint:#2dd4bf17}
+    [data-theme=arrakis] .ak {--ak-bg:#231d17;--ak-fg:#fff0d7;--ak-muted:#ddc5a6;--ak-line:#fff0d735;--ak-mark:#f4b76a;--ak-tint:#ffac341a}
     dialog.ak {margin:auto; width:min(760px,calc(100% - 24px)); max-width:none; max-height:90vh; max-height:90dvh;
       color:var(--ak-fg); background:var(--ak-bg); padding:0 24px 28px; border:0; border-radius:22px; box-shadow:0 20px 70px #0003; overflow:auto}
     dialog.ak:not([open]) {display:none}
@@ -206,10 +254,35 @@
     .ak .ak-ratings {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px}
     .ak .ak-ratings button {padding:8px 2px; border-radius:10px}
     .ak .ak-ratings small {display:block; margin-top:3px}
+    .ak .ak-meta + .ak-ratings {margin-top:12px}
     .ak .ak-ratings button:last-child {background:var(--ak-tint); border-color:var(--ak-mark)}
-    .ak .ak-deck,.ak .ak-extra {overflow-x:auto}
+    .ak .ak-deck,.ak .ak-extra {overflow-x:auto;line-height:1.75;max-width:68ch}
+    .ak .ak-deck {padding:24px 0;font-size:clamp(19px,2.2vw,24px);letter-spacing:-.012em}
+    .ak .ak-deck > :first-child {margin-top:0}
+    .ak .ak-deck > :last-child {margin-bottom:0}
+    .ak .ak-deck .ak-answer {border-radius:5px;background:var(--ak-tint);padding:0 .15em;box-decoration-break:clone}
+    .ak .ak-review {padding-bottom:max(12px,env(safe-area-inset-bottom))}
+    .ak .ak-ratings button {min-height:60px;font-weight:600;font-variant-numeric:tabular-nums}
+    .ak .ak-ratings small {font-weight:400}
+    .ak .ak-ratings button:first-child {border-style:dashed}
+    .ak .ak-row.ak-nav {padding-block:10px}
+    .ak .ak-row.ak-nav button {flex:1 1 auto}
+    .ak .ak-deck img {display:block;margin:16px auto}
+    @media(prefers-reduced-motion:no-preference){
+      .ak button {transition:background-color 180ms ease,border-color 180ms ease}
+      .ak button:enabled:active {scale:.98}
+      .ak .ak-answer {animation:ak-answer-in 180ms ease-out}
+      @keyframes ak-answer-in {from {opacity:.45}}
+    }
+    @media(max-width:420px){.ak .ak-ratings:has(button:nth-child(4)){grid-template-columns:repeat(2,minmax(0,1fr))!important}}
     .ak .ak-extra {font-size:16px; padding:6px 0 12px}
     .ak.ak-switch {background:none; margin:12px 0}
+    .ak.ak-module {display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin:24px 0 12px; padding:14px 0; border-top:1px solid var(--ak-line); background:transparent; color:inherit}
+    .ak.ak-module .ak-meta {margin:0; flex:1 1 155px; color:inherit}
+    .ak.ak-count {display:block; background:transparent; color:inherit; margin:6px 0 12px; font:400 13px/1.6 "JetBrains Mono",monospace}
+    .ak.ak-count[hidden], .ak.ak-inline[hidden] {display:none!important}
+    .ak .ak-plan select {box-sizing:border-box; min-width:0; max-width:100%}
+    .ak .ak-plan {grid-template-columns:minmax(0,1fr)}
     .ak.ak-switch ~ #p-cards {scroll-margin-top:170px}
     .ak-fallback {position:fixed; right:16px; bottom:72px; z-index:30; border-radius:30px; box-shadow:0 4px 20px #0002}
     @media(max-width:580px) {dialog.ak {padding:0 15px 18px} .ak button {padding-inline:12px} .ak.ak-inline {padding:12px}}
@@ -257,14 +330,93 @@
   }
 
   const SRS = 'mbbs_anking_srs_v1';
-  const today = () => {
-    const now = new Date();
-    return Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000);
-  };
-  function schedule() {
+  const fsDay = d => Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()) / 86400000);
+  const today = () => fsDay(new Date());
+  function legacySchedule() {
     const data = JSON.parse(localStorage.getItem(SRS) || '{}');
     check(data && typeof data === 'object' && !Array.isArray(data), 'Cannot read the review schedule.');
     return data;
+  }
+  let fs;
+  function schedule() {
+    const base = legacySchedule();
+    return fs && pack ? fs.overlay(base,fs.rows(dailyRead(),packStamp())) : base;
+  }
+  function adaptive(data = dailyRead()) { return fs && fs.prefs(data)[1]; }
+  function policy(data = dailyRead()) {
+    const records = fs.rows(data,packStamp()), day = today();
+    return {
+      records, enabled:adaptive(data),
+      allow:fs.gate(pack.siblings,records,day,adaptive(data) && fs.prefs(data)[7]),
+      progress:(p,c) => fs.mistake(p,c,records,day)
+    };
+  }
+  const DAILY = 'mbbs_anking_daily_v1';
+  const packStamp = () => String(pack.manifest.built).replace(/[^a-zA-Z0-9]/g, '') + '-' + pack.manifest.cards;
+  const dailyRead = () => JSON.parse(localStorage.getItem(DAILY) || '{}');
+  const stamp = row => Math.max(Date.now(), (row?.[0] || 0) + 1);
+  function dailyWrite(change) {
+    const data = dailyRead();
+    change(data);
+    localStorage.setItem(DAILY, JSON.stringify(data));
+    dispatchEvent(new Event('anking:review'));
+  }
+  // Detailed events stay in a separate local database. Replacing an AnKing
+  // pack never erases analytics, and a failed log write cannot undo a rating.
+  let historyDB, logFailed=false;
+  function historyStore() {
+    if (!historyDB) historyDB=new Promise((resolve,reject)=>{
+      const req=indexedDB.open('MBBS_ANKING_ANALYTICS_V1',1);
+      req.onupgradeneeded=()=>req.result.createObjectStore('events',{autoIncrement:true});
+      req.onsuccess=()=>resolve(req.result);
+      req.onerror=()=>reject(req.error);
+    });
+    return historyDB;
+  }
+  async function logEvents(events) {
+    if (!events.length) return;
+    try {
+      const db=await historyStore();
+      const tx=db.transaction('events','readwrite');
+      tx.onabort=()=>{logFailed=true;};
+      for(const [event,key] of events) tx.objectStore('events').put(event,key);
+    } catch { logFailed=true; }
+  }
+  async function historyEvents() {
+    const db=await historyStore();
+    const rows=await new Promise((resolve,reject)=>{
+      const req=db.transaction('events').objectStore('events').getAll();
+      req.onsuccess=()=>resolve(req.result);
+      req.onerror=()=>reject(req.error);
+    });
+    return {rows,logFailed};
+  }
+  // Called only for locked Tutor answers or submitted exam blocks. Do not
+  // retain question text, answer positions or skipped questions.
+  window.ankingOutcomes=(entries,run)=>{
+    const day=today();
+    logEvents(entries.filter(([q,i])=>Number.isInteger(i) && q.o[i]).map(([q,i])=>{
+      const ref=q.chapter.id+'/'+q.id;
+      return [{ref,day,correct:i===q.a,edition:window.mbbsMistakes.edition(q)},run+'/'+ref];
+    }));
+  };
+  function activity(data, grade, fresh, tested, retry, elapsed) {
+    let device = localStorage.getItem('hubsync_activity_id');
+    if (!device) {
+      device = Date.now().toString(36) + '-' + Math.random().toString(36).slice(2);
+      localStorage.setItem('hubsync_activity_id', device);
+    }
+    // Timestamp, ratings, recalled, tested, new, reviews, timed ms, samples.
+    const key = 'd/' + today() + '/' + device;
+    const r = data[key] ||= [0,0,0,0,0,0,0,0];
+    r[0] = stamp(r);
+    r[1]++;
+    if (!retry) {
+      if (tested) { r[2] += Number(grade !== 0); r[3]++; }
+      r[fresh ? 4 : 5]++;
+    }
+    if (elapsed >= 500 && elapsed <= 120000) { r[6] += Math.round(elapsed); r[7]++; }
+    return device;
   }
   function intervals(row) {
     const last = row?.ivl || 0;
@@ -274,7 +426,7 @@
   }
   function record(id, grade) {
     // Re-read before every write in case another tab or sync advanced a card.
-    const data = schedule(), prev = data[id];
+    const data = legacySchedule(), prev = data[id];
     const ivl = intervals(prev)[grade];
     data[id] = { due: today() + ivl, ivl, reps: (prev?.reps || 0) + 1,
       lapses: (prev?.lapses || 0) + Number(grade === 0) };
@@ -301,65 +453,231 @@
   }
 
   let cap = 25;
-  function queue(scope) {
-    const data = schedule(), day = today(), due = [], unseen = [];
-    const chapters = linkedChapters();
-    chapters.push({ id: 'unsorted', active: false });
+  const modes = { auto: 'Due first, then new', new: 'New', due: 'Due', learning: 'Learning', reviewed: 'Previously reviewed' };
+  function queue(scope, mode, moduleIds) {
+    const data = schedule(), day = today(), due = [], unseen = [], seen = new Set();
+    const specific = scope === 'module' ? moduleIds : scope.startsWith('original:')
+      ? pack.original[scope.slice(9)] : null;
+    const chapters = specific ? [{ id: scope }] : linkedChapters();
+    if (!specific) chapters.push({ id: 'unsorted', active: false });
     for (const { id, active } of chapters) {
       if (scope !== 'due' && scope !== 'all' && scope !== id) continue;
-      const ids = pack.chapters[id];
-      // Unsorted reviews can come due, but never unlock unrelated new cards.
+      const ids = specific || pack.chapters[id];
       const introduce = scope !== 'due' || active || (id !== 'unsorted' && ids.some(i => data[i]));
       const fresh = [];
       for (const i of ids) {
-        if (data[i]) {
-          if (data[i].due <= day) due.push(i);
-        } else if (introduce && fresh.length < cap) fresh.push(i);
+        if (seen.has(i)) continue;
+        const row = data[i];
+        if (row) {
+          if (mode === 'new' || (mode === 'learning' && !(row.learning ?? (row.ivl === 1))) ||
+              ((mode === 'due' || mode === 'auto') && (row.due > day || row.at > Date.now()))) continue;
+          due.push(i);
+        } else {
+          if (!introduce || (mode !== 'auto' && mode !== 'new')) continue;
+          fresh.push(i);
+        }
+        seen.add(i);
       }
       if (fresh.length) unseen.push(fresh);
     }
-    const list = due.sort((a, b) => data[a].due - data[b].due).slice(0, cap);
-    // Share spare places across chapters so a large chapter cannot monopolise them.
-    for (let i = 0; list.length < cap && unseen.some(group => i < group.length); i++) {
-      for (const group of unseen) if (i < group.length && list.length < cap) list.push(group[i]);
+    const list = due.sort((a, b) => data[a].due - data[b].due);
+    for (let i = 0; unseen.some(group => i < group.length); i++) {
+      for (const group of unseen) if (i < group.length) list.push(group[i]);
     }
-    return list;
+    return list.filter(policy().allow);
   }
 
-  let activeReader;
-  function reader(host, ids, filters = false, session = false) {
-    const initial = ids.slice();
-    let list = ids.slice(), pos = 0, revealed = false, revision = 0, ready = false;
-    const missed = new Set();
+  let teaching, passageIndex;
+  // Local reverse links hold chapter paths and passage keys only. The pack
+  // replacement transaction clears them along with the other derived indexes.
+  function cachePassages(links) {
+    const path = location.pathname.match(/([\w-]+\/[\w-]+\.html)$/)?.[1];
+    if (!path) return;
+    const store = database.transaction('info','readwrite').objectStore('info');
+    const request = store.get('pack');
+    request.onsuccess = () => {
+      if (request.result?.manifest.built === pack?.manifest.built) {
+        store.put({path,links}, 'passages/'+chapter);
+        passageIndex = null;
+      }
+    };
+  }
+  async function passageButton(id, target) {
+    const local = teaching?.locate(id);
+    if (local) {
+      target.append(button('Back to explanation', () => {
+        if (modal.open) modal.close();
+        local();
+      }));
+      return;
+    }
+    passageIndex ||= new Promise(resolve => {
+      const request = database.transaction('info').objectStore('info')
+        .getAll(IDBKeyRange.bound('passages/','passages/\uffff'));
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => resolve([]);
+    });
+    for (const {path,links} of await passageIndex) {
+      const key = links.get(id);
+      if (!key || !/^[\w-]+\/[\w-]+\.html$/.test(path)) continue;
+      if (!target.isConnected || location.pathname.endsWith('/'+path)) continue;
+      target.append(button('Open explanation · '+path.split('/')[1].slice(0,-5).replaceAll('_',' '), () => {
+        location.href = new URL('../'+path+'#ak-'+encodeURIComponent(key), matcherURL).href;
+      }));
+      break;
+    }
+  }
+
+  async function mountTeaching(signal) {
+    await dependency('teaching.js','ankingTeaching');
+    if (signal.aborted) return;
+    teaching = window.ankingTeaching.mount({
+      chapter, pack, packStamp, fs, dailyRead, dailyWrite, legacySchedule, policy, stamp,
+      today, element, button, read, cachePassages, signal,
+      batch(start) {
+        return new Promise((resolve,reject) => {
+          const request = database.transaction('cards').objectStore('cards').getAll(IDBKeyRange.lowerBound(start),250);
+          request.onsuccess = () => resolve(request.result);
+          request.onerror = () => reject(request.error);
+        });
+      },
+      show(host,ids,rated,context) {
+        if (activeReader?.teaching) stopReader();
+        reader(host,ids,false,rated,null,null,null,null,context);
+      },
+      close(host) {
+        if (activeReader?.teaching && (!host || host === activeReader.host)) stopReader();
+      }
+    });
+  }
+
+  let activeReader, tabReader;
+  function reader(host, ids, filters = false, session = false, reasons = null, drill = null, daily = null, deck = null, teaching = null) {
+    const initial = [...new Set(ids)];
+    const missed = new Set(daily?.[5] || []);
+    let prediction = null, leeches = 0;
+    const listById = new Map(daily?.[2].map(item => [item[0],item]) || []);
+    let list = [...initial, ...missed], pos = daily?.[3] || 0, revealed = !!daily?.[4], revision = 0, ready = false;
+    let elapsed = daily?.[6] || 0, started = null;
+    function time() {
+      if (started !== null) elapsed += performance.now() - started;
+      started = null;
+    }
+    function checkpoint(data) {
+      if (!daily) return;
+      check(data.session?.[0] === daily[0], 'Session changed on another device. Reopen Daily review.');
+      const t = stamp(daily);
+      data.session = pos === list.length ? [t] : [t,daily[1],daily[2],pos,Number(revealed),[...missed],Math.round(elapsed)];
+      daily = data.session;
+    }
+    function pause() {
+      time();
+      if (daily && pos < list.length && dailyReadSafe()) {
+        try { dailyWrite(checkpoint); } catch { report(); }
+      }
+    }
+    function dailyReadSafe() {
+      try { return dailyRead().session?.[0] === daily[0]; } catch { return false; }
+    }
+    function report() {
+      if (dailyHub) dailyHub.dataset.storageWarning = '1';
+    }
+    function mistake(id) {
+      const item = listById.get(id);
+      return item && (item[1] & 2) ? { id, ref: daily[1] + '/' + id, last: item[2] } : null;
+    }
     const urls = new Set();
     function release() {
       revision++;
       urls.forEach(url => URL.revokeObjectURL(url));
       urls.clear();
     }
-    function dispose() { release(); host.replaceChildren(); }
+    function dispose() { pause(); release(); host.replaceChildren(); if (tabReader === api) tabReader = null; }
     const filterBox = element('div');
     const cardBox = element('div');
     host.replaceChildren(filterBox, cardBox);
     function toggle() {
       if (!ready || (session && revealed)) return;
       revealed = !revealed;
+      if (daily) pause();
       render();
+    }
+    function target(id) {
+      const miss = deck?.mistakes.get(id) || drill?.card?.(id) || mistake(id);
+      const normal = deck ? !miss || deck.regular.has(id) : !drill && (!miss || listById.get(id)[1] === 3);
+      const progress = miss && window.mbbsMistakes.progress(window.mbbsMistakes.read(),miss);
+      if (progress?.control) throw Error('Card unavailable. Reopen the deck.');
+      return {miss,normal,progress};
     }
     function rate(grade) {
       if (!ready || !revealed || !session) return;
-      const id = list[pos];
-      try { record(id, grade); }
-      catch {
-        $('.ak-review .ak-meta', cardBox).textContent = 'Rating not saved. Check browser storage and try again.';
+      const id = list[pos], retry = pos >= initial.length;
+      time();
+      try {
+        const state = dailyRead(), {miss,normal,progress} = target(id);
+        if ((daily && !dailyReadSafe()) || !!prediction !== !!adaptive(state)) throw Error('changed');
+        const legacy = legacySchedule()[id], key = fs.key(packStamp(),id);
+        const saved = state[key];
+        const fresh = normal && !legacy && !(saved?.length>1 && prediction);
+        const tested = prediction ? prediction.probability != null : normal ? !fresh : progress?.step > 0;
+        if (prediction) {
+          if (saved?.[0] !== prediction.version || state.fsrs?.[0] !== prediction.config ||
+              state.plan?.[0] !== prediction.plan || !prediction.choices[grade]) throw Error('changed');
+        } else {
+          grade = Math.min(grade,2);
+          if (miss) window.mbbsMistakes.rate(miss,grade);
+          if (normal) record(id,grade);
+        }
+        if (!prediction && grade === 0 && !missed.has(id)) {
+          missed.add(id);
+          list.push(id);
+        }
+        pos++;
+        revealed = false;
+        try {
+          dailyWrite(data => {
+            const device = activity(data,grade,fresh,tested,retry,elapsed);
+            if (deck?.id) {
+              const counts = data['deckstats/'+deck.id+'/'+device] ||= [0,0,0,0];
+              counts[0] = stamp(counts);
+              counts[1]++;
+              if (!retry && tested) { counts[2]++; counts[3]+=Number(grade!==0); }
+            }
+            if (prediction) {
+              const row = prediction.choices[grade].row.slice();
+              // Time the learning step from the click, even after a long explanation.
+              if (row[2]) {
+                row[2] += Date.now()-row[0];
+                row[1] = fsDay(new Date(row[2]));
+              } else row[1] = today()+row[9];
+              row[0] = stamp(saved);
+              data[key] = row;
+              fs.fit(data,device,prediction.sample,grade!==0,row[0]);
+              if (!grade && row[11] >= prediction.leech) leeches++;
+            } else if (saved) data[key] = [stamp(saved)];
+            checkpoint(data);
+          });
+          const now=new Date();
+          logEvents([[{pack:packStamp(),id,day:fsDay(now),hour:now.getHours(),
+            rating:prediction ? grade+1 : !grade ? 1 : !normal ? 5 : grade===1 ? 3 : 4,
+            test:!!tested && !retry, fresh:!!fresh && !retry, retry,
+            ms:elapsed>=500 && elapsed<=120000 ? Math.round(elapsed) : 0,
+            deck:deck?.id || ''}]]);
+        } catch (error) {
+          if (prediction) {
+            pos--; revealed = true;
+            if (daily) daily = state.session;
+            throw error;
+          }
+          report();
+        }
+      } catch (error) {
+        $('.ak-review .ak-meta', cardBox).textContent = error.message === 'changed'
+          ? 'Session or plan changed. Close and reopen the review.'
+          : 'Rating not saved. Check storage and reopen the deck.';
         return;
       }
-      if (grade === 0 && !missed.has(id)) {
-        missed.add(id);
-        list.push(id);
-      }
-      pos++;
-      revealed = false;
+      elapsed = 0;
       render();
     }
     function move(delta) {
@@ -377,24 +695,50 @@
       revealed = false;
       render();
     }
-    const api = { host, dispose, move, toggle, shuffle, session, rate };
+    const api = { host, dispose, move, toggle, shuffle, session, rate, reasons, pause, teaching,
+      wake() { if (ready && session && started === null) started = performance.now(); } };
     activeReader = api;
+    if (host === inline) tabReader = api;
 
-    function reviewBar(id) {
+    async function reviewBar(id,token) {
+      prediction = null;
       const bar = element('div', undefined, 'ak-review');
       if (!revealed) bar.append(button('Reveal answer', toggle, 'ak-main'));
       else {
         const ratings = element('div', undefined, 'ak-ratings');
-        const steps = intervals(schedule()[id]);
-        ['Again', 'Good', 'Easy'].forEach((name, grade) => {
-          const choice = button(name, () => rate(grade), grade === 1 ? 'ak-main' : '');
-          const when = !grade && !missed.has(id) ? 'Retry' : steps[grade] + 'd';
+        const card = mistake(id);
+        const data = dailyRead();
+        const steps = drill || card || adaptive(data) ? null : intervals(legacySchedule()[id]);
+        if (adaptive(data)) {
+          const base = legacySchedule();
+          const plan = data.plan?.[0];
+          if (deck?.date>today()) {
+            data.plan = (data.plan || [0,0,0,0,0,0]).slice();
+            data.plan[4] = deck.date;
+          }
+          const result = await fs.preview({data,stamp:packStamp(),id,schedule:base,legacy:base[id],...target(id)});
+          if (token !== revision) return;
+          prediction = {...result,version:data[fs.key(packStamp(),id)]?.[0],config:data.fsrs?.[0],plan};
+          if (result.probability != null) bar.append(element('p',
+            'Estimated recall '+Math.round(result.probability*100)+'% · Difficulty '+result.difficulty.toFixed(1)+
+            '/10 · Stability '+result.stability.toFixed(1)+' days','ak-meta'));
+          if (result.misses >= result.leech) bar.append(element('p',
+            'Leech · '+result.misses+' misses. Revisit the explanation and say the answer in your own words.','ak-meta'));
+        }
+        const labels = prediction ? ['Again','Hard','Good','Easy'] : steps ? ['Again', 'Good', 'Easy'] : ['Again', 'Recalled'];
+        if (prediction) ratings.style.gridTemplateColumns = 'repeat(4,minmax(0,1fr))';
+        else if (!steps) ratings.style.gridTemplateColumns = 'repeat(2,minmax(0,1fr))';
+        const step = !prediction && card ? window.mbbsMistakes.progress(window.mbbsMistakes.read(),card).step : 0;
+        labels.forEach((name, grade) => {
+          const choice = button(name, () => rate(grade), grade === (prediction ? 2 : 1) ? 'ak-main' : '');
+          const when = prediction ? prediction.choices[grade].label : !grade && !missed.has(id) ? 'Retry' : drill ? drill.when(id, grade)
+            : !steps ? (!grade ? '1d' : window.mbbsMistakes.intervals[step] ? window.mbbsMistakes.intervals[step] + 'd' : 'Mastered') : steps[grade] + 'd';
           choice.append(element('small', (grade + 1) + ' · ' + when));
           ratings.append(choice);
         });
         bar.append(ratings);
       }
-      const hint = element('p', revealed ? '1 Again · 2 Good · 3 or 4 Easy' : 'Space or Enter to reveal · Esc to pause', 'ak-meta');
+      const hint = element('p', prediction ? 'FSRS · Press 1–4 to rate' : revealed ? (drill || mistake(id) ? '1 Again · 2 Recalled' : '1 Again · 2 Good · 3 or 4 Easy') : 'Space or Enter to reveal · Esc to close', 'ak-meta');
       hint.setAttribute('role', 'status');
       bar.append(hint);
       return bar;
@@ -434,14 +778,22 @@
       release();
       ready = false;
       const token = revision;
+      // Keep arrow keys inside the preview when a clicked control is rebuilt.
+      if ((teaching || reasons) && !session && cardBox.contains(document.activeElement)) {
+        host.tabIndex = -1;
+        host.focus({ preventScroll: true });
+      }
       cardBox.replaceChildren();
-      if (session) modal.scrollTop = 0;
+      if (session && !teaching) modal.scrollTop = 0;
       if (session && pos === list.length) {
         const done = element('p', 'Session complete', 'ak-title');
         done.setAttribute('role', 'status');
-        const back = button('Choose another session', () => settings());
+        const back = teaching ? button('Back to explanation',teaching.back) : deck ? button('Back to deck',()=>modal.close()) : daily ? button('Back to Daily review', () => modal.close()) : reasons ? button(drill ? 'Back to mistakes' : 'Back to QBank', () => modal.close())
+          : button('Choose another session', () => settings());
         cardBox.append(done, element('p', initial.length + (initial.length === 1 ? ' card reviewed.' : ' cards reviewed.') +
           ' Your progress is saved on this device.'), back);
+        if (adaptive()) cardBox.insertBefore(element('p','Timed learning steps return in Daily review when due.'+
+          (leeches ? ' Check Activity for cards that need focused revision.' : ''),'ak-meta'),back);
         back.focus({ preventScroll: true });
         dispatchEvent(new Event('anking:pause'));
         return;
@@ -457,11 +809,20 @@
         const progress = session && pos >= initial.length
           ? 'Retry ' + (pos + 1 - initial.length) + ' / ' + missed.size
           : (pos + 1) + ' / ' + (session ? initial.length : list.length);
-        const meta = element('p', progress + '  ·  ' + card.topic, 'ak-meta');
+        const source = deck?.mistakes.has(card.id) ? 'QBank mistake · ' : mistake(card.id) ? (listById.get(card.id)[1] === 3 ? 'Mistake + scheduled review · ' : 'Mistake · ') : '';
+        const meta = element('p', progress + '  ·  ' + source + card.topic, 'ak-meta');
         meta.setAttribute('role', 'status');
         const face = element('div', undefined, 'ak-deck');
         format(clozes(card.fields.Text, card.cloze, revealed), face, token);
-        cardBox.append(meta, face);
+        cardBox.append(meta);
+        if (reasons && (!drill || revealed)) cardBox.append(matchInfo(card.id, reasons.get(card.id)));
+        cardBox.append(face);
+        if (teaching) teaching.actions(cardBox, card.id, revealed);
+        else if (revealed) {
+          const links = element('div',undefined,'ak-row');
+          cardBox.append(links);
+          passageButton(card.id,links).catch(()=>{});
+        }
         if (!session) {
           const nav = element('div', undefined, 'ak-row ak-nav');
           const prev = button('Prev', () => move(-1)), next = button('Next', () => move(1));
@@ -470,7 +831,8 @@
           const random = button('Shuffle', shuffle);
           random.disabled = list.length < 2;
           nav.append(prev, button(revealed ? 'Hide' : 'Reveal', toggle, 'ak-main'), next, random);
-          nav.append(button('Review', () => startSession(list.slice(pos, pos + cap))));
+          if (!teaching && !drill && (!reasons || host === content || list.length > cap))
+            nav.append(button(reasons ? 'Study from here' : 'Review', () => startSession(list.slice(pos, pos + cap), reasons)));
           cardBox.append(nav);
         }
         if (revealed) {
@@ -487,11 +849,14 @@
           }
         }
         if (session) {
-          cardBox.append(reviewBar(card.id));
+          const bar = await reviewBar(card.id,token);
+          if (token !== revision) return;
+          cardBox.append(bar);
           face.tabIndex = -1;
           face.focus({ preventScroll: true });
         } else cardBox.append(element('p', 'Space · reveal   /   ← → · move   /   S · shuffle', 'ak-meta'));
         ready = true;
+        if (!document.hidden) api.wake();
       } catch (error) { if (revision === token) cardBox.textContent = error.message; }
     }
     function select(subset) {
@@ -559,22 +924,44 @@
     browsing = null;
     dispatchEvent(new Event('anking:pause'));
   });
-  function startSession(ids) {
-    if (inline && activeReader?.host === inline) {
+  function startSession(ids, reasons, drill) {
+    if (activeReader && activeReader.host !== content) {
       browsing = activeReader;
       activeReader = null;
     }
-    showDialog('AnKing review');
-    reader(content, ids, false, true);
+    showDialog(drill ? 'Mistake review' : 'AnKing review');
+    if (!drill?.preview) ids = ids.filter(policy().allow);
+    if (!ids.length) {
+      content.replaceChildren(element('p','Related clozes are buried until tomorrow. Preview them or change sibling burying in Daily review.'));
+      return;
+    }
+    reader(content, ids, false, !drill?.preview, reasons, drill);
   }
-  function sessionPlan() {
+  function sessionPlan(moduleIds) {
     const plan = element('div', undefined, 'ak-plan');
     const scopeLabel = element('label'), scope = element('select');
     scopeLabel.append(element('span', 'Chapter / Scope', 'ak-meta'), scope);
-    scope.add(new Option('Due Today (Active Chapters)', 'due'));
-    for (const c of linkedChapters()) scope.add(new Option(c.label, c.id));
-    scope.add(new Option('All Cards', 'all'));
-    scope.add(new Option('Unsorted', 'unsorted'));
+    if (moduleIds) {
+      scope.add(new Option('This module', 'module'));
+      scope.add(new Option('Whole chapter', chapter));
+    } else {
+      scope.add(new Option('Active chapters and all due reviews', 'due'));
+      const linked = linkedChapters();
+      for (const c of linked) scope.add(new Option(c.label, c.id));
+      scope.add(new Option('All Cards', 'all'));
+      scope.add(new Option('Unsorted', 'unsorted'));
+      if (pack.original) {
+        const group = element('optgroup');
+        group.label = 'Original pack assignments';
+        for (const c of linked) if (pack.original[c.id]?.length)
+          group.append(new Option(c.label + ' · Original', 'original:' + c.id));
+        if (group.children.length) scope.append(group);
+      }
+      if (chapter && pack.chapters[chapter]) scope.value = chapter;
+    }
+    const filterLabel = element('label'), filter = element('select');
+    filterLabel.append(element('span', 'Review status', 'ak-meta'), filter);
+    for (const [key, label] of Object.entries(modes)) filter.add(new Option(label, key));
     const limit = element('div'), pills = element('div', undefined, 'ak-row ak-caps');
     pills.setAttribute('role', 'group');
     pills.setAttribute('aria-label', 'Session cap');
@@ -590,26 +977,39 @@
     const note = element('div', undefined, 'ak-meta');
     note.setAttribute('role', 'status');
     function explain() {
-      note.textContent = scope.value === 'due'
-        ? 'Due reviews first, then new cards from chapters you’ve started. Missed cards get one retry.'
-        : 'Due reviews first, then new cards. Missed cards get one retry.';
-    }
-    scope.onchange = explain;
-    explain();
-    const start = button('Start session', () => {
       let ids;
-      try { ids = queue(scope.value); }
+      try { ids = queue(scope.value, filter.value, moduleIds); }
       catch {
+        start.disabled = true;
         note.textContent = 'Cannot read your schedule. Check browser storage and try again.';
-        return;
+        return [];
       }
-      if (ids.length) return startSession(ids);
-      note.textContent = scope.value === 'due'
-        ? 'Nothing due here. Finish a module or choose a chapter to start.'
-        : 'You’re caught up here. Choose another chapter or come back tomorrow.';
-      note.append(' ', button('Reset', () => { scope.value = 'due'; explain(); scope.focus(); }));
+      start.disabled = !ids.length;
+      const hint = {
+        auto: 'Due reviews first, then new cards.',
+        new: 'Cards never rated in this app.',
+        due: 'Due today or overdue.',
+        learning: 'Cards in learning or relearning and older one-day reviews.',
+        reviewed: 'All rated cards, including upcoming reviews.'
+      }[filter.value];
+      note.textContent = ids.length
+        ? ids.length + ' available. ' + hint + (adaptive() ? ' FSRS steps return when due.' : ' Again adds one retry.')
+        : 'No cards for this selection. ' + hint;
+      if (!ids.length) note.append(' ', button('Reset', () => {
+        scope.value = moduleIds ? 'module' : 'all';
+        filter.value = 'auto';
+        if (!explain().length) { filter.value = 'reviewed'; explain(); }
+        filter.focus();
+      }));
+      return ids;
+    }
+    const start = button('Start session', () => {
+      const ids = explain();
+      if (ids.length) startSession(ids.slice(0, cap));
     }, 'ak-main');
-    plan.append(scopeLabel, limit, note, start);
+    scope.onchange = filter.onchange = explain;
+    explain();
+    plan.append(scopeLabel, filterLabel, limit, note, start);
     return plan;
   }
   const study = (label, ids) => {
@@ -640,7 +1040,7 @@
       }));
     } else if (!manifest && !busy) content.append(element('p', 'No pack loaded in this browser.'));
     content.append(status, actions, input,
-      element('p', 'Load the same anking_pack.mbbs on each device. Only review schedules travel with progress. Cards and images stay here. Loading replaces the local pack.', 'ak-meta'));
+      element('p', 'Load the same anking_pack.mbbs on each device. Review schedules and QBank mistakes travel with progress. Cards and images stay here. Loading replaces the local pack.', 'ak-meta'));
     input.onchange = () => { if (input.files[0]) change(input.files[0]); };
   }
 
@@ -686,11 +1086,43 @@
     }).observe($('#view'), { childList: true, subtree: true });
   }
 
+  function moduleControls() {
+    if (!chapter) return;
+    all('.ak-module,.ak-count').forEach(el => el.remove());
+    const groups = pack?.modules?.[chapter];
+    for (const section of all('.mod[id^="m"]')) {
+      const n = section.id.slice(1);
+      if (!/^\d+$/.test(n)) continue;
+      const ids = groups?.[n] || [];
+      const matched = ids.length > 0;
+      const count = ids.length + (ids.length === 1 ? ' AnKing card' : ' AnKing cards');
+      const message = dbError || (!pack ? 'Load your pack to see module cards.'
+        : !groups ? 'Module matching unavailable. Reload to retry.'
+        : !window.ankingMatcher.topics[chapter]?.[n] ? 'No module deck here. Chapter review is available separately.'
+        : matched ? count : 'No matching AnKing cards for this module.');
+      const footer = element('div', undefined, 'ak ak-module');
+      const open = button(!pack ? 'Load AnKing Pack' : 'Study AnKing', () => {
+        if (!pack) return settings();
+        if (!matched) return settings(message + ' Choose a chapter or another scope.');
+        showDialog('AnKing · Module ' + n);
+        content.append(element('p', count, 'ak-meta'), sessionPlan(ids));
+      });
+      open.setAttribute('aria-label', open.textContent + ' · Module ' + n);
+      footer.append(element('span', message, 'ak-meta'), open);
+      const end = $('.finish, .done-row, .spread.done', section);
+      if (end) end.before(footer);
+      else section.append(footer);
+      const heading = $('h2', section);
+      if (groups && heading) heading.after(element('span', count, 'ak ak-count'));
+    }
+  }
+
   function chapterTabs() {
     switcher?.remove();
     inline?.remove();
     floating?.remove();
     original?.removeAttribute('data-ak-off');
+    moduleControls();
     if (!chapter || !pack) return;
     const ids = pack.chapters[chapter] || [];
     original = $('#p-cards, #flashcards, #cards, #flashcard-container, #card-deck, #flashcard-app, #flashcard');
@@ -719,26 +1151,395 @@
       anki.setAttribute('aria-pressed', String(show));
       original.toggleAttribute('data-ak-off', show);
       inline.hidden = !show;
-      if (activeReader?.host === inline) stopReader();
+      if (activeReader?.host === inline || (show && activeReader?.teaching)) stopReader();
+      tabReader?.dispose();
       if (show) {
         if (ids.length) reader(inline, ids, true);
         else inline.replaceChildren(element('p', 'This pack has no cards matched to this chapter.'),
           button('Browse pack', () => settings()));
       }
     }
+    inline.addEventListener('focusin', () => {
+      if (activeReader?.teaching) stopReader();
+      if (tabReader) activeReader = tabReader;
+    });
     select(false);
     const jump = $('[data-jump="p-cards"]');
     if (jump) jump.addEventListener('click', () => local.click(), { capture: true, signal: hooks.signal });
   }
   let hooks = new AbortController();
-  async function refresh() {
+  // The QBank passes a question only when it also reveals the explanation.
+  // Never read the question from the rendered answers or cache it between blocks.
+  const related = $('#ak-related'), savedButton = $('#ak-saved');
+  let questionView, rankQuestion, packReady = false;
+  const bookmarkKey = () => 'mbbs_anking_bookmarks_v1:' + pack.manifest.built + ':' + pack.manifest.cards;
+  function bookmarks() {
+    const ids = JSON.parse(localStorage.getItem(bookmarkKey()) || '[]');
+    check(Array.isArray(ids));
+    return new Set(ids.filter(id => Number.isInteger(id) && id >= 0 && id < pack.manifest.cards));
+  }
+  function savedCount() {
+    if (!savedButton) return;
+    let count = 0;
+    try { if (pack) count = bookmarks().size; } catch { /* show errors on save */ }
+    savedButton.hidden = !count;
+    savedButton.textContent = 'Saved AnKing cards (' + count + ')';
+    for (const b of all('[data-ak-saved]')) {
+      b.hidden = !count;
+      b.textContent = 'Saved (' + count + ')';
+    }
+  }
+  function showSaved() {
+    let ids;
+    try { ids = [...bookmarks()]; }
+    catch { return settings('Could not read bookmarks. Check browser storage.'); }
+    if (!ids.length) return savedCount();
+    if (activeReader && activeReader.host !== content) {
+      browsing = activeReader;
+      activeReader = null;
+    }
+    showDialog('Saved AnKing cards');
+    reader(content, ids, false, false, new Map());
+  }
+  function matchInfo(id, why) {
+    const row = element('div', undefined, 'ak-match');
+    const description = element('span', why || 'Saved on this device.', 'ak-meta');
+    const save = button('Bookmark', () => {
+      try {
+        const ids = bookmarks();
+        if (ids.has(id)) ids.delete(id);
+        else ids.add(id);
+        localStorage.setItem(bookmarkKey(), JSON.stringify([...ids]));
+        savedCount();
+        updateBookmarks();
+      } catch {
+        description.textContent = 'Bookmark could not be saved. Check browser storage.';
+      }
+    });
+    save.dataset.akBookmark = id;
+    save.title = 'Save for later in this browser';
+    row.append(description, save);
+    paintBookmark(save);
+    return row;
+  }
+  function paintBookmark(b) {
+    try {
+      const saved = bookmarks().has(+b.dataset.akBookmark);
+      b.setAttribute('aria-pressed', String(saved));
+      b.textContent = saved ? 'Bookmarked' : 'Bookmark';
+      b.title = saved ? 'Remove bookmark' : 'Save for later in this browser';
+    } catch { b.title = 'Browser storage unavailable'; }
+  }
+  function updateBookmarks() {
+    all('[data-ak-bookmark]').forEach(paintBookmark);
+  }
+
+  function showRelated() {
+    if (!related) return;
+    if (activeReader && related.contains(activeReader.host)) stopReader();
+    related.replaceChildren();
+    related.hidden = !questionView;
+    if (!questionView) return;
+    const { q, picked } = questionView;
+    const heading = element('div', undefined, 'row spread');
+    heading.append(element('h3', 'Related AnKing cards'));
+    const status = element('p', undefined, 'ak-state');
+    status.setAttribute('role', 'status');
+    related.append(heading, status);
+    if (packReady && pack?.pending && !dbError) {
+      packReady = false;
+      refresh().catch(() => {
+        dbError = 'Could not read your pack. Check browser storage and reload.';
+        showRelated();
+      });
+    }
+    if (!packReady || dbError) {
+      status.textContent = dbError || 'Checking the pack on this device…';
+      return;
+    }
+    if (!pack) {
+      status.textContent = 'Load your private pack to see related cards here.';
+      related.append(button('Load AnKing Pack', () => settings()));
+      return;
+    }
+    const saved = button('Saved', showSaved);
+    saved.dataset.akSaved = '';
+    saved.setAttribute('aria-haspopup', 'dialog');
+    heading.append(saved);
+    savedCount();
+    if (!rankQuestion) {
+      status.textContent = 'Card matching is unavailable. Reconnect and reload to update the local index.';
+      related.append(button('Reload', () => location.reload()));
+      return;
+    }
+    const groups = rankQuestion(q, picked);
+    const label = element('label', undefined, 'ak-picker');
+    const scope = element('select');
+    label.append(element('span', 'Match by', 'label'), scope);
+    scope.add(new Option('Question and explanation (' + groups[0].length + ')', '0'));
+    q.o.forEach(([text], i) => {
+      const option = 'Option ' + String.fromCharCode(65 + i) +
+        (i === q.a ? ' · Correct' : '') + (i === picked ? ' · Your choice' : '');
+      scope.add(new Option(option + ' (' + groups[i + 1].length + ') — ' + text.replace(/<[^>]*>/g, ''), i + 1));
+    });
+    const actions = element('div', undefined, 'row ak-actions');
+    const preview = element('div', undefined, 'ak ak-preview');
+    preview.hidden = true;
+    preview.id = 'ak-preview';
+    preview.tabIndex = -1;
+    preview.setAttribute('role','region');
+    preview.setAttribute('aria-label', 'AnKing preview');
+    const open = button('Preview', () => toggle(preview.hidden));
+    open.setAttribute('aria-controls', preview.id);
+    const start = button('Study related cards', () => startSession(ids.slice(0, cap), reasons), 'primary');
+    start.setAttribute('aria-haspopup', 'dialog');
+    const reset = button('Reset', () => { scope.value = '0'; select(); scope.focus(); });
+    actions.append(start, open, reset);
+    const note = element('p', 'Matches use shared terms. Bookmarks stay in this browser. Only ratings change your schedule.', 'soft ak-note');
+    related.append(label, status, actions, note, preview);
+    let ids, reasons;
+    function toggle(show) {
+      if (activeReader?.host === preview) stopReader();
+      open.textContent = show ? 'Close preview' : 'Preview';
+      open.setAttribute('aria-expanded', String(show));
+      preview.hidden = !show;
+      if (show) {
+        reader(preview, ids, false, false, reasons);
+        preview.focus({ preventScroll: true });
+      }
+    }
+    function counts() {
+      if (!ids.length) {
+        status.textContent = scope.value !== '0'
+          ? 'No close match for this option. Try another option or reset to the question.'
+          : 'No close match for this question. Try an answer option or review the linked chapter.';
+        return;
+      }
+      try {
+        const data = schedule(), day = today();
+        let due = 0, fresh = 0, learning = 0, reviewed = 0;
+        for (const id of ids) {
+          const row = data[id];
+          if (!row) fresh++;
+          else if (row.due <= day && !(row.at>Date.now())) due++;
+          else if (row.learning ?? (row.ivl === 1)) learning++;
+          else reviewed++;
+        }
+        status.textContent = due + ' Due · ' + fresh + ' New · ' + learning + ' Learning · ' + reviewed + ' Previously reviewed';
+        start.disabled = false;
+      } catch {
+        start.disabled = true;
+        status.textContent = 'Schedule unavailable. You can still preview these cards.';
+      }
+    }
+    function select() {
+      toggle(false);
+      const results = groups[+scope.value];
+      ids = results.map(r => r.id);
+      reasons = new Map(results.map(r => [r.id, r.why]));
+      start.hidden = open.hidden = !ids.length;
+      note.hidden = !ids.length;
+      start.textContent = ids.length > cap ? 'Study top ' + cap + ' cards' : 'Study related cards';
+      reset.hidden = !!ids.length || scope.value === '0';
+      counts();
+    }
+    scope.onchange = select;
+    questionView.counts = counts;
+    select();
+  }
+  if (related) {
+    window.ankingMistakes = {
+      policy,
+      load: () => settings(),
+      async prepare() {
+        if (!packReady && !dbError) await new Promise(resolve =>
+          addEventListener('anking:ready', resolve, { once: true }));
+        if (dbError) throw Error(dbError);
+        if (!pack) return null;
+        if (pack.pending) await refresh(true);
+        if (!rankQuestion) throw Error('The card index is unavailable. Reconnect and reload to try again.');
+        return { rank: rankQuestion, stamp: packStamp() };
+      },
+      study(ids, reasons, drill) { startSession(ids, reasons, drill); }
+    };
+    window.ankingQuestion = (q, picked) => {
+      questionView = q ? { q, picked } : null;
+      showRelated();
+    };
+    savedButton.onclick = showSaved;
+    addEventListener('anking:review', () => questionView?.counts?.());
+    addEventListener('storage', e => {
+      if (e.key === SRS || e.key === DAILY) questionView?.counts?.();
+      if (pack && e.key === bookmarkKey()) { savedCount(); updateBookmarks(); }
+    });
+  }
+
+  // Load the full question vocabulary on the hub only when mistakes exist.
+  // The ordinary queue needs just the local chapter index.
+  const loading=new Map();
+  async function dependency(file, symbol) {
+    if (window[symbol]) return;
+    if (!loading.has(file)) loading.set(file,new Promise((resolve, reject) => {
+      const s = element('script');
+      s.src = new URL(file, matcherURL).href;
+      s.onload = resolve;
+      s.onerror = reject;
+      document.head.append(s);
+    }).finally(()=>loading.delete(file)));
+    await loading.get(file);
+    check(window[symbol]);
+  }
+  if (dailyHub) window.ankingDaily = {
+    read: dailyRead, today, schedule, settings: () => settings(),
+    scheduler:() => fs, policy,
+    inspect(ids) { showDialog('Focused revision'); reader(content,ids); },
+    historyEvents,
+    async linkOutcomes(events) {
+      if (!events.length || !pack) return [];
+      const current=pack;
+      await Promise.all([dependency('qbank.js','MBBS_QBANK'),dependency('graph.js','BRAIN')]);
+      if (!current.rank) {
+        const index=await matchPack(current,true);
+        current.rank=window.ankingMatcher.questions(index,window.BRAIN.names);
+      }
+      const source=new Map(window.MBBS_QBANK.items.map(q=>[q.chapter.id+'/'+q.id,q]));
+      const links=new Map(),result=[];
+      for (const e of events) {
+        const q=source.get(e.ref);
+        if (!q || window.mbbsMistakes.edition(q)!==e.edition) continue;
+        if (!links.has(e.ref)) {
+          const groups=current.rank(q,q.a);
+          links.set(e.ref,[...new Set([groups[q.a+1][0]?.id,groups[0][0]?.id].filter(Number.isInteger))]);
+        }
+        result.push({...e,ids:links.get(e.ref)});
+      }
+      return result;
+    },
+    async library() {
+      const info = await this.prepare();
+      if (!info) return null;
+      const current = pack;
+      try { await dependency('graph.js','BRAIN'); } catch { /* Module numbers remain available offline. */ }
+      if (!current.catalog) {
+        const cards = [];
+        while (cards.length < info.total) {
+          const batch = await new Promise((resolve,reject)=>{
+            const req = database.transaction('cards').objectStore('cards').getAll(IDBKeyRange.lowerBound(cards.length),300);
+            req.onsuccess = ()=>resolve(req.result);
+            req.onerror = ()=>reject(req.error);
+          });
+          check(batch.length && current===pack,'Card pack changed. Reopen the library.');
+          for (const c of batch) {
+            check(c.id===cards.length);
+            const text = c.fields.Text.replace(/<[^>]*>/g,' ').replace(/\{\{c\d+::|\}\}/gi,'').replace(/\s+/g,' ').trim();
+            cards.push({id:c.id,subject:c.subject,chapter:c.chapter,topic:c.topic,tags:c.tags,text});
+          }
+        }
+        current.catalog = cards;
+      }
+      check(current===pack,'Card pack changed. Reopen the library.');
+      return {...info, catalog:current.catalog, modules:current.modules || {}, bookmarks:bookmarks()};
+    },
+    samePack:expected => !!pack && expected===packStamp(),
+    previewDeck(ids) {
+      showDialog('Deck preview');
+      reader(content,ids,false,false,null,{preview:true});
+    },
+    studyDeck(expected,ids,deck) {
+      check(pack && expected===packStamp() && ids.length,'Reopen the library to refresh this deck.');
+      showDialog(deck.name);
+      reader(content,ids,false,true,null,null,null,deck);
+    },
+    plan(values,options) {
+      dailyWrite(data => {
+        data.plan = [stamp(data.plan), ...values];
+        if (options) data.fsrs = [stamp(data.fsrs),...options];
+      });
+    },
+    discard() { dailyWrite(data => { data.session = [stamp(data.session)]; }); },
+    async prepare() {
+      if (!packReady && !dbError) await new Promise(resolve => addEventListener('anking:ready', resolve, { once:true }));
+      if (dbError) throw Error(dbError);
+      if (!pack) return null;
+      const current = pack;
+      const mistakes = window.mbbsMistakes, errors = mistakes.read();
+      let cards = [], unavailable = false;
+      if (Object.keys(errors).some(k => k.startsWith('q/'))) {
+        try {
+          await Promise.all([dependency('qbank.js','MBBS_QBANK'),dependency('graph.js','BRAIN')]);
+          if (!current.rank) {
+            const index = await matchPack(current,true);
+            current.rank = window.ankingMatcher.questions(index, window.BRAIN.names);
+          }
+          const sources = mistakes.questions(errors, window.MBBS_QBANK);
+          cards = mistakes.collect(sources, current.rank, packStamp()).map(c => ({
+            ...c, ...mistakes.progress(errors,c), chapter:c.links[0].source.q.chapter.id
+          }));
+        } catch { unavailable = true; }
+      }
+      check(current === pack, 'Pack changed. Reopen Daily review.');
+      const registry = window.ankingChapters();
+      const linked = new Map(linkedChapters().map(c => [c.id,c.active]));
+      const chapters = registry.map(c => ({ id:c.id, label:c.short || c.title,
+        subject:c.subject || 'Pharmacology', active:linked.get(c.id), ids:current.chapters[c.id] || [] }));
+      return { stamp:packStamp(), chapters, total:current.manifest.cards, cards, unavailable, errors, siblings:current.siblings };
+    },
+    start(expected, items) {
+      check(pack && packStamp() === expected, 'Pack changed. Reopen Daily review.');
+      if (items) dailyWrite(data => { data.session = [stamp(data.session),expected,items,0,0,[],0]; });
+      const saved = dailyRead().session;
+      check(saved?.[1] === expected && saved[2].every(i => i[0] < pack.manifest.cards), 'Load the same pack to continue.');
+      showDialog('Daily review');
+      reader(content,saved[2].map(i => i[0]),false,true,null,null,saved);
+    }
+  };
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) activeReader?.pause();
+    else activeReader?.wake();
+  });
+  window.addEventListener('pagehide', () => activeReader?.pause());
+  let generation = 0;
+  async function refresh(force = false) {
+    const token = ++generation;
     const next = await read('info', 'pack');
+    if (next && related && !questionView && !force) next.pending = true;
+    // Fetch the independent vocabulary while the scheduler starts. Timed
+    // questions do not need the matcher until their answers are visible.
+    const vocabulary=next && !next.pending && dependency('ankimatch.js','ankingMatcher').catch(()=>{});
+    if (next || dailyHub) {
+      await dependency('ts-fsrs.js','FSRS');
+      await dependency('fsrs.js','ankingFSRS');
+      fs = window.ankingFSRS;
+    }
+    if (next && !next.pending) {
+      await vocabulary;
+      try {
+        const matched = await matchPack(next);
+        // Old tags remain available as a fallback for unlisted new chapters.
+        next.original = next.chapters;
+        next.chapters = { ...next.original, ...matched.chapters };
+        next.modules = matched.modules;
+        if (chapter) next.terms = matched.terms;
+        next.siblings = matched.siblings;
+        if (related) next.rank = window.ankingMatcher.questions(matched, window.BRAIN?.names);
+      } catch (error) {
+        console.warn('AnKing module index unavailable', error);
+      }
+    }
+    if (token !== generation) return;
     hooks.abort();
+    teaching = passageIndex = null;
+    if (tabReader && tabReader !== activeReader) tabReader.dispose();
     hooks = new AbortController();
     browsing?.dispose();
     browsing = null;
     stopReader();
     pack = next;
+    packReady = true;
+    rankQuestion = next?.rank;
+    if (related || dailyHub) dispatchEvent(new Event('anking:ready'));
+    savedCount();
+    showRelated();
     all('[data-anki-settings]').forEach(el => {
       const label = pack ? 'Review AnKing' : 'Load AnKing Pack';
       el.setAttribute('aria-label', label);
@@ -746,6 +1547,8 @@
     });
     all('[data-anki-name]').forEach(mapButton);
     chapterTabs();
+    if (chapter && pack?.terms) mountTeaching(hooks.signal).catch(error =>
+      console.warn('AnKing teaching links unavailable',error));
     if (modal.open && !busy) settings();
   }
 
@@ -757,17 +1560,28 @@
       if (!event.repeat) modal.close();
       return;
     }
+    if (modal.open && activeReader?.host !== content) {
+      event.stopImmediatePropagation();
+      return;
+    }
     const deck = activeReader;
     if (!deck || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
         event.target.matches('input,textarea,select,[contenteditable]')) return;
+    if (deck.teaching && deck.host.contains(event.target) && event.key === 'Escape') {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      deck.teaching.back();
+      return;
+    }
+    if ((deck.teaching || deck.reasons) && deck.host !== content && !deck.host.contains(event.target)) return;
     if (deck.host !== content) {
       const rect = deck.host.getBoundingClientRect();
       if (!rect.height || rect.bottom < 0 || rect.top > innerHeight || $('dialog[open]')) return;
     }
     const reveal = event.key === ' ' || event.key === 'Enter';
-    if (reveal && deck.session && event.target.closest('button, summary')) return;
+    if (reveal && (deck.session || deck.reasons || deck.teaching) && event.target.closest('button, summary')) return;
     const fn = reveal ? deck.toggle : deck.session
-      ? (/^[1-4]$/.test(event.key) ? () => deck.rate(Math.min(3, Number(event.key)) - 1) : null)
+      ? (/^[1-4]$/.test(event.key) ? () => deck.rate(Number(event.key) - 1) : null)
       : { ArrowRight: () => deck.move(1), ArrowLeft: () => deck.move(-1), s: deck.shuffle }[event.key];
     if (fn) {
       event.preventDefault();
@@ -786,7 +1600,10 @@
       await refresh();
       addEventListener('pageshow', e => { if (e.persisted) refresh(); });
     } catch {
-      dbError = 'Private storage is unavailable. Enable browser storage and reload this page.';
+      dbError = database && !fs ? 'AnKing scheduling files are missing. Reconnect and reload to save them offline.' : 'Private storage is unavailable. Enable browser storage and reload this page.';
+      if (related || dailyHub) dispatchEvent(new Event('anking:ready'));
+      showRelated();
+      moduleControls();
       if (modal.open) settings();
     }
   })();

@@ -30,12 +30,21 @@
 
   // ── What is synced ──────────────────────────────────────────────────
   const SRS = 'mbbs_anking_srs_v1';
+  const MISTAKES = 'mbbs_anking_mistakes_v1';
+  const DAILY = 'mbbs_anking_daily_v1';
+  const DECKS = 'mbbs_anking_decks_v1';
   // pharma/respiratory_pharmacology.html shares its prefix with unpublished drafts.
   const respiratoryKeys = new Set([
     'resp_ch09b_v1', 'resp_ch09b_shaky_sbas', 'resp_ch09b_shaky_cards', 'resp_ch09b_shaky_viva',
     'resp_ch09b_mistakes', 'resp_ch09b_seen', 'resp_ch09b_forms'
   ]);
-  const synced = (key, prefixes) => key.startsWith('resp_ch09b_') ? respiratoryKeys.has(key) : key === SRS || (!key.startsWith('mbbs_anking_') &&
+  // Share progress and rubric ticks only. Written drafts and running blocks stay on the page.
+  const hemodynamicsKeys = new Set([
+    'path_ch03_v1', 'path_ch03_shaky_sbas', 'path_ch03_shaky_cards', 'path_ch03_shaky_viva',
+    'path_ch03_mistakes', 'path_ch03_seen', 'path_ch03_forms', 'path_ch03_prof'
+  ]);
+  const synced = (key, prefixes) => key.startsWith('path_ch03_') ? hemodynamicsKeys.has(key) :
+    key.startsWith('resp_ch09b_') ? respiratoryKeys.has(key) : key === SRS || key === MISTAKES || key === DAILY || key === DECKS || (!key.startsWith('mbbs_anking_') &&
     /^[\w-]{1,80}$/.test(key) && !/_theme$/.test(key) && prefixes.includes(key.split('_')[0]));
   function snapshot() {
     const prefixes = json(KEYS) || [], data = {};
@@ -78,6 +87,116 @@
     return out;
   }
 
+  // Union immutable attempts. Treat a rating and a manual action as separate
+  // timestamped records, never as sets of numbers to merge element by element.
+  function mergeMistakes(...copies) {
+    const out = {};
+    for (const copy of copies) {
+      const data = open(copy);
+      if (!isMap(data)) continue;
+      for (const [id, row] of Object.entries(data)) {
+        if (!Array.isArray(row) || !row.every(n => Number.isSafeInteger(n) && n >= 0)) continue;
+        if (/^q\/[\w-]{1,80}\/[\w-]{1,80}\/[\w-]{1,64}$/.test(id)) {
+          if (row.length !== 4 || row[1] > 4 || row[2] > 4) continue;
+        } else if (/^[rs]\/[\w.:+-]{1,100}\/\d+$/.test(id)) {
+          if (id[0] === 's' ? row.length !== 2 || row[1] > 2 :
+              row.length !== 4 || row[1] > 6 || row[2] > 1000000) continue;
+        } else continue;
+        const old = out[id];
+        if (!old || row[0] > old[0] || (row[0] === old[0] && canon(row) > canon(old))) out[id] = row;
+      }
+    }
+    return out;
+  }
+
+  // Deck definitions contain rules and local pack IDs only. A deletion has a
+  // timestamp alone, so another device cannot resurrect it on the next sync.
+  const fields = new Set(['subject','chapter','module','topic','tag','status','question','block']);
+  function validDeck(d) {
+    const text = (v,n) => typeof v === 'string' && v.length<=n;
+    const ids = a => Array.isArray(a) && a.every(i=>Number.isSafeInteger(i) && i>=0);
+    return isMap(d) && text(d.name,100) && d.name.trim().length>0 && text(d.folder,180) &&
+      ['','Prof','Item','Card','Term','USMLE'].includes(d.exam) &&
+      Number.isInteger(d.date) && d.date>=0 && d.date<=2932896 &&
+      Number.isInteger(d.limit) && d.limit>0 && d.limit<=1000 &&
+      typeof d.star === 'boolean' && typeof d.smart === 'boolean' &&
+      text(d.pack,100) && /^[\w-]+$/.test(d.pack) && ids(d.add) && ids(d.remove) &&
+      Array.isArray(d.rules) && d.rules.every(rule=>Array.isArray(rule) && rule.length===4 &&
+        ['AND','OR'].includes(rule[0]) && typeof rule[1]==='boolean' &&
+        fields.has(rule[2]) && text(rule[3],2048) && rule[3].trim().length>0) &&
+      Object.keys(d).every(k=>['name','folder','exam','date','limit','star','smart','pack','add','remove','rules'].includes(k));
+  }
+  function mergeDecks(...copies) {
+    const out = {};
+    for (const copy of copies) {
+      const data = open(copy);
+      if (!isMap(data)) continue;
+      for (const [k,r] of Object.entries(data)) {
+        if (!/^[du]\/[\w-]{1,64}$/.test(k) || !Array.isArray(r) ||
+            !Number.isSafeInteger(r[0]) || r[0]<0 || r[0]>8640000000000000 ||
+            !(r.length===1 || (k[0]==='d' && r.length===2 && validDeck(r[1])))) continue;
+        const prev = out[k];
+        if (!prev || r[0]>prev[0] || (r[0]===prev[0] &&
+            (r.length<prev.length || (r.length===prev.length && canon(r)>canon(prev))))) out[k]=r;
+      }
+    }
+    return out;
+  }
+
+  // Daily totals are cumulative per browser and local calendar day. Repeated
+  // uploads replace that browser's row. Other devices' rows remain additive.
+  // A session is a single checkpoint, including a timestamp-only completion.
+  function mergeDaily(...copies) {
+    const out = {};
+    const integer = n => Number.isSafeInteger(n) && n >= 0;
+    for (const copy of copies) {
+      const data = open(copy);
+      if (!isMap(data)) continue;
+      for (const [k, r] of Object.entries(data)) {
+        if (!Array.isArray(r) || !integer(r[0])) continue;
+        if (/^deckstats\/[\w-]{1,64}\/[\w-]{1,48}$/.test(k)) {
+          if (r.length!==4 || !r.every(integer) || r[3]>r[2] || r[2]>r[1]) continue;
+        } else if (k === 'teaching') {
+          if (r.length!==2 || !['compact','expanded','auto','hidden'].includes(r[1])) continue;
+        } else if (/^teach\/[\w-]{1,100}\/[\w-]{1,80}\/[\w-]{1,80}\/\d{1,10}$/.test(k)) {
+          // Override per passage and pack card. Zero clears a correction on every device.
+          if (r.length!==2 || ![0,1,2].includes(r[1])) continue;
+        } else if (k === 'fsrs') {
+          const steps = a => Array.isArray(a) && a.length && a.every((m,i) =>
+            integer(m) && m > (a[i-1] || 0) && m < 1440);
+          if (r.length !== 11 || ![1,7,8,9,10].every(i => [0,1].includes(r[i])) ||
+              !integer(r[2]) || r[2]<70 || r[2]>99 || !integer(r[3]) || !r[3] || r[3]>36500 ||
+              !steps(r[4]) || !steps(r[5]) || !integer(r[6]) || r[6]<2 || r[6]>100) continue;
+        } else if (/^f\/[\w-]{1,100}\/\d+$/.test(k)) {
+          if (r[0]>8640000000000000 || (r.length !== 1 && (r.length !== 13 ||
+              !r.every((v,i)=>i===3 || i===4 ? Number.isFinite(v) : integer(v)) ||
+              r[1]>3000000 || r[2]>8640000000000000 || r[3]<=0 || r[3]>36500 ||
+              r[4]<1 || r[4]>10 || ![1,2,3].includes(r[5]) || !r[7] || r[8]>r[7] ||
+              r[9]>36500 || r[12]>1))) continue;
+        } else if (/^fit\/[\w-]{1,48}$/.test(k)) {
+          if (r.length !== 4 || !r.every(integer) || r[2]>r[1] || r[3]>10000*r[1]) continue;
+        } else if (k === 'plan') {
+          if (r.length !== 6 || !r.every(integer) || ![0,5,10,15,30,60].includes(r[3]) ||
+              r[4] > 2932896 || r[5] > 1) continue;
+        } else if (k === 'session') {
+          if (r.length !== 1) {
+            const [, pack, items, pos, face, retries, elapsed] = r;
+            if (r.length !== 7 || typeof pack !== 'string' || !/^[\w-]{1,100}$/.test(pack) ||
+                !Array.isArray(items) || !items.length || !items.every(i => Array.isArray(i) && i.length === 3 &&
+                i.every(integer) && [1,2,3].includes(i[1])) || !integer(pos) || ![0,1].includes(face) ||
+                !Array.isArray(retries) || !retries.every(integer) || pos >= items.length + retries.length || !integer(elapsed)) continue;
+            const ids = new Set(items.map(i => i[0]));
+            if (ids.size !== items.length || !retries.every(id => ids.has(id)) || new Set(retries).size !== retries.length) continue;
+          }
+        } else if (!/^d\/\d{1,7}\/[\w-]{1,48}$/.test(k) || r.length !== 8 ||
+            !r.every(integer) || r[2] > r[3] || r[3] > r[1] || r[4] + r[5] > r[1] || r[7] > r[1]) continue;
+        const prev = out[k];
+        if (!prev || r[0] > prev[0] || (r[0] === prev[0] && canon(r) > canon(prev))) out[k] = r;
+      }
+    }
+    return out;
+  }
+
   function merge(base, mine, theirs) {
     if (same(mine, theirs) || same(theirs, base)) return mine;
     if (same(mine, base)) return theirs;
@@ -102,6 +221,18 @@
     const prefixes = json(KEYS) || [], out = {};
     new Set([...Object.keys(mine), ...Object.keys(theirs)]).forEach((key) => {
       if (!synced(key, prefixes)) return;
+      if (key === DECKS) {
+        out[key] = JSON.stringify(mergeDecks(mine[key],theirs[key]));
+        return;
+      }
+      if (key === DAILY) {
+        out[key] = JSON.stringify(mergeDaily(mine[key], theirs[key]));
+        return;
+      }
+      if (key === MISTAKES) {
+        out[key] = JSON.stringify(mergeMistakes(mine[key], theirs[key]));
+        return;
+      }
       if (key === SRS) {
         out[key] = JSON.stringify(mergeSchedule(mine[key], theirs[key]));
         return;
@@ -195,6 +326,9 @@
   function saveBase(uid, data) {
     const state = { ...data };
     delete state[SRS];
+    delete state[MISTAKES];
+    delete state[DAILY];
+    delete state[DECKS];
     write(BASE, JSON.stringify({ uid, state }));
   }
 
@@ -244,8 +378,61 @@
   }
   const quietly = () => { run().catch(() => { /* shown in the sync panel; tried again later */ }); };
 
+  // Store each exam separately so large histories do not fill the progress
+  // document. Only download snapshots whose short revision has changed.
+  function exams() {
+    const uid=on && json(SESSION)?.uid;
+    if (!uid) return null;
+    async function request(suffix,options={}) {
+      if (json(SESSION)?.uid!==uid) throw fail('SIGNED_OUT');
+      const auth=await token();
+      if (json(SESSION)?.uid!==uid) throw fail('SIGNED_OUT');
+      return call(where(uid)+'/exams'+suffix,{cache:'no-store',...options,headers:{
+        Authorization:'Bearer '+auth,'Content-Type':'application/json'
+      }});
+    }
+    function item(run) {
+      if (!/^[\w-]{1,120}$/.test(run)) throw fail('INVALID_ARGUMENT');
+      return '/'+run;
+    }
+    return {
+      uid,
+      async list() {
+        const rows=new Map();
+        let next='';
+        do {
+          const page=await request('?pageSize=250&mask.fieldPaths=rev'+(next?'&pageToken='+encodeURIComponent(next):''));
+          for (const d of page.documents||[]) {
+            rows.set(d.name.split('/').pop(),{at:d.updateTime,rev:d.fields?.rev?.stringValue||''});
+          }
+          next=page.nextPageToken;
+        } while (next);
+        return rows;
+      },
+      async get(run) {
+        const doc=await request(item(run));
+        return JSON.parse(doc.fields.snapshot.stringValue);
+      },
+      async revision(run) {
+        try {
+          const doc=await request(item(run)+'?mask.fieldPaths=rev');
+          return {at:doc.updateTime,rev:doc.fields?.rev?.stringValue};
+        } catch(error) {
+          if(error.http!==404)throw error;
+          return null;
+        }
+      },
+      put(run,b,at) {
+        const only=at?'currentDocument.updateTime='+encodeURIComponent(at):'currentDocument.exists=false';
+        return request(item(run)+'?'+only,{method:'PATCH',body:JSON.stringify({fields:{
+          rev:{stringValue:b.rev},snapshot:{stringValue:JSON.stringify(b)}
+        }})});
+      }
+    };
+  }
   const api = window.hubSync = {
-    on, at: 0, error: null, run, mergeSchedule,
+    exams,
+    on, at: 0, error: null, run, mergeSchedule, mergeMistakes, mergeDaily, mergeDecks, validDeck,
     user: () => json(SESSION)?.email || null,
     profile() {
       const s = json(SESSION);
@@ -296,6 +483,9 @@
     if (!reviewTimer && json(SESSION)) reviewTimer = setTimeout(flushReviews, 15000);
   });
   addEventListener('anking:pause', flushReviews);
+  addEventListener('mistakes:changed', () => {
+    if (!reviewTimer && json(SESSION)) reviewTimer = setTimeout(flushReviews, 15000);
+  });
   document.addEventListener('visibilitychange', () => { if (document.hidden) flushReviews(); });
 
   if (!on || isHub) return;

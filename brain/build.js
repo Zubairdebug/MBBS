@@ -95,7 +95,8 @@ function readMarkup(html, only) {
       modules.push(module);
       continue;
     }
-    if (!close && (DROP.has(tag) || QUIET.test(cls))) { if (!VOID.has(tag)) hidden = { tag, depth: 1 }; continue; }
+    // Keep local ward guidance out of shared sentences and self-tests.
+    if (!close && (DROP.has(tag) || QUIET.test(cls) || /\bdata-local-practice\b/.test(attrs))) { if (!VOID.has(tag)) hidden = { tag, depth: 1 }; continue; }
     // A module is named by its h1 if it has one (NSAIDs), else by its first h2.
     if (module && (tag === 'h1' || (tag === 'h2' && (title !== null || !module.title)))) {
       if (!close) { flush(); title = ''; } else if (title !== null) { module.title ||= decode(title).replace(/\s+/g, ' ').trim(); title = null; }
@@ -140,7 +141,7 @@ function readRendered(source) {
 
 const ITEM_BANKS = [
   ['SBA', 'q'], ['SBAS', 'q'], ['SBA_BANK', 'q'], ['QUESTIONS', 'q'],
-  ['CARDS', 'fc'], ['FLASHCARDS', 'fc'], ['VIVA', 'v'], ['VIVA_CARDS', 'v'], ['CHK', 'ck']
+  ['CARDS', 'fc'], ['FLASHCARDS', 'fc'], ['VIVA', 'v'], ['VIVA_CARDS', 'v'], ['ORAL', 'v'], ['CHK', 'ck']
 ];
 
 const books = chapters.map((c) => {

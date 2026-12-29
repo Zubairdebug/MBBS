@@ -87,7 +87,8 @@
 
   function sync() {
     cancelAnimationFrame(frame);
-    if (root.dataset.theme !== 'arrakis' || root.dataset.stillsuit === 'true' || print.matches) {
+    if (root.dataset.theme !== 'arrakis' || root.dataset.stillsuit === 'true' ||
+        root.hasAttribute('data-reading-focus') || print.matches) {
       if (!canvas.isConnected) return;
       removeEventListener('resize', resize);
       canvas.remove();
@@ -108,7 +109,7 @@
     }
   }
 
-  new MutationObserver(sync).observe(root, { attributeFilter: ['data-theme', 'data-stillsuit'] });
+  new MutationObserver(sync).observe(root, { attributeFilter: ['data-theme', 'data-stillsuit', 'data-reading-focus'] });
   document.addEventListener('visibilitychange', sync);
   still.addEventListener('change', sync);
   print.addEventListener('change', sync);

@@ -281,6 +281,20 @@ Run `python scripts/verify_chapter.py <file.html>` after editing. Complete “Ve
 
 ---
 
+### Shared reading interface
+
+The deferred chapter entry point below also loads `assets/study.css` and `assets/reading.js` without requiring an AnKing pack. Keep an `h2` in each numbered `.mod` and use `.top` or `.mast` on the navigation header. Use `.scroll` around wide tables and `.st-v` around the interactive SVG in a `figure.stage`. Leave native diagram controls available. Reading preferences use `mbbs_reading_v1` on this device. Focus mode lasts for the current page.
+
+Check the Reading preview and reset, Focus and Escape, native Recall and Full Forms, table scroll buttons, enlarged diagram controls and printable sheet. Test at 375, 820 and 1280 px with normal and reduced motion. Keep the standalone chapter usable when the shared scripts are unavailable.
+
+### Inline AnKing teaching cards
+
+Load `<script src="../brain/anki.js" data-chapter="ans_part1" defer></script>` in the chapter head alongside `sync.js`. Replace `ans_part1` with the stable chapter registry ID. The reader loads `brain/teaching.js` when the student has installed a local pack.
+
+Use `.mod` sections with IDs such as `m1` and a `data-done` control. The reader links paragraphs, grouped `.ly` explanations, table rows and `figure[data-stage]` models. Keep model titles, options and step labels in `STAGES` so lazy diagrams can match before playback. Add the chapter’s teaching modules and distinctive terms to `topics` in `brain/ankimatch.js`. Keep exams, revision rooms and divergent Bangladesh practice outside the teaching list.
+
+Run `node scripts/check_anking.js` and `node scripts/check_teaching.js`. With a test pack, open a later module, preview a matching term and return to the explanation. Verify that preview leaves the schedule unchanged, a rating updates the review count and Recall hides the drawers. Use **Inline cards** in the module footer to change the display or correct missing links.
+
 ## Part 3 — Pre-Ship Verification Script (`scripts/verify_chapter.py`)
 
 Use the tracked [verification script](../scripts/verify_chapter.py) for the static checks. The example below illustrates its scope. Keep the tracked implementation authoritative. Finish with the [rendered checks](#verification-after-each-chapter-edit).

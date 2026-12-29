@@ -1,0 +1,74 @@
+/* The collection inherits paper, typography and action colours from the desk. */
+.dk {
+  --line:color-mix(in srgb,var(--ink-primary) 17%,transparent);
+  --space:clamp(16px,3.5vw,36px);
+  font:400 16px/1.55 var(--sans);
+  color:var(--ink-primary);
+  overflow-wrap:anywhere;
+}
+#deck-shelf {padding-block:26px 34px;border-top:1px solid var(--line)}
+#deck-shelf h2 {font-size:clamp(31px,3.2vw,46px)}
+#dk-shortcuts {padding-top:10px}
+#dk-shortcuts .dk-row {justify-content:flex-start;gap:8px 20px}
+#deck-library {
+  width:min(980px,calc(100% - 24px));max-width:none;max-height:90vh;max-height:90dvh;
+  background:var(--paper);margin:auto;padding:0;overflow:auto;overscroll-behavior:contain;
+  box-shadow:0 24px 72px -18px var(--cast);border:0;border-radius:var(--r-lg);
+}
+.dk [hidden] {display:none!important}
+.dk :is(h2,h3,p) {margin:0}
+.dk h2 {font:400 clamp(34px,5vw,54px)/1.06 var(--disp);letter-spacing:-.025em}
+.dk h3 {font:500 clamp(21px,3vw,29px)/1.25 var(--serif)}
+.dk-row {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.dk-row>* {min-width:0;max-width:100%}
+.dk .ctl {min-height:44px;min-width:44px;max-width:100%;white-space:normal;padding:10px 14px;line-height:1.45}
+.dk .ctl:disabled {cursor:default;color:var(--ink-secondary);background:var(--canvas-bg);opacity:1}
+.dk .dk-header {position:sticky;top:0;z-index:2;background:var(--paper);border-bottom:1px solid var(--line);padding:22px var(--space) 18px;flex-wrap:nowrap}
+.dk-header .dk-label {margin-bottom:5px}
+.dk-header button {flex:none}
+#dk-body {padding:var(--space);display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+#dk-body>.dk-row,.dk-card .dk-row {justify-content:flex-start}
+.dk-label {font:500 13px/1.5 var(--mono);letter-spacing:.045em;text-transform:uppercase;color:var(--ink-secondary)}
+.dk-help {color:var(--ink-secondary);font:400 14px/1.55 var(--sans);max-width:68ch;text-transform:none;letter-spacing:normal}
+.dk input,.dk select {
+  font:400 16px/1.4 var(--sans);min-height:48px;min-width:0;max-width:100%;width:100%;padding:8px 10px;
+  background:var(--canvas-bg);color:var(--ink-primary);border:1px solid var(--line);border-radius:var(--r-sm);
+}
+.dk .dk-search>* {flex:1 1 165px}
+.dk .dk-search input {flex:2 1 220px}
+.dk .dk-list>.dk-row,.dk-rule,.dk-card {border-top:1px solid var(--line);padding:14px 0}
+.dk .dk-name {display:grid;gap:5px;flex:1 1 120px;text-align:left;justify-items:start;text-transform:none;letter-spacing:0;padding:6px 0;justify-content:stretch}
+.dk-name strong {font:500 25px/1.15 var(--serif);overflow-wrap:anywhere}
+.dk .dk-link,.dk .dk-star,.dk .dk-name {color:var(--ink-primary);background:transparent;border:0}
+.dk .dk-star {font-size:21px;padding:4px}
+.dk .dk-link {padding-inline:0;text-transform:none;font:500 15px/1.4 var(--sans);text-align:left;letter-spacing:0}
+.dk .dk-link:is(:hover,[aria-pressed=true]),.dk .dk-name:hover strong {text-decoration:underline;text-underline-offset:4px}
+.dk-form {display:grid;grid-template-columns:1.05fr 1fr;align-items:start;gap:var(--space)}
+.dk-form>div,.dk-form label,.dk-rule,.dk-tags,.dk-card {display:grid;gap:12px;grid-template-columns:minmax(0,1fr);min-width:0}
+.dk-form label {gap:6px;font-size:14px}
+.dk-form .dk-check {display:flex;align-items:center;gap:12px;min-height:44px}
+.dk-check input {width:20px;min-height:20px;accent-color:var(--brand-red)}
+.dk-pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.dk-rule select {flex:1 1 85px}
+.dk-rule select[aria-label="Filter type"] {flex:2 1 165px}
+.dk-rule>.dk-row {gap:8px}
+.dk-tree {max-height:260px;overflow:auto}
+.dk-tree .dk-link {flex:1 1 110px}
+.dk-preview {position:sticky;top:140px;border-left:1px solid var(--line);padding-left:var(--space)}
+.dk .dk-total {font:500 27px/1.2 var(--serif);font-variant-numeric:tabular-nums}
+.dk-cards {max-height:clamp(210px,36vh,460px);overflow:auto;padding-right:8px}
+.dk-card p {font-size:15px}
+#dk-error {position:sticky;bottom:0;background:var(--paper);padding:16px var(--space);border-top:1px solid var(--line);z-index:1}
+.dk :is(button,select,input):focus-visible {outline:2px solid var(--ink-primary);outline-offset:2px}
+#deck-library {scroll-padding:135px 0 70px}
+@media(max-width:760px) {
+  .dk-form {grid-template-columns:minmax(0,1fr)}
+  .dk-preview {position:static;border-left:0;border-top:1px solid var(--line);padding:22px 0 0}
+  .dk-cards {max-height:none}
+  .dk .dk-header {padding-block:15px}
+  .dk .dk-list .dk-row {gap:6px}
+  .dk .dk-list .ctl {padding-inline:6px}
+}
+@media(prefers-reduced-motion:no-preference) {
+  #deck-library[open] #dk-body {animation:desk-in 220ms var(--ease)}
+}

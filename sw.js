@@ -9,13 +9,15 @@ const ASSETS = `mbbs-assets-${VERSION}`;
 const PATIENCE = 5000;
 
 const HOME = new URL('index.html', registration.scope).href;
-const STUDY_TOOLS = ['qbank.html', 'tools/biostats.html', 'tools/ethics.html', 'brain/qbank.js', 'brain/anki.js'];
-const SHELL = ['index.html', 'brain/home.js', 'pharma/index.html', 'pharma/ans_part1.html', 'pharma/ans_part2.html', 'pharma/cns_part3.html', 'pharma/respiratory_pharmacology.html', 'pathology/index.html', 'sync.js', ...STUDY_TOOLS];
+const STUDY_TOOLS = ['assets/study.css', 'assets/reading.js', 'qbank.html', 'tools/biostats.html', 'tools/ethics.html', 'brain/qbank.js', 'brain/exams.js', 'brain/exam-history.js', 'brain/exam-history.css', 'brain/anki.js', 'brain/ankimatch.js', 'brain/teaching.js', 'brain/mistakes.js', 'brain/mistakedeck.js', 'brain/daily.js', 'brain/decks.js', 'brain/decks.css', 'brain/analytics-model.js', 'brain/analytics-export.js', 'brain/analytics.js', 'brain/analytics.css', 'brain/fsrs.js', 'brain/ts-fsrs.js', 'brain/ts-fsrs.LICENSE.txt', 'brain/srs-kit.LICENSE.txt'];
+// Precache Chapter 03 and its assessment tools even before the first library save.
+const PATHOLOGY_SHELL = ['pathology/index.html', 'pathology/hemodynamic_disorders.html'];
+const SHELL = ['index.html', 'brain/home.js', 'pharma/index.html', 'pharma/ans_part1.html', 'pharma/ans_part2.html', 'pharma/cns_part3.html', 'pharma/respiratory_pharmacology.html', ...PATHOLOGY_SHELL, 'sync.js', ...STUDY_TOOLS];
 const STATIC = [
   'manifest.webmanifest', 'icons/mark.svg', 'icons/icon-192.png', 'icons/icon-512.png',
   'icons/icon-maskable-192.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png',
   'assets/desk.css?v=2', 'assets/desk.css?v=3', 'assets/desk.css?v=4', 'assets/desk.css?v=5', 'assets/desk.css?v=6', 'assets/spice.js',
-  'assets/med-resurrection.svg', 'assets/mahogany-case.png', 'assets/nyc.css', 'assets/nyc-wrap.jpg',
+  'assets/med-resurrection.svg', 'assets/slide-case.js', 'assets/nyc.css', 'assets/nyc-wrap.jpg',
   'fonts/instrument-serif-latin-400-normal.woff2', 'fonts/instrument-serif-latin-400-italic.woff2',
   'fonts/source-serif-4-latin-standard-normal.woff2', 'fonts/inter-latin-wght-normal.woff2',
   'fonts/geist-mono-latin-wght-normal.woff2'
@@ -30,7 +32,7 @@ const HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com', ...legacyScripts.key
 const inScope = (url) => url.href.startsWith(registration.scope);
 const isAsset = (url) => HOSTS.includes(url.hostname) || (inScope(url) && !isPage(url) && !url.pathname.endsWith('/sw.js'));
 // sync.js and the map's data go with the pages: a saved copy older than the page calling it would break.
-const isPage = (url) => inScope(url) && /(\/|\.html|\/sync\.js|\/brain\/\w+\.js)$/.test(url.pathname);
+const isPage = (url) => inScope(url) && /(\/|\.html|\/sync\.js|\/brain\/[\w-]+\.(?:js|css)|\/assets\/(?:study\.css|reading\.js))$/.test(url.pathname);
 
 // One entry per page: a folder and its index.html are the same page, whatever the query.
 function pageKey(url) {

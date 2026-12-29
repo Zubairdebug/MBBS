@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-depth="deep">
+<html lang="en" data-depth="deep" data-study="desk">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -400,6 +400,46 @@
     #explanation .reason b {color:var(--ink-primary)}
     #explanation .reason.key {border-color:var(--teal-glass)}
     #explanation a {justify-content:start; margin-top:8px; padding:8px 12px; border:1px solid var(--hairline); border-radius:var(--r-sm); font-size:.9rem; text-decoration:none}
+    #ak-related {margin-top:26px; padding-top:22px; border-top:1px solid var(--hairline)}
+    #ak-related h3 {margin:0; font:500 1.55rem/1.2 var(--serif)}
+    #ak-related .ak-picker {display:block; margin:16px 0 10px; min-width:0}
+    #ak-related select {margin-top:6px; max-width:100%; color-scheme:inherit}
+    #ak-related .ak-state {font:500 .84rem/1.7 var(--mono); color:var(--ink-secondary); margin:12px 0}
+    #ak-related .ak-actions {gap:8px}
+    #ak-related .ak-note {font-size:.85rem; margin:12px 0 0}
+    #ak-related .ak-actions button {flex:1 1 auto}
+    #ak-related .ak-preview {border-left:2px solid var(--positive); padding-left:clamp(12px,2vw,22px); margin-top:22px}
+    #ak-related .ak-preview .ak-nav {gap:6px}
+    #ak-related .ak-preview .ak-nav button {flex:1 1 auto}
+    html body .ak {--ak-bg:var(--paper); --ak-fg:var(--ink-primary); --ak-muted:var(--ink-secondary);
+      --ak-mark:var(--positive); --ak-line:var(--hairline); --ak-tint:color-mix(in srgb,var(--positive) 10%,var(--paper))}
+    html body .ak .ak-meta {font-family:var(--mono)}
+    html body .ak .ak-match {display:flex; align-items:center; flex-wrap:wrap; gap:10px; justify-content:space-between}
+    html body .ak .ak-match .ak-meta {flex:1 1 200px; margin:0}
+    html body .ak .ak-match button {font-size:13px}
+    .review-tools {margin-top:14px; gap:8px}
+    #mistakes {width:min(820px,calc(100% - 24px)); max-width:none; padding:0; max-height:90dvh; overflow:auto; overscroll-behavior:contain; border:0}
+    #mistakes .md-head {position:sticky; top:0; z-index:2; background:var(--paper); padding:14px clamp(16px,4vw,30px); border-bottom:1px solid var(--hairline); flex-wrap:nowrap}
+    #mistakes h2 {font:500 clamp(1.6rem,4vw,2.2rem)/1.1 var(--serif); margin:0}
+    #mistakes h3 {font:550 1.12rem/1.5 var(--serif); margin:4px 0}
+    #mistakes section {padding:18px clamp(16px,4vw,30px) 24px; overflow-wrap:anywhere}
+    #mistakes p {margin:8px 0 12px; max-width:68ch}
+    #mistakes .md-filters {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin:18px 0}
+    #mistakes select {display:block; max-width:100%; margin-top:4px; font:400 .92rem var(--sans); color:var(--ink-primary)}
+    #mistakes .md-row {border-top:1px solid var(--hairline); padding:18px 0}
+    #mistakes .md-row:last-child {padding-bottom:0}
+    #mistakes .md-meta {color:var(--ink-secondary); font:500 13px/1.55 var(--mono)}
+    #mistakes summary {justify-content:start; color:var(--positive); font-weight:550}
+    #mistakes summary::after {content:'+'; font:16px var(--mono)}
+    #mistakes details[open] summary::after {content:'−'}
+    #mistakes .md-refine {margin:8px 0}
+    #mistakes details[open] summary {text-decoration:underline}
+    #mistakes .md-option {display:block; width:100%; padding:12px 14px; margin:8px 0; text-align:left; line-height:1.55}
+    #mistakes button[aria-pressed=true] {background:var(--ink-primary); color:var(--paper)}
+    #mistakes .row {gap:8px}
+    #mistakes .md-notice {color:var(--negative)}
+    #md-warning {max-width:68ch; padding:10px; margin:auto; background:var(--paper); color:var(--negative)}
+    @media(max-width:520px) {#mistakes .md-filters {grid-template-columns:minmax(0,1fr)} #mistakes .row button {flex:1 1 auto} #mistakes .md-head button {flex:none}}
     .verdict {display:flex; align-items:center; flex-wrap:wrap; gap:8px; font:500 .85rem/1.6 var(--mono); --status:var(--positive)}
     .verdict.miss,.cleared.miss {--status:var(--negative)}
     .verdict.skipped {--status:var(--flag)}
@@ -526,8 +566,16 @@
   </style>
   <script src="./brain/qbank.js" defer></script>
   <script src="./brain/graph.js" defer></script>
+  <script src="./brain/mistakes.js" defer></script>
+  <script src="./brain/anki.js" defer></script>
+  <script src="./brain/mistakedeck.js" defer></script>
   <script src="./assets/spice.js" defer></script>
   <script src="./sync.js" defer></script>
+  <script src="./brain/exams.js" defer></script>
+  <script src="./brain/analytics-export.js" defer></script>
+  <script src="./brain/exam-history.js" defer></script>
+  <link rel="stylesheet" href="./brain/exam-history.css">
+  <link rel="stylesheet" href="./assets/study.css">
 </head>
 <body>
   <svg style="display:none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -627,6 +675,11 @@
         <button type="button" id="resetFilters" hidden>Reset filters</button>
         <button class="primary" id="start" disabled>Start block <svg aria-hidden="true"><use href="#i-next"/></svg></button>
       </div>
+      <div class="row review-tools">
+        <button type="button" data-exams aria-haspopup="dialog">Exam history</button>
+        <button type="button" data-mistakes aria-haspopup="dialog" hidden>Mistake review deck</button>
+        <button id="ak-saved" type="button" hidden aria-haspopup="dialog"></button>
+      </div>
     </form>
     <section class="paper" id="results" hidden>
       <div class="label" id="resultTitle"></div>
@@ -640,6 +693,8 @@
         <button id="review" class="primary">Review answers</button>
         <button id="retry" hidden></button>
         <button id="new">New block</button>
+        <button type="button" data-exams aria-haspopup="dialog">Exam history</button>
+        <button type="button" data-mistakes aria-haspopup="dialog" hidden>Mistake review deck</button>
       </div>
       <h2>Results by chapter</h2>
       <table id="scores"><thead><tr><th scope="col">Subject / chapter</th><th scope="col">Correct</th><th scope="col">Score</th></tr></thead><tbody></tbody></table>
@@ -661,19 +716,39 @@
             <button id="flag" aria-pressed="false"><svg aria-hidden="true"><use href="#i-flag"/></svg>Flag</button>
           </div>
         </div>
+        <progress id="block-meter" value="0" max="1" aria-label="Questions answered"></progress>
+        <div id="block-status" role="status"></div>
         <p id="stem"></p>
         <div id="choices" role="group" aria-labelledby="stem"></div>
         <p class="soft" id="hint">Right-click an option or tap its strike icon to rule it out. Repeat to undo.</p>
         <section class="explanation" id="explanation" hidden></section>
+        <div id="exam-markup" hidden>
+          <button id="exam-bookmark" aria-pressed="false">Bookmark</button>
+          <label for="exam-note">Personal note</label>
+          <textarea id="exam-note" maxlength="3000" rows="3" placeholder="What will you check next time?"></textarea>
+        </div>
+        <section id="ak-related" hidden aria-label="Related AnKing cards"></section>
+        <div id="md-question" class="row review-tools" hidden><button type="button" data-mistakes aria-haspopup="dialog" hidden>Mistake review deck</button></div>
         <div class="row spread" id="controls">
           <button id="prev">Previous</button>
           <button id="finish" class="plain">Submit block</button>
           <button id="next" class="primary">Next</button>
         </div>
+        <div class="row review-tools">
+          <button id="exam-leave">Save &amp; exit</button>
+          <span id="exam-time" class="soft mono"></span>
+        </div>
       </article>
     </section>
   </main>
   <footer>© 2026 <span class="brand-name"><b>MED</b> RESURRECTION</span> · By zubairdebug</footer>
+  <p id="md-warning" role="alert" hidden></p>
+  <p id="exam-warning" role="alert" hidden></p>
+  <dialog id="exam-history" aria-labelledby="eh-title"></dialog>
+  <dialog id="mistakes" aria-labelledby="md-title">
+    <div class="md-head row spread"><h2 id="md-title">Mistake review deck</h2><button type="button" id="md-close">Close</button></div>
+    <section id="md-body"></section>
+  </dialog>
   <dialog id="confirm" aria-labelledby="confirmTitle">
     <h2 id="confirmTitle">Submit block?</h2>
     <p id="confirmText"></p>
@@ -773,11 +848,16 @@
 
   const form = $('setup');
   const compact = matchMedia('(max-width:860px)');
+  compact.addEventListener('change', event => {
+    const nav = $('navigation');
+    if (event.matches && nav.contains(document.activeElement)) nav.querySelector('summary').focus({preventScroll:true});
+    nav.open = !event.matches;
+  });
   const sessionKey = 'mbbs_qbank_block_v1';
   const letter = i => String.fromCharCode(65 + i);
   const percent = (correct, total) => Math.round(correct * 1000 / total) / 10 + '%';
   let bank, pool, block, ticker;
-  const question = entry => bank.items[entry.index];
+  const question = entry => entry.q || bank.items[entry.index];
   const correct = entry => question(entry).a === entry.answer;
   const answered = entry => entry.answer !== null;
   const current = () => block.entries[block.pos];
@@ -785,12 +865,47 @@
   const durations = { timed: 90000, tutor: 0, gom: 60000 };
   const modeNames = { timed: 'Timed exam', tutor: 'Tutor', gom: 'Gom Jabbar' };
 
-  function save() {
+  let exams,historyUI,activeSince=null,pendingSave;
+  function timing(){
+    if(activeSince!==null && block && !block.done && exams){
+      const now=Date.now(), until=block.end?Math.min(now,block.end):now;
+      current().ms+=Math.max(0,until-activeSince);
+    }
+    activeSince=null;
+  }
+  function track(){
+    if(exams && block && !block.done && !document.hidden && !$('workspace').hidden && activeSince===null)activeSince=Date.now();
+  }
+  function warning(text) {
+    $('exam-warning').textContent=text;
+    $('exam-warning').hidden=!text;
+  }
+  function save(force=false) {
+    if(block && exams && (!block.done || force)){
+      exams.stamp(block);
+      pendingSave=exams.save(block).then(saved=>{
+        if(saved.deleted) {warning('This attempt was deleted on another device.');return false;}
+        warning('');
+        return true;
+      }).catch(()=>{
+        warning('History could not be saved. Keep this tab open and check browser storage.');
+        return false;
+      });
+    }
     try {
       if (block) sessionStorage.setItem(sessionKey, JSON.stringify(block));
       else sessionStorage.removeItem(sessionKey);
     } catch { /* Storage can be disabled. Keep the current block in memory. */ }
+    return pendingSave;
   }
+  function checkpoint() {
+    if(!block || block.done || activeSince===null)return;
+    timing();save();track();
+  }
+  setInterval(checkpoint,10000);
+  addEventListener('pagehide',()=>{checkpoint();activeSince=null;});
+  addEventListener('pageshow',track);
+  document.addEventListener('visibilitychange',()=>document.hidden?checkpoint():track());
   // Use the same entries as the saved block, including on restore and review.
   function updateSun(count) {
     const style = document.documentElement.style;
@@ -813,6 +928,7 @@
   }
   $('stillsuit').onclick = () => stillsuit(document.documentElement.dataset.stillsuit !== 'true');
   function screen(id) {
+    if (id !== 'workspace') window.ankingQuestion?.(null);
     if (id !== 'workspace') stillsuit(false);
     for (const section of [form, $('workspace'), $('results')]) section.hidden = section.id !== id;
     $('rail').hidden = sequential();
@@ -830,6 +946,11 @@
     };
     const exact = new Set(), modules = new Set(), chapters = new Set();
     for (const c of graph.chapters) {
+      for (const id of window.mbbsMistakes?.unresolved(c.id) || []) {
+        exact.add(c.id + '/' + id);
+        chapters.add(c.id);
+        if (c.items[id]) modules.add(c.id + '/' + c.items[id]);
+      }
       if (c.build && read(c.build[0]) !== c.build[1]) continue;
       for (const kind of ['sbas', 'cards', 'viva']) {
         for (const id of list(c.shaky + kind)) {
@@ -902,10 +1023,30 @@
   };
   addEventListener('storage', e => {
     if (bank && !form.hidden && form.elements.mode.value === 'gom' &&
-        (!e.key || e.key === 'brain_missed' || e.key.includes('_shaky_'))) updateSetup();
+        (!e.key || e.key === 'brain_missed' || e.key === window.mbbsMistakes?.key || e.key.includes('_shaky_'))) updateSetup();
+  });
+  addEventListener('mistakes:changed', () => {
+    if (bank && !form.hidden && form.elements.mode.value === 'gom') updateSetup();
   });
   $('resetFilters').onclick = () => { $('subject').value = ''; chapters(); updateSetup(); $('subject').focus(); };
+  function logMistakes(entries,attempt=block) {
+    if (!window.mbbsMistakes) return;
+    attempt.run ||= window.mbbsMistakes.runId();
+    try {
+      const attempts = entries.map(e => [question(e), e.answer]);
+      window.mbbsMistakes.capture(attempts, attempt.run);
+      window.ankingOutcomes?.(attempts, attempt.run);
+    } catch {
+      $('md-warning').hidden = false;
+      $('md-warning').textContent = 'Could not save mistakes. Check browser storage. Your block can continue.';
+    }
+  }
   function startBlock(mode, indices) {
+    if(exams){
+      block=exams.start(bank.built,mode,indices.map(index=>({index,q:bank.items[index]})));
+      enterBlock();
+      return;
+    }
     const entries = indices.map(index => ({ index, answer:null, flag:false, strikes:[] }));
     const end = durations[mode] ? Date.now() + durations[mode] * entries.length : null;
     block = { built: bank.built, mode, pos: 0, entries, end, done: false };
@@ -947,11 +1088,18 @@
   function go(pos) {
     if (pos < 0 || pos >= block.entries.length) return;
     if (sequential() && pos !== block.pos && (pos !== block.pos + 1 || !answered(current()))) return;
+    timing();
     block.pos = pos;
+    track();
     if (compact.matches) $('navigation').open = false;
     const n = block.entries.length;
     $('number').textContent = 'Question ' + (pos + 1) + ' of ' + n;
     $('mode').textContent = block.done ? 'Block review' : modeNames[block.mode];
+    $('exam-leave').hidden=!historyUI;
+    $('exam-leave').textContent=block.done?'Exam history':'Save & exit';
+    $('exam-time').hidden=!historyUI;
+    $('exam-time').textContent=block.done?(current().ms>0&&current().ms<1000?'<1':Math.round((current().ms||0)/1000))+'s on this question':
+      block.end?'Timer continues after exit':'Resume from Exam history';
     $('stem').innerHTML = prose(question(current()).q);
     $('prev').hidden = sequential();
     $('prev').disabled = sequential() || pos === 0;
@@ -971,10 +1119,15 @@
     $('flag').hidden = done && !current().flag;
     $('flag').disabled = done;
     const count = entries.filter(answered).length;
+    const flagged = entries.filter(x => x.flag).length;
+    $('block-meter').max = entries.length;
+    $('block-meter').value = count;
+    $('block-status').textContent = count + ' of ' + entries.length + ' answered · ' +
+      (entries.length - count) + (done ? ' skipped' : ' left') + (flagged ? ' · ' + flagged + ' flagged' : '');
     updateSun(count);
     $('progress').textContent = count + '/' + entries.length + ' answered';
     $('ecg').style.setProperty('--remaining', done ? '0%' : (100 - 100 * count / entries.length) + '%');
-    $('legend').textContent = entries.filter(x => x.flag).length + ' flagged · ' +
+    $('legend').textContent = flagged + ' flagged · ' +
       (done ? '✓ Correct · × Incorrect · Blank squares were skipped.' : 'Filled squares are answered.');
     $('grid').innerHTML = entries.map((entry, i) => {
       const state = !answered(entry) ? '' : !done ? 'answered' : correct(entry) ? 'right' : 'wrong';
@@ -985,6 +1138,10 @@
   const revealed = entry => block.done || (block.mode === 'tutor' && answered(entry));
   function drawChoices() {
     const entry = current(), q = question(entry), show = revealed(entry);
+    $('exam-markup').hidden=!show || !historyUI;
+    $('exam-note').value=entry.note||'';
+    bookmarkLabel(entry);
+    $('md-question').hidden = !show;
     $('next').disabled = sequential() && block.pos < block.entries.length - 1 && !answered(entry);
     $('choices').innerHTML = q.o.map(([text], i) => {
       const selected = entry.answer === i;
@@ -1001,6 +1158,7 @@
     const panel = $('explanation');
     panel.hidden = !show;
     panel.replaceChildren();
+    window.ankingQuestion?.(show ? q : null, entry.answer);
     if (!show) return;
     const [result, status] = !answered(entry) ? ['UNANSWERED', 'skipped']
       : correct(entry) ? ['CONFIRMED', 'confirmed'] : ['MISSED LEAD', 'miss'];
@@ -1010,16 +1168,31 @@
       ${q.o.map(([, why], i) => why ? `<p class="reason${i === q.a ? ' key' : ''}"><b>${letter(i)}${i === q.a ? ' · Correct' : ''}.</b> ${prose(why)}</p>` : '').join('')}
       <a href="${esc(q.chapter.href)}" target="_blank" rel="noopener">${esc(q.chapter.title)} · Module ${q.m} ↗</a>`;
   }
+  function bookmarkLabel(e){
+    $('exam-bookmark').setAttribute('aria-pressed',String(!!e.bookmark));
+    $('exam-bookmark').textContent=e.bookmark?'Bookmarked':'Bookmark';
+  }
+  $('exam-bookmark').onclick=()=>{
+    const e=current();
+    e.bookmark=!e.bookmark;
+    bookmarkLabel(e);
+    save(true);
+  };
+  $('exam-note').oninput=()=>{current().note=$('exam-note').value;save(true);};
   function choose(index, strike = false) {
     tick();
     const entry = current();
     if (revealed(entry) || !question(entry).o[index]) return;
+    timing();track();
     const struck = entry.strikes.includes(index);
     entry.strikes = entry.strikes.filter(i => i !== index);
     if (strike) {
       if (!struck) entry.strikes.push(index);
       if (entry.answer === index) entry.answer = null;
-    } else entry.answer = index;
+    } else {
+      entry.answer = index;
+      if (block.mode === 'tutor') logMistakes([entry]);
+    }
     drawChoices();
     drawGrid();
     const focus = revealed(entry) ? $('next') : $('choices').querySelector(`[data-index="${index}"] .${strike ? 'strike' : 'choice'}`);
@@ -1046,11 +1219,15 @@
   $('cancel').onclick = () => $('confirm').close();
   $('submit').onclick = () => submit(false);
   function submit(expired) {
+    if(!block || block.done)return;
+    timing();
     clearInterval(ticker);
     for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close();
     block.done = true;
     block.expired = expired;
-    save();
+    block.completed=expired?block.end:Date.now();
+    if (block.mode !== 'tutor') logMistakes(block.entries);
+    save(true);
     results();
   }
 
@@ -1086,8 +1263,15 @@
     $('score').focus({ preventScroll: true });
   }
   $('review').onclick = () => { block.pos = 0; enterBlock(); };
-  $('retry').onclick = () => startBlock('tutor', block.entries.filter(entry => !correct(entry)).map(entry => entry.index));
+  function retry(prior,entries,mode){
+    if(!exams)return startBlock(mode,entries.map(e=>e.index));
+    block=exams.start(prior.built,mode,entries,prior.run);
+    enterBlock();
+  }
+  $('retry').onclick = () => retry(block,block.entries.filter(e=>!correct(e)),'tutor');
   $('new').onclick = () => {
+    clearInterval(ticker);
+    activeSince=null;
     block = null;
     updateSun();
     save();
@@ -1095,9 +1279,55 @@
     window.scrollTo(0, 0);
     form.elements.mode.value = 'timed';
     form.elements.size.value = '40';
-    $('resetFilters').click();
+    if(bank?.items?.length)$('resetFilters').click();
   };
+  async function openHistory(){
+    await pendingSave;
+    historyUI?.open(block?.done?block.run:null);
+  }
+  $('exam-leave').onclick=async()=>{
+    if(block.done)return openHistory();
+    tick();
+    if(block.done)return;
+    timing();
+    if(!await save()){track();return;}
+    if(block && !block.done){
+      $('new').click();
+      openHistory();
+    }
+  };
+  function installHistory(){
+    exams=window.mbbsExams;
+    if(!exams || !window.examHistory){
+      document.querySelectorAll('[data-exams]').forEach(b=>b.hidden=true);
+      warning('Exam history unavailable. Reload to reconnect. This tab can still run a block.');
+      return;
+    }
+    historyUI=window.examHistory({
+      expire(b){
+        b.done=true;
+        b.expired=true;
+        b.completed=b.end;
+        logMistakes(b.entries,b);
+        return exams.save(exams.stamp(b));
+      },
+      resume(b,pos){
+        clearInterval(ticker);
+        block=b;
+        if(pos!=null)block.pos=pos;
+        enterBlock();
+      },
+      retry,
+      updated(b){
+        if(block?.run!==b.run)return;
+        if(b.deleted)$('new').click();
+        else {block=b;save();}
+      }
+    });
+    document.querySelectorAll('[data-exams]').forEach(b=>b.onclick=openHistory);
+  }
   addEventListener('keydown', e => {
+    if (e.target.closest('#ak-related')) return;
     if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing || e.target.isContentEditable || document.querySelector('dialog[open]') || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
     if (e.key === '/') { e.preventDefault(); $('openLabs').click(); return; }
     if ($('workspace').hidden) return;
@@ -1107,7 +1337,8 @@
     else if (e.key === 'ArrowLeft') go(block.pos - 1);
     else if (e.key.toLowerCase() === 'f' && !block.done) $('flag').click();
   });
-  document.addEventListener('DOMContentLoaded', () => {
+  document.addEventListener('DOMContentLoaded', async () => {
+    installHistory();
     bank = window.MBBS_QBANK;
     if (!bank?.items?.length) {
       $('bankInfo').textContent = 'Questions unavailable. Reconnect and reload to save the question bank.';
@@ -1125,6 +1356,28 @@
     updateSetup();
     let saved;
     try { saved = JSON.parse(sessionStorage.getItem(sessionKey)); } catch {}
+    if(exams && saved){
+      const previous=exams.fromSession(saved,bank);
+      if(!previous || !exams.accessible(previous)){
+        if(!previous)warning('This old tab used a different question bank and has no saved question text.');
+        return;
+      }
+      form.inert=true;
+      try {
+        const found=await exams.read(previous.run);
+        if(found && (!exams.accessible(found) || found.deleted))return;
+        if(!found || found.rev!==previous.rev) {
+          const winner=await exams.save(previous);
+          if(winner.deleted)return;
+          saved=winner;
+        } else saved=previous;
+      } catch { saved=previous;warning('Storage unavailable. Only this tab retains the block.'); }
+      finally {form.inert=false;}
+      block=saved;
+      if(block.done)results();
+      else enterBlock();
+      return;
+    }
     if (saved?.built === bank.built && Array.isArray(saved.entries) && Number.isInteger(saved.pos) &&
         saved.entries[saved.pos] && saved.entries.every(x => x && question(x) && Array.isArray(x.strikes))) {
       // Older v1 blocks distinguish Timed and Tutor by the deadline alone.

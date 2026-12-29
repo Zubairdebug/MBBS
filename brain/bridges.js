@@ -13,6 +13,18 @@
    seen    true when the chapters teach it but no single sentence names both ends. Check by hand first.
    std     true when it is not in any chapter yet. The card then says "Standard teaching". */
 const BRIDGES = [
+  { a: 'Thromboxane A₂', b: 'Aspirin', type: 'bridge', seen: true,
+    home: { from: 'path_ch03#m3', to: 'nsaid', type: 'pharma_patho',
+      why: 'Aspirin inhibits platelet cyclooxygenase, reducing thromboxane production and weakening recruitment of neighboring platelets.' },
+    q: 'Why can a patient taking aspirin bleed with a normal platelet count?',
+    chain: ['Platelets recruit neighbors through thromboxane and ADP.', 'Aspirin inhibits platelet cyclooxygenase, so less thromboxane is made and recruitment weakens.'],
+    pearl: 'The platelet count cannot measure recruitment.' },
+  { a: 'Antithrombin deficiency', b: 'Heparin', type: 'bridge', seen: true,
+    home: { from: 'path_ch03#m6', to: 'cvs_part2', type: 'pharma_patho',
+      why: 'Heparin accelerates antithrombin activity, so losing antithrombin in urine can reduce the anticoagulant response.' },
+    q: 'How can nephrotic protein loss increase clot risk and reduce the response to heparin?',
+    chain: ['Urinary loss of antithrombin reduces inhibition of thrombin and Xa.', 'Less antithrombin remains for heparin to potentiate.'],
+    pearl: 'The drug depends on a circulating inhibitor.' },
   { a: 'Propranolol', b: 'Thyrotoxicosis', type: 'clin', seen: true,
     home: { from: 'ans_part2', to: 'thyroid_adrenal_ch08#m6', type: 'mechanism',
       why: 'Blocking cardiac beta receptors reduces tachycardia even while the thyroid continues to release stored hormone.' },

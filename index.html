@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="MED RESURRECTION" />
   <link rel="icon" type="image/svg+xml" href="./icons/mark.svg" />
-  <link rel="preload" as="image" href="./assets/mahogany-case.png" fetchpriority="high" />
+  <link rel="preload" as="script" href="./assets/slide-case.js" />
   <script>
     // A local file has no web origin from which to install a manifest.
     if (location.protocol !== 'file:') {
@@ -449,7 +449,7 @@
     }
 
     /* ── Forensic desk ────────────────────────────────────────────────── */
-    /* The tray and the large slide handle their own horizontal gestures. */
+    /* Only the 3D canvas captures vertical drags and pinches. */
     .desk-bar, .strip, .tray-controls, .specimen, #ties, #catalogue { touch-action: pan-y pinch-zoom; }
     .desk-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 14px 16px; }
     #desk-tabs, #tabs {
@@ -663,102 +663,39 @@
       #active-scope { font-size: 14px; }
     }
 
-    /* The photograph and grooves stay registered in one 1536 × 1024 frame. */
+    /* The camera, its hit tests and shadows share one clipped viewport. */
     .case-stage { min-width: 0; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
     .tray { position: relative; isolation: isolate; width: 100%; aspect-ratio: 3 / 2; }
-    .ground, .timber, .samples { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-    .ground { filter: blur(calc(var(--case-w) * .019)); }
-    .ground::before, .ground::after {
-      content: ''; position: absolute; inset: 0; background: #301606;
-      clip-path: polygon(2% 53%, 27% 47%, 99% 82%, 71% 97%);
-    }
-    .ground::before { opacity: .55; transform: translate(-2%, 1%); }
-    .ground::after { opacity: .24; transform: translate(-9%, -1%); }
-    html:is([data-theme="dark"], [data-theme="arrakis"]) .ground { filter: blur(13px) brightness(0); }
-    /* The stay alone passes in front of the slides. Both layers use the same frame. */
-    .timber { filter: drop-shadow(-2px 4px 3px #24130640); }
-    .stay {
-      position: absolute; inset: 0; z-index: 2; pointer-events: none;
-      background: url('./assets/mahogany-case.png') 0 0 / 100% 100% no-repeat;
-      clip-path: polygon(86.5% 12.5%, 87.65% 12.5%, 96.4% 70%, 94.5% 70%);
-    }
-    html:is([data-theme="dark"], [data-theme="arrakis"]) .stay { filter: brightness(.81) saturate(.86); }
-    html:is([data-theme="dark"], [data-theme="arrakis"]) .timber { filter: brightness(.81) saturate(.86) drop-shadow(-3px 6px 4px #0009); }
-    .samples { z-index: 2; overflow: visible; }
-    .rack {
-      position: absolute; inset: 0; z-index: 1; overflow: hidden; touch-action: pan-y;
-    }
+    #case-model { position: absolute; inset: 0; display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+    #case-model[data-over] { cursor: pointer; }
     .dragging, .dragging * { cursor: grabbing !important; }
-    .slots {
-      position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
-      clip-path: polygon(0 0,100% 0,100% 68%,70.25% 79.8%,0 39%);
+    .slots { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+    .slots .slide { min-width: 48px; min-height: 44px; font: 500 13px/1 var(--mono); }
+    .tray:not(.model-ready) { display: grid; align-content: center; gap: 16px; }
+    .tray:not(.model-ready) .slide { padding: 8px 12px; background: var(--paper); border-radius: var(--r-sm); }
+    .tray:not(.model-ready) .slide[aria-pressed="true"] { background: var(--cta-bg); color: var(--cta-ink); }
+    .model-ready .slots { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    html[data-keys] .model-ready:focus-within { outline: 2px solid var(--ink-primary); outline-offset: 2px; }
+    #case-reset, #case-lid { gap: 5px; font-size: 11px; letter-spacing: .04em; color: var(--ink-secondary); }
+    #case-lid { min-width: 9.6ch; }
+    #case-reset .icon { width: 16px; height: 16px; }
+    #case-reset:hover, #case-lid:hover, #case-lid[aria-pressed="true"] { color: var(--ink-primary); }
+    @media (max-width: 480px) {
+      #case-reset span { display: none; }
+      .case-stage .tray-controls { gap: clamp(0px, 12vw - 47px, 8px); font-size: 11px; }
+      .tray-controls .turn { flex: none; }
+      .tray-controls #turning { margin-left: 4px; }
+      .tray-controls #turning::before { left: -2px; }
     }
-    .slot, .packing { position: absolute; inset: 0; height: 100%; width: 100%; pointer-events: none; }
-    .slot { z-index: var(--order); --stain: var(--dye); }
-    .slot[data-tone="path"] { --stain: #991525; }
-    .packing .pane { transform: translateY(calc(0px - var(--lift, 0px))); transition: transform 170ms var(--ease); }
-
-    /* Anchor each button on its number. Its hit area extends along the
-       exposed edge and stays put when the glass lifts under the pointer. */
-    .slide {
-      position: absolute; left: var(--rail-x); top: var(--rail-y);
-      width: 44px; height: 44px; transform-origin: left top;
-      transform: rotate(var(--slope)) translate(-12px, -24px);
-      font: 500 calc(var(--case-w) * .0104)/1.1 var(--mono);
+    @media (max-width: 405px) {
+      .tray-controls .now { min-width: 0; letter-spacing: 0; word-spacing: -.2em; white-space: nowrap; }
+      #case-lid { min-width: 9ch; letter-spacing: 0; }
     }
-    .slide::before {
-      content: ''; position: absolute; top: 13px; left: 12px;
-      width: var(--pane-w); height: max(31px, var(--case-w) * .04); pointer-events: auto;
+    @media (max-width: 374px) {
+      .case-stage .tray-controls { flex-wrap: wrap; max-width: 270px; margin-inline: auto; gap: 0 6px; }
     }
-    .glass {
-      display: block; position: absolute; top: 24px; left: 12px; width: var(--pane-w); aspect-ratio: 2.5;
-      color: #261a12; text-align: left;
-      background: linear-gradient(116deg, #fff6, transparent 18%, transparent 42%, #fff4 43%, transparent 60%),
-        linear-gradient(93deg, #e3dfce73, #d6e1d454 62%, #f7f4d841 83%, #99aca071);
-      box-shadow: inset 1px 1px 1px #fffadfdd, inset -1px -1px 1px #334a4180,
-        0 1px 0 #36423596, 1px 4px 6px #25120624;
-      transform: translateY(calc(0px - var(--lift, 0px) - var(--lead, 0px)));
-      transition: transform 210ms var(--ease);
-    }
-    .rack.dragging .glass { transition: none; }
-    @media (prefers-reduced-motion: no-preference) {
-      .rack.dragging .slide { --lead: 0px; }
-    }
-    .glass::before {
-      content: ''; position: absolute; left: 0; right: 0; top: -.18em; height: .19em;
-      background: linear-gradient(90deg,#938468,#faf8d8 16%,#b1bba5 33%,#63736b 60%,#efdfbf 99%);
-      box-shadow: 0 -1px #4c4331ae, inset 0 1px #fff9;
-      transform-origin: left bottom; transform: skewX(36deg);
-    }
-    .glass::after {
-      content: ''; position: absolute; inset: 0; pointer-events: none;
-      background: var(--speck) 0 0 / 135px; opacity: .065;
-    }
-    .edge-strip { pointer-events: auto; }
-    .slide[aria-pressed="true"] { --lead: 1.4em; }
-    .slide[aria-pressed="true"] .edge-strip { box-shadow: inset 0 .22em var(--stain); }
-    html[data-keys] .slide:focus-visible { outline: none; }
-    html[data-keys] .slide:focus-visible .glass { outline: 3px solid var(--ink-primary); outline-offset: 1px; }
-
-    /* Ground-glass index and fine ink. The blood lies on the clear end. */
-    .edge-strip {
-      position: absolute; inset: 1px auto 1px 1px; width: 24%; padding: .25em .34em;
-      display: flex; flex-direction: column; gap: .09em;
-      background: linear-gradient(118deg, #fff9e7e6, #e3d7c0bd 56%, #a7957669);
-      transition: background-color 180ms;
-    }
-    .edge-strip b { font: 550 1.67em/1 var(--mono); letter-spacing: -.065em; }
     .subject-code { display: flex; align-items: center; gap: .32em; font-size: .9em; font-weight: 600; white-space: nowrap; }
     .subject-code::before { content: ''; flex: none; width: .52em; height: .52em; border-radius: 50%; background: var(--stain); }
-    .slide.shaky .edge-strip::after {
-      content: ''; position: absolute; top: .56em; right: .39em; width: .55em; height: .55em; border-radius: 50%;
-      background: radial-gradient(circle at 36% 30%, #ffeb98, #eb9707 60%); box-shadow: 0 0 0 1px #694118;
-    }
-    @media (max-width: 620px) {
-      .edge-strip b { font-size: 2.34em; }
-      .slide[aria-pressed="true"] { --lead: 2em; }
-    }
-
     /* Keep pigment on the glass even before the fine texture is painted.
        No image mask or filtered layer to lose when Safari moves a slide. */
     .coverslip {
@@ -1411,6 +1348,92 @@
     .sy-google { min-height: 44px; margin-top: 22px; color-scheme: light; }
     .bk-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; margin-top: 26px; }
 
+    /* Daily review uses the same paper, ink and action colours as the desk. */
+    .destinations {gap:clamp(6px,1vw,16px)}
+    #daily-open {color:var(--ink-primary)}
+    #daily-open::before {content:''; width:6px; height:6px; border-radius:50%; background:var(--brand-red)}
+    #daily-review {
+      width:min(790px,calc(100% - 24px)); max-width:none; max-height:90vh; max-height:90dvh;
+      --pad:clamp(18px,4vw,38px); --rule:color-mix(in srgb,var(--ink-primary) 15%,transparent);
+      border-radius:var(--r-lg); margin:auto; background:var(--paper); overflow:auto; overscroll-behavior:contain;
+      box-shadow:0 24px 72px -18px var(--cast); font:400 16px/1.55 var(--sans); overflow-wrap:anywhere;
+    }
+    #daily-review .dr-row, #daily-review .dr-buttons {display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap}
+    #daily-review .dr-buttons {justify-content:flex-start}
+    #daily-review .dr-buttons .ctl {white-space:normal; padding:12px 16px; min-height:44px}
+    #daily-review .dr-top {position:sticky; z-index:2; top:0; padding:22px var(--pad) 0; background:var(--paper); border-bottom:1px solid var(--rule)}
+    #daily-review h2 {font:400 clamp(40px,6vw,60px)/1 var(--disp); letter-spacing:-.02em}
+    #daily-review h3 {font:500 clamp(21px,3.5vw,28px)/1.28 var(--serif); letter-spacing:-.025em}
+    #daily-review :is(h2,h3,p) {margin:0}
+    #daily-review .dr-kicker, #daily-review .dr-meta, #daily-review .dr-help, #daily-review #dr-week {color:var(--ink-secondary)}
+    #daily-review .dr-meta, #daily-review .dr-kicker, #daily-review #dr-week, #daily-review .dr-legend, #daily-review .dr-key {font:500 13px/1.5 var(--mono)}
+    #daily-review .dr-kicker {letter-spacing:.07em; text-transform:uppercase; margin-bottom:6px}
+    #daily-review .dr-help {font-size:14px; margin:8px 0 16px; max-width:66ch}
+    #daily-review .dr-nav {display:flex; gap:24px; margin-top:10px}
+    #daily-review .dr-nav button {color:var(--ink-secondary); border-bottom:3px solid transparent}
+    #daily-review .dr-nav button[aria-pressed=true] {color:var(--ink-primary);border-color:var(--brand-red)}
+    #daily-review .dr-body {padding:24px var(--pad) var(--pad)}
+    #daily-review .dr-rule {margin-top:24px; border-top:1px solid var(--rule); padding-top:20px}
+    #daily-review #dr-meter {height:7px; border-radius:6px; display:flex; gap:2px; overflow:hidden; margin:19px 0 12px}
+    #daily-review [data-kind="0"] {background:var(--brand-red)}
+    #daily-review [data-kind="1"] {background:var(--s-forensic)}
+    #daily-review [data-kind="2"] {background:var(--ink-secondary)}
+    #daily-review [data-kind="3"] {background:var(--ink-primary)}
+    #daily-review [data-kind="4"] {background:var(--s-pharma)}
+    #daily-review [data-kind="5"] {background:var(--s-physio)}
+    #daily-review .dr-legend {display:flex; flex-wrap:wrap; gap:6px 18px}
+    #daily-review .dr-legend i {display:inline-block; width:8px; height:8px; margin-right:6px; border-radius:50%}
+    #dr-times {display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); margin:18px 0 14px; gap:4px}
+    #dr-times button {background:color-mix(in srgb,var(--ink-primary) 6%,transparent); border-radius:var(--r-sm); text-transform:none}
+    #daily-review button:disabled {opacity:1; color:var(--ink-secondary);background:var(--canvas-bg)}
+    #daily-review #dr-times [aria-pressed=true] {background:var(--ink-primary);color:var(--paper); opacity:1}
+    #daily-review #dr-error {margin-bottom:12px; color:var(--negative,var(--brand-red))}
+    #daily-review #dr-confirm {padding-top:18px}
+    #daily-review #dr-confirm p {margin-bottom:12px}
+    #dr-week {display:grid;grid-template-columns:repeat(7,minmax(0,1fr)); gap:6px; margin-top:12px}
+    #dr-week .dr-column {display:flex; flex-direction:column; align-items:center; justify-content:flex-end; min-height:138px}
+    #dr-week .dr-column i {display:block; width:min(70%,48px); min-height:2px; background:var(--brand-red); border-radius:4px 4px 0 0; margin:6px 0; transform-origin:bottom}
+    #dr-week span:first-child {color:var(--ink-primary)}
+    #dr-subjects details {border-top:1px solid var(--rule)}
+    #dr-subjects summary {list-style:none; cursor:pointer; min-height:48px}
+    #dr-subjects summary::-webkit-details-marker {display:none}
+    #dr-subjects details[open] summary span:first-child {font-weight:600}
+    #dr-subjects details div {color:var(--ink-secondary); padding:5px 8px 8px 14px; font-size:14px}
+    #dr-heat {display:grid;grid-auto-flow:column; grid-template-rows:repeat(7,auto); grid-auto-columns:minmax(0,1fr);gap:2px}
+    #dr-heat i,#dr-activity .dr-key i {aspect-ratio:1; background:var(--rule); border-radius:2px}
+    #daily-review .dr-key {justify-content:flex-end; gap:4px; margin:8px 0 20px; color:var(--ink-secondary)}
+    #dr-activity .dr-key i {width:11px}
+    #dr-heat i[data-level="1"],#dr-activity .dr-key i:nth-of-type(2) {background:color-mix(in srgb,var(--brand-red) 33%,var(--paper))}
+    #dr-heat i[data-level="2"],#dr-activity .dr-key i:nth-of-type(3) {background:color-mix(in srgb,var(--brand-red) 55%,var(--paper))}
+    #dr-heat i[data-level="3"],#dr-activity .dr-key i:nth-of-type(4) {background:var(--brand-red)}
+    #dr-heat i[data-level="4"],#dr-activity .dr-key i:nth-of-type(5) {background:color-mix(in srgb,var(--brand-red) 52%,var(--ink-primary))}
+    #dr-retention .dr-row {border-bottom:1px solid var(--rule); padding:13px 0}
+    #dr-form label {display:grid; min-width:0; gap:6px; margin-bottom:16px}
+    #daily-review input,#daily-review select {background:var(--canvas-bg); color:var(--ink-primary); border:1px solid var(--rule); border-radius:var(--r-sm); min-height:48px; padding:8px 10px; min-width:0; max-width:100%; font:400 16px var(--sans)}
+    #dr-form .dr-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    #dr-form .dr-rule {margin-bottom:24px}
+    #dr-form .dr-option {display:flex;gap:12px;align-items:center;min-height:44px;margin:0}
+    #dr-form .dr-option input {width:20px;height:20px;min-height:20px;accent-color:var(--brand-red);flex:none}
+    #dr-form details > summary {min-height:44px;cursor:pointer;padding:12px 0}
+    #dr-memory .dr-row {padding:12px 0;border-bottom:1px solid var(--rule)}
+    #dr-form input {width:100%}
+    #dr-form .dr-fields label {overflow-wrap:anywhere}
+    @keyframes dr-grow {from{transform:scaleY(0)}}
+    @media (prefers-reduced-motion:no-preference) {
+      #dr-week .dr-column i {animation:dr-grow 260ms var(--ease)}
+      #daily-review section:not([hidden]) {animation:desk-in 220ms var(--ease)}
+    }
+    @media (max-width:560px) {
+      #dr-times {grid-template-columns:repeat(3,minmax(0,1fr))}
+      #daily-review .dr-buttons .ctl {flex:1 1 auto}
+      #daily-review .dr-top {padding-top:15px}
+      #dr-heat {gap:1px}
+      #daily-review #dr-week {font-size:12px;gap:2px}
+      #daily-review .dr-nav {justify-content:space-between; gap:8px}
+      #daily-review .dr-body {padding-top:16px}
+    }
+    @media (max-width:420px), (min-width:761px) and (max-width:960px) {#daily-open::before {display:none}}
+
     /* AnKing creates its dialog at runtime. Keep these overrides on the hub. */
     html[data-theme] dialog.ak {
       --ak-bg: var(--paper); --ak-fg: var(--ink-primary); --ak-muted: var(--ink-secondary);
@@ -1599,6 +1622,8 @@
     }
   </script>
   <script src="./assets/spice.js" defer></script>
+  <link rel="stylesheet" href="./brain/decks.css">
+  <link rel="stylesheet" href="./brain/analytics.css">
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -1625,6 +1650,7 @@
       <nav class="tools" aria-label="Hub">
         <div class="destinations">
           <a class="ctl" href="./qbank.html" aria-label="Step 1 QBank"><span><span class="wide">Step 1 </span>QBank</span></a>
+          <button type="button" class="ctl" id="daily-open" aria-label="Daily AnKing review" aria-haspopup="dialog" aria-controls="daily-review" hidden><span><span class="wide">Daily </span>Review</span></button>
         </div>
         <div class="study-actions">
           <a class="ctl" id="to-shaky" href="#catalogue" title="Unresolved Cases / Active Leads">
@@ -1721,41 +1747,8 @@
       <div class="workbench wrap">
         <div class="case-stage" id="case-stage" role="group" aria-label="Microscope slide box. Browse with the arrow keys. Enter opens the selected chapter.">
           <div class="tray" id="tray">
-            <div class="ground" aria-hidden="true"></div>
-            <img class="timber" src="./assets/mahogany-case.png" alt="" width="1536" height="1024" draggable="false" fetchpriority="high">
-            <i class="stay" aria-hidden="true"></i>
-            <svg class="samples" id="samples" viewBox="0 0 1536 1024" aria-hidden="true">
-              <defs>
-                <linearGradient id="edge" x2="0" y2="1">
-                  <stop stop-color="#fbebcd" stop-opacity=".68"/><stop offset=".24" stop-color="#af9e7a" stop-opacity=".6"/>
-                  <stop offset=".73" stop-color="#615735" stop-opacity=".5"/><stop offset="1" stop-color="#e3d8aa" stop-opacity=".72"/>
-                </linearGradient>
-                <linearGradient id="silica" x2="1" y2=".1">
-                  <stop stop-color="#cbab81" stop-opacity=".6"/><stop offset=".28" stop-color="#bcb594" stop-opacity=".34"/>
-                  <stop offset=".41" stop-color="#83ae9c" stop-opacity=".33"/><stop offset=".52" stop-color="#a4a087" stop-opacity=".19"/>
-                  <stop offset=".82" stop-color="#968461" stop-opacity=".18"/><stop offset="1" stop-color="#553417" stop-opacity=".46"/>
-                </linearGradient>
-                <linearGradient id="frost" x2=".4" y2="1">
-                  <stop stop-color="#f1e1bf" stop-opacity=".62"/><stop offset="1" stop-color="#a5916b" stop-opacity=".52"/>
-                </linearGradient>
-                <linearGradient id="shade" x2="1" y2=".3">
-                  <stop stop-color="#2a1105" stop-opacity=".48"/><stop offset=".53" stop-color="#442611" stop-opacity=".06"/>
-                  <stop offset="1" stop-color="#fff4ca" stop-opacity=".12"/>
-                </linearGradient>
-                <g id="film">
-                  <path d="M0 0H300V106H0Z" fill="url(#silica)" stroke="#584228" stroke-opacity=".33"/>
-                  <path d="M0 0H78V106H0Z" fill="url(#frost)"/>
-                  <path d="M78 0V106M299 0V105H1" fill="none" stroke="#fff2d0" stroke-opacity=".67"/>
-                  <circle cx="240" cy="48" r="36" fill="#86110c"/>
-                  <image id="sample-drop" x="195" y="3" width="90" height="90"/>
-                  <path fill="url(#edge)" d="M-4 -4H296L300 0H0Z"/>
-                  <path fill="#594c37" opacity=".33" d="M-4 -4L0 0V106L-4 102Z"/>
-                  <path d="M0 105V0H300" stroke="#fff7d7" stroke-opacity=".59" stroke-width="1.45" fill="none"/>
-                </g>
-              </defs>
-              <g id="engraving"></g>
-            </svg>
-            <div id="books" class="rack"><div id="slots" class="slots"></div></div>
+            <canvas id="case-model" hidden aria-label="3D mahogany slide case. Drag to rotate, scroll or pinch to zoom, double-click to reset. Tap the closed lid to open it or select a slide to see its chapter."></canvas>
+            <div id="slots" class="slots" role="group" aria-label="Chapter slides"></div>
           </div>
           <div class="tray-controls">
             <button type="button" class="turn" id="prev" aria-label="Higher slide number" aria-keyshortcuts="ArrowLeft"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
@@ -1767,6 +1760,11 @@
                 <path d="M3 9h4l5-4v14l-5-4H3Z"/><path id="sound-waves"/>
               </svg>
             </button>
+            <button type="button" class="ctl" id="case-reset" hidden aria-label="Reset 3D view" title="Reset view · Drag to rotate, scroll or pinch to zoom">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6M4 10a8 8 0 1 1 1 7"/></svg>
+              <span>Reset</span>
+            </button>
+            <button type="button" class="ctl" id="case-lid" hidden aria-controls="case-model" aria-pressed="false">Close lid</button>
           </div>
         </div>
         <div class="specimen" id="specimen">
@@ -1870,12 +1868,150 @@
       <div class="index" id="index"></div>
       <div class="none" id="ix-none" hidden><p class="serif" id="ix-none-title"></p><p id="ix-none-hint"></p><button type="button" class="ctl br" id="ix-reset">Reset</button></div>
     </section>
+    <section class="wrap dk" id="deck-shelf" aria-labelledby="dk-heading" hidden>
+      <div class="dk-row">
+        <h2 id="dk-heading">AnKing decks</h2>
+        <div class="dk-row"><button type="button" class="ctl br" data-deck-open aria-haspopup="dialog">Deck library →</button>
+          <a class="ctl br" href="#analytics">Analytics →</a></div>
+      </div>
+      <div id="dk-shortcuts"></div>
+    </section>
   </main>
 
   <footer class="wrap">
     <p><strong>© 2026 <span class="brand-name"><b>MED</b> RESURRECTION</span> · BY ZUBAIRDEBUG</strong><br>Progress is kept on this device, and uploaded only if you turn on sync. A chapter that is already open keeps working offline.</p>
     <nav aria-label="Footer"><button type="button" class="ctl br" id="btn-backup" aria-haspopup="dialog">Back up progress</button><button type="button" class="ctl br" data-anki-settings aria-haspopup="dialog">Load AnKing Pack</button><a class="ctl br" href="https://github.com/zubairdebug/MBBS">GitHub</a></nav>
   </footer>
+
+  <dialog id="an-page" aria-labelledby="an-title">
+    <div class="an-wrap">
+      <div class="an-head">
+        <button type="button" class="ctl" id="an-back">← Study hub</button>
+        <div class="an-row"><button type="button" id="an-theme" class="ctl br">Theme</button>
+          <button type="button" id="an-export" class="ctl solid" disabled>Export</button></div>
+      </div>
+      <div class="an-title"><div><p class="an-mono">AnKing / Study report</p><h1 id="an-title">Analytics</h1></div>
+        <p id="an-date" class="an-mono"></p></div>
+      <div id="an-filters"></div>
+      <div id="an-status" role="status" hidden></div>
+      <nav aria-label="Analytics views" id="an-nav"></nav>
+      <div id="an-body"></div>
+    </div>
+  </dialog>
+  <dialog id="an-detail" aria-labelledby="an-heading">
+    <div class="an-head"><h2 id="an-heading"></h2><button type="button" class="ctl br" id="an-close">Close</button></div>
+    <div id="an-content"></div>
+  </dialog>
+  <dialog class="dk" id="deck-library" aria-labelledby="dk-title">
+    <div class="dk-row dk-header">
+      <div><div class="dk-label">AnKing / Collection</div><h2 id="dk-title">Deck library</h2></div>
+      <button class="ctl br" type="button" id="dk-close">Close</button>
+    </div>
+    <div id="dk-body"></div>
+    <p id="dk-error" role="alert" hidden></p>
+  </dialog>
+
+  <dialog id="daily-review" aria-labelledby="dr-title">
+    <div class="dr-top">
+      <div class="dr-row">
+        <div><p id="dr-date" class="dr-kicker"></p><h2 id="dr-title">Daily review</h2></div>
+        <button type="button" class="ctl" id="dr-close" autofocus>Close</button>
+      </div>
+      <div class="dr-nav" role="group" aria-label="Daily review views">
+        <button class="ctl" data-dr="today" aria-pressed="true">Today</button>
+        <button class="ctl" data-dr="activity" aria-pressed="false">Activity</button>
+        <button class="ctl" data-dr="plan" aria-pressed="false">Plan</button>
+      </div>
+    </div>
+    <div class="dr-body">
+      <p id="dr-error" role="alert" hidden></p>
+      <section id="dr-today">
+        <p id="dr-loading" role="status">Preparing your review…</p>
+        <div id="dr-loaded" hidden>
+          <div class="dr-row"><h3 id="dr-size" aria-live="polite"></h3><span class="dr-meta" id="dr-done"></span></div>
+          <p class="dr-help" id="dr-pace"></p>
+          <div class="dr-meter" id="dr-meter" aria-hidden="true"></div>
+          <div class="dr-legend" id="dr-legend"></div>
+          <div id="dr-times" role="group" aria-label="Study time in minutes"></div>
+          <p class="dr-help" id="dr-notes"></p>
+          <div class="dr-buttons">
+            <button class="ctl solid" id="dr-go">Begin daily review</button>
+            <button class="ctl br" id="dr-reset" hidden>End saved session</button>
+            <button class="ctl br" id="dr-adjust">Edit plan</button>
+          </div>
+          <div id="dr-confirm" hidden>
+            <p>End this session and build a fresh queue? Your ratings will stay saved.</p>
+            <div class="dr-buttons"><button class="ctl br" id="dr-keep">Keep session</button><button class="ctl solid" id="dr-end">End session</button></div>
+          </div>
+          <div class="dr-rule"><h3>Next seven days</h3>
+            <div id="dr-week"></div><p class="dr-help">Scheduled cards only. Future ratings can change these counts.</p>
+          </div>
+          <div class="dr-rule"><h3>By subject</h3><p class="dr-help">Cards in this session. Each card counts once, even if several chapters use it.</p>
+            <div id="dr-subjects"></div>
+          </div>
+        </div>
+        <div id="dr-empty" hidden><h3>Bring your cards</h3><p class="dr-help">Load your AnKing pack on this device to build a queue. You can set your plan now.</p></div>
+        <div class="dr-buttons dr-rule"><button class="ctl br" data-deck-open aria-haspopup="dialog" hidden>Deck library</button><a href="#analytics" class="ctl br">Analytics</a><button class="ctl br" id="dr-pack">Load AnKing pack</button><a class="ctl br" href="./qbank.html#mistakes">Mistake deck</a></div>
+      </section>
+      <section id="dr-activity" hidden>
+        <div class="dr-row"><h3 id="dr-streak"></h3><span class="dr-meta" id="dr-best"></span></div>
+        <p id="dr-year" class="dr-help"></p>
+        <div id="dr-heat" aria-hidden="true"></div>
+        <div class="dr-row dr-key"><span>Fewer</span><i></i><i></i><i></i><i></i><i></i><span>More</span></div>
+        <div class="dr-row"><label for="dr-day">Inspect a day</label><input type="date" id="dr-day"></div>
+        <p id="dr-inspect" class="dr-help" aria-live="polite"></p>
+        <div class="dr-rule"><h3>Recall on first try</h3><div id="dr-retention"></div>
+          <p class="dr-help">Recall compares successful first attempts on previously studied cards. New cards and same-session retries count toward activity only. Tracking starts with your first rating after this update.</p>
+        </div>
+        <div class="dr-rule" id="dr-memory" hidden>
+          <h3>Card memory</h3>
+          <p class="dr-help" id="dr-model"></p>
+          <div id="dr-metrics"></div>
+          <p class="dr-help" id="dr-hard"></p>
+          <button type="button" id="dr-focus" class="ctl br" hidden>Preview leeches</button>
+        </div>
+      </section>
+      <section id="dr-plan" hidden>
+        <h3>Daily limits</h3>
+        <p class="dr-help">These limits apply to the daily queue. Ratings in other AnKing sessions count toward them. Timed learning steps return when due.</p>
+        <form id="dr-form">
+          <div class="dr-fields">
+            <label>New cards<input id="dr-new" required type="number" inputmode="numeric" min="0" step="1"></label>
+            <label>Reviews<input id="dr-limit" required type="number" inputmode="numeric" min="0" step="1"></label>
+          </div>
+          <label>New cards from<select id="dr-scope"><option value="0">Chapters I’ve started</option><option value="1">All matched chapters</option></select></label>
+          <div class="dr-rule"><h3>Exam preparation</h3>
+            <p class="dr-help">Spread new cards across the days before your exam, within your limit. Exam day is for reviews only. Clear the date to turn this off.</p>
+            <label>Exam date (optional)<input type="date" id="dr-exam"></label>
+          </div>
+          <div class="dr-rule">
+            <h3>Review scheduling</h3>
+            <p class="dr-help">FSRS adapts to each rating. Your existing due dates stay in place until you rate a card. Switch to Classic to restore the original schedules. A Classic rating replaces that card’s FSRS state.</p>
+            <label>Scheduler<select id="dr-engine"><option value="1">FSRS 6 · Adaptive</option><option value="0">Classic · Fixed intervals</option></select></label>
+            <div id="dr-options">
+              <label>Target recall (%)<input type="number" id="dr-goal" min="70" max="99" required></label>
+              <p class="dr-help">Higher targets mean more frequent reviews. Ratings apply to a card wherever it appears, including the mistake deck.</p>
+              <details id="dr-advanced">
+                <summary>Advanced settings</summary>
+                <label>Maximum interval (days)<input type="number" id="dr-max" min="1" max="36500" required></label>
+                <label>Learning steps (minutes)<input type="text" id="dr-learn" required></label>
+                <label>After a lapse (minutes)<input type="text" id="dr-relearn" required></label>
+                <p class="dr-help">Enter increasing whole minutes separated by commas. Each step must be shorter than a day.</p>
+                <label>Flag a leech after this many misses<input type="number" id="dr-leech" min="2" max="100" required></label>
+                <label class="dr-option"><input type="checkbox" id="dr-bury">Keep sibling clozes on separate days</label>
+                <label class="dr-option"><input type="checkbox" id="dr-balance">Move long intervals to quieter days</label>
+                <label class="dr-option"><input type="checkbox" id="dr-adapt">Calibrate intervals to my recall</label>
+                <label class="dr-option"><input type="checkbox" id="dr-before">Schedule a final review before the exam</label>
+                <p class="dr-help">Balancing can move a review by up to 10%, capped at seven days. Exam preparation caps new intervals at the day before the exam.</p>
+              </details>
+            </div>
+          </div>
+          <div class="dr-buttons"><button type="submit" class="ctl solid">Save plan</button><button type="button" class="ctl br" id="dr-defaults">Use defaults</button></div>
+        </form>
+        <p class="dr-help">Changes apply to the next queue. With sync enabled, open the hub with the same pack to continue on another device.</p>
+      </section>
+    </div>
+  </dialog>
 
   <dialog id="dune-reader" aria-labelledby="dune-credit">
     <div class="reader-row">
@@ -1915,7 +2051,10 @@
     <input type="file" id="bk-file" accept="application/json,.json" aria-label="Backup file" tabindex="-1" hidden />
   </dialog>
 
+  <script src="./assets/slide-case.js"></script>
+  <script src="./brain/mistakes.js"></script>
   <script src="./brain/anki.js" defer></script>
+  <script src="./brain/daily.js" defer></script>
   <dialog id="jump" aria-label="Quick jump">
     <div class="find">
       <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
@@ -1931,6 +2070,10 @@
   <div id="case-shutter" hidden aria-hidden="true"><div class="shutter-dim"></div><span></span></div>
 
   <script src="sync.js?v=5" data-role="hub" id="hub-sync" defer></script>
+  <script src="./brain/decks.js" defer></script>
+  <script src="./brain/analytics-model.js" defer></script>
+  <script src="./brain/analytics-export.js" defer></script>
+  <script src="./brain/analytics.js" defer></script>
   <script>
     // =========================================================================
     // HUB REGISTRY. When a chapter ships, add it here and in its subject hub.
@@ -2004,7 +2147,10 @@
         words: 'general pathology robbins hypertrophy hyperplasia atrophy metaplasia dysplasia barrett ischemia ischaemia hypoxia reperfusion free radical ros fenton mitochondria necrosis coagulative liquefactive caseous fat fibrinoid gangrene apoptosis caspase bcl-2 necroptosis pyroptosis ferroptosis autophagy steatosis fatty liver mallory russell glycogen lipofuscin melanin hemosiderin haemosiderin prussian blue pas dystrophic metastatic calcification psammoma telomere aging ageing ospe spotter' },
       { id: 'path_ch02', subject: 'Pathology', dir: 'pathology/', code: '02', title: 'Acute & Chronic Inflammation & Tissue Repair', short: 'Inflammation', file: 'gen_02_inflammation_repair.html', modules: 22, sba: 122, cards: 111, key: 'path_ch02_v1', shaky: 'path_ch02_shaky_',
         scope: 'Vessels, leukocytes, killing, mediators, complement, granulomas, regeneration, wound healing and scars.',
-        words: 'general pathology robbins janeway rubor calor tumor dolor functio laesa vasodilation permeability oedema edema exudate transudate light criteria leukocyte neutrophil margination rolling selectin integrin icam pecam diapedesis chemotaxis il-8 ltb4 c5a phagocytosis opsonin lad chediak higashi cgd nadph oxidase mpo respiratory burst nets inflammasome nlrp3 histamine prostaglandin leukotriene tnf il-1 il-6 cytokine chemokine complement mac bradykinin angioedema fever crp esr hepcidin leukemoid abscess pus ulcer pericarditis macrophage m1 m2 th1 granuloma langhans tuberculosis sarcoidosis crohn caseating granulation tissue angiogenesis vegf tgf-beta collagen scurvy primary secondary intention keloid hypertrophic scar contracture dehiscence fracture callus wound healing ospe spotter' }
+        words: 'general pathology robbins janeway rubor calor tumor dolor functio laesa vasodilation permeability oedema edema exudate transudate light criteria leukocyte neutrophil margination rolling selectin integrin icam pecam diapedesis chemotaxis il-8 ltb4 c5a phagocytosis opsonin lad chediak higashi cgd nadph oxidase mpo respiratory burst nets inflammasome nlrp3 histamine prostaglandin leukotriene tnf il-1 il-6 cytokine chemokine complement mac bradykinin angioedema fever crp esr hepcidin leukemoid abscess pus ulcer pericarditis macrophage m1 m2 th1 granuloma langhans tuberculosis sarcoidosis crohn caseating granulation tissue angiogenesis vegf tgf-beta collagen scurvy primary secondary intention keloid hypertrophic scar contracture dehiscence fracture callus wound healing ospe spotter' },
+      { id: 'path_ch03', subject: 'Pathology', dir: 'pathology/', code: '03', title: 'Hemodynamic Disorders, Thromboembolism & Shock', short: 'Hemodynamics', file: 'hemodynamic_disorders.html', modules: 14, sba: 140, cards: 130, key: 'path_ch03_v1', shaky: 'path_ch03_shaky_',
+        scope: 'Fluid balance, bleeding, thrombosis, embolism, infarction and shock. Includes four interactive labs, OSPE stations, timed blocks and DU Prof practice.',
+        words: 'general pathology robbins haemodynamic edema oedema effusion starling transudate exudate light criteria hyperemia congestion nutmeg liver hemorrhage haemorrhage platelet hemostasis haemostasis coagulation PT aPTT mixing fibrin vwf hemophilia ITP TTP HUS DIC thrombosis virchow zahn dvt pulmonary embolism PE fat air amniotic infarct shock septic sepsis hemodynamics dengue' }
     ];
     // Everything else the search can find. `card` scrolls to a phase of the Case Archive.
     // A subject's `phase` files it in the index, and its `tone` colours everything it owns.
@@ -2019,8 +2165,7 @@
       { group: 'Subjects', title: 'Surgery', phase: 4, tone: 'phase4', card: 'phase-4', status: 'Planned', words: 'phase 4 clinical' },
       { group: 'Subjects', title: 'Obstetrics & Gynaecology', phase: 4, tone: 'phase4', card: 'phase-4', status: 'Planned', words: 'phase 4 clinical gynecology' },
       { group: 'Subjects', title: 'Pediatrics', phase: 4, tone: 'phase4', card: 'phase-4', status: 'Planned', words: 'phase 4 clinical paediatrics child' },
-      { group: 'General Pathology roadmap', code: '03', title: 'Hemodynamic Disorders, Thrombosis & Shock', href: 'pathology/index.html#ch-03', status: 'Up next', words: 'edema embolism infarct virchow dic haemodynamic' },
-      { group: 'General Pathology roadmap', code: '04', title: 'Immunopathology & Amyloidosis', href: 'pathology/index.html#ch-04', status: 'Planned', words: 'hypersensitivity autoimmune sle transplant congo red' },
+      { group: 'General Pathology roadmap', code: '04', title: 'Immunopathology & Amyloidosis', href: 'pathology/index.html#ch-04', status: 'Up next', words: 'hypersensitivity autoimmune sle transplant congo red' },
       { group: 'General Pathology roadmap', code: '05', title: 'Neoplasia', href: 'pathology/index.html#ch-05', status: 'Planned', words: 'cancer tumor tumour oncogene metastasis grading staging marker' },
       { group: 'General Pathology roadmap', code: '06', title: 'Genetic & Environmental Pathology', href: 'pathology/index.html#ch-06', status: 'Planned', words: 'down syndrome marfan arsenic lead vitamin nutrition' }
     ];
@@ -2052,7 +2197,8 @@
       abx_part2: { sba: '#m10-exam', refs: 'Katzung Ch. 47–49, 52–53 · Golan Ch. 35–38 · Lippincott Ch. 32–36 · First Aid 2026 · NTP 6e · BDNF 2019 national schedules · NASP' },
       blood_ch07: { sba: '#m19-exam', refs: 'Blueprint Vol. 1 Ch. 7 (pp. 512–558) · Katzung Ch. 33, 34, 57 · Golan Ch. 23, 45 · Lippincott Ch. 13, 44 · First Aid 2026 · Boron 3e · WHO & KDIGO 2026' },
       path_ch01: { sba: '#m19-question-bank', refs: 'Robbins & Cotran Ch. 2 · Pathoma Ch. 1 · First Aid Pathology' },
-      path_ch02: { sba: '#m22-question-bank', refs: 'Robbins & Cotran Ch. 3 · Pathoma Ch. 2 · First Aid Pathology · Janeway, selected sections' }
+      path_ch02: { sba: '#m22-question-bank', refs: 'Robbins & Cotran Ch. 3 · Pathoma Ch. 2 · First Aid Pathology · Janeway, selected sections' },
+      path_ch03: { sba: '#m13-question-bank', refs: 'Robbins 11e Ch. 4 · Pathoma Ch. 4 · First Aid 2026' }
     };
 
     // ── Cover emblems. 120-unit square, one foil colour: q quiet line, f solid, d stipple ──
@@ -2101,6 +2247,7 @@
         // Icosahedral capsid
         abx_part2: poly([0, 1, 2, 3, 4, 5].map((i) => pt(52, i * 60 - 90))) + poly([0, 1, 2].map((i) => pt(32, i * 120 - 90))) + span(3, (i) => { const a = i * 120 - 90; return p(`M${pt(32, a)}L${pt(52, a)}M${pt(32, a)}L${pt(52, a - 60)}M${pt(32, a)}L${pt(52, a + 60)}`); }) + poly([0, 1, 2].map((i) => pt(32, i * 120 + 30)), 'q') + span(6, (i) => c(...at(52, i * 60 - 90), 2.6, 'f')) + span(3, (i) => c(...at(32, i * 120 - 90), 2.6, 'f')),
         // Normal nucleus, pyknosis, karyorrhexis, karyolysis
+        path_ch03: p('M10 37Q45 43 66 27L94 10M10 83Q45 77 66 93L94 110M111 33L79 53Q69 60 79 67L111 87') + span(6, i => p('M'+(21+6*i)+' 80Q'+(34+4*i)+' '+(29+7*i)+' 69 71L75 96', i%2?'q':'')) + c(29,53,4) + c(50,44,3) + c(78,32,4) + c(91,24,3),
         path_ch01: c(33, 33, 23) + c(33, 33, 9) + c(35, 31, 2.4, 'f') + c(87, 33, 23) + c(87, 33, 5.2, 'f') + c(33, 87, 23) + [[29, 82, 2.4], [37, 85, 1.8], [31, 91, 2.8], [39, 92, 1.5], [25, 88, 1.4], [35, 78, 1.3]].map(([x, y, r]) => c(x, y, r, 'f')).join('') + c(87, 87, 23, 'd') + c(87, 87, 9, 'd'),
         // Granuloma: caseum, epithelioid cells, lymphocyte cuff
         path_ch02: c(60, 60, 13, 'd') + c(60, 60, 8, 'd') + c(60, 60, 3, 'd') + span(11, (i) => { const a = i * 360 / 11, [x, y] = at(25, a); return `<ellipse cx="${n(x)}" cy="${n(y)}" rx="8" ry="4.6" transform="rotate(${n(a)} ${n(x)} ${n(y)})"/>` + c(x, y, 1.5, 'f'); }) + span(24, (i) => c(...at(40, i * 15), 2.7, 'f')) + span(32, (i) => c(...at(49, i * 11.25), 1.7, 'q')),
@@ -2131,7 +2278,9 @@
       const stale = c.build && read(c.build[0]) !== c.build[1];
       const done = stale ? 0 : Math.min(c.modules, new Set(list(c.key)).size);
       const marks = ['sbas', 'cards', 'viva'].map((kind) => (stale ? 0 : list(c.shaky + kind).length));
-      return { ...c, stale, done, marks, shaky_n: sum(marks, (n) => n), pct: done / c.modules };
+      const missed = window.mbbsMistakes?.unresolved(c.id) || [];
+      if (missed.length) marks[0] = new Set([...missed, ...(stale ? [] : list(c.shaky + 'sbas'))]).size;
+      return { ...c, stale, done, marks, missed: missed.length, shaky_n: sum(marks, (n) => n), pct: done / c.modules };
     }
 
     // Let the local reader match its pack index to the same live module counts.
@@ -2200,7 +2349,8 @@
       nsaid: { cloth: '#0E4A3A', foil: '#A9E3C6', set: 'disp', art: [1.22, 0.13, 71] },
       'vol Pharmacology 13': { cloth: '#176A72', foil: '#F1DC93', set: 'serif', art: [1.3, 0.14, 62] },
       path_ch01: { cloth: '#5A1027', foil: '#F6A9B8', set: 'sans', art: [1.02, 0.02, 58] },
-      path_ch02: { cloth: '#7E1B3A', foil: '#F6DCC6', set: 'serif', art: [1.34, 0, 64], marbled: true }
+      path_ch02: { cloth: '#7E1B3A', foil: '#F6DCC6', set: 'serif', art: [1.34, 0, 64], marbled: true },
+      path_ch03: { cloth: '#631530', foil: '#F3C796', set: 'serif', art: [1.03, 0, 62] }
     };
     const dressOf = (c) => ({ cloth: `color-mix(in oklab, var(--dye) ${[84, 60, 94, 70][SHELF.indexOf(c) % 4]}%, #0D0B0A)`, ink: IVORY, foil: '#F0D9A8', set: ['serif', 'sans', 'disp', 'mono'][SHELF.indexOf(c) % 4], art: [1.1, 0, 60], ...DRESS[c.id] });
     const volOf = (chapterId) => SHELF.find((v) => v.parts.some((p) => p.id === chapterId)).id;
@@ -2241,9 +2391,8 @@
 
     // Serial numbers ascend from right to left, towards the hinge.
     const mod = (a, n) => ((a % n) + n) % n;
-    const tray = $('tray'), rack = $('books'), slots = $('slots'), glass = $('light-slide');
+    const tray = $('tray'), slots = $('slots'), glass = $('light-slide');
     const lightTable = $('light-table'), preview = $('slide-preview');
-    const coarse = matchMedia('(pointer: coarse)');
     let geo = null, pos = 0, to = 0, drag = null, ticking = 0;
     const slotVol = (j) => geo.shown[mod(j, geo.n)];
     const slideAt = () => vols.get(active).button;
@@ -2262,29 +2411,35 @@
       nsaid: 'Pain relief, arthritis and gout therapy',
       abx_part1: 'Antibiotics, resistance and infections',
       path_ch01: 'Cell stress, necrosis and apoptosis',
-      path_ch02: 'Inflammation, healing and scars'
+      path_ch02: 'Inflammation, healing and scars',
+      path_ch03: 'Blood flow, clotting and shock'
     };
     const scopeOf = (v) => slideScopes[v.art] || v.scope;
 
+    // The DOM controls remain the keyboard and screen-reader interface, and
+    // a usable chapter picker on devices with WebGL disabled.
+    const slideCase = window.createSlideCase?.($('case-model'), $('case-reset'), {
+      calm, hold: () => hold(), lidButton: $('case-lid'),
+      select(id) {
+        browsed = true;
+        if (id !== active) { activate(id); slideTick(); }
+      }
+    });
     function mountSlides(shown) {
-      slots.innerHTML = shown.map((c) => {
-        const serial = serialOf(c);
-        return `<div class="slot" data-tone="${c.tone}">
-          <button type="button" class="slide" data-id="${esc(c.id)}" data-serial="${serial}" tabindex="-1" aria-pressed="false">
-            <span class="glass" aria-hidden="true">
-              <span class="edge-strip"><b>${serial}</b><span class="subject-code">${esc(subjectCode(c))}</span></span>
-              ${sample}
-            </span>
-          </button>
-        </div>`;
-      }).join('');
-      shown.forEach((c, i) => {
-        const v = vols.get(c.id);
-        v.slot = slots.children[i];
-        v.button = v.slot.querySelector('.slide');
-        v.lift = 0;
-      });
-      composeTray(shown);
+      slots.replaceChildren(...shown.map(c => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'slide';
+        b.dataset.id = c.id;
+        b.dataset.serial = serialOf(c);
+        b.textContent = b.dataset.serial + ' · ' + subjectCode(c);
+        vols.get(c.id).button = b;
+        return b;
+      }));
+      if (slideCase && !stains.length) stainTexture(0);
+      slideCase?.load(shown.map(c => ({
+        id: c.id, serial: serialOf(c), code: subjectCode(c), path: c.tone === 'path'
+      })), stains);
     }
 
     function paintSlides() {
@@ -2295,7 +2450,6 @@
             && b.getAttribute('aria-pressed') === String(selected)) return;
         if (b.dataset.progress !== String(c.done)) {
           b.dataset.progress = c.done;
-          paintSample(b, c);
           b.classList.toggle('done', c.pct === 1);
         }
         b.dataset.shaky = c.shaky_n;
@@ -2308,6 +2462,7 @@
         b.setAttribute('aria-label', ['Slide ' + b.dataset.serial, subjectOf(c), c.code, c.title, partsText(c), progressOf(c),
           c.shaky_n ? c.shaky_n + ' shaky' : '', action].filter(Boolean).join('. '));
       });
+      slideCase?.update(active, geo.shown.map(c => now(c.id).shaky_n > 0));
       if (moveFocus && document.activeElement !== slideAt()) slideAt().focus({ preventScroll: true });
     }
 
@@ -2378,130 +2533,14 @@
         channel(84 + 7 * rand(), 0, Math.PI, 3 + rand() * 16, 1 + 5 * rand());
       }
       stains[index] = c;
+      if (index === 3) slideCase?.reprint();
       document.querySelectorAll(index ? `.well[data-drop="${index}"]` : '.well[data-drop]').forEach(drawStain);
-      // The decorative stack keeps its solid SVG stain underneath this detail.
-      if (index === 0) c.toBlob(blob => {
-        if (blob) $('sample-drop').setAttribute('href', URL.createObjectURL(blob));
-      });
-    }
-
-    // The same projected grooves locate both the loose glass and the
-    // numbered specimens. Put each thin stack in front of its own slide so
-    // the real index disappears behind the next piece of glass on the way in.
-    let panes = [];
-    function composeTray(shown) {
-      const count = Math.max(50, Math.ceil(shown.length / .92));
-      const indices = shown.map((_, i) => Math.floor(railPosition(i, shown.length) * count));
-      const stack = (start, end) => {
-        const slips = [];
-        for (let i = start; i < end; i++) {
-          const t = (i + .5) / count, { x, y, w, dy } = groove(t);
-          const plane = `matrix(${w / 300} ${dy / 300} 0 ${w / 300} ${x} ${y})`;
-          slips.push(`<g class="pane" data-centre="${(x + w / 2) / 1536}"><g transform="${plane}">
-            <use href="#film"/><path d="M0 0H300V106H0Z" fill="url(#shade)" opacity="${.72 - t * .66}"/>
-          </g></g>`);
-        }
-        return `<svg class="packing" viewBox="0 0 1536 1024" aria-hidden="true">${slips.join('')}</svg>`;
-      };
-      shown.forEach(({ id }, i) => {
-        // Put each face at the same angle as its groove before first layout.
-        const v = vols.get(id), t = railPosition(i, shown.length), { x, y, w, dy } = groove(t);
-        const style = v.slot.style;
-        v.centre = (x + w / 2) / 1536;
-        style.setProperty('--rail-x', x / 15.36 + '%');
-        style.setProperty('--rail-y', (y - 29) / 10.24 + '%');
-        style.setProperty('--pane-w', `calc(var(--case-w) * ${Math.hypot(w, dy) / 1536})`);
-        style.setProperty('--slope', Math.atan(dy / w) + 'rad');
-        style.setProperty('--order', shown.length - i);
-        v.slot.insertAdjacentHTML('beforeend', stack(indices[i] + 1, i ? indices[i - 1] : count));
-      });
-      slots.insertAdjacentHTML('beforeend', stack(0, indices[indices.length - 1]));
-      panes = [...slots.querySelectorAll('.pane')];
-      $('engraving').innerHTML = `<g transform="matrix(1 .387 -.6 .55 125 447)">
-        <rect width="948" height="18" fill="#efe0c2" stroke="#825838"/>
-        ${shown.map(({ id }, i) => `<text x="${railPosition(i, shown.length) * 948}" y="15" text-anchor="middle" font-size="16" font-weight="600" font-family="monospace" fill="#453526">${vols.get(id).button.dataset.serial}</text>`).join('')}
-      </g>`;
-    }
-    function groove(t) {
-      return { x: 140 + 928 * t, y: 410 + 349 * t, w: 257 + 63 * t, dy: -54 - 39 * t };
     }
 
     function measure(shown = geo.shown) {
       // A volume change on the board can clear a subject filter while the tray is hidden.
       const vw = view === 'tray' ? tray.getBoundingClientRect().width : geo.vw;
       geo = { vw, shown, n: shown.length, loop: shown.length >= 6 };
-      tray.style.setProperty('--case-w', vw + 'px');
-    }
-    const slideSpacing = () => geo.vw * .58 / Math.max(1, geo.n - 1);
-    function railPosition(i, n = geo.n) {
-      return .5 + ((n - 1) / 2 - i) * Math.min(.16, .92 / Math.max(1, n - 1));
-    }
-    // The numbers run right to left. Locate the part of the sloping glass
-    // that was touched, from the paper label through to the blood stain.
-    function touchedRail(e) {
-      if (geo.n < 2) return null;
-      const r = rack.getBoundingClientRect(), scale = r.width / 1536;
-      const x = (e.clientX - r.left) / scale, y = (e.clientY - r.top) / scale;
-      const button = e.target.closest('.slide');
-      let index = -1, fraction = 0, nearest = Infinity;
-      geo.shown.forEach(({ id }, i) => {
-        const g = groove(railPosition(i));
-        const u = clamp(0, (x - g.x) / g.w, 1);
-        const distance = Math.hypot(x - g.x - u * g.w, y - (g.y - 29 + u * g.dy));
-        if (button ? button.dataset.id !== id : distance >= nearest) return;
-        nearest = distance;
-        index = i;
-        fraction = u;
-      });
-      if (!button && nearest * scale > Math.max(24, r.width * .06)) return null;
-      const first = groove(railPosition(0)), last = groove(railPosition(geo.n - 1));
-      const pitch = (first.x - last.x + fraction * (first.w - last.w)) * scale / (geo.n - 1);
-      return { index, pitch };
-    }
-    // Hover follows the pointer. While dragging, lift just the slides near pos.
-    let fingerX = null, waveFrame = 0, waveRest = 0;
-    function setLift(v, lift) {
-      if (v.lift === lift) return;
-      v.lift = lift;
-      v.button.style.setProperty('--lift', lift + 'px');
-    }
-    function restGlass() {
-      fingerX = null;
-      clearTimeout(waveRest);
-      cancelAnimationFrame(waveFrame);
-      waveFrame = waveRest = 0;
-      geo.shown.forEach(({ id }) => setLift(vols.get(id), 0));
-      panes.forEach((p) => { if (p.lift) { p.lift = 0; p.style.removeProperty('--lift'); } });
-    }
-    function riffle(x = null) {
-      if (calm()) return;
-      fingerX = x;
-      clearTimeout(waveRest);
-      waveRest = x === null ? setTimeout(restGlass, 180) : 0;
-      if (waveFrame) return;
-      waveFrame = requestAnimationFrame(() => {
-        waveFrame = 0;
-        const scrubbing = drag?.moved;
-        const local = scrubbing || fingerX === null ? geo.vw / 2 : fingerX - rack.getBoundingClientRect().left;
-        const pitch = slideSpacing(), spread = Math.max(44, pitch);
-        // On a narrow tray a full-height step hides the stain behind it.
-        // Spread the lift across adjacent numbered slides as the grooves tighten.
-        const peak = scrubbing ? Math.min(22, pitch * .8) : 22;
-        const wave = (d) => d < 3 ? peak * Math.exp(-.78 * d ** 1.2) : 0;
-        if (!coarse.matches && !scrubbing) panes.forEach((p) => {
-          const x = geo.vw * p.dataset.centre;
-          const lift = Math.round(wave(Math.abs(local - x) / spread) * 1536 / geo.vw);
-          if (lift === (p.lift || 0)) return;
-          p.lift = lift;
-          p.style.setProperty('--lift', lift + 'px');
-        });
-        geo.shown.forEach(({ id }, i) => {
-          const v = vols.get(id);
-          const distance = scrubbing ? Math.abs(i - pos) * Math.min(1, pitch / 36) : Math.abs(local - geo.vw * v.centre) / spread;
-          const lift = wave(distance);
-          setLift(v, Math.round(lift * 10) / 10);
-        });
-      });
     }
 
     function updateAmbience() {
@@ -2637,12 +2676,6 @@
       return id;
     }
     function activate(id) { goTo(geo.shown.findIndex((c) => c.id === id)); }
-    function follow(j) {
-      place(geo.loop ? j : clamp(0, j, geo.n - 1));
-      to = Math.round(pos);
-      const id = slotVol(to).id;
-      if (id !== active) { active = id; slideTick(); caption(); }
-    }
     const actionOf = (c) => (c.pct === 1 ? 'Revisit' : c.done || c.id === lastPharmaId() ? 'Resume' : 'Start');
     const progressOf = (c) => (c.pct === 1 ? `All ${c.modules} modules done` : `${c.done} of ${c.modules} modules`);
 
@@ -2825,6 +2858,7 @@
 
     // Returns the book it moved to, or false at the end of a short shelf.
     function step(by) {
+      slideCase?.setClosed?.(false);
       const j = Math.round(to) + by;
       if (!geo.loop && (j < 0 || j >= geo.n)) return false;
       browsed = true;
@@ -2838,7 +2872,7 @@
     const GLIDE = 4500, REST = 5000, WAIT = 9000, TURNING = 'mbbs_shelf_turning';
     let turning = read(TURNING) !== 'off', heldUntil = 0, nextTurn = 0, onScreen = true, way = 1;
     const hold = (ms = WAIT) => { heldUntil = Math.max(heldUntil, performance.now() + ms); };
-    const free = () => view === 'tray' && geo && geo.n > 1 && onScreen && !document.hidden && !drag && !ticking && fingerX === null
+    const free = () => view === 'tray' && geo && geo.n > 1 && onScreen && !document.hidden && !drag && !ticking && !slideCase?.busy
       && !document.querySelector('dialog[open]') && !('keys' in root.dataset && hero.contains(document.activeElement));
     function keepTurning(after = REST) {
       clearTimeout(nextTurn);
@@ -3158,7 +3192,7 @@
     addEventListener('keydown', () => hold());
     document.addEventListener('close', () => hold(), true);
     new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; }, { threshold: 0.4 }).observe(caseStage);
-    matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', () => { restGlass(); paintTurning(); keepTurning(); scheduleQuote(); });
+    matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', () => { slideCase?.cancel(); paintTurning(); keepTurning(); scheduleQuote(); });
     paintTurning();
     hold(1500);
     keepTurning();
@@ -3196,8 +3230,6 @@
         return;
       }
       cancelAnimationFrame(tapFrame);
-      const b = e.target.closest('.slide');
-      if (b) selectSlide(b);
     }
 
     // Keep one live chapter link. A second, inert glass follows it into view.
@@ -3244,10 +3276,9 @@
       cancelAnimationFrame(tapFrame);
       if (drag && drag.surface.hasPointerCapture(drag.id)) drag.surface.releasePointerCapture(drag.id);
       drag = null;
-      rack.classList.remove('dragging');
       lightTable.classList.remove('dragging');
       clearPlateMotion();
-      restGlass();
+      slideCase?.cancel();
     }
     // Keep taps on their original buttons and leave vertical pans to the page.
     function startDrag(e) {
@@ -3255,19 +3286,10 @@
       cancelAnimationFrame(tapFrame);
       clearPlateMotion();
       suppressClick = false;
-      const surface = e.currentTarget, plate = surface === lightTable;
-      const mouse = e.pointerType === 'mouse';
-      const rail = !plate && !mouse && touchedRail(e);
-      // Mouse drag keeps the existing direction. Fingers move toward the
-      // higher numbers on the left, including when starting on bare wood.
-      const pitch = mouse ? clamp(44, slideSpacing(), 96) : -clamp(56, geo.vw * .16, 88);
-      drag = { id: e.pointerId, surface, plate, rail, x: e.clientX, y: e.clientY, pitch, moved: false, trail: [[e.timeStamp, e.clientX]] };
+      drag = { id: e.pointerId, surface: lightTable, x: e.clientX, y: e.clientY, moved: false, trail: [[e.timeStamp, e.clientX]] };
     }
     function moveDrag(e) {
-      if (!drag) {
-        if (e.currentTarget === rack && e.pointerType !== 'touch' && !e.buttons) riffle(e.clientX);
-        return;
-      }
+      if (!drag) return;
       if (e.pointerId !== drag.id || e.currentTarget !== drag.surface) return;
       const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
       if (!drag.moved) {
@@ -3276,9 +3298,9 @@
         if (Math.abs(dy) > Math.abs(dx) * 1.15) { drag = null; return; }
         // Re-grabbing during a turn starts at the already displayed slide.
         if (ticking) jumpThere();
-        restGlass();
-        drag.from = drag.rail ? drag.rail.index : pos;
-        if (drag.plate) drag.span = lightTable.getBoundingClientRect().width + 12;
+        slideCase?.cancel();
+        drag.from = pos;
+        drag.span = lightTable.getBoundingClientRect().width + 12;
         drag.moved = browsed = true;
         drag.surface.setPointerCapture(e.pointerId);
         drag.surface.classList.add('dragging');
@@ -3286,11 +3308,7 @@
       }
       drag.trail.push([e.timeStamp, e.clientX]);
       while (e.timeStamp - drag.trail[0][0] > 100) drag.trail.shift();
-      if (drag.plate) return pullPlate(dx);
-      // Direct contact tracks the numbered grooves without wrapping at the
-      // physical ends. On bare wood, retain the relative flick gesture.
-      follow(drag.rail ? clamp(0, drag.from - dx / drag.rail.pitch, geo.n - 1) : drag.from + dx / drag.pitch);
-      riffle(e.clientX);
+      pullPlate(dx);
     }
     function release(e) {
       if (!drag || e.pointerId !== drag.id) return;
@@ -3301,11 +3319,10 @@
         suppressClick = Math.hypot(e.clientX - was.x, e.clientY - was.y) >= 8;
         // Let the native click land before opening a report. The first tap
         // after a flick sometimes gets no click, so handle it next frame.
-        const b = !suppressClick && e.pointerType === 'touch' && e.target.closest('.slide, #light-slide');
+        const b = !suppressClick && e.pointerType === 'touch' && e.target.closest('#light-slide');
         if (b) tapFrame = requestAnimationFrame(() => {
           suppressClick = true;
-          if (b === glass) glass.click();
-          else selectSlide(b);
+          glass.click();
         });
         return;
       }
@@ -3313,50 +3330,25 @@
       const [t0, x0] = was.trail.find(([t]) => e.timeStamp - t <= 100) || [e.timeStamp, e.clientX];
       const dt = e.timeStamp - t0;
       const velocity = e.type === 'pointerup' && dt >= 8 ? (e.clientX - x0) / dt : 0;
-      if (was.plate) return settlePlate(was, e.type === 'pointerup', velocity);
-      resetRack();
-      // A deliberate flick can coast. Slow tracing stops on the glass under the finger.
-      const flick = was.rail && Math.abs(velocity) < .6 ? 0 : velocity / was.pitch * 65;
-      const target = Math.round(pos + clamp(-3, flick, 3));
-      const before = active;
-      goTo(was.rail ? clamp(0, target, geo.n - 1) : target);
-      if (active !== before) slideTick();
+      settlePlate(was, e.type === 'pointerup', velocity);
     }
-    for (const surface of [rack, lightTable]) {
-      surface.addEventListener('click', slideClick);
-      surface.addEventListener('pointerdown', startDrag);
-      surface.addEventListener('pointermove', moveDrag, { passive: true });
-      surface.addEventListener('pointerup', release);
-      surface.addEventListener('pointercancel', release);
-      surface.addEventListener('lostpointercapture', (e) => { if (e.target === surface) release(e); });
-      surface.addEventListener('pointerleave', (e) => {
-        if (e.pointerType !== 'touch' && !drag?.moved && (!drag || drag.id === e.pointerId)) resetRack();
-      });
-    }
+    slots.addEventListener('click', e => {
+      const b = e.target.closest('.slide');
+      if (b) selectSlide(b);
+    });
+    lightTable.addEventListener('click', slideClick);
+    lightTable.addEventListener('pointerdown', startDrag);
+    lightTable.addEventListener('pointermove', moveDrag, { passive: true });
+    lightTable.addEventListener('pointerup', release);
+    lightTable.addEventListener('pointercancel', release);
+    lightTable.addEventListener('lostpointercapture', e => { if (e.target === lightTable) release(e); });
+    lightTable.addEventListener('pointerleave', e => {
+      if (e.pointerType !== 'touch' && drag && !drag.moved && drag.id === e.pointerId) resetRack();
+    });
     addEventListener('blur', () => {
       if (drag?.moved) jumpThere();
       resetRack();
     });
-
-    // Horizontal trackpads run along the rail. A downward notch advances a number.
-    let wheelDelta = 0, wheelAt = 0, wheelUntil = 0;
-    rack.addEventListener('wheel', (e) => {
-      if (e.ctrlKey || e.metaKey || drag) return;
-      const horizontal = Math.abs(e.deltaX) > Math.abs(e.deltaY);
-      const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? geo.vw : 1;
-      const delta = (horizontal ? -e.deltaX : e.deltaY) * unit, by = Math.sign(delta);
-      if (e.timeStamp - wheelAt > 160 || Math.sign(wheelDelta) !== by) wheelDelta = 0;
-      wheelAt = e.timeStamp;
-      if (!by || (!geo.loop && (to + by < 0 || to + by >= geo.n))) return;
-      e.preventDefault();
-      if (e.timeStamp < wheelUntil) return;
-      wheelDelta += delta;
-      if (Math.abs(wheelDelta) < 36) return;
-      wheelDelta = 0;
-      wheelUntil = e.timeStamp + 110;
-      if (fingerX === null) riffle();
-      step(by);
-    }, { passive: false });
 
     new ResizeObserver(() => {
       if (view !== 'tray' || !geo || tray.getBoundingClientRect().width === geo.vw) return;
@@ -3456,7 +3448,7 @@
       return h;
     }
     function slideBounds(id) {
-      return vols.get(id).button.querySelector('.glass').getBoundingClientRect();
+      return slideCase?.bounds(id) || vols.get(id).button.getBoundingClientRect();
     }
     // Anchor the 3D book animation to its slot without moving the case.
     function fromShelf(h) {
@@ -3496,7 +3488,7 @@
       if (dossier.open) return;
       dossierTrigger = trigger;
       const id = active;
-      restGlass();
+      slideCase?.cancel();
       dossier.classList.add('report');
       jumpThere();
       fillDossier(id);
@@ -3770,7 +3762,7 @@
         </summary>
         <div class="ch-in"><p>${esc(c.scope)}</p>
           <p class="facts">${[progressOf(c), plural(c.sba, 'SBA'), plural(c.cards, 'flashcard'), c.shaky_n ? `${c.shaky_n} shaky` : ''].filter(Boolean).join(' · ')}</p>
-          <div class="do"><a class="ctl solid" href="${hrefOf(c)}" aria-label="${actionOf(c)}: ${esc(c.title)}">${actionOf(c)} chapter<span aria-hidden="true">→</span></a><button type="button" class="ctl plus" data-find="${c.id}">Show in tray</button></div></div>
+          <div class="do"><a class="ctl solid" href="${hrefOf(c)}" aria-label="${actionOf(c)}: ${esc(c.title)}">${actionOf(c)} chapter<span aria-hidden="true">→</span></a>${c.missed ? `<a class="ctl br" href="./qbank.html#mistakes=${c.id}">Review mistakes (${c.missed})</a>` : ''}<button type="button" class="ctl plus" data-find="${c.id}">Show in tray</button></div></div>
       </details>`;
     function paintIndex() {
       updateAmbience();
@@ -3981,10 +3973,14 @@
     const KINDS = ['sbas', 'cards', 'viva'];
     const OURS = new Set(['pharma', 'mbbs', 'brain', ...CHAPTERS.flatMap((c) => [c.key, c.shaky].map((k) => k.split('_')[0]))]);
     const SRS = 'mbbs_anking_srs_v1';
-    const isOurs = (key) => key.startsWith('resp_ch09b_') ? LISTS.has(key) : key === SRS || (!key.startsWith('mbbs_anking_') &&
+    const MISTAKES = 'mbbs_anking_mistakes_v1';
+    const DAILY = 'mbbs_anking_daily_v1';
+    const DECKS = 'mbbs_anking_decks_v1';
+    const isOurs = (key) => key.startsWith('resp_ch09b_') ? LISTS.has(key) : key === SRS || key === MISTAKES || key === DAILY || key === DECKS || (!key.startsWith('mbbs_anking_') &&
       /^[\w-]{1,80}$/.test(key) && OURS.has(key.split('_')[0]));
     const listKeys = (c) => [c.key, ...KINDS.map((k) => c.shaky + k)];
-    const LISTS = new Set([...CHAPTERS.flatMap(listKeys), 'resp_ch09b_mistakes', 'resp_ch09b_seen', 'resp_ch09b_forms']);
+    const LISTS = new Set([...CHAPTERS.flatMap(listKeys), 'resp_ch09b_mistakes', 'resp_ch09b_seen', 'resp_ch09b_forms',
+      'path_ch03_mistakes', 'path_ch03_forms', 'path_ch03_prof', 'path_ch03_seen']);
     // These chapters wipe progress that arrives without their edition marker, or with an older one.
     const EDITIONS = [['nsaid_', 'nsaid_build_version', 'NSAIDs'], ['diabetes_', 'diabetes_ch08_build', 'Diabetes']];
     const isMap = (v) => Boolean(v) && typeof v === 'object' && !Array.isArray(v);
@@ -4012,6 +4008,9 @@
     }
     // One value from a file, or undefined if it is not something a chapter could have saved.
     function sift(key, v) {
+      if (key === DECKS) return isMap(v) ? hub?.mergeDecks?.(v) : undefined;
+      if (key === DAILY) return isMap(v) ? hub?.mergeDaily?.(v) : undefined;
+      if (key === MISTAKES) return isMap(v) ? hub?.mergeMistakes?.(v) : undefined;
       if (key === SRS) return isMap(v) ? hub?.mergeSchedule?.(v) : undefined;
       if (key === CUSTOM) return Array.isArray(v) ? v.slice(0, 200).filter((c) => isMap(c) && typeof c.title === 'string' && safeFile(c.file)) : undefined;
       if (Array.isArray(v)) return tidy(v);
@@ -4034,6 +4033,9 @@
         const text = typeof v === 'string' ? v : JSON.stringify(v);
         if (replace || mine === null || fresh.some((p) => key.startsWith(p))) plan.set(key, text);
         else if (key === SRS) plan.set(key, JSON.stringify(hub.mergeSchedule(mine, v)));
+        else if (key === MISTAKES) plan.set(key, JSON.stringify(hub.mergeMistakes(mine, v)));
+        else if (key === DECKS) plan.set(key, JSON.stringify(hub.mergeDecks(mine,v)));
+        else if (key === DAILY) plan.set(key, JSON.stringify(hub.mergeDaily(mine, v)));
         else if (key === CUSTOM) {
           const have = list(key), seen = new Set(have.map((c) => `${c.file}|${c.title}`)), ids = new Set(have.map((c) => c.id));
           plan.set(key, JSON.stringify([...have, ...v.filter((c) => !seen.has(`${c.file}|${c.title}`)).map((c, i) => (ids.has(c.id) ? { ...c, id: `custom_${Date.now()}_${i}` } : c))]));
@@ -4064,7 +4066,11 @@
         putBack(before);
         return showHome('This browser would not save the backup. Storage may be full, or this may be a private window. Nothing was changed.', true);
       }
-      const scheduleChanged = () => { if (plan.has(SRS)) dispatchEvent(new Event('anking:review')); };
+      const scheduleChanged = () => {
+        if (plan.has(DECKS)) dispatchEvent(new Event('decks:changed'));
+        if (plan.has(SRS) || plan.has(DAILY)) dispatchEvent(new Event('anking:review'));
+        if (plan.has(MISTAKES)) dispatchEvent(new Event('mistakes:changed'));
+      };
       scheduleChanged();
       undo = () => { putBack(before); scheduleChanged(); refreshAll(theme); undo = null; showHome('Import undone.'); };
       refreshAll();
@@ -4075,7 +4081,10 @@
       const size = (key) => (Array.isArray(data[key]) ? tidy(data[key]).length : 0);
       const done = (s) => sum(CHAPTERS.filter((c) => subjectOf(c) === s), (c) => Math.min(c.modules, size(c.key)));
       const reviewed = isMap(data[SRS]) ? Object.keys(data[SRS]).length : 0;
-      return { reviewed, by: SUBJECTS.map(done), shaky: sum(CHAPTERS, (c) => sum(KINDS, (k) => size(c.shaky + k))), slips: sum(Object.keys(data).filter((k) => isOurs(k) && /_mistakes$/.test(k)), size) };
+      const missed = window.mbbsMistakes?.histories(sift(MISTAKES, data[MISTAKES]) || {}).size || 0;
+      const adaptive = Object.entries(sift(DAILY,data[DAILY]) || {}).filter(([k,v])=>k.startsWith('f/') && v.length>1).length;
+      const decks = Object.entries(sift(DECKS,data[DECKS]) || {}).filter(([k,v])=>k.startsWith('d/') && v.length>1).length;
+      return { reviewed, adaptive, missed, decks, by: SUBJECTS.map(done), shaky: sum(CHAPTERS, (c) => sum(KINDS, (k) => size(c.shaky + k))), slips: sum(Object.keys(data).filter((k) => isOurs(k) && /_mistakes$/.test(k)), size) };
     };
     function showHome(note, wrong) {
       const t = tally(collect());
@@ -4084,7 +4093,7 @@
       sheet.innerHTML = `<h2 id="bk-title">Back up your progress</h2>
         ${note ? `<p class="${wrong ? 'err' : ''}" role="${wrong ? 'alert' : 'status'}">${esc(note)}${undo && !wrong ? ' <button type="button" class="ctl br" data-bk="undo">Undo</button>' : ''}</p>` : ''}
         <p>This browser holds ${plural(sum(t.by, (n) => n), 'finished module')}, ${plural(t.shaky, 'shaky item')} and ${plural(t.slips, 'notebook mistake')}. The file carries all of it, with your settings, to another phone, tablet or laptop.</p>
-        <p>Includes the schedule for ${plural(t.reviewed, 'reviewed AnKing card')}. Cards and images stay on this device.</p>
+        <p>Includes ${plural(t.decks, 'custom deck')}, ${plural(t.adaptive, 'FSRS card record')}, ${plural(t.reviewed, 'Classic card record')}, history for ${plural(t.missed, 'missed QBank question')}, daily plan, activity and paused session. Cards and images stay on this device.</p>
         <div class="bk-acts"><button type="button" class="ctl solid" data-bk="save">Export .json<span aria-hidden="true">↓</span></button><button type="button" class="ctl br" data-bk="pick">Import a backup</button></div>`;
     }
     function showChoice(file) {
@@ -4094,7 +4103,7 @@
       sheet.innerHTML = `<h2 id="bk-title">Bring this backup in?</h2>
         ${isNaN(when) ? '' : `<p>Exported ${esc(when.toLocaleString(undefined, { dateStyle: 'long', timeStyle: 'short' }))}</p>`}
         <table><thead><tr><th scope="col"><span class="vh">Item</span></th><th scope="col">This device</th><th scope="col">The file</th></tr></thead><tbody>
-          ${SUBJECTS.map((s, i) => row(`${s} modules`, here.by[i], there.by[i])).join('')}${row('Shaky items', here.shaky, there.shaky)}${row('Notebook mistakes', here.slips, there.slips)}${row('AnKing cards reviewed', here.reviewed, there.reviewed)}</tbody></table>
+          ${SUBJECTS.map((s, i) => row(`${s} modules`, here.by[i], there.by[i])).join('')}${row('Shaky items', here.shaky, there.shaky)}${row('Notebook mistakes', here.slips, there.slips)}${row('Missed QBank questions', here.missed, there.missed)}${row('Custom decks',here.decks,there.decks)}${row('FSRS card records', here.adaptive, there.adaptive)}${row('Classic card records', here.reviewed, there.reviewed)}</tbody></table>
         <p><b>Combine</b> keeps everything finished or flagged on either side. <b>Restore</b> overwrites this device with what is in the file. Close any chapter open in another tab first.</p>
         <div class="bk-acts"><button type="button" class="ctl solid" data-bk="combine">Combine</button><button type="button" class="ctl br" data-bk="restore">Restore</button><button type="button" class="ctl br" data-bk="home">Cancel</button></div>`;
       sheet.querySelector('.solid').focus();
@@ -4119,7 +4128,7 @@
       if (!Number.isInteger(file.version) || file.version < 1) return showHome('This backup has no valid version number, so it was not used.', true);
       if (file.version > BACKUP.version) return showHome('This backup comes from a newer version of the hub. Reload this page, then try again.', true);
       if (SRS in file.data && !hub?.mergeSchedule) return showHome('Reload the hub to enable AnKing schedule import. Nothing was changed.', true);
-      if (!Object.keys(file.data).some((key) => LISTS.has(key)) && !Object.keys(sift(SRS, file.data[SRS]) || {}).length) return showHome('This file holds no progress for the chapters on this shelf.', true);
+      if (!Object.keys(file.data).some((key) => LISTS.has(key)) && ![SRS,MISTAKES,DAILY,DECKS].some(k => Object.keys(sift(k, file.data[k]) || {}).length)) return showHome('This file holds no progress for the chapters on this shelf.', true);
       // A list that is not a list would break the sums below, so drop it here.
       file.data = Object.fromEntries(Object.entries(file.data).filter(([key, v]) => !LISTS.has(key) || Array.isArray(v)));
       showChoice(file);
@@ -4259,7 +4268,7 @@
     addEventListener('keydown', (e) => { if (e.key === 'Tab') root.dataset.keys = ''; }, true);
     addEventListener('pointerdown', () => { delete root.dataset.keys; }, true);
     document.addEventListener('keydown', (e) => {
-      if (reader.open || document.querySelector('dialog.ak[open]')) return;
+      if (reader.open || document.querySelector('dialog.ak[open], #daily-review[open], #deck-library[open], #an-page[open]')) return;
       const typing = e.target.closest && e.target.closest('input, textarea, select, [contenteditable]');
       if ((e.key.toLowerCase() === 'k' && (e.metaKey || e.ctrlKey)) || (e.key === '/' && !typing && !e.metaKey && !e.ctrlKey && !e.altKey)) { e.preventDefault(); if (backup.open) return; if (dossier.open) dossier.close(); openJump(); return; }
       if (typing || box.open || backup.open || shutting || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
@@ -4374,7 +4383,7 @@
 
     // Mount the interactive tray first. Prepare one optional texture at a time
     // between frames, pausing the work while a finger is on the glass.
-    const textures = [0, 1, 2, 3].map(i => () => stainTexture(i)).concat(speckle, weave, marble);
+    const textures = [0, 1, 2, 3].slice(stains.length).map(i => () => stainTexture(i)).concat(speckle, weave, marble);
     function nextTexture() {
       if (!drag) textures.shift()();
       if (textures.length) {
