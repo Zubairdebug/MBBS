@@ -269,6 +269,8 @@ function add(raw, kind, def, rank, chapter) {
 const stop = (s) => { const t = tidy(s); return /[.!?]$/.test(t) ? t : `${t}.`; };
 const classTargetEffect = (p) => `${stop(`${p[2]}: ${p[3]}`)} ${stop(p[4])}`, classTarget = (a, b) => (p) => (p[b] === 'None' ? stop(p[a]) : `${stop(p[a])} Target: ${stop(p[b])}`);
 const DESCRIBE = {
+  endo_ch08c: classTarget(1, 2),
+  gi_pharma: classTarget(1, 2),
   thyroid_adrenal_ch08: classTarget(1, 2),
   ans_part1: p => stop(p[1]) + ' ' + stop(p[2]),
   ans_part2: p => stop(p[1]) + ' ' + stop(p[2]),

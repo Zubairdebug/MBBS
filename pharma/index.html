@@ -989,14 +989,18 @@
           },
           {
             id: 'endo_ch08c',
-            title: 'Gonadal Hormones, OCPs & Bone',
+            title: 'Gonadal Hormones, Contraceptives, Obstetric Agents & Bone/Calcium Pharmacology',
             system: 'Endocrine',
             ref: 'Blueprint Vol. 2 Ch. 08 • Katzung 16e • Golan 4e • Lippincott 8e • First Aid 2026',
-            status: 'planned',
-            file: '',
-            icon: 'sparkles',
-            desc: 'Oestrogens, progestins, androgens and their inhibitors, hormonal contraceptives, hormone replacement and drugs for bone.',
-            tags: ['Planned']
+            status: 'live',
+            file: './gonadal_bone_pharmacology.html',
+            altFile: 'gonadal_bone_pharmacology.html',
+            icon: 'activity',
+            totalModules: 14,
+            storageKey: 'endo_ch08c_v1',
+            shakyKeys: ['endo_ch08c_shaky_sbas', 'endo_ch08c_shaky_cards', 'endo_ch08c_shaky_viva'],
+            desc: 'Practice contraceptive selection, labor emergencies, androgen therapy and bone or calcium disorders with timed blocks, OSPE prescriptions and a ward decision lab.',
+            tags: ['14 Modules', '5 Simulators', '125 SBAs', '120 Flashcards', '19 Viva Chains', '10 Ward Cases', '8 OSPE Cards', '195 Glossary Terms']
           }
         ]
       },
@@ -1016,15 +1020,43 @@
         tags: ['19 Modules', '8 Simulators', '129 SBAs', '130 Flashcards', '79 Prof Viva Cards', '168 Glossary Terms']
       },
       {
-        id: 'gi_resp',
+        id: 'grp_gi_resp',
+        code: '09',
         title: 'Gastrointestinal & Respiratory Pharmacology',
         system: 'GI & Resp',
-        ref: 'Blueprint Vol. 1 Ch. 04 • Blueprint Vol. 2 Ch. 09 • Katzung 16e • Golan 4e • First Aid 2026',
-        status: 'planned',
-        file: '',
-        icon: 'wind',
-        desc: 'Peptic ulcer drugs, antiemetics, laxatives and antidiarrhoeals, then bronchodilators, inhaled steroids and the rest of asthma and COPD treatment.',
-        tags: ['Planned']
+        art: 'gi_resp',
+        overview: 'From gastric acid and intestinal transport to airway tone and pulmonary blood flow.',
+        children: [
+          {
+            id: 'gi_pharma',
+            code: '09A',
+            title: 'Gastrointestinal Physiology & Pharmacology',
+            system: 'GI & Resp',
+            ref: 'Blueprint Vol. 2 Ch. 09 • Boron 3e • Costanzo 7e • Katzung Ch. 62 • Golan Ch. 47 • Lippincott Ch. 42 • First Aid 2026',
+            status: 'live',
+            file: './gi_pharmacology.html',
+            altFile: 'gi_pharmacology.html',
+            icon: 'activity',
+            totalModules: 14,
+            storageKey: 'gi_ch09a_v1',
+            shakyKeys: ['gi_ch09a_shaky_sbas', 'gi_ch09a_shaky_cards', 'gi_ch09a_shaky_viva'],
+            desc: 'Trace gastric acid, emesis, motility and fluid transport into ulcer treatment, ORS, IBS, IBD and liver care. Practise ward decisions and prescription checks, then try a timed Step 1 block or a DU Prof viva.',
+            tags: ['14 Modules', '5 Simulators', '125 SBAs', '138 Flashcards', '34 Prof Viva Cards', '17 Viva Chains', '9 Ward Cases', '12 OSPE Cards', '207 Glossary Terms']
+          },
+          {
+            id: 'resp_pharma',
+            code: '09B',
+            title: 'Respiratory Pharmacology: Asthma, COPD, Cough & Pulmonary Vascular',
+            system: 'GI & Resp',
+            ref: 'Blueprint Vol. 1 Ch. 04 • Katzung 16e • Golan 4e • First Aid 2026',
+            status: 'planned',
+            file: '',
+            art: 'gi_resp',
+            icon: 'wind',
+            desc: 'Airway physiology, asthma and COPD, cough remedies and treatment of pulmonary vascular disease.',
+            tags: ['Planned']
+          }
+        ]
       },
       {
         id: 'grp_cns',
@@ -1183,10 +1215,11 @@
       cns_part3: { code: '10C', scope: 'Seizures and status, movement disorders, general and local anaesthesia, and skeletal muscle relaxation.' },
       diabetes_ch08: { code: '08A', scope: 'Islet physiology, insulins, every glucose-lowering drug, ketoacidosis, HHS and GDM.' },
       thyroid_adrenal_ch08: { code: '08B', scope: 'Pituitary signals, water balance, thyroid synthesis and storm, adrenal steroids, tapering and crisis.' },
-      endo_ch08c: { code: '08C', scope: 'Oestrogens, progestins, androgens, contraceptives, hormone replacement and bone drugs.' },
+      endo_ch08c: { code: '08C', scope: 'Reproductive feedback, contraception, obstetric emergencies, prostate and erectile therapies, bone remodeling and mineral disorders.' },
       autacoids_ch11: { code: '11', scope: 'Antihistamines, serotonin and migraine drugs, prostaglandins and leukotrienes.' },
       blood_ch07: { code: '07', scope: 'Hemostasis, anticoagulants, antiplatelets, fibrinolytics, iron, B12, folate, chelation and growth factors.' },
-  gi_resp: { code: '09', scope: 'Ulcer drugs, antiemetics, laxatives, asthma and COPD.' }
+      gi_pharma: { code: '09A', scope: 'Gastric defense, ulcers, motility, emesis, ORS, IBS, IBD, liver, bile and pancreas.' },
+      resp_pharma: { code: '09B', scope: 'Asthma, COPD, cough and pulmonary vascular disease.' }
     };
 
     const SYSTEMS = [
@@ -1401,6 +1434,7 @@
       diabetes_ch08: () => `<path class="ln" d="M20 14V176H430"/>` + times(12, (i) => `<path class="ln" d="M${52 + i * 33} 176v6"/>`)
         + `<path class="ac fl draw" pathLength="100" d="M20 176C50 176 52 22 84 22S118 176 160 176"/><path class="ac draw" style="--n:1" pathLength="100" d="M20 176C70 176 88 62 128 62S196 176 250 176"/><path class="ln draw" style="--n:2" pathLength="100" d="M20 176C90 176 130 96 200 96S310 176 372 176"/><path class="ln draw" style="--n:3" pathLength="100" d="M20 176C36 142 60 136 90 136H430"/>`,
 
+      endo_ch08c: () => '<path class="ln" d="M20 170H420"/><path class="ac draw" pathLength="100" d="M20 148C140 148 156 138 186 100S210 24 222 32S239 132 278 132S336 78 398 148"/><path class="ln draw" pathLength="100" d="M20 160H222C250 160 252 54 312 54S361 160 420 160"/>',
       // Thyroid follicles: cuboidal cells around colloid, hormone leaving
       thyroid_adrenal_ch08: () => [[118, 102, 84, 20], [262, 66, 52, 14], [346, 138, 56, 15]].map(([x, y, r, n], k) =>
         `<circle class="ln" cx="${x}" cy="${y}" r="${r}"/><circle class="ac fl" cx="${x}" cy="${y}" r="${r - 18}"/><g class="spin" style="--n:${k}">`
@@ -1432,6 +1466,7 @@
         + `<path class="ln" d="M300 8c16 30-12 60 0 92s-12 60 0 92M312 8c16 30-12 60 0 92s-12 60 0 92"/>` + flow('M372 0c14 34-12 66 0 100s-12 66 0 100'),
 
       // Airway ringed by smooth muscle, beside a parietal cell pumping acid into its canaliculus
+      gi_pharma: () => '<path class="ln fl" d="M175 14Q174 73 194 98Q219 135 170 120Q115 111 117 158Q121 187 148 188L155 164Q140 135 190 155C321 221 381 19 278 26Q247 26 222 51Q203 64 203 14"/><path class="ac draw" pathLength="100" d="M190 14Q191 98 234 70C338 1 324 175 202 144M196 138C326 153 327 6 241 85Q218 108 205 90M211 132C296 141 321 51 263 87Q232 115 216 109"/>',
       gi_resp: () => {
         const lumen = times(72, (i) => polar(112, 100, 36 + 8 * Math.sin(i * Math.PI / 6), i * 5).join(',') + ' ');
         return `<circle class="ln fl" cx="112" cy="100" r="82"/><circle class="ac" cx="112" cy="100" r="66" stroke-dasharray="16 7"/><polygon class="ln pulse" points="${lumen}"/>`
@@ -1455,7 +1490,8 @@
     // ── Hero ───────────────────────────────────────────────────────────
     function spotlightChapter(all) {
       const live = all.filter((c) => c.href);
-      const last = live.find((c) => c.id === readStore(KEY_LAST));
+      const lastId = readStore(KEY_LAST);
+      const last = live.find((c) => c.id === (lastId === 'gi_ch09a' ? 'gi_pharma' : lastId));
       if (last) return { chapter: last, label: 'Currently studying' };
       const partial = live
         .filter((c) => { const p = progressOf(c).pct; return p > 0 && p < 100; })
@@ -2154,6 +2190,8 @@
     const CHAPTER_EXTRAS = {
       nsaid: { build: 'nsaid_build_version' },
       diabetes_ch08: { build: 'diabetes_ch08_build' },
+      endo_ch08c: { answers: 'endo_ch08c_state_v1' },
+      gi_pharma: { answers: 'gi_ch09a_state_v1' },
       thyroid_adrenal_ch08: { answers: 'thyroid_adrenal_ch08_state_v1', layout: 'thyroid_adrenal_ch08_layout14' }
     };
     // Chapters of other subjects. They are backed up here but not listed in this library.
