@@ -7,8 +7,8 @@
   "start_url": "/MBBS/",
   "scope": "/MBBS/",
   "display": "standalone",
-  "theme_color": "#EBECE8",
-  "background_color": "#EBECE8",
+  "theme_color": "#0C0E10",
+  "background_color": "#0C0E10",
   "categories": ["education", "medical"],
   "icons": [
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },

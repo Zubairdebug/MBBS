@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#EBECE8">
+  <meta name="theme-color" content="#0C0E10">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="MED RESURRECTION">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -14,14 +14,13 @@
   <script>
     // Inline so the saved theme and browser chrome are ready before the first stylesheet.
     const deskTheme = (() => {
-      const colors = { dark: '#0C0E10', light: '#EBECE8', arrakis: '#16120F' };
+      const colors = { dark: '#0C0E10', arrakis: '#16120F' };
       const valid = value => typeof value === 'string' && Object.hasOwn(colors, value);
-      const system = matchMedia('(prefers-color-scheme: dark)');
       const root = document.documentElement;
       let preference;
       function applyTheme(value) {
-        preference = valid(value) ? value : null;
-        const mode = preference || (system.matches ? 'dark' : 'light');
+        const mode = valid(value) ? value : 'dark';
+        preference = mode;
         if (root.dataset.theme !== mode) root.dataset.theme = mode;
         document.querySelector('meta[name="theme-color"]').content = colors[mode];
         document.querySelectorAll('.theme-switch button').forEach(button => {
@@ -42,8 +41,10 @@
         } catch { applyTheme(preference); return; }
         // The primary wins on boot. Also accept a live change from a mirror-only tab.
         const mirrored = event?.key === 'mbbs_theme' && event.newValue === mirror && valid(mirror);
-        applyTheme(mirrored || !valid(primary) ? mirror : primary);
-        if (preference && primary !== mirror) save(preference);
+        applyTheme(mirrored || !primary ? mirror : primary);
+        // Migrate on load without overriding a live light-mode choice in a classic chapter.
+        if (event && !valid(event.newValue)) return;
+        if (primary !== preference || mirror !== preference) save(preference);
       }
       syncTheme();
       addEventListener('DOMContentLoaded', () => {
@@ -59,10 +60,10 @@
         if (event.key === 'pharma_theme' || event.key === 'mbbs_theme' || event.key === null) syncTheme(event);
       });
       addEventListener('pageshow', event => { if (event.persisted) syncTheme(); });
-      system.addEventListener?.('change', () => { if (!preference) applyTheme(null); });
       return { applyTheme, valid };
     })();
   </script>
+  <link rel="stylesheet" href="./assets/nyc.css">
   <style>
     /* Local Latin subsets from Fontsource. Licences are alongside the fonts. */
     @font-face { font-family: 'Instrument Serif'; font-style: normal; font-weight: 400; font-display: swap; src: url('./fonts/instrument-serif-latin-400-normal.woff2') format('woff2'); }
@@ -72,8 +73,8 @@
     @font-face { font-family: 'Geist Mono'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('./fonts/geist-mono-latin-wght-normal.woff2') format('woff2'); }
 
     :root {
-      color-scheme: light;
-      --canvas-bg: #EBECE8;
+      color-scheme: dark;
+      --canvas-bg: #0C0E10;
       --paper: #F4F5F2;
       --r-sm: 6px;
       --r-md: 8px;
@@ -156,33 +157,11 @@
     }
     .ambience-layer::before, .ambience-layer::after { position: absolute; inset: 0; }
 
-    /* Miami daylight. Soft shadows between slats fade away from the window. */
-    html[data-theme="light"] .ambience-layer::before {
-      content: ''; opacity: 0.06;
-      background: repeating-linear-gradient(163deg, var(--paper) 0 50px, #456561 61px 82px, var(--paper) 94px);
-      mask-image: linear-gradient(225deg, #000 12%, transparent 84%);
-    }
-    html[data-theme="light"] .ambience-layer::after {
-      content: '';
-      background: radial-gradient(ellipse 68% 82% at 88% 12%, rgba(255, 250, 227, 0.38), rgba(255, 252, 237, 0.16) 50%, transparent);
-    }
 
-    /* NYC overhead lighting */
+    /* NYC backdrop colour */
     html[data-theme="dark"] .ambience-layer {
       --amb-primary: rgba(32, 72, 86, 0.22);
       --amb-secondary: rgba(18, 36, 46, 0.16);
-    }
-    html[data-theme="dark"] .ambience-layer::before {
-      content: ''; opacity: .05;
-      background:
-        linear-gradient(112deg, transparent 5%, #e8f6ff66 17%, #fff9 17.6%, transparent 19%, transparent 29%, #e8f6ff40 34%, transparent 39%),
-        linear-gradient(106deg, transparent 12%, #e8f6ff59 21%, transparent 22.5%, transparent 68%, #fff4 78%, #fffa 79%, transparent 79.8%),
-        linear-gradient(67deg, transparent 52%, #e8f6ff55 66%, transparent 68%, transparent 82%, #fff7 90%, transparent 94%),
-        linear-gradient(151deg, transparent 32%, #fff4 43%, transparent 45%, transparent 72%, #e8f6ff55 80%, transparent 81.5%);
-    }
-    html[data-theme="dark"] .ambience-layer::after {
-      content: '';
-      background: radial-gradient(ellipse farthest-corner at center, transparent 46%, rgba(6, 8, 10, 0.55));
     }
 
     /* Desert sunset. The near ridge occludes the bottom of the sun at dusk. */
@@ -269,7 +248,6 @@
     }
     .theme-switch button:focus-visible { outline-offset: -2px; }
     html[data-theme="dark"] .switch-nyc { background-color: #C81E2B; color: #F7F5F0; }
-    html[data-theme="light"] .switch-miami { background-color: #0E6E6A; color: #F4F1EA; }
     html[data-theme="arrakis"] .switch-arrakis { background-color: #D97724; color: #16120F; }
     @media (hover: hover) {
       .theme-switch button[aria-pressed="false"]:hover { color: var(--ink-primary); background-color: var(--hairline); }
@@ -328,7 +306,7 @@
     .intro .label::before,#mode::before,#resultTitle::before {content:""; width:28px; height:2px; background:var(--crimson)}
     #art {position:absolute; z-index:-1; pointer-events:none; right:calc(-1 * var(--pad)); top:calc(-1 * var(--pad)); width:50%; height:calc(100% + var(--pad)); color:var(--ink-primary); opacity:.12; mask-image:linear-gradient(90deg,transparent,#000 32%)}
     [data-theme=dark] #art {opacity:.14}
-    html:not([data-theme="dark"]) #nyc, html:not([data-theme="light"]) #miami, html:not([data-theme="arrakis"]) #arrakis {display:none}
+    html:not([data-theme="dark"]) #nyc, html:not([data-theme="arrakis"]) #arrakis {display:none}
     html[data-theme="arrakis"] #art {color:var(--ink-secondary); opacity:.64}
     /* Keep the sun visible beside a block even when the margins narrow. */
     html[data-theme="arrakis"]:has(#workspace:not([hidden])) .ambience-layer::before {
@@ -548,6 +526,7 @@
   </style>
   <script src="./brain/qbank.js" defer></script>
   <script src="./brain/graph.js" defer></script>
+  <script src="./assets/spice.js" defer></script>
   <script src="./sync.js" defer></script>
 </head>
 <body>
@@ -575,7 +554,6 @@
         </button>
         <div class="theme-switch" id="theme" role="group" aria-label="Theme">
           <button type="button" class="switch-nyc" value="dark" aria-label="NYC" title="NYC · Dark">NYC</button>
-          <button type="button" class="switch-miami" value="light" aria-label="Miami" title="Miami · Light" data-short="MIA"><span>Miami</span></button>
           <button type="button" class="switch-arrakis" value="arrakis" aria-label="Arrakis" title="Arrakis · Desert dusk" data-short="ARR"><span>Arrakis</span></button>
         </div>
       </div>
@@ -592,9 +570,6 @@
           <defs>
             <pattern id="streets" width="15" height="7" patternUnits="userSpaceOnUse">
               <path d="M0 7V0H15" stroke="currentColor" stroke-width="1.3" fill="none"/>
-            </pattern>
-            <pattern id="avenues" width="24" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(7)">
-              <path d="M24 0H0V16M0 8H24M12 0V16" stroke="currentColor" stroke-width=".65" fill="none"/>
             </pattern>
             <g id="locator" fill="currentColor" stroke="none">
               <path fill-rule="evenodd" d="M0 0Q-13-14-13-22a13 13 0 1 1 26 0Q13-14 0 0M-5-22a5 5 0 1 0 10 0 5 5 0 1 0-10 0"/>
@@ -622,16 +597,6 @@
               <path d="M143 94h-8m8 6h-7m7 6h-7m7 6h-8m8 6h-6m6 6h-6m6 6h-6m6 6h-8"/>
             </g>
             <use href="#locator" x="205" y="75" color="var(--brand-red)"/>
-          </g>
-          <g id="miami" fill="url(#avenues)" stroke="currentColor" stroke-linejoin="round" stroke-width="1.4">
-            <!-- Biscayne Bay, the causeways and the barrier islands -->
-            <path d="M-5-8H188L176 23 179 35 165 52 171 63 166 82 171 93 159 102 163 116 149 128 153 145 133 149 124 167 105 169 99 181 75 198 65 220 54 237H-5Z"/>
-            <path d="M323-8 314 21 306 36 310 47 297 76 300 83 293 100 302 107 291 126 292 137 284 147 303 144 312 129 318 101 318 82 325 58 328 28 341-8ZM293 155 302 151 293 170 282 178 258 175 252 165 278 167Z"/>
-            <path d="M174 112 209 106 219 110 236 105 253 111 244 121 192 124ZM233 200 236 184 249 193 267 194 276 214 264 234H249L250 220 238 218Z"/>
-            <path d="M193 56l8-18 14-8 3 7-17 17ZM275 25l11-8 7 4-4 19-7 3ZM259 82l10-12 9 7-11 10ZM207 145l18 3 8 8-21-4Z"/>
-            <path d="M118-10 103 70 108 85 100 124 73 155 71 169 50 186 29 230M103 71 165 78 197 78 246 94 305 93M105 100 166 107 191 99 229 99 275 126 304 130M139 161 155 160 185 177 208 177 245 200M194 0 230 14 282 9 319 23" fill="none" stroke-width="2"/>
-            <path d="M159 87 184 91 190 89 230 92 258 106 273 106 292 111" fill="none" stroke-width="3" stroke-dasharray="11 3"/>
-            <use href="#locator" x="169" y="97" color="var(--teal-glass)"/>
           </g>
         </svg>
       </div>

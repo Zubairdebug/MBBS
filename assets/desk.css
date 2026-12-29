@@ -1,4 +1,5 @@
 /* Shared by the subject hubs and study tools. */
+@import url('./nyc.css');
 @font-face { font-family: 'Instrument Serif'; font-style: normal; font-weight: 400; font-display: swap; src: url('../fonts/instrument-serif-latin-400-normal.woff2') format('woff2'); }
 @font-face { font-family: 'Instrument Serif'; font-style: italic; font-weight: 400; font-display: swap; src: url('../fonts/instrument-serif-latin-400-italic.woff2') format('woff2'); }
 @font-face { font-family: 'Source Serif 4'; font-style: normal; font-weight: 200 900; font-display: swap; src: url('../fonts/source-serif-4-latin-standard-normal.woff2') format('woff2'); }
@@ -6,8 +7,8 @@
 @font-face { font-family: 'Geist Mono'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('../fonts/geist-mono-latin-wght-normal.woff2') format('woff2'); }
 
 :root {
-  color-scheme: light;
-  --canvas-bg: #EBECE8;
+  color-scheme: dark;
+  --canvas-bg: #0C0E10;
   --paper: #F4F5F2;
   --r-sm: 6px;
   --r-md: 8px;
@@ -106,33 +107,11 @@ table { border-radius: var(--r-md); }
 }
 .ambience-layer::before, .ambience-layer::after { position: absolute; inset: 0; }
 
-/* Miami daylight. Soft shadows between slats fade away from the window. */
-html[data-theme="light"] .ambience-layer::before {
-  content: ''; opacity: 0.06;
-  background: repeating-linear-gradient(163deg, var(--paper) 0 50px, #456561 61px 82px, var(--paper) 94px);
-  mask-image: linear-gradient(225deg, #000 12%, transparent 84%);
-}
-html[data-theme="light"] .ambience-layer::after {
-  content: '';
-  background: radial-gradient(ellipse 68% 82% at 88% 12%, rgba(255, 250, 227, 0.38), rgba(255, 252, 237, 0.16) 50%, transparent);
-}
 
-/* NYC overhead lighting */
+/* NYC backdrop colour */
 html[data-theme="dark"] .ambience-layer {
   --amb-primary: rgba(32, 72, 86, 0.22);
   --amb-secondary: rgba(18, 36, 46, 0.16);
-}
-html[data-theme="dark"] .ambience-layer::before {
-  content: ''; opacity: .05;
-  background:
-    linear-gradient(112deg, transparent 5%, #e8f6ff66 17%, #fff9 17.6%, transparent 19%, transparent 29%, #e8f6ff40 34%, transparent 39%),
-    linear-gradient(106deg, transparent 12%, #e8f6ff59 21%, transparent 22.5%, transparent 68%, #fff4 78%, #fffa 79%, transparent 79.8%),
-    linear-gradient(67deg, transparent 52%, #e8f6ff55 66%, transparent 68%, transparent 82%, #fff7 90%, transparent 94%),
-    linear-gradient(151deg, transparent 32%, #fff4 43%, transparent 45%, transparent 72%, #e8f6ff55 80%, transparent 81.5%);
-}
-html[data-theme="dark"] .ambience-layer::after {
-  content: '';
-  background: radial-gradient(ellipse farthest-corner at center, transparent 46%, rgba(6, 8, 10, 0.55));
 }
 
 /* Desert sunset. The near ridge occludes the bottom of the sun at dusk. */
@@ -198,7 +177,6 @@ html[data-theme="dark"] .mast { --ink-muted: #969EA7; box-shadow: inset 0 1px 0 
 }
 .theme-switch button:focus-visible { outline-offset: -2px; }
 html[data-theme="dark"] .switch-nyc { background-color: #C81E2B; color: #F7F5F0; }
-html[data-theme="light"] .switch-miami { background-color: #0E6E6A; color: #F4F1EA; }
 html[data-theme="arrakis"] .switch-arrakis { background-color: #D97724; color: #16120F; }
 @media (hover: hover) {
   .theme-switch button[aria-pressed="false"]:hover { color: var(--ink-primary); background-color: var(--hairline); }

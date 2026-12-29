@@ -5,19 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Pathology | MED RESURRECTION</title>
   <meta name="description" content="General Pathology roadmap for Bangladesh MBBS and USMLE Step 1: six chapters built from Robbins, Pathoma and First Aid." />
-  <meta name="theme-color" content="#EBECE8" />
+  <meta name="theme-color" content="#0C0E10" />
   <link rel="icon" type="image/svg+xml" href="../icons/mark.svg" />
   <script>
     // Inline so the saved theme and browser chrome are ready before the first stylesheet.
     const deskTheme = (() => {
-      const colors = { dark: '#0C0E10', light: '#EBECE8', arrakis: '#16120F' };
+      const colors = { dark: '#0C0E10', arrakis: '#16120F' };
       const valid = value => typeof value === 'string' && Object.hasOwn(colors, value);
-      const system = matchMedia('(prefers-color-scheme: dark)');
       const root = document.documentElement;
       let preference;
       function applyTheme(value) {
-        preference = valid(value) ? value : null;
-        const mode = preference || (system.matches ? 'dark' : 'light');
+        const mode = valid(value) ? value : 'dark';
+        preference = mode;
         if (root.dataset.theme !== mode) root.dataset.theme = mode;
         document.querySelector('meta[name="theme-color"]').content = colors[mode];
         document.querySelectorAll('.theme-switch button').forEach(button => {
@@ -38,8 +37,10 @@
         } catch { applyTheme(preference); return; }
         // The primary wins on boot. Also accept a live change from a mirror-only tab.
         const mirrored = event?.key === 'mbbs_theme' && event.newValue === mirror && valid(mirror);
-        applyTheme(mirrored || !valid(primary) ? mirror : primary);
-        if (preference && primary !== mirror) save(preference);
+        applyTheme(mirrored || !primary ? mirror : primary);
+        // Migrate on load without overriding a live light-mode choice in a classic chapter.
+        if (event && !valid(event.newValue)) return;
+        if (primary !== preference || mirror !== preference) save(preference);
       }
       syncTheme();
       addEventListener('DOMContentLoaded', () => {
@@ -55,12 +56,11 @@
         if (event.key === 'pharma_theme' || event.key === 'mbbs_theme' || event.key === null) syncTheme(event);
       });
       addEventListener('pageshow', event => { if (event.persisted) syncTheme(); });
-      system.addEventListener?.('change', () => { if (!preference) applyTheme(null); });
       return { applyTheme, valid };
     })();
   </script>
   <!-- The service worker also preloads the same file under its original v3 URL. -->
-  <link rel="stylesheet" href="../assets/desk.css?v=4" onerror="this.onerror=null; this.href='../assets/desk.css?v=3'" />
+  <link rel="stylesheet" href="../assets/desk.css?v=6" onerror="this.onerror=null; this.href='../assets/desk.css?v=3'" />
   <style>
     :root { --sys: var(--brand-red); }
 
@@ -207,6 +207,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="MED RESURRECTION" />
   <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png" />
+  <script src="../assets/spice.js" defer></script>
 </head>
 <body>
   <div class="ambience-layer" aria-hidden="true"></div>
@@ -224,7 +225,6 @@
       <span class="mast-context">Pathology</span>
       <div class="theme-switch" id="btn-theme" role="group" aria-label="Theme">
         <button type="button" class="switch-nyc" value="dark" aria-label="NYC" title="NYC · Dark">NYC</button>
-        <button type="button" class="switch-miami" value="light" aria-label="Miami" title="Miami · Light" data-short="MIA"><span>Miami</span></button>
         <button type="button" class="switch-arrakis" value="arrakis" aria-label="Arrakis" title="Arrakis · Desert dusk" data-short="ARR"><span>Arrakis</span></button>
       </div>
     </div>

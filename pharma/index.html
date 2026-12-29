@@ -5,19 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Pharmacology | MED RESURRECTION</title>
   <meta name="description" content="Interactive pharmacology volumes for MBBS 2nd Prof (Bangladesh) and USMLE Step 1." />
-  <meta name="theme-color" content="#EBECE8" />
+  <meta name="theme-color" content="#0C0E10" />
   <link rel="icon" type="image/svg+xml" href="../icons/mark.svg" />
   <script>
     // Inline so the saved theme and browser chrome are ready before the first stylesheet.
     const deskTheme = (() => {
-      const colors = { dark: '#0C0E10', light: '#EBECE8', arrakis: '#16120F' };
+      const colors = { dark: '#0C0E10', arrakis: '#16120F' };
       const valid = value => typeof value === 'string' && Object.hasOwn(colors, value);
-      const system = matchMedia('(prefers-color-scheme: dark)');
       const root = document.documentElement;
       let preference;
       function applyTheme(value) {
-        preference = valid(value) ? value : null;
-        const mode = preference || (system.matches ? 'dark' : 'light');
+        const mode = valid(value) ? value : 'dark';
+        preference = mode;
         if (root.dataset.theme !== mode) root.dataset.theme = mode;
         document.querySelector('meta[name="theme-color"]').content = colors[mode];
         document.querySelectorAll('.theme-switch button').forEach(button => {
@@ -38,8 +37,10 @@
         } catch { applyTheme(preference); return; }
         // The primary wins on boot. Also accept a live change from a mirror-only tab.
         const mirrored = event?.key === 'mbbs_theme' && event.newValue === mirror && valid(mirror);
-        applyTheme(mirrored || !valid(primary) ? mirror : primary);
-        if (preference && primary !== mirror) save(preference);
+        applyTheme(mirrored || !primary ? mirror : primary);
+        // Migrate on load without overriding a live light-mode choice in a classic chapter.
+        if (event && !valid(event.newValue)) return;
+        if (primary !== preference || mirror !== preference) save(preference);
       }
       syncTheme();
       addEventListener('DOMContentLoaded', () => {
@@ -55,12 +56,11 @@
         if (event.key === 'pharma_theme' || event.key === 'mbbs_theme' || event.key === null) syncTheme(event);
       });
       addEventListener('pageshow', event => { if (event.persisted) syncTheme(); });
-      system.addEventListener?.('change', () => { if (!preference) applyTheme(null); });
       return { applyTheme, valid };
     })();
   </script>
   <!-- The service worker also preloads the same file under its original v3 URL. -->
-  <link rel="stylesheet" href="../assets/desk.css?v=4" onerror="this.onerror=null; this.href='../assets/desk.css?v=3'" />
+  <link rel="stylesheet" href="../assets/desk.css?v=6" onerror="this.onerror=null; this.href='../assets/desk.css?v=3'" />
   <style>
     :root {
       --sys: var(--brand-red);
@@ -620,6 +620,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="MED RESURRECTION" />
   <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png" />
+  <script src="../assets/spice.js" defer></script>
 </head>
 <body>
   <div class="ambience-layer" aria-hidden="true"></div>
@@ -656,7 +657,6 @@
       </nav>
       <div class="theme-switch" id="btn-theme" role="group" aria-label="Theme">
         <button type="button" class="switch-nyc" value="dark" aria-label="NYC" title="NYC · Dark">NYC</button>
-        <button type="button" class="switch-miami" value="light" aria-label="Miami" title="Miami · Light" data-short="MIA"><span>Miami</span></button>
         <button type="button" class="switch-arrakis" value="arrakis" aria-label="Arrakis" title="Arrakis · Desert dusk" data-short="ARR"><span>Arrakis</span></button>
       </div>
     </div>
@@ -1046,15 +1046,18 @@
           {
             id: 'resp_pharma',
             code: '09B',
-            title: 'Respiratory Pharmacology: Asthma, COPD, Cough & Pulmonary Vascular',
+            title: 'Respiratory Physiology & Pharmacology — Asthma, COPD, Cough, PAH, CF & IPF',
             system: 'GI & Resp',
-            ref: 'Blueprint Vol. 1 Ch. 04 • Katzung 16e • Golan 4e • First Aid 2026',
-            status: 'planned',
-            file: '',
-            art: 'gi_resp',
+            ref: 'Blueprint Vol. 1 Ch. 04 • Boron 3e • Costanzo 7e • Golan 4e • Katzung 16e Ch. 20 • Lippincott 8e Ch. 41 • First Aid 2026 • GINA/GOLD 2026',
+            status: 'live',
+            file: './respiratory_pharmacology.html',
+            altFile: 'respiratory_pharmacology.html',
             icon: 'wind',
-            desc: 'Airway physiology, asthma and COPD, cough remedies and treatment of pulmonary vascular disease.',
-            tags: ['Planned']
+            totalModules: 14,
+            storageKey: 'resp_ch09b_v1',
+            shakyKeys: ['resp_ch09b_shaky_sbas', 'resp_ch09b_shaky_cards', 'resp_ch09b_shaky_viva'],
+            desc: 'Airway tone, spirometry and inhaler technique. Apply GINA and GOLD 2026, select biologics and compare therapies for cough, PAH, cystic fibrosis and IPF.',
+            tags: ['14 Modules', '5 Simulators', '140 SBAs', '125 Flashcards', '29 Prof Viva Cards', '13 Viva Chains', '13 Written Questions', '7 Ward Cases', '9 OSPE Cards', '176 Glossary Terms']
           }
         ]
       },
@@ -1219,7 +1222,7 @@
       autacoids_ch11: { code: '11', scope: 'Antihistamines, serotonin and migraine drugs, prostaglandins and leukotrienes.' },
       blood_ch07: { code: '07', scope: 'Hemostasis, anticoagulants, antiplatelets, fibrinolytics, iron, B12, folate, chelation and growth factors.' },
       gi_pharma: { code: '09A', scope: 'Gastric defense, ulcers, motility, emesis, ORS, IBS, IBD, liver, bile and pancreas.' },
-      resp_pharma: { code: '09B', scope: 'Asthma, COPD, cough and pulmonary vascular disease.' }
+      resp_pharma: { code: '09B', scope: 'Airway physiology, asthma, COPD, cough, PAH, cystic fibrosis and IPF.' }
     };
 
     const SYSTEMS = [
@@ -2192,6 +2195,7 @@
       diabetes_ch08: { build: 'diabetes_ch08_build' },
       endo_ch08c: { answers: 'endo_ch08c_state_v1' },
       gi_pharma: { answers: 'gi_ch09a_state_v1' },
+      resp_pharma: { lists: ['resp_ch09b_mistakes', 'resp_ch09b_seen', 'resp_ch09b_forms'] },
       thyroid_adrenal_ch08: { answers: 'thyroid_adrenal_ch08_state_v1', layout: 'thyroid_adrenal_ch08_layout14' }
     };
     // Chapters of other subjects. They are backed up here but not listed in this library.
@@ -2201,7 +2205,7 @@
     ].map((c) => ({ ...c, subject: 'Pathology', storageKey: c.id + '_v1', shakyKeys: ['sbas', 'cards', 'viva'].map((k) => `${c.id}_shaky_${k}`) }));
     const trackedChapters = () => [...REGISTRY, ...PATHOLOGY].filter((c) => c.storageKey).map((c) => ({
       chapter: c,
-      keys: [c.storageKey, ...(c.shakyKeys || [])],
+      keys: [c.storageKey, ...(c.shakyKeys || []), ...(CHAPTER_EXTRAS[c.id]?.lists || [])],
       answers: (CHAPTER_EXTRAS[c.id] || {}).answers,
       layout: (CHAPTER_EXTRAS[c.id] || {}).layout,
       build: (CHAPTER_EXTRAS[c.id] || {}).build
@@ -2287,7 +2291,8 @@
     function exportProgress() {
       const data = collectProgress();
       const totals = totalsOf(data);
-      const answered = trackedChapters().some(({ answers }) => answers && Object.keys(data[answers].answers).length);
+      const answered = trackedChapters().some(({ keys, answers }) =>
+        (answers && Object.keys(data[answers].answers).length) || keys.slice(4).some(key => data[key].length));
       if (!totals.done && !totals.shaky && !totals.custom && !answered) return showToast('Nothing to export yet. Finish a module or flag a question first.');
       const now = new Date();
       const file = JSON.stringify({ app: BACKUP_APP, version: BACKUP_VERSION, exportedAt: now.toISOString(), data }, null, 2);

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Evidence Map | MED RESURRECTION</title>
   <meta name="description" content="Test yourself on the names in your chapters, trace connections on the Evidence Map and review your active leads." />
-  <meta name="theme-color" content="#EBECE8" />
+  <meta name="theme-color" content="#0C0E10" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="MED RESURRECTION" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -15,14 +15,13 @@
   <script>
     // Inline so the saved theme and browser chrome are ready before the first stylesheet.
     const deskTheme = (() => {
-      const colors = { dark: '#0C0E10', light: '#EBECE8', arrakis: '#16120F' };
+      const colors = { dark: '#0C0E10', arrakis: '#16120F' };
       const valid = value => typeof value === 'string' && Object.hasOwn(colors, value);
-      const system = matchMedia('(prefers-color-scheme: dark)');
       const root = document.documentElement;
       let preference;
       function applyTheme(value) {
-        preference = valid(value) ? value : null;
-        const mode = preference || (system.matches ? 'dark' : 'light');
+        const mode = valid(value) ? value : 'dark';
+        preference = mode;
         if (root.dataset.theme !== mode) root.dataset.theme = mode;
         document.querySelector('meta[name="theme-color"]').content = colors[mode];
         document.querySelectorAll('.theme-switch button').forEach(button => {
@@ -43,8 +42,10 @@
         } catch { applyTheme(preference); return; }
         // The primary wins on boot. Also accept a live change from a mirror-only tab.
         const mirrored = event?.key === 'mbbs_theme' && event.newValue === mirror && valid(mirror);
-        applyTheme(mirrored || !valid(primary) ? mirror : primary);
-        if (preference && primary !== mirror) save(preference);
+        applyTheme(mirrored || !primary ? mirror : primary);
+        // Migrate on load without overriding a live light-mode choice in a classic chapter.
+        if (event && !valid(event.newValue)) return;
+        if (primary !== preference || mirror !== preference) save(preference);
       }
       syncTheme();
       addEventListener('DOMContentLoaded', () => {
@@ -60,10 +61,10 @@
         if (event.key === 'pharma_theme' || event.key === 'mbbs_theme' || event.key === null) syncTheme(event);
       });
       addEventListener('pageshow', event => { if (event.persisted) syncTheme(); });
-      system.addEventListener?.('change', () => { if (!preference) applyTheme(null); });
       return { applyTheme, valid };
     })();
   </script>
+  <link rel="stylesheet" href="../assets/nyc.css">
   <style>
     /* Local Latin subsets from Fontsource. Licences are alongside the fonts. */
     @font-face { font-family: 'Instrument Serif'; font-style: normal; font-weight: 400; font-display: swap; src: url('../fonts/instrument-serif-latin-400-normal.woff2') format('woff2'); }
@@ -72,10 +73,10 @@
     @font-face { font-family: 'Inter'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('../fonts/inter-latin-wght-normal.woff2') format('woff2'); }
     @font-face { font-family: 'Geist Mono'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('../fonts/geist-mono-latin-wght-normal.woff2') format('woff2'); }
 
-    /* Miami daylight and NYC lab light share the hub's paper and ink. */
+    /* The map shares the hub’s theme tokens. */
     :root {
-      color-scheme: light;
-      --canvas-bg: #EBECE8; --paper: #F4F5F2;
+      color-scheme: dark;
+      --canvas-bg: #0C0E10; --paper: #F4F5F2;
       --r-sm: 6px; --r-md: 8px; --r-lg: 10px;
       --ink-primary: #1A2226; --ink-secondary: #445158; --ink-muted: #55636B;
       --hairline: rgba(26, 34, 38, 0.16); --cta-bg: #1A2226; --cta-ink: var(--paper);
@@ -134,7 +135,7 @@
     * { margin: 0; }
     html { background: var(--canvas-bg); -webkit-text-size-adjust: 100%; scrollbar-gutter: stable; overflow-x: clip; scroll-padding-top: calc(var(--mast-height) + env(safe-area-inset-top) + 12px); }
     body { isolation: isolate; min-height: 100vh; overflow-x: clip; color: var(--ink-primary); font: 400 16px/1.65 var(--sans); -webkit-font-smoothing: antialiased; }
-    html:not([data-theme="light"]) .miami, html:not([data-theme="dark"]) .nyc, html:not([data-theme="arrakis"]) .arrakis { display: none; }
+    html:not([data-theme="dark"]) .nyc, html:not([data-theme="arrakis"]) .arrakis { display: none; }
     html[data-theme="arrakis"] .pane { background: var(--canvas-bg); }
     html[data-theme="arrakis"] .bar { overflow: visible; }
     html[data-theme="arrakis"] .bar::after, html[data-theme="arrakis"] .track .yes { background: var(--teal-glass); box-shadow: var(--ibad-glow); }
@@ -146,29 +147,9 @@
       background: radial-gradient(ellipse 72% 76% at 56% 0%, rgba(14, 110, 106, 0.095), transparent),
                   radial-gradient(ellipse 64% 72% at 18% 74%, rgba(42, 92, 104, 0.055), transparent);
     }
-    html[data-theme="light"] .ambience-layer::before {
-      content: ''; opacity: 0.06;
-      background: repeating-linear-gradient(163deg, var(--paper) 0 50px, #456561 61px 82px, var(--paper) 94px);
-      mask-image: linear-gradient(225deg, #000 12%, transparent 84%);
-    }
-    html[data-theme="light"] .ambience-layer::after {
-      content: ''; position: absolute; inset: 0;
-      background: radial-gradient(ellipse 68% 82% at 88% 12%, rgba(255, 250, 227, 0.38), rgba(255, 252, 237, 0.16) 50%, transparent);
-    }
     html[data-theme="dark"] .ambience-layer {
       background: radial-gradient(ellipse 72% 76% at 56% 0%, rgba(32, 72, 86, 0.22), transparent),
                   radial-gradient(ellipse 64% 72% at 18% 74%, rgba(18, 36, 46, 0.16), transparent);
-    }
-    html[data-theme="dark"] .ambience-layer::before {
-      content: ''; opacity: 0.05; mask-image: none;
-      background: linear-gradient(112deg, transparent 5%, #e8f6ff66 17%, #fff9 17.6%, transparent 19%, transparent 29%, #e8f6ff40 34%, transparent 39%),
-                  linear-gradient(106deg, transparent 12%, #e8f6ff59 21%, transparent 22.5%, transparent 68%, #fff4 78%, #fffa 79%, transparent 79.8%),
-                  linear-gradient(67deg, transparent 52%, #e8f6ff55 66%, transparent 68%, transparent 82%, #fff7 90%, transparent 94%),
-                  linear-gradient(151deg, transparent 32%, #fff4 43%, transparent 45%, transparent 72%, #e8f6ff55 80%, transparent 81.5%);
-    }
-    html[data-theme="dark"] .ambience-layer::after {
-      content: ''; position: absolute; inset: 0;
-      background: radial-gradient(ellipse farthest-corner at center, transparent 46%, rgba(6, 8, 10, 0.55));
     }
 
     /* Desert sunset. The near ridge occludes the bottom of the sun at dusk. */
@@ -294,7 +275,6 @@
     }
     .theme-switch button:focus-visible { outline-offset: -2px; }
     html[data-theme="dark"] .switch-nyc { background-color: #C81E2B; color: #F7F5F0; }
-    html[data-theme="light"] .switch-miami { background-color: #0E6E6A; color: #F4F1EA; }
     html[data-theme="arrakis"] .switch-arrakis { background-color: #D97724; color: #16120F; }
     @media (hover: hover) {
       .theme-switch button[aria-pressed="false"]:hover { color: var(--ink-primary); background-color: var(--hairline); }
@@ -428,7 +408,6 @@
     .pane { background-color: color-mix(in srgb, var(--tint, var(--paper)) 5%, var(--paper)); transition: background-color var(--silk); }
     .pane canvas.back, .map-geo, .map-coords { pointer-events: none; }
     .map-geo { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
-    .map-geo.miami { color: var(--teal-glass); opacity: 0.12; }
     .map-geo.nyc { color: var(--positive); opacity: 0.08; }
     .map-coords { position: absolute; right: 14px; bottom: 20px; padding: 2px 5px; background: var(--paper); font-size: 11px; letter-spacing: .06em; }
     /* The small glass tabs keep the colour of the corresponding volume. */
@@ -651,6 +630,7 @@
     }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
   </style>
+  <script src="../assets/spice.js" defer></script>
   <script src="../sync.js" defer></script>
 </head>
 <body>
@@ -707,7 +687,6 @@
       <button type="button" class="ctl br" data-anki-settings aria-haspopup="dialog" aria-label="Load AnKing Pack">AnKing</button>
       <div class="theme-switch" id="theme" role="group" aria-label="Theme">
         <button type="button" class="switch-nyc" value="dark" aria-label="NYC" title="NYC · Dark">NYC</button>
-        <button type="button" class="switch-miami" value="light" aria-label="Miami" title="Miami · Light" data-short="MIA"><span>Miami</span></button>
         <button type="button" class="switch-arrakis" value="arrakis" aria-label="Arrakis" title="Arrakis · Desert dusk" data-short="ARR"><span>Arrakis</span></button>
       </div>
     </div>
@@ -845,7 +824,7 @@
     let web = null;
     function drawMap() {
       view.innerHTML = `<header class="title">
-        <div><span class="mono sector"><span class="miami">MIAMI METRO</span><span class="nyc">NYC PRECINCT</span><span class="arrakis">ARRAKIS</span> · SECTOR GRAPH</span><h1>Evidence <em>Map</em></h1></div>
+        <div><span class="mono sector"><span class="nyc">NYC PRECINCT</span><span class="arrakis">ARRAKIS</span> · SECTOR GRAPH</span><h1>Evidence <em>Map</em></h1></div>
         <dl class="stats">${[[vols.length, 'books'], [names.length, 'names'], [bridges.length, 'explained'], [`${Math.round(done.size / mods.length * 100)}%`, 'finished']].map(([n, t]) => `<div><dt>${t}</dt><dd>${typeof n === 'number' ? count(n) : n}</dd></div>`).join('')}</dl>
       </header><div id="web"></div>`;
       web = window.brainWeb($('web'), { names, vols, chs, mods, ties: tieList, bridges, texts: T, byName, done, shaky, progress, esc, to, hrefOf, quote });

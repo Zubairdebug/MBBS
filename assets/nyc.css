@@ -1,0 +1,73 @@
+/* Keep the film diffuse on the reading pages. */
+@media screen {
+  html[data-theme="dark"] .ambience-layer::before,
+  html[data-theme="dark"] body:not(:has(> .ambience-layer))::after {
+    content: '';
+    position: fixed;
+    inset: -4px;
+    pointer-events: none;
+    background: url('./nyc-wrap.jpg') center / 100% 100% no-repeat;
+    filter: blur(1.2px);
+    opacity: .15;
+  }
+  html[data-theme="dark"] body:not(:has(> .ambience-layer))::after { z-index: -1; }
+
+  /* Slide Tray only. Light the work surface beneath the film, keeping the
+     chapter's colour in the pool of light just behind the case. */
+  html[data-theme="dark"] body:has(#slide-tray:not([hidden])) .ambience-layer {
+    --key: 28% 43%;
+    --shade: linear-gradient(90deg, transparent 43%, #07090c80 59%, #07090ca6 81%, #07090c38);
+    --quote-shade: radial-gradient(ellipse 42% 28% at 75% 23%, #07090cb3 10%, transparent 100%);
+    background:
+      radial-gradient(ellipse 34% 52% at var(--key), rgba(190, 215, 235, .16), rgba(95, 135, 166, .07) 53%, transparent 94%),
+      radial-gradient(ellipse 42% 46% at var(--key), var(--amb-primary), transparent 85%),
+      #07090c;
+  }
+
+  /* Multiplying two aligned samples suppresses the grey midtones without
+     widening the ridges. Screen adds only their cool reflections. */
+  html[data-theme="dark"] body:has(#slide-tray:not([hidden])) .ambience-layer::before {
+    --film: url('./nyc-wrap.jpg');
+    position: absolute;
+    inset: 68px 0 0;
+    background: var(--film) center / cover no-repeat,
+                var(--film) center / cover no-repeat rgb(190, 215, 235);
+    background-blend-mode: multiply;
+    mix-blend-mode: screen;
+    filter: none;
+    opacity: .72;
+  }
+  html[data-theme="dark"] body:has(#slide-tray:not([hidden])) .ambience-layer::after {
+    content: '';
+    background:
+      var(--quote-shade), var(--shade),
+      radial-gradient(ellipse 70% 71% at 46% 51%, transparent 49%, rgba(3, 5, 8, .18) 74%, rgba(3, 5, 8, .72));
+  }
+  html[data-theme="dark"] body:has(#slide-tray:not([hidden])) .aura {
+    background: var(--speck) 0 0 / 256px 256px;
+  }
+  html[data-theme="dark"] #desk-tabs,
+  html[data-theme="dark"] #tabs,
+  html[data-theme="dark"] .desk-bar .cue { background: rgba(12, 16, 20, .89); }
+  html[data-theme="dark"] :is(.desk-quote, .specimen, .tray-controls) {
+    --ink-secondary: #d1cec7;
+    text-shadow: 0 1px 4px #000, 0 0 8px #000b;
+  }
+  html[data-theme="dark"] .tray-controls {
+    width: fit-content;
+    margin-inline: auto;
+    background: radial-gradient(ellipse, #090d11d9 38%, transparent 72%);
+  }
+  html[data-theme="dark"] .specimen :is(button, a, .light-table) { text-shadow: none; }
+
+  @media (max-width: 959px) {
+    html[data-theme="dark"] body:has(#slide-tray:not([hidden])) .ambience-layer {
+      --key: 46% 40%;
+      --shade: linear-gradient(180deg, transparent 46%, #07090caa 67%, #07090c88);
+      --quote-shade: radial-gradient(ellipse 60% 24% at 82% 24%, #07090cd9 22%, transparent);
+    }
+    html[data-theme="dark"] body:has(#slide-tray:not([hidden])) .ambience-layer::before {
+      background-position: 12% center;
+    }
+  }
+}

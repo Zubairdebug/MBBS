@@ -2,7 +2,7 @@
 <html lang="en" data-depth="deep">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#EBECE8"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MED RESURRECTION">
+<meta name="theme-color" content="#0C0E10"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MED RESURRECTION">
 <title>08B · Pituitary, Thyroid &amp; Adrenal Steroid Physiology and Pharmacology · MED RESURRECTION</title>
 <script>
     // A local file has no web origin from which to install a manifest.
@@ -11,14 +11,13 @@
     }
     // Inline so the saved theme and browser chrome are ready before the first stylesheet.
     const deskTheme = (() => {
-      const colors = { dark: '#0C0E10', light: '#EBECE8', arrakis: '#16120F' };
+      const colors = { dark: '#0C0E10', arrakis: '#16120F' };
       const valid = value => typeof value === 'string' && Object.hasOwn(colors, value);
-      const system = matchMedia('(prefers-color-scheme: dark)');
       const root = document.documentElement;
       let preference;
       function applyTheme(value) {
-        preference = valid(value) ? value : null;
-        const mode = preference || (system.matches ? 'dark' : 'light');
+        const mode = valid(value) ? value : 'dark';
+        preference = mode;
         if (root.dataset.theme !== mode) root.dataset.theme = mode;
         document.querySelector('meta[name="theme-color"]').content = colors[mode];
         document.querySelectorAll('.theme-switch button').forEach(button => {
@@ -39,8 +38,10 @@
         } catch { applyTheme(preference); return; }
         // The primary wins on boot. Also accept a live change from a mirror-only tab.
         const mirrored = event?.key === 'mbbs_theme' && event.newValue === mirror && valid(mirror);
-        applyTheme(mirrored || !valid(primary) ? mirror : primary);
-        if (preference && primary !== mirror) save(preference);
+        applyTheme(mirrored || !primary ? mirror : primary);
+        // Migrate on load without overriding a live light-mode choice in a classic chapter.
+        if (event && !valid(event.newValue)) return;
+        if (primary !== preference || mirror !== preference) save(preference);
       }
       syncTheme();
       addEventListener('DOMContentLoaded', () => {
@@ -56,13 +57,12 @@
         if (event.key === 'pharma_theme' || event.key === 'mbbs_theme' || event.key === null) syncTheme(event);
       });
       addEventListener('pageshow', event => { if (event.persisted) syncTheme(); });
-      system.addEventListener?.('change', () => { if (!preference) applyTheme(null); });
       return { applyTheme, valid };
     })();
 
     try {localStorage.setItem('pharma_hub_last_opened','thyroid_adrenal_ch08')} catch {}</script>
 <link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../icons/mark.svg"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
-<link rel="stylesheet" href="../assets/desk.css?v=2">
+<link rel="stylesheet" href="../assets/desk.css?v=6">
 
 <style>/* Copyright 2020 The Newsreader Project Authors (http://github.com/productiontype/Newsreader)
 
@@ -398,6 +398,7 @@ dialog{width:min(580px,95vw);max-height:85dvh;color:inherit;padding:18px 24px 30
 }
 </style>
 <script src="../brain/anki.js" data-chapter="thyroid_adrenal_ch08" defer></script>
+<script src="../assets/spice.js" defer></script>
 <script src="../sync.js" defer></script>
 </head><body>
 <div id="hair"></div>
@@ -698,7 +699,7 @@ dialog{width:min(580px,95vw);max-height:85dvh;color:inherit;padding:18px 24px 30
 </section></div>
 <p class="clues"><b>Name cues</b> · -relin releasing peptide · -relix GnRH antagonist · -pressin vasopressin family · -vaptan receptor antagonist · -sone / -solone steroid clue. Check the individual drug.</p><p class="fine">Katzung 16e ch. 37–39, Table 39–1 · Endotext, Glucocorticoid Therapy Table 1 and Thyroid Storm therapy · ATA 2014 `3, 21 and pregnancy guidance · Endocrine Society 2016 §4.1 · ESE / ES 2024 `R2–3 · Educational review</p>
 </div></div>
-<dialog id="sections"><header><h3>In this module</h3><button data-close aria-label="Close dialog">×</button></header><div id="section-links" class="outline"></div></dialog><dialog id="outline"><header><h3>Chapter outline</h3><button data-close aria-label="Close dialog">×</button></header><button data-dialog="sections">In this module</button> <span id="mobileCount"></span><div class="outline"><a href="#m1" data-n="1"><small>01</small>Pituitary<span></span></a><a href="#m2" data-n="2"><small>02</small>Pituitary drugs<span></span></a><a href="#m3" data-n="3"><small>03</small>Thyroid physiology<span></span></a><a href="#m4" data-n="4"><small>04</small>Low thyroid output<span></span></a><a href="#m5" data-n="5"><small>05</small>Thioamides<span></span></a><a href="#m6" data-n="6"><small>06</small>Beyond thioamides<span></span></a><a href="#m7" data-n="7"><small>07</small>Thyroid storm<span></span></a><a href="#m8" data-n="8"><small>08</small>Adrenal physiology<span></span></a><a href="#m9" data-n="9"><small>09</small>Steroid comparison<span></span></a><a href="#m10" data-n="10"><small>10</small>Steroid safety<span></span></a><a href="#m11" data-n="11"><small>11</small>Taper and crisis<span></span></a><a href="#m12" data-n="12"><small>12</small>Adrenal inhibitors<span></span></a><a href="#m13" data-n="13"><small>13</small>Clinical synthesis<span></span></a><a href="#m14" data-n="14"><small>14</small>Local practice<span></span></a></div><button data-dialog="labs">Live labs</button> <button data-room="exam">Exam room</button></dialog><dialog id="labs"><header><h3>Live labs</h3><button data-close aria-label="Close dialog">×</button></header><div class="outline"><a href="#duct">01 · Pituitary and ADH →</a><a href="#follicle">02 · Thyroid factory →</a><a href="#storm">03 · Thyroid storm →</a><a href="#adrenal">04 · Adrenal pathways →</a><a href="#converter">05 · Potency and HPA taper →</a></div></dialog><dialog id="settings"><header><h3>Reading settings</h3><button data-close aria-label="Close dialog">×</button></header><div class="theme-switch tools"><button value="dark">NYC</button><button value="light">Miami</button><button value="arrakis">Arrakis</button></div><div class="tools"><button data-depth>Full depth</button><button data-forms>Full forms</button><button data-recall>Recall</button></div><p>Search with / or Ctrl / ⌘ K. Use D for depth, R for recall and ? for settings. In practice use 1–5 to answer, Space to flip and arrows to move between cards.</p><p>Tap a marked term for its full form or structure. Pan diagrams horizontally on small screens.</p></dialog><dialog id="search"><header><h3>Glossary · 183 terms</h3><button data-close aria-label="Close dialog">×</button></header><input type="search" placeholder="Search drugs, terms and sections" aria-label="Search drugs, terms and sections"><div id="matches"></div></dialog><dialog id="term"><header><h3>Structure card</h3><button data-close aria-label="Close dialog">×</button></header><div id="termBody"></div></dialog>
+<dialog id="sections"><header><h3>In this module</h3><button data-close aria-label="Close dialog">×</button></header><div id="section-links" class="outline"></div></dialog><dialog id="outline"><header><h3>Chapter outline</h3><button data-close aria-label="Close dialog">×</button></header><button data-dialog="sections">In this module</button> <span id="mobileCount"></span><div class="outline"><a href="#m1" data-n="1"><small>01</small>Pituitary<span></span></a><a href="#m2" data-n="2"><small>02</small>Pituitary drugs<span></span></a><a href="#m3" data-n="3"><small>03</small>Thyroid physiology<span></span></a><a href="#m4" data-n="4"><small>04</small>Low thyroid output<span></span></a><a href="#m5" data-n="5"><small>05</small>Thioamides<span></span></a><a href="#m6" data-n="6"><small>06</small>Beyond thioamides<span></span></a><a href="#m7" data-n="7"><small>07</small>Thyroid storm<span></span></a><a href="#m8" data-n="8"><small>08</small>Adrenal physiology<span></span></a><a href="#m9" data-n="9"><small>09</small>Steroid comparison<span></span></a><a href="#m10" data-n="10"><small>10</small>Steroid safety<span></span></a><a href="#m11" data-n="11"><small>11</small>Taper and crisis<span></span></a><a href="#m12" data-n="12"><small>12</small>Adrenal inhibitors<span></span></a><a href="#m13" data-n="13"><small>13</small>Clinical synthesis<span></span></a><a href="#m14" data-n="14"><small>14</small>Local practice<span></span></a></div><button data-dialog="labs">Live labs</button> <button data-room="exam">Exam room</button></dialog><dialog id="labs"><header><h3>Live labs</h3><button data-close aria-label="Close dialog">×</button></header><div class="outline"><a href="#duct">01 · Pituitary and ADH →</a><a href="#follicle">02 · Thyroid factory →</a><a href="#storm">03 · Thyroid storm →</a><a href="#adrenal">04 · Adrenal pathways →</a><a href="#converter">05 · Potency and HPA taper →</a></div></dialog><dialog id="settings"><header><h3>Reading settings</h3><button data-close aria-label="Close dialog">×</button></header><div class="theme-switch tools"><button value="dark">NYC</button><button value="arrakis">Arrakis</button></div><div class="tools"><button data-depth>Full depth</button><button data-forms>Full forms</button><button data-recall>Recall</button></div><p>Search with / or Ctrl / ⌘ K. Use D for depth, R for recall and ? for settings. In practice use 1–5 to answer, Space to flip and arrows to move between cards.</p><p>Tap a marked term for its full form or structure. Pan diagrams horizontally on small screens.</p></dialog><dialog id="search"><header><h3>Glossary · 183 terms</h3><button data-close aria-label="Close dialog">×</button></header><input type="search" placeholder="Search drugs, terms and sections" aria-label="Search drugs, terms and sections"><div id="matches"></div></dialog><dialog id="term"><header><h3>Structure card</h3><button data-close aria-label="Close dialog">×</button></header><div id="termBody"></div></dialog>
 <script>
 "use strict";
 const MODS = [
@@ -10277,7 +10278,7 @@ document.addEventListener('keydown',e=>{
 $('#search input').oninput=e=>search(e.target.value);
 $('#p-exam').insertAdjacentHTML('afterend','<div id="history" hidden></div>');
 function setHistory(){$('#history').hidden=room!=='exam'}
-const themeName=()=>$('.themeName').textContent=({dark:'NYC',light:'Miami',arrakis:'Arrakis'})[root.dataset.theme];
+const themeName=()=>$('.themeName').textContent=({dark:'NYC',arrakis:'Arrakis'})[root.dataset.theme];
 new MutationObserver(themeName).observe(root,{attributes:true,attributeFilter:['data-theme']});themeName();
 addEventListener('hashchange',()=>{go(location.hash.slice(1));setHistory()});
 addEventListener('scroll',hair,{passive:true});

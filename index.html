@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>MED RESURRECTION</title>
   <meta name="description" content="Interactive study atlas for Bangladesh MBBS and USMLE Step 1. Pharmacology and the first two Pathology chapters are live." />
-  <meta name="theme-color" content="#EBECE8" />
+  <meta name="theme-color" content="#0C0E10" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -19,14 +19,13 @@
     }
     // Inline so the saved theme and browser chrome are ready before the first stylesheet.
     const deskTheme = (() => {
-      const colors = { dark: '#0C0E10', light: '#EBECE8', arrakis: '#16120F' };
+      const colors = { dark: '#0C0E10', arrakis: '#16120F' };
       const valid = value => typeof value === 'string' && Object.hasOwn(colors, value);
-      const system = matchMedia('(prefers-color-scheme: dark)');
       const root = document.documentElement;
       let preference;
       function applyTheme(value) {
-        preference = valid(value) ? value : null;
-        const mode = preference || (system.matches ? 'dark' : 'light');
+        const mode = valid(value) ? value : 'dark';
+        preference = mode;
         if (root.dataset.theme !== mode) root.dataset.theme = mode;
         document.querySelector('meta[name="theme-color"]').content = colors[mode];
         document.querySelectorAll('.theme-switch button').forEach(button => {
@@ -47,8 +46,10 @@
         } catch { applyTheme(preference); return; }
         // The primary wins on boot. Also accept a live change from a mirror-only tab.
         const mirrored = event?.key === 'mbbs_theme' && event.newValue === mirror && valid(mirror);
-        applyTheme(mirrored || !valid(primary) ? mirror : primary);
-        if (preference && primary !== mirror) save(preference);
+        applyTheme(mirrored || !primary ? mirror : primary);
+        // Migrate on load without overriding a live light-mode choice in a classic chapter.
+        if (event && !valid(event.newValue)) return;
+        if (primary !== preference || mirror !== preference) save(preference);
       }
       syncTheme();
       addEventListener('DOMContentLoaded', () => {
@@ -64,10 +65,10 @@
         if (event.key === 'pharma_theme' || event.key === 'mbbs_theme' || event.key === null) syncTheme(event);
       });
       addEventListener('pageshow', event => { if (event.persisted) syncTheme(); });
-      system.addEventListener?.('change', () => { if (!preference) applyTheme(null); });
       return { applyTheme, valid };
     })();
   </script>
+  <link rel="stylesheet" href="./assets/nyc.css">
   <style>
     /* Local Latin subsets from Fontsource. Licences are alongside the fonts. */
     @font-face { font-family: 'Instrument Serif'; font-style: normal; font-weight: 400; font-display: swap; src: url('./fonts/instrument-serif-latin-400-normal.woff2') format('woff2'); }
@@ -78,8 +79,8 @@
 
     /* ── Tokens ────────────────────────────────────────────────────────── */
     :root {
-      color-scheme: light;
-      --canvas-bg: #EBECE8;
+      color-scheme: dark;
+      --canvas-bg: #0C0E10;
       --paper: #F4F5F2;
       --r-sm: 6px;
       --r-md: 8px;
@@ -211,21 +212,8 @@
     }
     .ambience-layer::before, .ambience-layer::after { position: absolute; inset: 0; }
 
-    /* Miami daylight. Soft shadows between slats fade away from the window. */
-    html[data-theme="light"][data-ambience="patho"] .ambience-layer { --amb-secondary: rgba(138, 62, 74, 0.045); }
-    html[data-theme="light"][data-ambience="other"] .ambience-layer { --amb-secondary: rgba(44, 104, 77, 0.045); }
-    html[data-theme="light"][data-ambience="shaky"] .ambience-layer { --amb-secondary: rgba(200, 30, 43, 0.055); }
-    html[data-theme="light"] .ambience-layer::before {
-      content: ''; opacity: 0.06;
-      background: repeating-linear-gradient(163deg, var(--paper) 0 50px, #456561 61px 82px, var(--paper) 94px);
-      mask-image: linear-gradient(225deg, #000 12%, transparent 84%);
-    }
-    html[data-theme="light"] .ambience-layer::after {
-      content: '';
-      background: radial-gradient(ellipse 68% 82% at 88% 12%, rgba(255, 250, 227, 0.38), rgba(255, 252, 237, 0.16) 50%, transparent);
-    }
 
-    /* Lab backlight. Default and Pharmacology share the cold overhead light. */
+    /* Subject colours under the clear wrap. */
     html[data-theme="dark"] .ambience-layer {
       --amb-primary: rgba(32, 72, 86, 0.22);
       --amb-secondary: rgba(18, 36, 46, 0.16);
@@ -241,19 +229,6 @@
     html[data-theme="dark"][data-ambience="shaky"] .ambience-layer {
       --amb-primary: rgba(200, 30, 43, 0.16);
       --amb-secondary: rgba(48, 16, 22, 0.14);
-    }
-    /* Broad reflections taper into narrow, uneven creases in the sheeting. */
-    html[data-theme="dark"] .ambience-layer::before {
-      content: ''; opacity: .05;
-      background:
-        linear-gradient(112deg, transparent 5%, #e8f6ff66 17%, #fff9 17.6%, transparent 19%, transparent 29%, #e8f6ff40 34%, transparent 39%),
-        linear-gradient(106deg, transparent 12%, #e8f6ff59 21%, transparent 22.5%, transparent 68%, #fff4 78%, #fffa 79%, transparent 79.8%),
-        linear-gradient(67deg, transparent 52%, #e8f6ff55 66%, transparent 68%, transparent 82%, #fff7 90%, transparent 94%),
-        linear-gradient(151deg, transparent 32%, #fff4 43%, transparent 45%, transparent 72%, #e8f6ff55 80%, transparent 81.5%);
-    }
-    html[data-theme="dark"] .ambience-layer::after {
-      content: '';
-      background: radial-gradient(ellipse farthest-corner at center, transparent 46%, rgba(6, 8, 10, 0.55));
     }
 
     /* The banner owns the solar disc. Its light falls across the rest of the desk. */
@@ -425,7 +400,6 @@
     }
     .theme-switch button:focus-visible { outline-offset: -2px; }
     html[data-theme="dark"] .switch-nyc { background-color: #C81E2B; color: #F7F5F0; }
-    html[data-theme="light"] .switch-miami { background-color: #0E6E6A; color: #F4F1EA; }
     html[data-theme="arrakis"] .switch-arrakis { background-color: #D97724; color: #16120F; }
     @media (hover: hover) {
       .theme-switch button[aria-pressed="false"]:hover { color: var(--ink-primary); background-color: var(--hairline); }
@@ -578,6 +552,7 @@
     #dune-position { color: var(--ink-secondary); font-size: 12px; }
 
     /* The text scrolls independently of the sun behind the SVG ridges. */
+    html[data-theme="dark"] .litany { display: none; }
     .litany {
       position: relative; isolation: isolate; overflow: hidden; border-radius: var(--r-md);
       margin-block: clamp(26px, 3vw, 48px) 0; padding: clamp(30px, 3.2vw, 52px) min(5%, 80px);
@@ -650,7 +625,6 @@
       color: color-mix(in srgb, var(--ink-muted) 88%, var(--ink-primary)); text-transform: inherit;
       transition: color var(--silk), background-color var(--silk), box-shadow var(--silk);
     }
-    :where(html[data-theme="light"]) .tabs button { color: var(--ink-secondary); }
     .tabs button[aria-pressed="true"] { color: var(--ink-primary); background: var(--paper); box-shadow: 0 1px 3px rgba(0,0,0,0.12); }
     html[data-theme="dark"] .tabs button[aria-pressed="true"] { box-shadow: 0 1px 3px rgba(0,0,0,.12), inset 0 1px 0 rgba(255,255,255,.09); }
     .tabs .dot { width: 9px; height: 9px; margin-right: 8px; }
@@ -1444,7 +1418,6 @@
       overscroll-behavior: contain;
     }
     html dialog.ak::backdrop { background: var(--scrim); }
-    html[data-theme="light"] dialog.ak button { --cta-bg: var(--teal-glass); }
     dialog.ak .ak-title { font-family: var(--disp); }
     dialog.ak .ak-meta { font-family: var(--mono); }
     dialog.ak button, dialog.ak summary { border-radius: var(--r-sm); font: 500 13px/1.4 var(--mono); text-transform: uppercase; }
@@ -1618,6 +1591,13 @@
       *, *::before, *::after { animation: none !important; transition: none !important; }
     }
   </style>
+  <script>
+    // Start the local faces before the first tray render, including on file://.
+    if (document.documentElement.dataset.theme === 'dark' && document.fonts) {
+      document.fonts.load('400 40px "Instrument Serif"').catch(() => {});
+      document.fonts.load('550 22px "Source Serif 4"').catch(() => {});
+    }
+  </script>
   <script src="./assets/spice.js" defer></script>
 </head>
 <body>
@@ -1664,7 +1644,6 @@
           </button>
           <div class="theme-switch" id="btn-theme" role="group" aria-label="Theme">
             <button type="button" class="switch-nyc" value="dark" aria-label="NYC" title="NYC · Dark">NYC</button>
-            <button type="button" class="switch-miami" value="light" aria-label="Miami" title="Miami · Light" data-short="MIA"><span>Miami</span></button>
             <button type="button" class="switch-arrakis" value="arrakis" aria-label="Arrakis" title="Arrakis · Desert dusk" data-short="ARR"><span>Arrakis</span></button>
           </div>
           <a class="ctl to-map" href="brain/index.html#map" aria-label="Evidence Map">
@@ -1850,7 +1829,7 @@
     <section class="ties wrap" id="ties" data-panel="evidence" role="tabpanel" aria-labelledby="tab-evidence" hidden>
       <div class="head">
         <div>
-          <span class="eyebrow"><span><span class="city-label">MIAMI METRO</span><span class="desert-label">ARRAKIS</span> · CLINICAL BRIDGES</span></span>
+          <span class="eyebrow"><span><span class="city-label">CASE FILES</span><span class="desert-label">ARRAKIS</span> · CLINICAL BRIDGES</span></span>
           <h2 id="ties-title">Evidence Board</h2>
           <div class="ties-volume" role="group" aria-label="Evidence volume">
             <button type="button" class="ctl br" id="ties-vol-prev" aria-label="Previous volume">←</button>
@@ -1993,9 +1972,9 @@
       { id: 'gi_pharma', code: '09A', title: 'Gastrointestinal Physiology & Pharmacology', short: 'Gastrointestinal', file: 'gi_pharmacology.html', modules: 14, sba: 125, cards: 138, key: 'gi_ch09a_v1', shaky: 'gi_ch09a_shaky_',
         scope: 'Acid and ulcer defense, emesis, intestinal transport, IBS and IBD, liver disease, bile and pancreatic enzymes.',
         words: 'GI gastrointestinal gastric ulcer reflux GERD Helicobacter pylori PPI P-CAB omeprazole pantoprazole vonoprazan famotidine cimetidine antacids misoprostol sucralfate bismuth antiemetics ondansetron aprepitant vomiting nausea metoclopramide domperidone gastroparesis laxatives diarrhea diarrhoea constipation psyllium lactulose linaclotide PEG ORS SGLT1 cholera loperamide IBS IBD Crohn colitis azathioprine allopurinol TPMT mesalamine biologics infliximab vedolizumab natalizumab methylnaltrexone sulfasalazine clopidogrel senna CINV cirrhosis varices octreotide ceftriaxone ascites encephalopathy rifaximin gallstones ursodiol UDCA cholestyramine pancrelipase' },
-      { id: 'resp_pharma', code: '09B', title: 'Respiratory Physiology & Pharmacology — Asthma, COPD, Cough, PAH, CF & IPF', short: 'Respiratory', file: 'respiratory_pharmacology.html', modules: 14, sba: 45, cards: 110, key: 'resp_ch09b_v1', shaky: 'resp_ch09b_shaky_',
-        scope: 'Airway tone and HPV, inhaler spacer physics, asthma biologics, GINA MART, GOLD ABE COPD, cough/mucolytics, PAH, CFTR and IPF.',
-        words: 'respiratory asthma COPD cough PAH cystic fibrosis CF IPF pulmonary hypertension bronchial smooth muscle spirometry FEV1 FVC methacholine hypoxic vasoconstriction HPV spacer pMDI DPI nebulizer albuterol salbutamol levalbuterol terbutaline formoterol salmeterol indacaterol vilanterol olodaterol LABA SABA MART GINA GOLD budesonide fluticasone beclomethasone mometasone ciclesonide prednisone methylprednisolone ipratropium tiotropium umeclidinium aclidinium glycopyrrolate revefenacin SAMA LAMA zileuton montelukast zafirlukast AERD Samter cromolyn theophylline aminophylline CYP1A2 omalizumab mepolizumab reslizumab benralizumab dupilumab tezepelumab TSLP status asthmaticus magnesium sulfate silent chest roflumilast PDE4 azithromycin varenicline bupropion NRT dextromethorphan codeine benzonatate guaifenesin acetylcysteine NAC dornase alfa rhDNase oxymetazoline rhinitis medicamentosa bosentan ambrisentan macitentan sildenafil tadalafil riociguat epoprostenol treprostinil iloprost selexipag sotatercept ivacaftor lumacaftor tezacaftor elexacaftor Trikafta DF508 G551D pirfenidone nintedanib timolol' },
+      { id: 'resp_pharma', code: '09B', title: 'Respiratory Physiology & Pharmacology — Asthma, COPD, Cough, PAH, CF & IPF', short: 'Respiratory', file: 'respiratory_pharmacology.html', modules: 14, sba: 140, cards: 125, key: 'resp_ch09b_v1', shaky: 'resp_ch09b_shaky_',
+        scope: 'Airway tone, spirometry, inhaler technique, asthma biologics, GINA and GOLD 2026, cough, PAH, CFTR and IPF.',
+        words: 'respiratory asthma COPD cough PAH cystic fibrosis CF IPF pulmonary hypertension bronchial smooth muscle spirometry FEV1 FVC methacholine hypoxic vasoconstriction HPV spacer pMDI DPI nebulizer albuterol salbutamol levalbuterol terbutaline formoterol salmeterol indacaterol vilanterol LABA SABA MART GINA GOLD budesonide fluticasone beclomethasone mometasone ciclesonide prednisone methylprednisolone ipratropium tiotropium umeclidinium aclidinium glycopyrrolate SAMA LAMA zileuton montelukast zafirlukast AERD Samter cromolyn theophylline aminophylline CYP1A2 omalizumab mepolizumab reslizumab benralizumab dupilumab tezepelumab TSLP status asthmaticus magnesium sulfate silent chest roflumilast PDE4 azithromycin varenicline bupropion NRT dextromethorphan codeine benzonatate guaifenesin acetylcysteine NAC dornase alfa rhDNase oxymetazoline rhinitis medicamentosa bosentan ambrisentan macitentan sildenafil tadalafil riociguat epoprostenol treprostinil iloprost selexipag ivacaftor lumacaftor tezacaftor elexacaftor Trikafta ΔF508 DF508 F508del G551D pirfenidone nintedanib timolol' },
       { id: 'cns_part1', code: '10A', title: 'Central Nervous System, Part 1', short: 'CNS 1', file: 'cns_part1.html', modules: 17, sba: 80, cards: 88, key: 'cns1_app_completed', shaky: 'cns1_shaky_',
         scope: 'Synapse and blood-brain barrier, sedative-hypnotics, alcohols and toxic alcohols, pain and opioids.',
         words: 'cns neurophysiology action potential synapse neurotransmitter glutamate nmda ampa gaba glycine dopamine serotonin noradrenaline orexin endorphin enkephalin dynorphin blood brain barrier p-glycoprotein redistribution sedative hypnotic insomnia anxiety benzodiazepine diazepam lorazepam oxazepam temazepam midazolam alprazolam chlordiazepoxide clonazepam flumazenil barbiturate phenobarbitone phenobarbital thiopental porphyria zolpidem zaleplon eszopiclone buspirone ramelteon suvorexant ethanol alcohol zero order acetaldehyde wernicke korsakoff thiamine delirium tremens ciwa disulfiram naltrexone acamprosate methanol ethylene glycol formic acid oxalic acid fomepizole osmolar gap anion gap yaba methamphetamine varenicline nicotine pain nociceptor dorsal horn periaqueductal grey opioid opiate morphine pethidine meperidine fentanyl remifentanil methadone codeine tramadol tapentadol oxycodone loperamide buprenorphine pentazocine nalbuphine naloxone methylnaltrexone clonidine tolerance withdrawal' },
@@ -2061,7 +2040,7 @@
       renal_p2: { sba: '#m14-exam', refs: 'Costanzo Ch. 6, 7, 9 · Boron · Katzung Ch. 15, 23, 42 · Golan Ch. 32 · First Aid 2026 · Robbins 11e · UKKA 2026 · CDC & MSF cholera' },
       diabetes_ch08: { sba: '#m20-exam', refs: 'Blueprint Vol. 2 Ch. 08 (pp. 565–605) · Golan 4e · Katzung 16e · Lippincott 8e · First Aid 2026' },
       gi_pharma: { sba: '#exam', refs: 'Blueprint Vol. 2 pp. 645–691 · Boron 3e · Costanzo 7e · Katzung Ch. 62 · Golan Ch. 47 · Lippincott Ch. 42 · First Aid 2026' },
-      resp_pharma: { sba: '#exam', refs: 'Blueprint Vol. 1 Ch. 04 · Boron 3e · Costanzo 7e · Golan 4e · Katzung 16e Ch. 20 · Lippincott 8e Ch. 41 · First Aid 2026 · GINA/GOLD 2025–2026' },
+      resp_pharma: { sba: '#exam', refs: 'Blueprint Vol. 1 Ch. 04 · Boron 3e · Costanzo 7e · Golan 4e · Katzung 16e Ch. 20 · Lippincott 8e Ch. 41 · First Aid 2026 · GINA/GOLD 2026' },
       endo_ch08c: { sba: '#exam', refs: 'Blueprint Vol. 2 pp. 619–635, 866–871 · Boron 3e · Costanzo 7e · Golan 4e · Katzung 16e · Lippincott 8e · First Aid 2026' },
       thyroid_adrenal_ch08: { sba: '#exam', refs: 'Blueprint Vol. 2 Ch. 08 (pp. 606–644) · Boron 3e · Costanzo 7e · Golan 4e · Katzung 16e · Lippincott 8e · First Aid 2026' },
       cns_part1: { sba: '#m17-exam', refs: 'Blueprint Vol. 2 Ch. 10 (pp. 695–745) · Katzung Ch. 21–23, 31, 32 · Golan Ch. 9, 13, 18 · Lippincott Ch. 16, 21 · Costanzo 7e · Boron 3e · Stahl 5e · First Aid 2026 · WHO 2018 · ASAM 2020 · Beers 2023 · DGHS Methanol 2021' },
@@ -2212,6 +2191,7 @@
       'vol Pharmacology 4': { cloth: '#14586A', foil: '#B4E8F0', set: 'mono', art: [1.08, 0, 58] },
       blood_ch07: { cloth: '#B9DAD3', ink: '#0A3B37', foil: '#0F766E', set: 'disp', art: [1.26, 0.09, 67] },
       gi_pharma: { cloth: '#0B5754', foil: '#D7ECBC', set: 'disp', art: [1.18, 0, 66] },
+      resp_pharma: { cloth: '#145953', foil: '#E4F1CF', set: 'disp', art: [1.12, 0, 66] },
       'vol Pharmacology 9': { cloth: '#0D5C52', foil: '#DCEFC8', set: 'disp', art: [1.18, 0, 62] },
       endo_ch08c: { cloth: '#134E49', foil: '#EAD3A2', set: 'serif', art: [1.15, 0, 60] },
       'vol Pharmacology 8': { cloth: '#1F7A68', foil: '#FFE1A0', set: 'disp', art: [1.2, 0.02, 60] },
@@ -3687,7 +3667,7 @@
       shutterTimer = setTimeout(() => {
         try {
           sessionStorage.setItem(shutterKey, JSON.stringify({
-            href, stamp, started, at: Date.now(), dark: root.dataset.theme !== 'light'
+            href, stamp, started, at: Date.now(), dark: true
           }));
         } catch {
           // Without a handoff, finish closing here before regular navigation.
@@ -4001,10 +3981,10 @@
     const KINDS = ['sbas', 'cards', 'viva'];
     const OURS = new Set(['pharma', 'mbbs', 'brain', ...CHAPTERS.flatMap((c) => [c.key, c.shaky].map((k) => k.split('_')[0]))]);
     const SRS = 'mbbs_anking_srs_v1';
-    const isOurs = (key) => key === SRS || (!key.startsWith('mbbs_anking_') &&
+    const isOurs = (key) => key.startsWith('resp_ch09b_') ? LISTS.has(key) : key === SRS || (!key.startsWith('mbbs_anking_') &&
       /^[\w-]{1,80}$/.test(key) && OURS.has(key.split('_')[0]));
     const listKeys = (c) => [c.key, ...KINDS.map((k) => c.shaky + k)];
-    const LISTS = new Set(CHAPTERS.flatMap(listKeys));
+    const LISTS = new Set([...CHAPTERS.flatMap(listKeys), 'resp_ch09b_mistakes', 'resp_ch09b_seen', 'resp_ch09b_forms']);
     // These chapters wipe progress that arrives without their edition marker, or with an older one.
     const EDITIONS = [['nsaid_', 'nsaid_build_version', 'NSAIDs'], ['diabetes_', 'diabetes_ch08_build', 'Diabetes']];
     const isMap = (v) => Boolean(v) && typeof v === 'object' && !Array.isArray(v);
@@ -4414,12 +4394,12 @@
           // Fonts loaded before the worker took over are handed to it, so one visit is enough.
           .then((reg) => {
             const keep = performance.getEntriesByType('resource').map((r) => r.name);
-            // Cache the three-theme sheet before any subject or tool is opened.
-            keep.push(new URL('./assets/desk.css?v=4', location.href).href);
+            // Cache the shared desk styles before any subject or tool is opened.
+            keep.push(new URL('./assets/desk.css?v=6', location.href).href);
             reg.active?.postMessage({ keep });
             // The Android app and an installed copy save every page, so chapters never opened work offline.
             if (window.AndroidApp || matchMedia('(display-mode: standalone)').matches || navigator.standalone) {
-              reg.active?.postMessage({ save: ['pharma/index.html', 'pathology/index.html', ...['index.html', 'web.js', 'bridges.js', 'graph.js', 'sentences.js', 'home.js'].map((f) => 'brain/' + f), ...CHAPTERS.map(hrefOf)] });
+              reg.active?.postMessage({ save: ['pharma/index.html', 'pathology/index.html', 'sync.js', ...['index.html', 'web.js', 'bridges.js', 'graph.js', 'sentences.js', 'home.js'].map((f) => 'brain/' + f), ...CHAPTERS.map(hrefOf)] });
             }
           })
           .catch(() => { /* no worker: the hub works online as before */ });

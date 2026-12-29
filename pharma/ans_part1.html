@@ -1,19 +1,18 @@
 <!doctype html>
 <html lang="en" data-depth="deep"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#EBECE8">
+<meta name="theme-color" content="#0C0E10">
 <title>02A · ANS Physiology &amp; Cholinergic Pharmacology · MED RESURRECTION</title>
 <script>
     // Inline so the saved theme and browser chrome are ready before the first stylesheet.
     const deskTheme = (() => {
-      const colors = { dark: '#0C0E10', light: '#EBECE8', arrakis: '#16120F' };
+      const colors = { dark: '#0C0E10', arrakis: '#16120F' };
       const valid = value => typeof value === 'string' && Object.hasOwn(colors, value);
-      const system = matchMedia('(prefers-color-scheme: dark)');
       const root = document.documentElement;
       let preference;
       function applyTheme(value) {
-        preference = valid(value) ? value : null;
-        const mode = preference || (system.matches ? 'dark' : 'light');
+        const mode = valid(value) ? value : 'dark';
+        preference = mode;
         if (root.dataset.theme !== mode) root.dataset.theme = mode;
         document.querySelector('meta[name="theme-color"]').content = colors[mode];
         document.querySelectorAll('.theme-switch button').forEach(button => {
@@ -34,8 +33,10 @@
         } catch { applyTheme(preference); return; }
         // The primary wins on boot. Also accept a live change from a mirror-only tab.
         const mirrored = event?.key === 'mbbs_theme' && event.newValue === mirror && valid(mirror);
-        applyTheme(mirrored || !valid(primary) ? mirror : primary);
-        if (preference && primary !== mirror) save(preference);
+        applyTheme(mirrored || !primary ? mirror : primary);
+        // Migrate on load without overriding a live light-mode choice in a classic chapter.
+        if (event && !valid(event.newValue)) return;
+        if (primary !== preference || mirror !== preference) save(preference);
       }
       syncTheme();
       addEventListener('DOMContentLoaded', () => {
@@ -51,14 +52,13 @@
         if (event.key === 'pharma_theme' || event.key === 'mbbs_theme' || event.key === null) syncTheme(event);
       });
       addEventListener('pageshow', event => { if (event.persisted) syncTheme(); });
-      system.addEventListener?.('change', () => { if (!preference) applyTheme(null); });
       return { applyTheme, valid };
     })();
       try { localStorage.setItem('pharma_hub_last_opened','ans_part1'); } catch {}
   </script>
 <script>if (location.protocol !== 'file:') { const link = document.createElement('link'); link.rel = 'manifest'; link.href = '../manifest.webmanifest'; document.head.append(link); }</script>
 <link rel="icon" href="../icons/mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../assets/desk.css?v=2">
+<link rel="stylesheet" href="../assets/desk.css?v=6">
 <style>
 /* Copyright 2020 The Newsreader Project Authors (http://github.com/productiontype/Newsreader)
 
@@ -566,6 +566,7 @@ footer{padding:30px 0 65px}
 }
 @media print{#cheat .toneGrid div{padding:1mm 0.8mm;border-bottom:0.5pt solid #bbb}#cheat .toneGrid{margin:0 0 2mm;font-size:8.8pt}}
 </style>
+<script src="../assets/spice.js" defer></script>
 <script src="../sync.js" defer></script>
 </head><body>
 <div class="ambience-layer" aria-hidden="true"></div><div id="topline"></div>
@@ -575,7 +576,7 @@ footer{padding:30px 0 65px}
 <button id="menu">Index</button><button data-recall aria-pressed="false">Recall</button>
 <button data-depth-toggle class="secondary">Full depth</button><button data-forms class="secondary">Full forms</button>
 <button id="find" aria-label="Search chapter">Find</button><button id="settings" aria-label="Study settings">•••</button>
-<button id="help" class="secondary" aria-label="Keyboard shortcuts">?</button><div class="theme-switch" role="group" aria-label="Colour theme"><button class="switch-nyc" value="dark">NYC</button><button class="switch-miami" value="light">Miami</button><button class="switch-arrakis" value="arrakis">Arrakis</button></div></nav></div></header>
+<button id="help" class="secondary" aria-label="Keyboard shortcuts">?</button><div class="theme-switch" role="group" aria-label="Colour theme"><button class="switch-nyc" value="dark">NYC</button><button class="switch-arrakis" value="arrakis">Arrakis</button></div></nav></div></header>
 <main>
 <div class="hero">
 <div><div class="chapter-no">CH. 02A &nbsp; / &nbsp; Pharmacology</div>

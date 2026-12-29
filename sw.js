@@ -10,17 +10,22 @@ const PATIENCE = 5000;
 
 const HOME = new URL('index.html', registration.scope).href;
 const STUDY_TOOLS = ['qbank.html', 'tools/biostats.html', 'tools/ethics.html', 'brain/qbank.js', 'brain/anki.js'];
-const SHELL = ['index.html', 'brain/home.js', 'pharma/index.html', 'pharma/ans_part1.html', 'pharma/ans_part2.html', 'pharma/cns_part3.html', 'pathology/index.html', 'sync.js', ...STUDY_TOOLS];
+const SHELL = ['index.html', 'brain/home.js', 'pharma/index.html', 'pharma/ans_part1.html', 'pharma/ans_part2.html', 'pharma/cns_part3.html', 'pharma/respiratory_pharmacology.html', 'pathology/index.html', 'sync.js', ...STUDY_TOOLS];
 const STATIC = [
   'manifest.webmanifest', 'icons/mark.svg', 'icons/icon-192.png', 'icons/icon-512.png',
   'icons/icon-maskable-192.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png',
-  'assets/desk.css?v=2', 'assets/desk.css?v=3', 'assets/med-resurrection.svg', 'assets/mahogany-case.png',
+  'assets/desk.css?v=2', 'assets/desk.css?v=3', 'assets/desk.css?v=4', 'assets/desk.css?v=5', 'assets/desk.css?v=6', 'assets/spice.js',
+  'assets/med-resurrection.svg', 'assets/mahogany-case.png', 'assets/nyc.css', 'assets/nyc-wrap.jpg',
   'fonts/instrument-serif-latin-400-normal.woff2', 'fonts/instrument-serif-latin-400-italic.woff2',
   'fonts/source-serif-4-latin-standard-normal.woff2', 'fonts/inter-latin-wght-normal.woff2',
   'fonts/geist-mono-latin-wght-normal.woff2'
 ];
-const LIBRARIES = ['https://cdn.tailwindcss.com/3.4.17', 'https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js'];
-const HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'cdn.tailwindcss.com', 'unpkg.com'];
+// Only cache legacy dependencies declared by an older page's own script tags.
+const legacyScripts = new Map([
+  ['cdn.tailwindcss.com', '/3.4.17'],
+  ['unpkg.com', '/lucide@0.460.0/dist/umd/lucide.min.js']
+]);
+const HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com', ...legacyScripts.keys()];
 
 const inScope = (url) => url.href.startsWith(registration.scope);
 const isAsset = (url) => HOSTS.includes(url.hostname) || (inScope(url) && !isPage(url) && !url.pathname.endsWith('/sw.js'));
@@ -77,10 +82,13 @@ async function save(paths) {
       const response = await fetch(url.href, { cache: 'no-cache' });
       if (!response.ok) continue;
       await cache.put(pageKey(url), response.clone());
-      // Only older chapters that actually reference a remote library need its offline copy.
+      if (!url.pathname.endsWith('.html')) continue;
       const html = await response.text();
-      for (const src of LIBRARIES) {
-        if (html.includes(src)) await keep(src).catch(() => {});
+      for (const [, src] of html.matchAll(/<script\b[^>]*?\ssrc=["'](https:\/\/[^"']+)["']/gi)) {
+        const library = new URL(src);
+        if (legacyScripts.get(library.host) === library.pathname && !library.search && !library.username && !library.password) {
+          await keep(library.href).catch(() => {});
+        }
       }
       const sheets = html.matchAll(/href="(https:\/\/fonts\.googleapis\.com\/css2[^"]+)"/g);
       for (const [, href] of sheets) {

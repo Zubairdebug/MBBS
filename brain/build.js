@@ -162,6 +162,9 @@ const books = chapters.map((c) => {
       const modNum = modVal !== undefined ? digits(String(modVal)) : NaN;
       const id = x.id || (Number.isFinite(modNum) ? `${prefix}${idx + 1}` : null);
       if (id && Number.isFinite(modNum)) items[id] = modNum;
+      if (bank === 'VIVA' && Number.isFinite(modNum) && Array.isArray(x.s)) {
+        for (const step of x.s) if (step && typeof step.id === 'string') items[step.id] = modNum;
+      }
     });
   });
   if (/const BANK = SBAS\.map/.test(source)) [...source.matchAll(/^\s*Q\((\d+),/gm)].forEach((m, n) => { items[`q${n + 1}`] = Number(m[1]); });
@@ -271,6 +274,7 @@ const classTargetEffect = (p) => `${stop(`${p[2]}: ${p[3]}`)} ${stop(p[4])}`, cl
 const DESCRIBE = {
   endo_ch08c: classTarget(1, 2),
   gi_pharma: classTarget(1, 2),
+  resp_pharma: classTarget(1, 2),
   thyroid_adrenal_ch08: classTarget(1, 2),
   ans_part1: p => stop(p[1]) + ' ' + stop(p[2]),
   ans_part2: p => stop(p[1]) + ' ' + stop(p[2]),

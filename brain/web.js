@@ -24,31 +24,6 @@
 
   // The paper stays still as the graph moves. The street grids only fill land.
   const geography = `
-    <svg class="map-geo miami" viewBox="0 0 1200 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
-      <defs>
-        <pattern id="miami-streets" patternUnits="userSpaceOnUse" width="64" height="52" patternTransform="rotate(2)">
-          <path d="M0 52V0H64M32 0V52M0 26H64" stroke-width="1" opacity=".6"/>
-          <path d="M16 0V52M48 0V52M0 13H64M0 39H64" stroke-width=".7" opacity=".32"/>
-        </pattern>
-        <pattern id="beach-streets" patternUnits="userSpaceOnUse" width="17" height="10" patternTransform="rotate(12)">
-          <path d="M0 10V0H17" stroke-width="1" opacity=".7"/>
-        </pattern>
-      </defs>
-      <!-- Mainland, downtown waterfront and the Miami River -->
-      <path fill="url(#miami-streets)" d="M-10 -10H494L493 41 478 62 483 81 476 95 486 110 476 133 475 158 490 165 485 177 473 175 470 211 483 219 477 239 468 247 468 274 475 274 476 302 465 316 466 347 479 353 475 374 462 380 462 404 476 404 475 416 462 418 460 437 449 444 458 464 450 481 453 503 433 509 431 527 409 540 405 558 387 557 375 579 350 583 338 610 320 609 313 627 282 636 270 653 258 652 244 682 222 696 221 713 207 720 196 765 169 791 154 822 151 854 128 871 113 910H-10Z"/>
-      <path d="M452 444L429 442 411 431 397 430 383 409 351 399 342 386 320 379 304 360 279 359 264 344 232 342 208 326 168 322 147 297 116 298 104 284 53 283M456 460L472 456 480 467 475 485 464 481Z"/>
-      <!-- Miami Beach and the barrier islands -->
-      <path fill="url(#beach-streets)" d="M806 -8L799 46 793 77 786 84 784 125 765 158 762 188 738 203 739 234 725 246 725 263 708 273 701 301 708 326 690 337 691 352 703 357 685 389 690 409 681 433 692 452 723 456Q746 408 756 361L770 300Q774 253 799 212L814 152Q835 66 847 -8Z"/>
-      <path d="M824 -5Q813 103 783 180L768 221 739 323 716 394 707 448M763 195L771 150 757 140 740 165 748 181ZM694 293L689 323 680 328 675 300ZM718 261L710 251 697 274 703 280Z"/>
-      <!-- Julia Tuttle, Venetian Islands and MacArthur causeways -->
-      <path stroke-width="2.3" d="M370 215L469 219 519 218 560 207 638 202 669 207 733 205 760 195 792 198M420 347L491 347 566 342 643 344 693 345 724 352M399 374L479 376 516 388 557 390 627 408 691 411 735 421"/>
-      <path d="M482 347l2 -14 16 -2 5 12 -3 13 -15 1Z M515 345q3 -18 16 -9l3 12 -5 8 -12 -1Z M551 344q5 -12 14 -8l3 11 -5 6 -11 -1Z M583 343l5 -10 11 1 4 13 -9 7 -10 -4Z M618 343l3 -10 11 2 5 13 -6 5 -11 -1Z M653 344l3 -12 13 3 2 13 -10 8 -8 -4Z"/>
-      <path d="M497 373l23 -12 34 5 12 19 -32 2 -34 -6Z M563 370q16 -14 29 -3l18 12 -24 5Z M606 369q14 -10 22 -1l11 13 -18 7Z M648 379q12 -10 22 2l-2 16 -20 4 -9 -11Z M482 409L516 402 592 421 630 425 630 442 540 438 497 429Z M650 440l20 -7 5 19 -23 4Z"/>
-      <!-- Rickenbacker Causeway, Virginia Key and Key Biscayne -->
-      <path d="M422 518L471 539 510 570 560 580 578 605 601 624 610 681 607 731 621 822" stroke-width="2.4"/>
-      <path d="M548 571L561 537 592 518 622 522 648 546 645 574 630 600 603 617 580 600 564 593 587 570 581 557 560 579Z M597 667Q604 641 625 639Q650 650 648 682L644 737 653 798Q660 831 643 855L629 861 624 828 604 806 591 762 597 738 580 718 593 700Z"/>
-      <path fill="url(#beach-streets)" d="M594 716L639 710 645 784 606 794 596 761Z"/>
-    </svg>
     <svg class="map-geo nyc" viewBox="0 0 1200 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
       <defs>
         <pattern id="nyc-streets" patternUnits="userSpaceOnUse" width="24" height="32">
@@ -184,7 +159,7 @@
         <canvas class="base" tabindex="0" role="application" aria-label="Evidence Map. Arrow keys move, plus and minus zoom, 0 shows everything. Use the list of books, the search box or the path finder to reach any name."></canvas>
         <canvas class="over" aria-hidden="true"></canvas>
         <p class="mentat-note mono" hidden></p>
-        <div class="map-coords mono" aria-hidden="true"><span class="miami">MIAMI · 25°46'N 80°11'W</span><span class="nyc">NYC · 40°42'N 74°00'W</span><span class="arrakis">ARRAKIS · DUNE SEA</span></div>
+        <div class="map-coords mono" aria-hidden="true"><span class="nyc">NYC · 40°42'N 74°00'W</span><span class="arrakis">ARRAKIS · DUNE SEA</span></div>
         <form class="route" hidden>
           <label class="vh" for="web-from">Path from</label><input id="web-from" list="web-names" placeholder="From, e.g. NSAID" autocomplete="off" />
           <label class="vh" for="web-to">Path to</label><input id="web-to" list="web-names" placeholder="To, e.g. Hyperkalaemia" autocomplete="off" />

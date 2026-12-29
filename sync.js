@@ -30,7 +30,12 @@
 
   // ── What is synced ──────────────────────────────────────────────────
   const SRS = 'mbbs_anking_srs_v1';
-  const synced = (key, prefixes) => key === SRS || (!key.startsWith('mbbs_anking_') &&
+  // pharma/respiratory_pharmacology.html shares its prefix with unpublished drafts.
+  const respiratoryKeys = new Set([
+    'resp_ch09b_v1', 'resp_ch09b_shaky_sbas', 'resp_ch09b_shaky_cards', 'resp_ch09b_shaky_viva',
+    'resp_ch09b_mistakes', 'resp_ch09b_seen', 'resp_ch09b_forms'
+  ]);
+  const synced = (key, prefixes) => key.startsWith('resp_ch09b_') ? respiratoryKeys.has(key) : key === SRS || (!key.startsWith('mbbs_anking_') &&
     /^[\w-]{1,80}$/.test(key) && !/_theme$/.test(key) && prefixes.includes(key.split('_')[0]));
   function snapshot() {
     const prefixes = json(KEYS) || [], data = {};
