@@ -482,7 +482,7 @@
     return limit;
   }
 
-  function camera({yaw,tilt,zoom},focus,lidOpen,bailOpen) {
+  function camera({yaw,tilt,zoom},focus,lidOpen,bailOpen,width,baseWidth,maxHeight) {
     const back=[-sin(yaw)*cos(tilt),sin(tilt),cos(yaw)*cos(tilt)];
     const level=[cos(yaw),0,sin(yaw)], roll=.016*cos(tilt)*sin(2*yaw);
     const right=add(mul(level,cos(roll)),mul(cross(back,level),sin(roll))), up=cross(back,right);
@@ -506,8 +506,7 @@
       const m=distance/(distance-dot(p,back));
       return [dot(p,right)*m,dot(p,up)*m];
     };
-    // Fit the entire swept silhouette at 1x. Fit in the same 1536 x 1024
-    // coordinate system as the original artwork at all device resolutions.
+    // Bound both halves and the moving hardware in the current orbit.
     let l=Infinity,r=-Infinity,b=Infinity,h=-Infinity;
     function include(p) {
       const [x,y]=project(p);
@@ -518,26 +517,32 @@
         for(const y of [0,rim]) include([side*halfWidth,y,z]);
         for(const y of [0,lidHeight]) include(point(lid,[side*halfWidth,y,z+end]));
       }
-      for(const z of [-.055,.141]) include(point(bail,[side*.292,.765,z]));
+      for(const z of [-.055,.141]) for(const y of [.685,.765]) include(point(bail,[side*.292,y,z]));
       include([side*.16,.39,6.04]);
       include(point(lid,[side*.09,.03,11.66]));
     }
-    const scale=min(1496/(r-l),986/(h-b))*zoom;
+    // Start in the 3:2 tray, then use the side gutters and grow vertically
+    // before limiting zoom. Keep a clear border even for an off-centre pinch.
+    const baseHeight=Math.round(baseWidth*2/3), pad=clamp(width*.035,12,30);
+    const fit=min((baseWidth-2*pad)/(r-l),(baseHeight-2*pad)/(h-b));
+    const limit=min(3.2,(width-2*pad)/(r-l)/fit,(max(baseHeight,maxHeight)-2*pad)/(h-b)/fit);
+    const scale=fit*min(zoom,limit);
+    const height=max(baseHeight,Math.ceil((h-b)*scale+2*pad));
     const [fx,fy]=project(focus);
-    const ox=(l+r)/2, oy=(b+h)/2;
-    const lens=[distance*scale/768,distance*scale/512,0,0];
-    // At larger magnifications the point under the cursor moves toward
-    // the centre, including when a finger zooms on either end of the rack.
-    lens[2]=-(ox+(fx-ox)*(1-1/zoom))*scale/768;
-    lens[3]=-(oy+(fy-oy)*(1-1/zoom))*scale/512;
+    function centre(lo,hi,target,size) {
+      const mid=(lo+hi)/2, room=max(0,((size-2*pad)/scale-(hi-lo))/2);
+      return mid+clamp((target-mid)*max(0,1-fit/scale),-room,room);
+    }
+    const sx=2*scale/width, sy=2*scale/height;
+    const lens=[distance*sx,distance*sy,-centre(l,r,fx,width)*sx,-centre(b,h,fy,height)*sy];
     function screen(p) {
       const [x,y]=project(p);
-      return [.5+(x*scale/768+lens[2])*.5,.5-(y*scale/512+lens[3])*.5];
+      return [.5+(x*sx+lens[2])*.5,.5-(y*sy+lens[3])*.5];
     }
     function ray(x,y) {
       return unit(sub(add(mul(right,(x*2-1-lens[2])/lens[0]),mul(up,(1-y*2-lens[3])/lens[1])),back));
     }
-    return {back,right,up,eye,lens,lid,stay,bail,screen,ray};
+    return {back,right,up,eye,lens,lid,stay,bail,screen,ray,height,limit};
   }
 
   function renderer(gl) {
@@ -642,7 +647,7 @@
     const lidTarget=Symbol('lid');
     let closed=false, travel=1, lidOpen=1;
     let gpu,meshes,items=[],stains=[],panes=[],shaky=[],active,hover,cam,raf=0,last=0;
-    let focus=[0,1,0], gesture, spacing, over=false, visible=true, dirty=true;
+    let focus=[0,1,0], gesture, scrub, spacing, over=false, visible=true, dirty=true;
     function ready(enabled) {
       stage.classList.toggle('model-ready',enabled);
       reset.hidden=canvas.hidden=!enabled;
@@ -651,6 +656,7 @@
     function setClosed(value) {
       if(closed===!!value) return;
       closed=!!value;
+      scrub=null;
       highlight(null);
       hold();
       if(lidButton) {
@@ -661,6 +667,7 @@
     }
     const toggleLid=()=>setClosed(!closed);
     function load(chapters,drops) {
+      scrub=null;
       items=chapters; stains=drops; dirty=true;
       if(!gpu) return;
       // One archival slip between chapters. Outside the indexed set,
@@ -684,6 +691,7 @@
       request();
     }
     function update(id,flags) {
+      if(scrub && id!==active && id!==items[scrub.index].id) scrub=null;
       if(flags.some((flag,i)=>shaky[i]!==flag)) dirty=true;
       shaky=flags;
       active=id;
@@ -695,13 +703,9 @@
     function paint(time) {
       raf=0;
       if(!visible || !gpu) return;
-      const width=stage.clientWidth;
-      if(!width) return;
-      const pixels=min(2304,Math.round(width*min(3,max(1.6,devicePixelRatio))));
-      if(canvas.width!==pixels) {
-        canvas.width=pixels;
-        canvas.height=Math.round(pixels*2/3);
-      }
+      const width=canvas.clientWidth, baseWidth=stage.clientWidth;
+      if(!width || !baseWidth) return;
+      if(scrub?.started) advanceScrub(time);
       if(dirty) {gpu.print(items,shaky,stains);dirty=false;}
       const dt=last?clamp(time-last,1,68):16;
       const instant=calm();
@@ -717,7 +721,19 @@
       const step=instant?1:dt/620;
       travel=clamp(ease(travel,closed?0:1,55,.005),travel-step,travel+step);
       lidOpen=smooth(.24,1,travel);
-      cam=camera(pose,focus,lidOpen,smooth(0,.24,travel));
+      const previousHeight=cam?.height;
+      // Reserve the actual space below the tray for the controls, including
+      // the second row on narrow phones. Don't expand past the screen edge.
+      const controls=stage.parentElement.clientHeight-stage.clientHeight;
+      const room=innerHeight-max(0,stage.getBoundingClientRect().top)-controls-10;
+      cam=camera(pose,focus,lidOpen,smooth(0,.24,travel),width,baseWidth,Math.floor(room));
+      if(cam.height!==previousHeight) stage.style.setProperty('--case-height',cam.height+'px');
+      // Round up in small increments to avoid reallocating the WebGL
+      // drawing buffer for every pixel of a pinch or orbit.
+      const pixels=min(2304,Math.round(width*min(3,max(1.6,devicePixelRatio))));
+      const rows=min(2304,64*Math.ceil(cam.height*pixels/width/64));
+      if(canvas.width!==pixels) canvas.width=pixels;
+      if(canvas.height!==rows) canvas.height=rows;
       for(const p of panes) {
         if(p.primary) {
           const lift=(active===p.id ? paneHeight*.2 : 0)+(hover===p.id ? .175 : 0);
@@ -771,10 +787,60 @@
       canvas.toggleAttribute('data-over',!!id);
       request();
     }
+    // Measure the rack once at the grabbed point. Raised tabs can hide
+    // several neighbours, so never use their moving faces as drag targets.
+    function startScrub(hit) {
+      const index=items.findIndex(item=>item.id===hit.id);
+      const {width,height}=canvas.getBoundingClientRect();
+      const [x,y,z]=hit.point;
+      const stops=items.map((_,i)=>{
+        const [u,v]=cam.screen([x,y,z+(index-i)*spacing[1]]);
+        return [u*width,v*height];
+      });
+      const [x0,y0]=stops[0], [x1,y1]=stops[stops.length-1];
+      const length=hypot(x1-x0,y1-y0);
+      const ux=length>1?(x1-x0)/length:0, uy=length>1?(y1-y0)/length:-1;
+      // At a nearly end-on angle, reserve enough travel for a fingertip.
+      const marks=stops.map(([u,v],i)=>max(i*5,hypot(u-x0,v-y0)));
+      return {origin:index,index,target:index,marks,ux,uy,tolerance:max(8,length/items.length),next:0,started:false};
+    }
+    function trackScrub(g,e) {
+      if(!scrub) return;
+      const dx=e.clientX-g.x,dy=e.clientY-g.y;
+      const s=scrub, {marks,ux,uy}=s;
+      // Ignore sideways detours onto wood. A hit here only checks that
+      // we're still on glass, never which moving slide happens to be on top.
+      if(abs(dx*uy-dy*ux)>s.tolerance && !pick(e.clientX,e.clientY)) return;
+      const pos=marks[s.origin]+dx*ux+dy*uy;
+      // A little hysteresis prevents chatter at a slot boundary.
+      while(s.target+1<marks.length && pos>marks[s.target]*.4+marks[s.target+1]*.6) s.target++;
+      while(s.target>0 && pos<marks[s.target]*.4+marks[s.target-1]*.6) s.target--;
+      s.started=true;
+      request();
+    }
+    function advanceScrub(time) {
+      const s=scrub;
+      // A fast swipe can span many slots in a single pointer event. Paint
+      // every intermediate selection, paced to the hub's 44 ms glass tick.
+      if(time>=s.next) {
+        const startHere=!s.next && active!==items[s.index].id;
+        const step=Math.sign(s.target-s.index);
+        if(!startHere) s.index+=step;
+        const id=items[s.index].id;
+        if(gesture?.mode==='scrub') highlight(id);
+        if(startHere || step) {
+          s.next=time+45;
+          select(id);
+        }
+      }
+      if(s.index!==s.target) request();
+      else if(!gesture) scrub=null;
+    }
     function cancel() {
       for(const id of pointers.keys()) if(canvas.hasPointerCapture(id)) canvas.releasePointerCapture(id);
       pointers.clear();
       gesture=null;
+      scrub=null;
       over=false;
       canvas.classList.remove('dragging');
       highlight(null);
@@ -799,19 +865,23 @@
     canvas.addEventListener('pointerdown',e=>{
       if(e.button!==0 || pointers.size===2) return;
       hold();
+      scrub=null;
       canvas.setPointerCapture(e.pointerId);
       pointers.set(e.pointerId,coords(e));
       if(pointers.size===1) {
         const hit=pick(e.clientX,e.clientY);
         // Lock the stroke to its starting surface, even across gaps in the rack.
-        const scrub=!closed && hit?.id && hit.id!==lidTarget && !e.shiftKey;
+        if(!closed && hit?.id && hit.id!==lidTarget && !e.shiftKey) {
+          goal.zoom=pose.zoom;
+          scrub=startScrub(hit);
+        }
         gesture={...coords(e),start:coords(e),tap:hit?.id,time:e.timeStamp,moved:false,
-          mode:scrub?'scrub':'orbit',last:scrub?hit.id:null};
+          mode:scrub?'scrub':'orbit'};
         goal.yaw=pose.yaw;goal.tilt=pose.tilt;
       } else {
         const {x,y,gap}=pair();
         focusAt(x,y);
-        gesture={mode:'pinch',gap,zoom:goal.zoom,moved:true};
+        gesture={mode:'pinch',gap,zoom:min(goal.zoom,cam?.limit??3.2),moved:true};
         highlight(null);
       }
     });
@@ -825,7 +895,7 @@
       }
       pointers.set(e.pointerId,coords(e));
       if(pointers.size===2) {
-        goal.zoom=clamp(gesture.zoom*pair().gap/gesture.gap,.65,3.2);
+        goal.zoom=clamp(gesture.zoom*pair().gap/gesture.gap,.65,cam?.limit??3.2);
         request();
         return;
       }
@@ -834,14 +904,7 @@
       if(!g.moved && hypot(dx,dy)<=5) return;
       g.moved=true;
       if(g.mode==='scrub') {
-        const id=pick(e.clientX,e.clientY)?.id;
-        if(id && id!==lidTarget) {
-          highlight(id);
-          if(id!==g.last) {
-            g.last=id;
-            select(id);
-          }
-        }
+        trackScrub(g,e);
         return;
       }
       highlight(null);
@@ -866,7 +929,15 @@
       gesture=null;
       highlight(null);
       canvas.classList.remove('dragging');
-      if(e.type!=='pointerup') return;
+      if(e.type!=='pointerup') {scrub=null;return;}
+      if(g.mode==='scrub') {
+        if(g.moved) {
+          trackScrub(g,e);
+          if(!scrub?.started) scrub=null;
+          return;
+        }
+        scrub=null;
+      }
       if(!g.moved && hypot(e.clientX-g.start.x,e.clientY-g.start.y)<=5) {
         if(g.tap===lidTarget) setClosed(false);
         else if(g.tap && !closed) select(g.tap);
@@ -880,11 +951,13 @@
     canvas.addEventListener('pointerleave',()=>{over=false;highlight(null);});
     canvas.addEventListener('wheel',e=>{
       if(gesture || !e.deltaY) return;
+      scrub=null;
       e.preventDefault();
       const unit=e.deltaMode===1?16:e.deltaMode===2?canvas.clientHeight:1;
       focusAt(e.clientX,e.clientY);
       highlight(null);
-      goal.zoom=clamp(goal.zoom*Math.exp(-e.deltaY*unit*(e.ctrlKey ? .008 : .0016)),.65,3.2);
+      const limit=cam?.limit??3.2;
+      goal.zoom=clamp(min(goal.zoom,limit)*Math.exp(-e.deltaY*unit*(e.ctrlKey ? .008 : .0016)),.65,limit);
       request();
     },{passive:false});
     canvas.addEventListener('dblclick',restore);
@@ -909,11 +982,12 @@
     }
     canvas.addEventListener('webglcontextrestored',init);
     new ResizeObserver(request).observe(stage);
+    window.addEventListener('resize',request);
     new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;if(visible) request();}).observe(stage);
     const reprint=()=>{dirty=true;request();};
     document.fonts.ready.then(reprint);
     init();
     return {load,update,bounds,cancel,reprint,toggleLid,setClosed,
-      get busy(){return (closed && !!gpu) || over || !!gesture;}};
+      get busy(){return (closed && !!gpu) || over || !!gesture || !!scrub;}};
   };
 })();
