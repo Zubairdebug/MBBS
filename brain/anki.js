@@ -1,5 +1,5 @@
-/* Local AnKing pack reader. The pack and its contents stay in this origin's
-   IndexedDB. No network requests, sync writes or bundled study material. */
+/* The pack stays in this origin's IndexedDB. Only numeric review schedules
+   enter localStorage, progress backups and optional account sync. */
 (() => {
   'use strict';
   const chapter = document.currentScript.dataset.chapter;
@@ -193,6 +193,21 @@
     .ak .ak-tabs {padding:8px 0; margin-bottom:12px}
     .ak.ak-inline {padding:18px; border-radius:20px; background:var(--glass-elevated,var(--ak-bg))}
     .ak .ak-nav {margin:0 0 14px}
+    .ak .ak-plan {margin:22px 0; display:grid; gap:16px}
+    .ak .ak-plan .ak-meta {display:block; margin:0 0 6px}
+    .ak .ak-plan label {min-width:0}
+    .ak select {display:block; width:100%; min-height:48px; padding:8px 10px; font:inherit;
+      border:1px solid var(--ak-line); border-radius:8px; color:var(--ak-fg); background:var(--ak-bg)}
+    .ak select:focus-visible {outline:3px solid var(--ak-mark); outline-offset:2px}
+    .ak .ak-caps button {min-width:62px}
+    .ak .ak-review {position:sticky; bottom:0; padding:12px 0; background:var(--ak-bg); border-top:1px solid var(--ak-line)}
+    .ak .ak-review .ak-meta {margin:8px 0 0; text-align:center}
+    .ak .ak-review > button {width:100%}
+    .ak .ak-ratings {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px}
+    .ak .ak-ratings button {padding:8px 2px; border-radius:10px}
+    .ak .ak-ratings small {display:block; margin-top:3px}
+    .ak .ak-ratings button:last-child {background:var(--ak-tint); border-color:var(--ak-mark)}
+    .ak .ak-deck,.ak .ak-extra {overflow-x:auto}
     .ak .ak-extra {font-size:16px; padding:6px 0 12px}
     .ak.ak-switch {background:none; margin:12px 0}
     .ak.ak-switch ~ #p-cards {scroll-margin-top:170px}
@@ -241,10 +256,81 @@
     return parse(0).result;
   }
 
+  const SRS = 'mbbs_anking_srs_v1';
+  const today = () => {
+    const now = new Date();
+    return Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000);
+  };
+  function schedule() {
+    const data = JSON.parse(localStorage.getItem(SRS) || '{}');
+    check(data && typeof data === 'object' && !Array.isArray(data), 'Cannot read the review schedule.');
+    return data;
+  }
+  function intervals(row) {
+    const last = row?.ivl || 0;
+    const good = [1, 3, 7, 16, 35, 75].find(n => n > last) || Math.round(last * 2.1);
+    const easy = [4, 10, 25, 60].find(n => n > good) || Math.round(last * 2.4);
+    return [1, good, Math.max(good + 1, easy)];
+  }
+  function record(id, grade) {
+    // Re-read before every write in case another tab or sync advanced a card.
+    const data = schedule(), prev = data[id];
+    const ivl = intervals(prev)[grade];
+    data[id] = { due: today() + ivl, ivl, reps: (prev?.reps || 0) + 1,
+      lapses: (prev?.lapses || 0) + Number(grade === 0) };
+    localStorage.setItem(SRS, JSON.stringify(data));
+    dispatchEvent(new Event('anking:review'));
+  }
+
+  // Use the hub's live chapter registry or the study map's offline copy.
+  function linkedChapters() {
+    const registry = window.ankingChapters?.() || window.BRAIN?.chapters || [];
+    const byId = new Map(registry.map(c => [c.id, c]));
+    return Object.keys(pack.chapters).filter(id => id !== 'unsorted').map(id => {
+      const c = byId.get(id);
+      if (!c) return { id, label: id.replaceAll('_', ' '), active: false };
+      let done = c.done;
+      if (done === undefined) {
+        try {
+          const modules = JSON.parse(localStorage.getItem(c.key));
+          if (Array.isArray(modules) && (!c.build || localStorage.getItem(c.build[0]) === c.build[1])) done = modules.length;
+        } catch { /* only reviewed cards can activate this chapter */ }
+      }
+      return { id, label: c.code + ' · ' + c.title, active: done > 0 };
+    }).sort((a, b) => a.label.localeCompare(b.label));
+  }
+
+  let cap = 25;
+  function queue(scope) {
+    const data = schedule(), day = today(), due = [], unseen = [];
+    const chapters = linkedChapters();
+    chapters.push({ id: 'unsorted', active: false });
+    for (const { id, active } of chapters) {
+      if (scope !== 'due' && scope !== 'all' && scope !== id) continue;
+      const ids = pack.chapters[id];
+      // Unsorted reviews can come due, but never unlock unrelated new cards.
+      const introduce = scope !== 'due' || active || (id !== 'unsorted' && ids.some(i => data[i]));
+      const fresh = [];
+      for (const i of ids) {
+        if (data[i]) {
+          if (data[i].due <= day) due.push(i);
+        } else if (introduce && fresh.length < cap) fresh.push(i);
+      }
+      if (fresh.length) unseen.push(fresh);
+    }
+    const list = due.sort((a, b) => data[a].due - data[b].due).slice(0, cap);
+    // Share spare places across chapters so a large chapter cannot monopolise them.
+    for (let i = 0; list.length < cap && unseen.some(group => i < group.length); i++) {
+      for (const group of unseen) if (i < group.length && list.length < cap) list.push(group[i]);
+    }
+    return list;
+  }
+
   let activeReader;
-  function reader(host, ids, filters = false) {
+  function reader(host, ids, filters = false, session = false) {
     const initial = ids.slice();
-    let list = ids.slice(), pos = 0, revealed = false, revision = 0;
+    let list = ids.slice(), pos = 0, revealed = false, revision = 0, ready = false;
+    const missed = new Set();
     const urls = new Set();
     function release() {
       revision++;
@@ -255,7 +341,27 @@
     const filterBox = element('div');
     const cardBox = element('div');
     host.replaceChildren(filterBox, cardBox);
-    function toggle() { revealed = !revealed; render(); }
+    function toggle() {
+      if (!ready || (session && revealed)) return;
+      revealed = !revealed;
+      render();
+    }
+    function rate(grade) {
+      if (!ready || !revealed || !session) return;
+      const id = list[pos];
+      try { record(id, grade); }
+      catch {
+        $('.ak-review .ak-meta', cardBox).textContent = 'Rating not saved. Check browser storage and try again.';
+        return;
+      }
+      if (grade === 0 && !missed.has(id)) {
+        missed.add(id);
+        list.push(id);
+      }
+      pos++;
+      revealed = false;
+      render();
+    }
     function move(delta) {
       if (pos + delta < 0 || pos + delta >= list.length) return;
       pos += delta;
@@ -271,8 +377,28 @@
       revealed = false;
       render();
     }
-    const api = { host, dispose, move, toggle, shuffle };
+    const api = { host, dispose, move, toggle, shuffle, session, rate };
     activeReader = api;
+
+    function reviewBar(id) {
+      const bar = element('div', undefined, 'ak-review');
+      if (!revealed) bar.append(button('Reveal answer', toggle, 'ak-main'));
+      else {
+        const ratings = element('div', undefined, 'ak-ratings');
+        const steps = intervals(schedule()[id]);
+        ['Again', 'Good', 'Easy'].forEach((name, grade) => {
+          const choice = button(name, () => rate(grade), grade === 1 ? 'ak-main' : '');
+          const when = !grade && !missed.has(id) ? 'Retry' : steps[grade] + 'd';
+          choice.append(element('small', (grade + 1) + ' · ' + when));
+          ratings.append(choice);
+        });
+        bar.append(ratings);
+      }
+      const hint = element('p', revealed ? '1 Again · 2 Good · 3 or 4 Easy' : 'Space or Enter to reveal · Esc to pause', 'ak-meta');
+      hint.setAttribute('role', 'status');
+      bar.append(hint);
+      return bar;
+    }
 
     function format(source, target, token) {
       const template = document.createElement('template');
@@ -306,8 +432,20 @@
 
     async function render() {
       release();
+      ready = false;
       const token = revision;
       cardBox.replaceChildren();
+      if (session) modal.scrollTop = 0;
+      if (session && pos === list.length) {
+        const done = element('p', 'Session complete', 'ak-title');
+        done.setAttribute('role', 'status');
+        const back = button('Choose another session', () => settings());
+        cardBox.append(done, element('p', initial.length + (initial.length === 1 ? ' card reviewed.' : ' cards reviewed.') +
+          ' Your progress is saved on this device.'), back);
+        back.focus({ preventScroll: true });
+        dispatchEvent(new Event('anking:pause'));
+        return;
+      }
       if (!list.length) {
         cardBox.append(element('p', 'No cards in this selection.'), button('Reset', () => select(initial)));
         return;
@@ -316,18 +454,25 @@
         const card = await read('cards', list[pos]);
         if (revision !== token) return;
         check(card, 'Pack changed. Reopen the reader.');
-        const meta = element('p', (pos + 1) + ' / ' + list.length + '  ·  ' + card.topic, 'ak-meta');
+        const progress = session && pos >= initial.length
+          ? 'Retry ' + (pos + 1 - initial.length) + ' / ' + missed.size
+          : (pos + 1) + ' / ' + (session ? initial.length : list.length);
+        const meta = element('p', progress + '  ·  ' + card.topic, 'ak-meta');
         meta.setAttribute('role', 'status');
         const face = element('div', undefined, 'ak-deck');
         format(clozes(card.fields.Text, card.cloze, revealed), face, token);
-        const nav = element('div', undefined, 'ak-row ak-nav');
-        const prev = button('Prev', () => move(-1)), next = button('Next', () => move(1));
-        prev.disabled = !pos;
-        next.disabled = pos === list.length - 1;
-        const random = button('Shuffle', shuffle);
-        random.disabled = list.length < 2;
-        nav.append(prev, button(revealed ? 'Hide' : 'Reveal', toggle, 'ak-main'), next, random);
-        cardBox.append(meta, face, nav);
+        cardBox.append(meta, face);
+        if (!session) {
+          const nav = element('div', undefined, 'ak-row ak-nav');
+          const prev = button('Prev', () => move(-1)), next = button('Next', () => move(1));
+          prev.disabled = !pos;
+          next.disabled = pos === list.length - 1;
+          const random = button('Shuffle', shuffle);
+          random.disabled = list.length < 2;
+          nav.append(prev, button(revealed ? 'Hide' : 'Reveal', toggle, 'ak-main'), next, random);
+          nav.append(button('Review', () => startSession(list.slice(pos, pos + cap))));
+          cardBox.append(nav);
+        }
         if (revealed) {
           for (const field of drawers) {
             if (!card.fields[field]) continue;
@@ -341,8 +486,13 @@
             cardBox.append(details);
           }
         }
-        cardBox.append(element('p', 'Space · reveal   /   ← → · move   /   S · shuffle', 'ak-meta'));
-      } catch (error) { cardBox.textContent = error.message; }
+        if (session) {
+          cardBox.append(reviewBar(card.id));
+          face.tabIndex = -1;
+          face.focus({ preventScroll: true });
+        } else cardBox.append(element('p', 'Space · reveal   /   ← → · move   /   S · shuffle', 'ak-meta'));
+        ready = true;
+      } catch (error) { if (revision === token) cardBox.textContent = error.message; }
     }
     function select(subset) {
       list = subset.slice();
@@ -389,7 +539,7 @@
     render();
     return api;
   }
-  let inline, switcher, original, floating, busy = false, dbError = '';
+  let inline, switcher, original, floating, browsing, busy = false, dbError = '';
   function stopReader() {
     activeReader?.dispose();
     activeReader = null;
@@ -402,9 +552,66 @@
     modal.scrollTop = 0;
   }
   modal.addEventListener('close', () => {
+    if (modal.open) return;
     if (activeReader?.host === content) stopReader();
     content.replaceChildren();
+    if (browsing?.host.isConnected) activeReader = browsing;
+    browsing = null;
+    dispatchEvent(new Event('anking:pause'));
   });
+  function startSession(ids) {
+    if (inline && activeReader?.host === inline) {
+      browsing = activeReader;
+      activeReader = null;
+    }
+    showDialog('AnKing review');
+    reader(content, ids, false, true);
+  }
+  function sessionPlan() {
+    const plan = element('div', undefined, 'ak-plan');
+    const scopeLabel = element('label'), scope = element('select');
+    scopeLabel.append(element('span', 'Chapter / Scope', 'ak-meta'), scope);
+    scope.add(new Option('Due Today (Active Chapters)', 'due'));
+    for (const c of linkedChapters()) scope.add(new Option(c.label, c.id));
+    scope.add(new Option('All Cards', 'all'));
+    scope.add(new Option('Unsorted', 'unsorted'));
+    const limit = element('div'), pills = element('div', undefined, 'ak-row ak-caps');
+    pills.setAttribute('role', 'group');
+    pills.setAttribute('aria-label', 'Session cap');
+    limit.append(element('span', 'Session cap', 'ak-meta'), pills);
+    for (const n of [15, 25, 40]) {
+      const pill = button(String(n), () => {
+        cap = n;
+        for (const b of pills.children) b.setAttribute('aria-pressed', String(b === pill));
+      });
+      pill.setAttribute('aria-pressed', String(cap === n));
+      pills.append(pill);
+    }
+    const note = element('div', undefined, 'ak-meta');
+    note.setAttribute('role', 'status');
+    function explain() {
+      note.textContent = scope.value === 'due'
+        ? 'Due reviews first, then new cards from chapters you’ve started. Missed cards get one retry.'
+        : 'Due reviews first, then new cards. Missed cards get one retry.';
+    }
+    scope.onchange = explain;
+    explain();
+    const start = button('Start session', () => {
+      let ids;
+      try { ids = queue(scope.value); }
+      catch {
+        note.textContent = 'Cannot read your schedule. Check browser storage and try again.';
+        return;
+      }
+      if (ids.length) return startSession(ids);
+      note.textContent = scope.value === 'due'
+        ? 'Nothing due here. Finish a module or choose a chapter to start.'
+        : 'You’re caught up here. Choose another chapter or come back tomorrow.';
+      note.append(' ', button('Reset', () => { scope.value = 'due'; explain(); scope.focus(); }));
+    }, 'ak-main');
+    plan.append(scopeLabel, limit, note, start);
+    return plan;
+  }
   const study = (label, ids) => {
     showDialog(label);
     reader(content, ids);
@@ -412,11 +619,6 @@
   function settings(note = '') {
     showDialog('Private AnKing pack');
     const manifest = pack?.manifest;
-    const count = (n, word) => n.toLocaleString() + ' ' + word + (n === 1 ? '' : 's');
-    const info = manifest
-      ? [count(manifest.cards, 'card'), count(manifest.images, 'image'),
-         count(manifest.concepts, 'concept'), count(manifest.chapters, 'chapter')].join(' · ')
-      : 'No pack loaded in this browser.';
     const status = element('p', note || dbError, 'ak-meta');
     status.setAttribute('role', 'status');
     const actions = element('div', undefined, 'ak-row');
@@ -424,20 +626,21 @@
     input.type = 'file';
     input.hidden = true;
     // Some mobile pickers disable unknown extensions when accept is set.
-    const load = button('Load AnKing Pack', () => input.click(), 'ak-main');
+    const load = button('Load AnKing Pack', () => input.click(), manifest ? '' : 'ak-main');
     load.disabled = busy || !database;
     actions.append(load);
     if (manifest && !busy) {
-      actions.append(button('Study all', () => study('AnKing', Array.from({ length: manifest.cards }, (_, i) => i))));
-      if (manifest.unsorted) actions.append(button('Unsorted (' + manifest.unsorted + ')',
-        () => study('Unsorted', pack.chapters.unsorted)));
+      const plan = sessionPlan();
+      content.append(plan);
       actions.append(button('Clear Pack', () => {
-        status.textContent = 'Remove all imported cards and images from this browser? Your original file is unchanged.';
+        plan.hidden = true;
+        status.textContent = 'Remove cards and images from this browser? Your schedule and original file will stay intact.';
         actions.replaceChildren(button('Cancel', () => settings()), button('Remove from device', () => change(null), 'ak-main'));
+        actions.firstChild.focus();
       }));
-    }
-    content.append(element('p', info), actions, input, status,
-      element('p', 'Choose anking_pack.mbbs on each device. Cards and images stay in this browser, outside progress sync and backups. Loading a pack replaces the previous one.', 'ak-meta'));
+    } else if (!manifest && !busy) content.append(element('p', 'No pack loaded in this browser.'));
+    content.append(status, actions, input,
+      element('p', 'Load the same anking_pack.mbbs on each device. Only review schedules travel with progress. Cards and images stay here. Loading replaces the local pack.', 'ak-meta'));
     input.onchange = () => { if (input.files[0]) change(input.files[0]); };
   }
 
@@ -532,10 +735,12 @@
     const next = await read('info', 'pack');
     hooks.abort();
     hooks = new AbortController();
+    browsing?.dispose();
+    browsing = null;
     stopReader();
     pack = next;
     all('[data-anki-settings]').forEach(el => {
-      const label = pack ? 'AnKing (' + pack.manifest.cards.toLocaleString() + ')' : 'Load AnKing Pack';
+      const label = pack ? 'Review AnKing' : 'Load AnKing Pack';
       el.setAttribute('aria-label', label);
       if (!el.closest('.mast')) el.textContent = label;
     });
@@ -547,7 +752,9 @@
   all('[data-anki-settings]').forEach(el => el.addEventListener('click', () => settings()));
   window.addEventListener('keydown', event => {
     if (modal.open && event.key === 'Escape') {
+      event.preventDefault();
       event.stopImmediatePropagation();
+      if (!event.repeat) modal.close();
       return;
     }
     const deck = activeReader;
@@ -557,11 +764,15 @@
       const rect = deck.host.getBoundingClientRect();
       if (!rect.height || rect.bottom < 0 || rect.top > innerHeight || $('dialog[open]')) return;
     }
-    const fn = { ' ': deck.toggle, ArrowRight: () => deck.move(1), ArrowLeft: () => deck.move(-1), s: deck.shuffle }[event.key];
+    const reveal = event.key === ' ' || event.key === 'Enter';
+    if (reveal && deck.session && event.target.closest('button, summary')) return;
+    const fn = reveal ? deck.toggle : deck.session
+      ? (/^[1-4]$/.test(event.key) ? () => deck.rate(Math.min(3, Number(event.key)) - 1) : null)
+      : { ArrowRight: () => deck.move(1), ArrowLeft: () => deck.move(-1), s: deck.shuffle }[event.key];
     if (fn) {
       event.preventDefault();
       event.stopImmediatePropagation();
-      fn();
+      if (!event.repeat) fn();
     }
   }, true);
 

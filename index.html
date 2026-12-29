@@ -6,7 +6,6 @@
   <title>MED RESURRECTION</title>
   <meta name="description" content="Interactive study atlas for Bangladesh MBBS and USMLE Step 1. Pharmacology and the first two Pathology chapters are live." />
   <meta name="theme-color" content="#EBECE8" />
-  <link rel="manifest" href="manifest.webmanifest" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -14,6 +13,10 @@
   <link rel="icon" type="image/svg+xml" href="./icons/mark.svg" />
   <link rel="preload" as="image" href="./assets/mahogany-case.png" fetchpriority="high" />
   <script>
+    // A local file has no web origin from which to install a manifest.
+    if (location.protocol !== 'file:') {
+      document.head.append(Object.assign(document.createElement('link'), { rel: 'manifest', href: 'manifest.webmanifest' }));
+    }
     // Inline so the saved theme and browser chrome are ready before the first stylesheet.
     const deskTheme = (() => {
       const colors = { dark: '#0C0E10', light: '#EBECE8', arrakis: '#16120F' };
@@ -1441,10 +1444,14 @@
       overscroll-behavior: contain;
     }
     html dialog.ak::backdrop { background: var(--scrim); }
+    html[data-theme="light"] dialog.ak button { --cta-bg: var(--teal-glass); }
     dialog.ak .ak-title { font-family: var(--disp); }
     dialog.ak .ak-meta { font-family: var(--mono); }
     dialog.ak button, dialog.ak summary { border-radius: var(--r-sm); font: 500 13px/1.4 var(--mono); text-transform: uppercase; }
     dialog.ak button.ak-main, dialog.ak button[aria-pressed="true"] { color: var(--cta-ink); background: var(--cta-bg); border-color: var(--cta-bg); }
+    dialog.ak .ak-caps button { border-radius: 999px; }
+    dialog.ak .ak-ratings button { font-family: var(--sans); font-size: 16px; text-transform: none; }
+    dialog.ak .ak-ratings small { font: 400 13px/1.4 var(--mono); }
 
     /* ── iPad ──────────────────────────────────────────────────────────── */
     @media (min-width: 1211px) {
@@ -1943,7 +1950,7 @@
 
   <div id="case-shutter" hidden aria-hidden="true"><div class="shutter-dim"></div><span></span></div>
 
-  <script src="sync.js?v=4" data-role="hub" id="hub-sync" defer></script>
+  <script src="sync.js?v=5" data-role="hub" id="hub-sync" defer></script>
   <script>
     // =========================================================================
     // HUB REGISTRY. When a chapter ships, add it here and in its subject hub.
@@ -2133,6 +2140,9 @@
       const marks = ['sbas', 'cards', 'viva'].map((kind) => (stale ? 0 : list(c.shaky + kind).length));
       return { ...c, stale, done, marks, shaky_n: sum(marks, (n) => n), pct: done / c.modules };
     }
+
+    // Let the local reader match its pack index to the same live module counts.
+    window.ankingChapters = () => CHAPTERS.map(stateOf);
 
     // ── Continue studying ──────────────────────────────────────────────
     // Chapters record themselves as last opened. Failing that, use the furthest unfinished one.
@@ -3968,7 +3978,9 @@
     const CUSTOM = 'pharma_hub_custom_chapters';
     const KINDS = ['sbas', 'cards', 'viva'];
     const OURS = new Set(['pharma', 'mbbs', 'brain', ...CHAPTERS.flatMap((c) => [c.key, c.shaky].map((k) => k.split('_')[0]))]);
-    const isOurs = (key) => /^[\w-]{1,80}$/.test(key) && OURS.has(key.split('_')[0]);
+    const SRS = 'mbbs_anking_srs_v1';
+    const isOurs = (key) => key === SRS || (!key.startsWith('mbbs_anking_') &&
+      /^[\w-]{1,80}$/.test(key) && OURS.has(key.split('_')[0]));
     const listKeys = (c) => [c.key, ...KINDS.map((k) => c.shaky + k)];
     const LISTS = new Set(CHAPTERS.flatMap(listKeys));
     // These chapters wipe progress that arrives without their edition marker, or with an older one.
@@ -3985,6 +3997,10 @@
       try {
         Object.keys(localStorage).filter((key) => isOurs(key) && !(key in data)).sort().forEach((key) => {
           const raw = read(key);
+          if (key === SRS && hub?.mergeSchedule) {
+            data[key] = hub.mergeSchedule(raw);
+            return;
+          }
           let v = raw;
           try { const p = JSON.parse(raw); if (p && typeof p === 'object') v = p; } catch (e) { /* plain text, kept as it is */ }
           data[key] = v;
@@ -3994,6 +4010,7 @@
     }
     // One value from a file, or undefined if it is not something a chapter could have saved.
     function sift(key, v) {
+      if (key === SRS) return isMap(v) ? hub?.mergeSchedule?.(v) : undefined;
       if (key === CUSTOM) return Array.isArray(v) ? v.slice(0, 200).filter((c) => isMap(c) && typeof c.title === 'string' && safeFile(c.file)) : undefined;
       if (Array.isArray(v)) return tidy(v);
       if (LISTS.has(key)) return undefined;
@@ -4014,6 +4031,7 @@
         if (v === undefined) return;
         const text = typeof v === 'string' ? v : JSON.stringify(v);
         if (replace || mine === null || fresh.some((p) => key.startsWith(p))) plan.set(key, text);
+        else if (key === SRS) plan.set(key, JSON.stringify(hub.mergeSchedule(mine, v)));
         else if (key === CUSTOM) {
           const have = list(key), seen = new Set(have.map((c) => `${c.file}|${c.title}`)), ids = new Set(have.map((c) => c.id));
           plan.set(key, JSON.stringify([...have, ...v.filter((c) => !seen.has(`${c.file}|${c.title}`)).map((c, i) => (ids.has(c.id) ? { ...c, id: `custom_${Date.now()}_${i}` } : c))]));
@@ -4044,7 +4062,9 @@
         putBack(before);
         return showHome('This browser would not save the backup. Storage may be full, or this may be a private window. Nothing was changed.', true);
       }
-      undo = () => { putBack(before); refreshAll(theme); undo = null; showHome('Import undone.'); };
+      const scheduleChanged = () => { if (plan.has(SRS)) dispatchEvent(new Event('anking:review')); };
+      scheduleChanged();
+      undo = () => { putBack(before); scheduleChanged(); refreshAll(theme); undo = null; showHome('Import undone.'); };
       refreshAll();
       showHome(`${replace ? 'Backup restored.' : 'Backup combined with this device.'}${skipped.length ? ` ${skipped.join(' and ')} skipped, because the file is from an older edition.` : ''}`);
     }
@@ -4052,7 +4072,8 @@
     const tally = (data) => {
       const size = (key) => (Array.isArray(data[key]) ? tidy(data[key]).length : 0);
       const done = (s) => sum(CHAPTERS.filter((c) => subjectOf(c) === s), (c) => Math.min(c.modules, size(c.key)));
-      return { by: SUBJECTS.map(done), shaky: sum(CHAPTERS, (c) => sum(KINDS, (k) => size(c.shaky + k))), slips: sum(Object.keys(data).filter((k) => isOurs(k) && /_mistakes$/.test(k)), size) };
+      const reviewed = isMap(data[SRS]) ? Object.keys(data[SRS]).length : 0;
+      return { reviewed, by: SUBJECTS.map(done), shaky: sum(CHAPTERS, (c) => sum(KINDS, (k) => size(c.shaky + k))), slips: sum(Object.keys(data).filter((k) => isOurs(k) && /_mistakes$/.test(k)), size) };
     };
     function showHome(note, wrong) {
       const t = tally(collect());
@@ -4061,6 +4082,7 @@
       sheet.innerHTML = `<h2 id="bk-title">Back up your progress</h2>
         ${note ? `<p class="${wrong ? 'err' : ''}" role="${wrong ? 'alert' : 'status'}">${esc(note)}${undo && !wrong ? ' <button type="button" class="ctl br" data-bk="undo">Undo</button>' : ''}</p>` : ''}
         <p>This browser holds ${plural(sum(t.by, (n) => n), 'finished module')}, ${plural(t.shaky, 'shaky item')} and ${plural(t.slips, 'notebook mistake')}. The file carries all of it, with your settings, to another phone, tablet or laptop.</p>
+        <p>Includes the schedule for ${plural(t.reviewed, 'reviewed AnKing card')}. Cards and images stay on this device.</p>
         <div class="bk-acts"><button type="button" class="ctl solid" data-bk="save">Export .json<span aria-hidden="true">↓</span></button><button type="button" class="ctl br" data-bk="pick">Import a backup</button></div>`;
     }
     function showChoice(file) {
@@ -4070,7 +4092,7 @@
       sheet.innerHTML = `<h2 id="bk-title">Bring this backup in?</h2>
         ${isNaN(when) ? '' : `<p>Exported ${esc(when.toLocaleString(undefined, { dateStyle: 'long', timeStyle: 'short' }))}</p>`}
         <table><thead><tr><th scope="col"><span class="vh">Item</span></th><th scope="col">This device</th><th scope="col">The file</th></tr></thead><tbody>
-          ${SUBJECTS.map((s, i) => row(`${s} modules`, here.by[i], there.by[i])).join('')}${row('Shaky items', here.shaky, there.shaky)}${row('Notebook mistakes', here.slips, there.slips)}</tbody></table>
+          ${SUBJECTS.map((s, i) => row(`${s} modules`, here.by[i], there.by[i])).join('')}${row('Shaky items', here.shaky, there.shaky)}${row('Notebook mistakes', here.slips, there.slips)}${row('AnKing cards reviewed', here.reviewed, there.reviewed)}</tbody></table>
         <p><b>Combine</b> keeps everything finished or flagged on either side. <b>Restore</b> overwrites this device with what is in the file. Close any chapter open in another tab first.</p>
         <div class="bk-acts"><button type="button" class="ctl solid" data-bk="combine">Combine</button><button type="button" class="ctl br" data-bk="restore">Restore</button><button type="button" class="ctl br" data-bk="home">Cancel</button></div>`;
       sheet.querySelector('.solid').focus();
@@ -4094,7 +4116,8 @@
       if (!isMap(file) || file.app !== BACKUP.app || !isMap(file.data)) return showHome('This is not an MBBS backup. Choose a file named mbbs-backup or pharma-progress, followed by a date.', true);
       if (!Number.isInteger(file.version) || file.version < 1) return showHome('This backup has no valid version number, so it was not used.', true);
       if (file.version > BACKUP.version) return showHome('This backup comes from a newer version of the hub. Reload this page, then try again.', true);
-      if (!Object.keys(file.data).some((key) => LISTS.has(key))) return showHome('This file holds no progress for the chapters on this shelf.', true);
+      if (SRS in file.data && !hub?.mergeSchedule) return showHome('Reload the hub to enable AnKing schedule import. Nothing was changed.', true);
+      if (!Object.keys(file.data).some((key) => LISTS.has(key)) && !Object.keys(sift(SRS, file.data[SRS]) || {}).length) return showHome('This file holds no progress for the chapters on this shelf.', true);
       // A list that is not a list would break the sums below, so drop it here.
       file.data = Object.fromEntries(Object.entries(file.data).filter(([key, v]) => !LISTS.has(key) || Array.isArray(v)));
       showChoice(file);
@@ -4234,7 +4257,7 @@
     addEventListener('keydown', (e) => { if (e.key === 'Tab') root.dataset.keys = ''; }, true);
     addEventListener('pointerdown', () => { delete root.dataset.keys; }, true);
     document.addEventListener('keydown', (e) => {
-      if (reader.open) return;
+      if (reader.open || document.querySelector('dialog.ak[open]')) return;
       const typing = e.target.closest && e.target.closest('input, textarea, select, [contenteditable]');
       if ((e.key.toLowerCase() === 'k' && (e.metaKey || e.ctrlKey)) || (e.key === '/' && !typing && !e.metaKey && !e.ctrlKey && !e.altKey)) { e.preventDefault(); if (backup.open) return; if (dossier.open) dossier.close(); openJump(); return; }
       if (typing || box.open || backup.open || shutting || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;

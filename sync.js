@@ -29,7 +29,9 @@
   const fail = (code) => Object.assign(new Error(code), { code });
 
   // ── What is synced ──────────────────────────────────────────────────
-  const synced = (key, prefixes) => /^[\w-]{1,80}$/.test(key) && !/_theme$/.test(key) && prefixes.includes(key.split('_')[0]);
+  const SRS = 'mbbs_anking_srs_v1';
+  const synced = (key, prefixes) => key === SRS || (!key.startsWith('mbbs_anking_') &&
+    /^[\w-]{1,80}$/.test(key) && !/_theme$/.test(key) && prefixes.includes(key.split('_')[0]));
   function snapshot() {
     const prefixes = json(KEYS) || [], data = {};
     try {
@@ -46,6 +48,30 @@
   const blank = (v) => v === undefined || v === null || v === '' || v === '0' || v === 'false' || ((Array.isArray(v) || isMap(v)) && !Object.keys(v).length);
   const idOf = (x) => (isMap(x) && x.id !== undefined ? `id:${x.id}` : canon(x));
   const isSet = (v) => Array.isArray(v) && new Set(v.map(idOf)).size === v.length;
+
+  // A review is indivisible. due - ivl recovers its calendar day, including
+  // when a newer Again has a much earlier due date than an old Easy.
+  function mergeSchedule(...copies) {
+    const out = {};
+    for (const copy of copies) {
+      const data = open(copy);
+      if (!isMap(data)) continue;
+      for (const [id, row] of Object.entries(data)) {
+        if (!/^(0|[1-9]\d*)$/.test(id) || !Number.isSafeInteger(+id)) continue;
+        // Long schedules travel as tuples to fit the single Firestore document.
+        const { due, ivl, reps, lapses } = Array.isArray(row)
+          ? { due: row[0], ivl: row[1], reps: row[2], lapses: row[3] } : row || {};
+        if (![due, ivl, reps, lapses].every(Number.isSafeInteger) ||
+            due < 0 || ivl < 1 || reps < 1 || lapses < 0 || lapses > reps) continue;
+        const prev = out[id];
+        // Same-day ties favour more practice, then the more cautious interval.
+        if (prev && (due - ivl - (prev.due - prev.ivl) || reps - prev.reps ||
+            lapses - prev.lapses || prev.ivl - ivl) <= 0) continue;
+        out[id] = { due, ivl, reps, lapses };
+      }
+    }
+    return out;
+  }
 
   function merge(base, mine, theirs) {
     if (same(mine, theirs) || same(theirs, base)) return mine;
@@ -71,6 +97,10 @@
     const prefixes = json(KEYS) || [], out = {};
     new Set([...Object.keys(mine), ...Object.keys(theirs)]).forEach((key) => {
       if (!synced(key, prefixes)) return;
+      if (key === SRS) {
+        out[key] = JSON.stringify(mergeSchedule(mine[key], theirs[key]));
+        return;
+      }
       let raw;
       const edition = EDITIONS.find(([prefix]) => key.startsWith(prefix));
       const ours = edition ? Number(mine[edition[1]]) || 0 : 0, other = edition ? Number(theirs[edition[1]]) || 0 : 0;
@@ -148,6 +178,21 @@
     }
   }
 
+  function wireState(state) {
+    if (!(state[SRS]?.length > 512000)) return state;
+    const rows = JSON.parse(state[SRS]);
+    for (const [id, r] of Object.entries(rows)) rows[id] = [r.due, r.ivl, r.reps, r.lapses];
+    return { ...state, [SRS]: JSON.stringify(rows) };
+  }
+
+  // The schedule merges independently of the three-way baseline. Don't keep
+  // a second, escaped copy of every reviewed card in localStorage.
+  function saveBase(uid, data) {
+    const state = { ...data };
+    delete state[SRS];
+    write(BASE, JSON.stringify({ uid, state }));
+  }
+
   const chapterOpen = async () => Boolean(navigator.locks) && (await navigator.locks.query()).held.some((lock) => lock.name === OPEN);
 
   async function once() {
@@ -160,7 +205,8 @@
       // With nothing agreed before, or nothing in the account, nothing can count as removed.
       const base = remote.at && last?.uid === uid ? last.state : {};
       const merged = combine(base, mine, remote.state);
-      if (!same(merged, remote.state) && !(await push(uid, auth, remote.at, merged))) continue;
+      const wire = wireState(merged);
+      if (!same(wire, remote.state) && !(await push(uid, auth, remote.at, wire))) continue;
       if (json(SESSION)?.uid !== uid) return;
       if (isHub && !(await chapterOpen())) {
         // Keep anything that changed here while the upload was running.
@@ -169,11 +215,11 @@
         new Set([...Object.keys(now), ...Object.keys(next)]).forEach((key) => {
           if (now[key] === next[key]) return;
           changed = true;
-          write(key, next[key] === undefined ? null : next[key]);
+          if (!write(key, next[key] === undefined ? null : next[key])) throw fail('STORAGE');
         });
-        write(BASE, JSON.stringify({ uid, state: merged }));
+        saveBase(uid, merged);
         if (changed) tell('changed');
-      } else write(BASE, JSON.stringify({ uid, state: mine }));
+      } else saveBase(uid, mine);
       api.at = Date.now();
       return;
     }
@@ -194,7 +240,7 @@
   const quietly = () => { run().catch(() => { /* shown in the sync panel; tried again later */ }); };
 
   const api = window.hubSync = {
-    on, at: 0, error: null, run,
+    on, at: 0, error: null, run, mergeSchedule,
     user: () => json(SESSION)?.email || null,
     profile() {
       const s = json(SESSION);
@@ -232,6 +278,20 @@
       document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') quietly(); });
     }
   };
+
+  // Batch ratings during a sitting. Failed uploads never block local review.
+  let reviewTimer;
+  const flushReviews = () => {
+    if (!reviewTimer) return;
+    clearTimeout(reviewTimer);
+    reviewTimer = null;
+    quietly();
+  };
+  addEventListener('anking:review', () => {
+    if (!reviewTimer && json(SESSION)) reviewTimer = setTimeout(flushReviews, 15000);
+  });
+  addEventListener('anking:pause', flushReviews);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) flushReviews(); });
 
   if (!on || isHub) return;
 
