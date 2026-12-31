@@ -1,4 +1,4 @@
-/* About and its colophon. The study desk retains its own theme and controls. */
+/* Homepage footer, About and colophon. */
 @font-face {
   font-family: "Grenze Gotisch"; font-display: swap; font-weight: 100 900;
   src: url("../fonts/grenze-gotisch-latin-wght-normal.woff2") format("woff2");
@@ -7,26 +7,49 @@
   font-family: "Pinyon Script"; font-display: swap;
   src: url("../fonts/pinyon-script-latin-400-normal.woff2") format("woff2");
 }
-#about, #desk-imprint {
+#desk-footer, #desk-imprint {
   --rule: color-mix(in srgb, var(--ink-secondary) 36%, transparent);
   --leaf: "Grenze Gotisch", var(--disp);
   --script: "Pinyon Script", var(--disp);
 }
-#about {
-  --note-size: clamp(19px,1.75vw,26px);
-  width: min(92%, 1380px); margin-inline: auto; padding-top: clamp(44px, 6vw, 100px);
-  color: var(--ink-primary);
+#desk-footer {
+  width: min(92%, 1380px); margin-inline: auto; color: var(--ink-primary);
+  --note-size: clamp(19px,1.75vw,26px); padding-bottom: calc(48px + env(safe-area-inset-bottom));
+  --register: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill='%23C4B094' d='M10 0 12 8 20 10 12 12 10 20 8 12 0 10 8 8Z'/%3E%3C/svg%3E");
 }
-#about :is(a,button), #desk-imprint a { color: inherit; }
-#about :is(a,button):is(:hover,:focus-visible), #desk-imprint a:hover { color: var(--gold); }
-#about :is(a,button):focus-visible, #desk-imprint :focus-visible {
+
+#desk-footer :is(a,button), #desk-imprint a { color: inherit; }
+#desk-footer :is(a,button):is(:hover,:focus-visible), #desk-imprint a:hover { color: var(--gold); }
+#desk-footer :is(a,button):focus-visible, #desk-imprint :focus-visible {
   outline: 2px solid #fbe0b6; outline-offset: 4px;
 }
-.desk-imprint button {
+.desk-tools, .desk-notes {
+  position: relative;
+  border-block: 1px solid var(--rule);
+}
+.desk-tools {
+  display: flex; align-items: center; justify-content: space-evenly;
+  gap: 0 18px; flex-wrap: wrap;
+  font: 400 var(--note-size)/1.2 var(--disp);
+  letter-spacing: .005em; padding: 14px 16px;
+}
+.desk-tools :is(a,button), .desk-imprint button {
   display: inline-flex; align-items: center; justify-content: center; gap: .5em;
   font: inherit; min-height: 44px; min-width: 44px;
   padding-inline: 4px; text-decoration: none;
 }
+#desk-footer #sync-state {
+  color: var(--ink-secondary); font: 400 12px/1.2 var(--sans);
+  padding: .28em .5em; border: 1px solid var(--rule); border-radius: 4px;
+}
+.desk-tools::before, .desk-tools::after, .desk-notes::before, .desk-notes::after {
+  content: ""; position: absolute; top: -9px; bottom: -9px; width: 17px;
+  background: var(--register) center top / 17px 17px no-repeat, var(--register) center bottom / 17px 17px no-repeat;
+  pointer-events: none;
+}
+.desk-tools::before, .desk-notes::before { left: -8px; }
+.desk-tools::after, .desk-notes::after { right: -8px; }
+#about { padding: clamp(44px, 6vw, 100px) 0 clamp(60px, 7.5vw, 128px); }
 .desk-byline { margin: 0 auto clamp(24px, 3vw, 52px); width: min(100%, 42vw, 660px); }
 .desk-byline svg { display: block; width: 100%; overflow: visible; }
 .desk-byline text { fill: var(--ink-primary); font: 410 82px/1 var(--leaf); letter-spacing: -.01em; }
@@ -55,10 +78,17 @@
 .desk-window[data-show="sand"] .plate-sand, .desk-window[data-show="library"] .plate-library,
 .desk-window[data-show="stars"] .plate-stars, .desk-window[data-show="cards"] .plate-cards { opacity: 1; }
 #plate-name { font: 400 clamp(22px,2vw,32px)/1.25 var(--script); white-space: nowrap; color: var(--ink-primary); }
+.desk-notes {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 16px 8vw; padding: 28px 1vw;
+  font: 400 clamp(13px,1vw,16px)/1.6 var(--sans); text-wrap: pretty; color: var(--ink-secondary);
+}
 .desk-imprint {
-  display: flex; align-items: center; justify-content: center; gap: clamp(24px, 6vw, 96px);
+  display: grid; grid-template-columns: 1fr auto 1fr;
+  align-items: center; justify-items: center; gap: 12px;
   padding-top: clamp(28px, 4vw, 70px); font: 400 var(--note-size)/1.2 var(--disp);
 }
+.desk-imprint > span { font: 400 13px/1.6 var(--sans); color: var(--ink-secondary); }
+.desk-imprint .brand-name { font: 400 clamp(10px,1vw,15px)/1.6 var(--type-arrakis); margin-left: .6em; }
 .desk-imprint kbd {
   font: 400 13px/1 var(--mono); padding: 5px 7px; border-radius: 4px;
   color: var(--ink-secondary); border: 1px solid var(--rule);
@@ -82,31 +112,41 @@
 #desk-imprint dt { font: 400 1.2em/1.2 var(--disp); }
 #desk-imprint dl div:first-child dt { font: 400 .75em/1.92 var(--type-arrakis); }
 #desk-imprint dl div:nth-child(3) dt { font-family: var(--leaf); }
+#desk-imprint .nav-type dt { font-family: "Space Grotesk", var(--sans); }
+#desk-imprint dl div:last-child { grid-column: 1 / -1; }
 #desk-imprint dl div:last-child dt { font-family: var(--script); }
 #desk-imprint dd { font: 400 13px/1.4 var(--sans); color: var(--ink-secondary); margin: 6px 0 0; }
 #desk-imprint p { max-width: 48ch; margin: .6em auto 0; text-wrap: balance; }
 @media (max-width: 860px) {
   .desk-byline { width: min(100%, 450px); }
   .about-columns { gap: 24px; font-size: 23px; }
+  .desk-tools { padding-inline: 0; gap: 0 12px; }
 }
 @media (max-width: 700px) {
-  #about { width: calc(100% - 44px); }
+  #desk-footer { width: calc(100% - 44px); }
   .about-columns { grid-template-columns: 1fr; gap: 30px; font-size: 24px; }
   .about-columns p + p { margin-top: .8em; }
   #about .desk-window { width: 144px; margin-inline: auto; }
+  .desk-tools { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 8px; }
+  #beta-account { grid-column: 1/-1; }
+  .desk-notes { grid-template-columns: 1fr; padding: 20px 0; }
+  .desk-imprint { grid-template-columns: 1fr 1fr; }
+  .desk-imprint > span { grid-row: 2; grid-column: 1/-1; }
+  .desk-imprint .brand-name { font-size: clamp(9px, 2.7vw, 12px); }
+  #desk-footer { padding-bottom: calc(28px + env(safe-area-inset-bottom)); }
 }
 @media (max-width: 540px) {
   #desk-imprint dl { grid-template-columns: 1fr; }
   #desk-imprint { width: calc(100% - 26px); }
 }
 @media (hover:hover) {
-  #about .desk-imprint button:hover {
+  #desk-footer :is(.desk-tools,.desk-imprint) :is(a,button):hover {
     text-decoration: underline wavy var(--ink-secondary) 1px; text-underline-offset: .25em;
   }
 }
 @media (prefers-reduced-motion:no-preference) {
   .desk-window .imprint-plate { transition: opacity 320ms ease; }
-  #about :is(button,a), #about [data-plate] { transition: color 180ms, text-decoration-color 180ms; }
+  #desk-footer :is(button,a), #about [data-plate] { transition: color 180ms, text-decoration-color 180ms; }
   .desk-window svg { transition: transform 420ms var(--ease); }
   .desk-window:is(:hover,:focus-visible) svg { transform: translateY(-3px); }
   .desk-window:active svg { transform: scale(.98); }

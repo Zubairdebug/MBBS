@@ -141,7 +141,7 @@ async function run() {
   for (const file of ['brain/graph.js', 'brain/sentences.js', 'brain/web.js', 'brain/search-data.js', 'brain/practice-data.js', 'brain/qbank.js', 'brain/dictionary.js',
     'brain/search.js', 'brain/search.css', 'brain/encounters.js', 'brain/encounters.css', 'brain/patients.js',
     'assets/dune-orrery.js?v=5', 'assets/desk-imprint.css', 'fonts/grenze-gotisch-latin-wght-normal.woff2',
-    'fonts/pinyon-script-latin-400-normal.woff2', asset]) {
+    'fonts/pinyon-script-latin-400-normal.woff2', 'fonts/space-grotesk-latin-wght-normal.woff2', asset]) {
     assert.equal((await get(file)).status, 200, file);
   }
   console.log('Offline checks passed for', chapters.length, 'chapters and', keys.size, 'cached resources including pages.');

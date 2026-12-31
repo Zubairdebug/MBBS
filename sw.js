@@ -31,6 +31,7 @@ const STATIC = [
   'assets/desk-theme.js',
   'fonts/grenze-gotisch-latin-wght-normal.woff2', 'fonts/grenze-gotisch-LICENSE.txt',
   'fonts/pinyon-script-latin-400-normal.woff2', 'fonts/pinyon-script-LICENSE.txt',
+  'fonts/space-grotesk-latin-wght-normal.woff2', 'fonts/space-grotesk-LICENSE.txt',
   'fonts/instrument-serif-latin-400-normal.woff2', 'fonts/instrument-serif-latin-400-italic.woff2',
   'fonts/source-serif-4-latin-standard-normal.woff2', 'fonts/inter-latin-wght-normal.woff2',
   'fonts/geist-mono-latin-wght-normal.woff2',
