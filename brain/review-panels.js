@@ -97,6 +97,7 @@ document.body.insertAdjacentHTML('beforeend', `
             <label>Reviews<input id="dr-limit" required type="number" inputmode="numeric" min="0" step="1"></label>
           </div>
           <label>New cards from<select id="dr-scope"><option value="0">Chapters I’ve started</option><option value="1">All matched chapters</option></select></label>
+          <p id="dr-topic-note" hidden>New cards and reviews come from My topics. Edit your selection in AnKing.</p>
           <div class="dr-rule"><h3>Exam preparation</h3>
             <p class="dr-help">Spread new cards across the days before your exam, within your limit. Exam day is for reviews only. Clear the date to turn this off.</p>
             <label>Exam date (optional)<input type="date" id="dr-exam"></label>

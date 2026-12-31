@@ -52,6 +52,12 @@ The reader and matching logic live in `brain/anki.js`, `brain/ankimatch.js` and 
 
 Daily Review prioritises overdue work, mistakes, learning and new cards. Keep the plan, time estimates, exam countdown, short timed sessions, resume checkpoint, forecast, streaks, activity heatmap and chapter breakdown. New plans start at 20 new cards and 100 reviews per day. Student settings take precedence.
 
+In **AnKing → My topics → Choose topics**, expand a chapter or search for a topic, tick the modules you have covered and select **Save topics**. **Study now** and Daily Review use the same selection for new cards and reviews. **Add or edit topics** keeps earlier choices checked, even when searching. Cards shared across topics enter the queue once. Unchecking a topic keeps the schedule. **Use regular daily plan** switches back to the previous scope without forgetting the selection. A paused review keeps its queue until you finish or end it. Custom study and QBank keep their own filters.
+
+**AnKing → Pack settings → Reset AnKing progress** starts the website schedule over. Check the account shown before confirming. This clears Classic and FSRS ratings, daily totals, streaks, deck statistics and the paused review. It preserves deck definitions, bookmarks, topic choices, review preferences, QBank answers, manual marks and chapter progress. The original Anki collection stays intact. The reset applies to imported schedules on future pack restores too. A signed-out reset can sync when the browser connects to an account.
+
+The daily record stores independent timestamped choices for each chapter and module. The reset timestamp travels with the schedule. Sync and backup merges compare it before combining daily data, Classic ratings and ratings on missed cards. Reconnecting devices discard older reviews while keeping unrelated progress. Local analytics hides prior card events and retains QBank results.
+
 `brain/fsrs.js` adapts the bundled FSRS-6 library. Preserve Again, Hard, Good and Easy ratings, memory estimates, sibling burying, leech detection, workload controls, exam-aware scheduling and rollback to Classic. Defaults include 90% target retention, 1- and 10-minute learning steps, a 10-minute relearning step and an eight-lapse leech threshold. Later-day recall adjusts an interval multiplier. Keep Classic history available when changing scheduler settings.
 
 ### Deck Library and Analytics

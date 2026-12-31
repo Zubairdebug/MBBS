@@ -63,12 +63,14 @@ async function driveAPI(user,url,o={}) {
   }
   return new Response(f.body);
 }
-function browser(values={}) {
-  const local=storage(values),tab=storage();
+function browser(values={},direct=false,session={}) {
+  const local=storage(values),tab=storage(session);
   const env={localStorage:local,sessionStorage:tab,Blob,URL,URLSearchParams,ReadableStream,Response,
     crypto,atob,Event,navigator:{},addEventListener(){},dispatchEvent(){},user:'alice',
     mbbsExams:require('../brain/exams'),
-    document:{currentScript:{dataset:{role:'hub'}},addEventListener(){}},
+    setInterval(){},
+    document:{currentScript:{dataset:{role:direct?'':'hub'}},addEventListener(){},
+      getElementById:id=>direct && id==='anking'?{}:null},
     fetch:(...args)=>driveAPI(env.user,...args),
     google:{accounts:{oauth2:{
       hasGrantedAllScopes:()=>true,
@@ -130,6 +132,46 @@ async function main() {
   await pc.api.exams().put('run1',exam);
   assert.equal((await mobile.api.exams().list()).get('run1').rev,'r2');
   assert.equal((await mobile.api.exams().get('run1')).updated,30);
+  // A reset on desktop wins over an offline phone's pre-reset reviews.
+  // Topic changes, QBank attempts and bookmarks survive in either direction.
+  const classic='mbbs_anking_srs_v1', mistakes='mbbs_anking_mistakes_v1';
+  pc.local[classic]=JSON.stringify({5:{due:22000,ivl:4,reps:3,lapses:1}});
+  pc.local[mistakes]=JSON.stringify({'q/ans/q1/try':[50,2,1,0],'r/pack/5':[57,2,21990,2],'s/pack/5':[58,1]});
+  pc.local[daily]=JSON.stringify({...JSON.parse(pc.local[daily]),plan:[20,17,100,0,0,0],
+    'd/21990/device':[17,1,0,0,1,0,0,0],session:[22,'pack',[[5,1,0]],0,0,[],0],
+    'f/pack/3':[23,22000,0,2,5,2,1,4,1,3,0,0,0],topics:[25,1],'topic/ans/1':[25,1]});
+  await pc.api.run();
+  await mobile.api.run();
+  assert.equal(JSON.parse(mobile.local[classic])[5].reps,3);
+  const before={...pc.local};
+  const direct=browser({...pc.local},true,{...pc.tab});
+  await direct.api.run();
+  assert(!direct.env.library);
+  const reset=direct.api.resetAnking();
+  await direct.api.run();
+  mobile.local[daily]=JSON.stringify({...JSON.parse(mobile.local[daily]),'topic/ans/2':[26,1]});
+  await mobile.api.run();
+  await pc.api.run();
+  const returning=browser(before,true,{...pc.tab});
+  await returning.api.run();
+  assert.equal(JSON.parse(returning.local[daily]).reset[0],reset);
+  assert.deepEqual(JSON.parse(returning.local[classic]),{});
+  assert.equal(JSON.parse(returning.local[daily])['topic/ans/2'][1],1);
+  for (const b of [pc,mobile]) {
+    const state=JSON.parse(b.local[daily]), errors=JSON.parse(b.local[mistakes]);
+    assert.equal(state.reset[0],reset);
+    assert(!state.session && !state['f/pack/3'] && !state['d/21990/device']);
+    assert.equal(state.plan[1],17);
+    assert.equal(state['bookmark/pack/12'][1],1);
+    assert.equal(state['topic/ans/1'][1]+state['topic/ans/2'][1],2);
+    assert.deepEqual(JSON.parse(b.local[classic]),{});
+    assert(errors['q/ans/q1/try'] && errors['s/pack/5'] && !errors['r/pack/5']);
+    assert.deepEqual(JSON.parse(b.local.path_ch01_v1).sort(),[1,2,3,4]);
+  }
+  mobile.local[classic]=JSON.stringify({5:{due:21001,ivl:1,reps:1,lapses:0}});
+  await mobile.api.run();
+  await pc.api.run();
+  assert.equal(JSON.parse(pc.local[classic])[5].reps,1);
   mobile.tab.removeItem(tokenKey);
   await assert.rejects(mobile.api.run(),{code:'DRIVE_EXPIRED'});
   mobile.env.user='bob';

@@ -38,6 +38,22 @@
     return { days, period, streak, best, seconds, month, now:days.get(today) || empty() };
   }
 
+  // Saved IDs follow the chapter registry through pack and curriculum updates.
+  // Each module gets a turn introducing cards. Shared cards enter only once.
+  function topicPlan(pack,state) {
+    const selected=Object.keys(state).filter(k=>k.startsWith('topic/') && state[k]?.[1]===1);
+    const enabled=state.topics?.[1]===1, chapters=new Map(pack.chapters.map(c=>[c.id,c]));
+    const ids=new Set(), groups=[];
+    for (const key of selected) {
+      const [,id,m]=key.split('/'), chapter=chapters.get(id), list=pack.modules?.[id]?.[m];
+      if (!chapter || !list?.length) continue;
+      const cards=list.filter(i=>!pack.retired?.has(i));
+      if (!cards.length) continue;
+      groups.push({chapter,ids:cards});
+      for (const i of cards) ids.add(i);
+    }
+    return {selected,enabled,ids,groups};
+  }
   function build(pack, data, state, today) {
     const stats = activity(state,today);
     const [,newLimit,reviewLimit,minutes,exam,all] = state.plan || defaults;
@@ -45,15 +61,18 @@
     const config = fs.prefs(state), records = fs.rows(state,pack.stamp);
     const allow = fs.gate(pack.siblings,records,today,config[1] && config[7]);
     const now = Date.now();
-    const cards = pack.cards.map(c => fs.mistake(c,c,records,today,now));
+    const topics=topicPlan(pack,state);
+    const allowed=id=>!topics.enabled || topics.ids.has(id);
+    const cards = pack.cards.filter(c=>allowed(c.id)).map(c => fs.mistake(c,c,records,today,now));
     const cardMap = new Map(cards.map(c => [c.id,c]));
     let nextAt = Infinity, buried = 0;
     const homes = new Map(), eligible = [], seen = new Set();
-    for (const c of pack.chapters) {
+    const sources=topics.enabled ? topics.groups : pack.chapters.map(chapter=>({chapter,ids:chapter.ids}));
+    for (const {chapter:c,ids:list} of sources) {
       const ids = [];
-      for (const id of c.ids) {
+      for (const id of list) {
         if (!homes.has(id)) homes.set(id,c);
-        if ((!all && !c.active) || seen.has(id) || data[id] || cardMap.has(id)) continue;
+        if ((!topics.enabled && !all && !c.active) || seen.has(id) || data[id] || cardMap.has(id)) continue;
         seen.add(id);
         ids.push(id);
         homes.set(id,c);
@@ -80,7 +99,7 @@
       due.set(id,entry);
     }
     for (const [id, r] of Object.entries(data)) {
-      if (Number.isInteger(+id) && +id >= 0 && +id < pack.total && !pack.retired?.has(+id) && Number.isInteger(r?.due)) schedule(+id,r.due,1);
+      if (allowed(+id) && Number.isInteger(+id) && +id >= 0 && +id < pack.total && !pack.retired?.has(+id) && Number.isInteger(r?.due)) schedule(+id,r.due,1);
     }
     for (const c of cards) if (!c.control && c.status !== 'Mastered') schedule(c.id,c.due || today,2,c);
     function category(id, flags) {
@@ -125,12 +144,12 @@
     for (const [id,flag] of planned) { counts[category(id,flag)]++; tally(id); }
     if (retries) resume[5].slice(-retries).forEach(tally);
     const size = planned.length + retries;
-    return { items, groups, counts, forecast:forecast.map(set => set.size), stats, size, retries, minutes, resume,
+    return { items, groups, counts, topics, forecast:forecast.map(set => set.size), stats, size, retries, minutes, resume,
       pace, newLimit, reviewLimit, available:seen.size, due:dueCount, buried, nextAt, different, remaining,
       estimated:Math.ceil(size*stats.seconds/60) };
   }
 
-  if (typeof module !== 'undefined') { module.exports = { activity, build, defaults }; return; }
+  if (typeof module !== 'undefined') { module.exports = { activity, build, defaults, topicPlan }; return; }
   const $ = id => document.getElementById('dr-' + id);
   const api = window.ankingDaily;
   if (api) {
@@ -191,6 +210,10 @@
     $('new').value = plan[1];
     $('limit').value = plan[2];
     $('scope').value = String(plan[5]);
+    const selected=api.read().topics?.[1]===1;
+    $('scope').disabled=selected;
+    $('scope').closest('label').hidden=selected;
+    $('topic-note').hidden=!selected;
     $('exam').min = iso(day);
     $('exam').value = plan[4] >= day ? iso(plan[4]) : '';
   }
@@ -269,6 +292,7 @@
       notes.push('Next learning step at '+new Date(q.nextAt).toLocaleTimeString([], {hour:'numeric',minute:'2-digit',second:'2-digit'})+'.');
       stepTimer = setTimeout(changed,Math.max(100,q.nextAt-Date.now()+100));
     }
+    if (q.topics.enabled) notes.push('My topics · '+plural(q.topics.groups.length,'topic')+' · '+plural(q.topics.ids.size,'card')+'. Edit topics in AnKing.');
     if (q.resume) notes.push('Paused at '+(q.resume[3]+1)+' of '+(q.resume[2].length+q.resume[5].length)+'. Your original queue is saved.');
     if (q.different) notes.push('Your paused session uses a different pack. Load that pack to resume, or end the saved session.');
     if (pack.unavailable) notes.push('Mistake matching is unavailable. Reconnect and reopen to include those cards.');
@@ -276,7 +300,7 @@
       (q.pace>q.newLimit?' Your daily limit is lower.':''));
     else if (q.remaining === 0) notes.push('Exam day · reviews only.');
     if (!q.resume && !q.size && q.remaining !== 0 && !Number.isFinite(q.nextAt) && !q.buried) {
-      notes.push(!q.due && !q.available ? 'No due cards or eligible new cards. Start a chapter or change the scope in Plan.'
+      notes.push(!q.due && !q.available ? (q.topics.enabled?'Your selected topics are clear. Add more topics in AnKing.':'No due cards or eligible new cards. Start a chapter or change the scope in Plan.')
         : 'You’ve reached the daily limits for available cards. Change your plan to study more.');
     }
     if (!q.resume && q.due > q.size) notes.push(plural(q.due-q.size,'due card')+' beyond this session.');

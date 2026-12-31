@@ -3576,12 +3576,22 @@
     }
     function planImport(data, replace) {
       const plan = new Map(), skip = [], fresh = [], skipped = [];
+      const reviewKeys = [SRS,MISTAKES,DAILY];
+      // Combine whole review snapshots so an older backup cannot undo a reset.
+      if (!replace && hub?.mergeAnking && reviewKeys.some(k=>k in data)) {
+        const local = Object.fromEntries(reviewKeys.map(k=>[k,read(k)]));
+        const incoming = Object.fromEntries(reviewKeys.map(k=>[k,sift(k,data[k])]));
+        const reviews = hub.mergeAnking(local,incoming);
+        for (const key of reviewKeys) if (local[key]!==null || incoming[key]!==undefined)
+          plan.set(key,JSON.stringify(reviews[key]));
+      }
       EDITIONS.forEach(([prefix, key, name]) => {
         const theirs = Number(data[key]) || 0, ours = Number(read(key)) || 0;
         if (theirs > ours) fresh.push(prefix);
         if (theirs < ours) { skip.push(prefix); if (Object.keys(data).some((k) => k.startsWith(prefix) && LISTS.has(k) && data[k].length)) skipped.push(name); }
       });
       Object.keys(data).filter(isOurs).forEach((key) => {
+        if (reviewKeys.includes(key) && plan.has(key)) return;
         if (skip.some((p) => key.startsWith(p))) return;
         const v = sift(key, data[key]), mine = read(key);
         if (v === undefined) return;

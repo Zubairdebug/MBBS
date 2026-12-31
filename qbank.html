@@ -674,6 +674,13 @@
           </div>
           <button type="button" class="primary" id="akStudy" disabled>Study now</button>
         </div>
+        <div class="row spread" id="akTopics" hidden>
+          <div>
+            <h2>My topics</h2>
+            <p class="soft" id="akTopicInfo"></p>
+          </div>
+          <button type="button" id="akChoose" aria-haspopup="dialog" aria-controls="akPicker">Choose topics</button>
+        </div>
         <div class="row ak-tools">
           <button type="button" id="daily-open" aria-haspopup="dialog" hidden>Daily plan</button>
           <button type="button" id="akFind" aria-haspopup="dialog">Find cards</button>
@@ -852,6 +859,20 @@
   <footer>© 2026 <span class="brand-name"><b>MED</b> RESURRECTION</span> · By zubairdebug</footer>
   <p id="md-warning" role="alert" hidden></p>
   <p id="exam-warning" role="alert" hidden></p>
+  <dialog id="akPicker" aria-labelledby="akPickerTitle">
+    <div class="row spread">
+      <h2 id="akPickerTitle">My topics</h2>
+      <button type="button" id="akCancel">Cancel</button>
+    </div>
+    <p class="soft">Choose the topics you’ve covered. Daily review will include only these topics. Add more as you learn. Unchecking a topic keeps its progress.</p>
+    <input type="search" id="akSearch" placeholder="Search subjects, chapters or topics" aria-label="Search subjects, chapters or topics" autocomplete="off">
+    <div id="akChoices"></div>
+    <p id="akSelection" role="status"></p>
+    <div class="row spread">
+      <button type="button" id="akRegular">Use regular daily plan</button>
+      <button type="button" class="primary" id="akApply">Save topics</button>
+    </div>
+  </dialog>
   <dialog id="unified" aria-labelledby="unifiedTitle">
     <div class="row spread">
       <h2 id="unifiedTitle" tabindex="-1">Unified practice</h2>

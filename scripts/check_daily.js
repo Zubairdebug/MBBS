@@ -40,6 +40,25 @@ const pack = {
 const srs = {0:{due:today-2,ivl:1},3:{due:today+1,ivl:3},5:{due:today,ivl:3},
   7:{due:today,ivl:1},17:{due:today+7,ivl:7},18:{due:today+8,ivl:7},51:{due:today-2,ivl:3}};
 const run = state => build(pack,srs,state,today);
+// A growing topic list includes unstarted chapters without falling back to
+// unrelated due cards or double counting a card shared by two modules.
+{
+  const topics={...pack,modules:{a:{1:[0,5,6,9]},b:{2:[5,10,11]}}};
+  const selected={topics:[1,1],'topic/b/2':[2,1]};
+  const result=state=>build(topics,srs,state,today);
+  assert.deepEqual(result(selected).items.map(i=>i[0]),[5,10,11]);
+  const more={...selected,'topic/a/1':[3,1]};
+  assert.deepEqual(result(more).items.map(i=>i[0]),[0,5,10,6,11,9]);
+  assert.equal(result(more).topics.ids.size,6);
+  assert.deepEqual(result({...more,'topic/a/1':[4,0]}).items,result(selected).items);
+  assert.deepEqual(result({...more,topics:[5,0]}).items,run({}).items);
+  assert.equal(result({topics:[1,1],'topic/missing/1':[2,1]}).size,0);
+  assert.equal(result({...selected,plan:[2,0,0,0,0,1]}).size,0);
+  const session=[20,pack.stamp,[[7,1,0]],0,0,[],0];
+  assert.equal(result({...selected,session}).resume,session);
+  const list=require('../brain/anking-tab').topicList(topics,{chapters:topics.chapters,modules:[{c:1,m:2,title:'Example'}]});
+  assert(list.some(t=>t.title==='Example' && t.key==='topic/b/2'));
+}
 const q = run({});
 assert.deepEqual(q.items,[[0,3,200],[1,2,300],[2,2,400],[7,1,0],[5,1,0],[6,1,0],[9,1,0]]);
 assert.deepEqual(q.counts,[1,2,1,1,2]);

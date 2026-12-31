@@ -236,15 +236,24 @@
   // Daily totals are cumulative per browser and local calendar day. Repeated
   // uploads replace that browser's row. Other devices' rows remain additive.
   // A session is a single checkpoint, including a timestamp-only completion.
+  const generation = data => Array.isArray(data?.reset) && data.reset.length === 1 &&
+    Number.isSafeInteger(data.reset[0]) && data.reset[0]>0 && data.reset[0]<=8640000000000000 ? data.reset[0] : 0;
+  const ratingKey = k => /^(?:f\/|d\/|fit\/|deckstats\/|session$)/.test(k);
   function mergeDaily(...copies) {
     const out = {};
+    const reset = Math.max(0,...copies.map(c=>generation(open(c))));
     const integer = n => Number.isSafeInteger(n) && n >= 0;
     for (const copy of copies) {
       const data = open(copy);
       if (!isMap(data)) continue;
       for (const [k, r] of Object.entries(data)) {
         if (!Array.isArray(r) || !integer(r[0])) continue;
-        if (/^deckstats\/[\w-]{1,64}\/[\w-]{1,48}$/.test(k)) {
+        if (generation(data)!==reset && ratingKey(k)) continue;
+        if (k==='reset') {
+          if (!generation(data)) continue;
+        } else if (k==='topics' || /^topic\/[\w-]{1,80}\/[1-9]\d{0,5}$/.test(k)) {
+          if (r.length!==2 || ![0,1].includes(r[1]) || r[0]>8640000000000000) continue;
+        } else if (/^deckstats\/[\w-]{1,64}\/[\w-]{1,48}$/.test(k)) {
           if (r.length!==4 || !r.every(integer) || r[3]>r[2] || r[2]>r[1]) continue;
         } else if (/^bookmark\/[\w-]{1,100}\/\d{1,10}$/.test(k)) {
           if (r.length!==2 || ![0,1].includes(r[1])) continue;
@@ -289,6 +298,50 @@
     return out;
   }
 
+  // Classic ratings have no individual timestamp. Compare the reset in each
+  // full snapshot before merging any ratings, including those on missed cards.
+  // Keep QBank attempts, manual controls, bookmarks, topics and settings.
+  function mergeAnking(...copies) {
+    const daily = mergeDaily(...copies.map(c=>c[DAILY]));
+    const current = c => generation(open(c[DAILY]))===generation(daily);
+    const mistakes = copies.map(c=>{
+      const errors=mergeMistakes(c[MISTAKES]);
+      if (!current(c)) for (const k of Object.keys(errors)) if (k.startsWith('r/')) delete errors[k];
+      return errors;
+    });
+    return {[DAILY]:daily, [SRS]:mergeSchedule(...copies.filter(current).map(c=>c[SRS])),
+      [MISTAKES]:mergeMistakes(...mistakes)};
+  }
+
+  function writeReviews(before,after) {
+    const changed = [];
+    try {
+      for (const key of [SRS,MISTAKES,DAILY]) {
+        if (before[key]===after[key]) continue;
+        if (!write(key,after[key] ?? null)) throw fail('STORAGE');
+        changed.push(key);
+      }
+    } catch (error) {
+      for (const key of changed.reverse()) write(key,before[key] ?? null);
+      throw error;
+    }
+    return changed.length;
+  }
+  function resetAnking() {
+    const before = {};
+    for (const key of [SRS,MISTAKES,DAILY]) {
+      before[key]=localStorage.getItem(key);
+      if (before[key]!=null && !isMap(open(before[key]))) throw fail('STORAGE');
+    }
+    const reset=Math.max(Date.now(),generation(open(before[DAILY]))+1);
+    const state=mergeAnking(before,{[DAILY]:{reset:[reset]}});
+    const after={};
+    for (const key of [SRS,MISTAKES,DAILY]) after[key]=JSON.stringify(state[key]);
+    writeReviews(before,after);
+    dispatchEvent(new Event('anking:review'));
+    return reset;
+  }
+
   function merge(base, mine, theirs) {
     if (same(mine, theirs) || same(theirs, base)) return mine;
     if (same(mine, base)) return theirs;
@@ -311,6 +364,7 @@
 
   function combine(base, mine, theirs) {
     const prefixes = json(KEYS) || [], out = {};
+    let reviews;
     new Set([...Object.keys(mine), ...Object.keys(theirs)]).forEach((key) => {
       if (!synced(key, prefixes)) return;
       if (key === PLACES) {
@@ -325,16 +379,9 @@
         out[key] = JSON.stringify(mergeDecks(mine[key],theirs[key]));
         return;
       }
-      if (key === DAILY) {
-        out[key] = JSON.stringify(mergeDaily(mine[key], theirs[key]));
-        return;
-      }
-      if (key === MISTAKES) {
-        out[key] = JSON.stringify(mergeMistakes(mine[key], theirs[key]));
-        return;
-      }
-      if (key === SRS) {
-        out[key] = JSON.stringify(mergeSchedule(mine[key], theirs[key]));
+      if (key === DAILY || key === MISTAKES || key === SRS) {
+        reviews ||= mergeAnking(mine,theirs);
+        out[key] = JSON.stringify(reviews[key]);
         return;
       }
       let raw;
@@ -600,8 +647,9 @@
       if (apply) {
         // Keep anything that changed here while the upload was running.
         const now = snapshot(), next = combine(mine, now, merged);
-        let changed = false;
+        let changed = !!writeReviews(now,next);
         new Set([...Object.keys(now), ...Object.keys(next)]).forEach((key) => {
+          if (key===SRS || key===MISTAKES || key===DAILY) return;
           if (now[key] === next[key]) return;
           changed = true;
           if (!write(key, next[key] === undefined ? null : next[key])) throw fail('STORAGE');
@@ -609,6 +657,12 @@
         saveBase(uid, merged);
         if (changed) tell('changed');
       } else {
+        // Topic selections and resets must also arrive on a direct AnKing visit.
+        // Never replace the current question or any chapter's saved answers.
+        if (document.getElementById?.('anking') || generation(open(merged[DAILY]))>generation(open(mine[DAILY]))) {
+          const now = snapshot(), next = combine(mine,now,merged);
+          if (writeReviews(now,next)) tell('changed');
+        }
         // Apply reading records without moving an active reader.
         if (merged[PLACES]) {
           const local=read(PLACES), next=JSON.stringify(mergePlaces(local,merged[PLACES]));
@@ -751,7 +805,7 @@
       return client.range(file,start,end);
     },
     get busy() { return Boolean(running); },
-    on, at: 0, error: null, run, mergePlaces, mergeAnnotations, mergeSchedule, mergeMistakes, mergeDaily, mergeDecks, validDeck,
+    on, at: 0, error: null, run, mergePlaces, mergeAnnotations, mergeSchedule, mergeMistakes, mergeDaily, mergeAnking, resetAnking, mergeDecks, validDeck,
     user: () => json(SESSION)?.email || null,
     profile() {
       const s = json(SESSION);
@@ -846,6 +900,9 @@
   };
   quietly();
   setInterval(upload, 15000);
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') upload(); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') upload();
+    else if (document.getElementById?.('anking')) quietly();
+  });
   addEventListener('online', quietly);
 })();

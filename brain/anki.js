@@ -529,8 +529,8 @@
     return data;
   }
   function legacySchedule() {
-    // Anki's prior reviews are local defaults. Never replace later app ratings.
-    const result={...pack?.manifest.reviews, ...storedSchedule()};
+    // A website reset also suppresses the imported defaults on future restores.
+    const result={...(!dailyRead().reset && pack?.manifest.reviews), ...storedSchedule()};
     for (const id of pack?.retired || []) delete result[id];
     return result;
   }
@@ -603,7 +603,9 @@
       req.onsuccess=()=>resolve(req.result);
       req.onerror=()=>reject(req.error);
     });
-    return {rows,logFailed};
+    // Review events remain private on this device. Preserve QBank outcomes.
+    const reset=dailyRead().reset?.[0];
+    return {rows:reset?rows.filter(e=>e.ref || e.reset===reset):rows,logFailed};
   }
   // Called only for locked Tutor answers or submitted exam blocks. Do not
   // retain question text, answer positions or skipped questions.
@@ -640,7 +642,7 @@
   }
   function record(id, grade) {
     // Re-read before every write in case another tab or sync advanced a card.
-    const data = storedSchedule(), prev = data[id] || pack?.manifest.reviews?.[id];
+    const data = storedSchedule(), prev = data[id] || (!dailyRead().reset && pack?.manifest.reviews?.[id]);
     const ivl = intervals(prev)[grade];
     data[id] = { due: today() + ivl, ivl, reps: (prev?.reps || 0) + 1,
       lapses: (prev?.lapses || 0) + Number(grade === 0) };
@@ -809,7 +811,7 @@
         options.checkpoint?.(data);
       });
       const now=new Date();
-      logEvents([[{pack:packStamp(),id,day:fsDay(now),hour:now.getHours(),
+      logEvents([[{pack:packStamp(),id,reset:state.reset?.[0],day:fsDay(now),hour:now.getHours(),
         rating:prediction ? grade+1 : !grade ? 1 : !normal ? 5 : grade===1 ? 3 : 4,
         test:!!tested && !retry, fresh:!!fresh && !retry, retry,
         ms:elapsed>=500 && elapsed<=120000 ? Math.round(elapsed) : 0,
@@ -824,6 +826,7 @@
 
   let activeReader, tabReader;
   function reader(host, ids, filters = false, session = false, reasons = null, drill = null, daily = null, deck = null, teaching = null, linked = false) {
+    const reviewGeneration = dailyRead().reset?.[0];
     const initial = [...new Set(ids)];
     const missed = new Set(daily?.[5] || []);
     let prediction = null, leeches = 0;
@@ -885,7 +888,7 @@
       const id = list[pos], retry = pos >= initial.length;
       time();
       try {
-        if (daily && !dailyReadSafe()) throw Error('changed');
+        if (dailyRead().reset?.[0]!==reviewGeneration || (daily && !dailyReadSafe())) throw Error('changed');
         const previous = daily, before = pos;
         try {
           const leech = commitRating(id,grade,elapsed,prediction,target(id),{
@@ -1302,12 +1305,46 @@
     const load = button('Load AnKing Pack', () => input.click(), manifest ? '' : 'ak-main');
     load.disabled = busy || !database;
     actions.append(load);
+    let plan;
     if (manifest && !busy) {
       content.append(element('p',pack.count.toLocaleString()+' cards'+
         (manifest.decks?' · '+Object.keys(pack.decks).length+' original decks':'')+
         (manifest.missing?' · '+manifest.missing+' missing images':''),'ak-meta'));
-      const plan = sessionPlan();
+      plan = sessionPlan();
       content.append(plan);
+    }
+    // A signed-in device can reset the schedule even before restoring the media.
+    const hub=window.hubSync;
+    if (!busy && dailyHub && hub?.resetAnking && (manifest || hub.user())) {
+      actions.append(button('Reset AnKing progress', () => {
+        const user=hub.user(), expected=pack && packStamp();
+        if (plan) plan.hidden=true;
+        status.textContent='Make every AnKing card new? This clears review dates, ratings, streaks and the paused daily session. '+
+          'Your decks, bookmarks, topics, QBank answers, chapter progress and original Anki collection stay intact. '+
+          (user?'This reset will sync to '+user+' and its other devices.':'Signed out. This reset will sync when you connect an account. Sign in first to confirm which account.');
+        const cancel=button('Cancel',()=>settings());
+        const confirm=button(user?'Reset all AnKing cards':'Reset on this device',async()=>{
+          if ((pack && packStamp())!==expected || hub.user()!==user) return settings('Account or pack changed. Check it before resetting.');
+          confirm.disabled=cancel.disabled=true;
+          try { hub.resetAnking(); }
+          catch { return settings('Could not reset AnKing. Check storage and try again.'); }
+          const done='AnKing progress reset. All cards are new. Choose topics in AnKing to build your daily queue.';
+          status.textContent=done;
+          if (user) {
+            status.textContent='Reset on this device. Syncing…';
+            try {
+              await hub.run();
+              status.textContent=hub.user()===user?done+' Reset synced.':'Reset saved locally. Check the account before syncing.';
+            } catch { status.textContent=done+' Saved locally. Reconnect the same account to sync this reset.'; }
+          }
+          actions.replaceChildren(button('Done',()=>modal.close(),'ak-main'));
+          actions.firstChild.focus();
+        },'ak-main');
+        actions.replaceChildren(cancel,confirm);
+        cancel.focus();
+      }));
+    }
+    if (plan) {
       actions.append(button('Clear Pack', () => {
         plan.hidden = true;
         status.textContent = 'Remove cards and images from this browser? Your schedule and original file will stay intact.';
@@ -1888,7 +1925,7 @@
           ...await fs.preview({data,stamp:expected,id,normal:true,schedule:base,legacy}),
           version:data[fs.key(expected,id)]?.[0],config:data.fsrs?.[0],plan:data.plan?.[0]
         } : null;
-        check(available(),'The pack changed. Reopen your session.');
+        check(available() && dailyRead().reset?.[0]===data.reset?.[0],'The pack or schedule changed. Reopen your session.');
         commitRating(id,grade,elapsed,prediction,{normal:true});
       },
       linked(expected,ids,reasons,complete) {
@@ -2009,6 +2046,19 @@
         if (options) data.fsrs = [stamp(data.fsrs),...options];
       });
     },
+    saveTopics(expected,changes,enabled) {
+      check(pack && expected===packStamp(),'Pack changed. Reopen the topic picker.');
+      dailyWrite(data=>{
+        for (const [key,active] of changes) {
+          const [,chapter,m]=key.split('/');
+          check(/^topic\/[\w-]{1,80}\/[1-9]\d{0,5}$/.test(key) && (!active || pack.modules?.[chapter]?.[m]?.length),
+            'Topic changed. Reopen the topic picker.');
+          data[key]=[stamp(data[key]),Number(active)];
+        }
+        data.topics=[stamp(data.topics),Number(enabled)];
+      });
+      if (window.hubSync?.user()) window.hubSync.run().catch(()=>{ /* retry with normal sync */ });
+    },
     discard() { dailyWrite(data => { data.session = [stamp(data.session)]; }); },
     async prepare() {
       if (!packReady && !dbError) await new Promise(resolve => addEventListener('anking:ready', resolve, { once:true }));
@@ -2036,11 +2086,11 @@
       check(current === pack, 'Pack changed. Reopen Daily review.');
       const registry = window.ankingChapters?.() || window.BRAIN?.chapters || [];
       const linked = new Map(linkedChapters().map(c => [c.id,c.active]));
-      const chapters = registry.map(c => ({ id:c.id, label:c.short || c.title,
+      const chapters = registry.map(c => ({ id:c.id, label:c.short || c.title, title:c.title,
         subject:c.subject || window.BRAIN?.volumes?.[c.vol]?.subject || 'Pharmacology',
         active:linked.get(c.id), ids:current.chapters[c.id] || [] }));
       return { stamp:packStamp(), chapters, total:current.manifest.cards, cards, unavailable, errors,
-        subjects:current.subjects, decks:current.decks, count:current.count, retired:current.retired,
+        subjects:current.subjects, decks:current.decks, modules:current.modules || {}, count:current.count, retired:current.retired,
         unsorted:current.chapters.unsorted || [], siblings:current.siblings };
     },
     start(expected, items) {

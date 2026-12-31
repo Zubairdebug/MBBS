@@ -7,6 +7,31 @@
 #anking .ak-today > div {flex:1 1 310px}
 #akStudy {min-width:174px;min-height:52px}
 #akPlan {font-size:.95rem;line-height:1.55;margin:8px 0 0}
+#akTopics {padding:16px 0;margin-bottom:6px;border-block:1px solid var(--hairline);gap:12px}
+#akTopics > div {flex:1 1 300px;min-width:0}
+#akTopicInfo,#akPicker p {margin:6px 0;line-height:1.5;font-size:.93rem;overflow-wrap:anywhere}
+#akPicker[open] {display:flex;flex-direction:column;width:min(680px,94vw);max-height:92dvh;padding:clamp(14px,3vw,28px);gap:8px}
+#akPicker > * {flex-shrink:0}
+#akPicker #akChoices {flex:1 1 auto;min-height:130px;overflow:auto;overscroll-behavior:contain;border-block:1px solid var(--hairline)}
+#akSearch {width:100%;min-height:46px;padding:10px 12px;font-size:16px}
+#akChoices h3 {font:400 1.65rem/1.2 var(--disp);margin:18px 0 6px}
+#akChoices summary,#akChoices label {min-height:44px;padding:10px 4px;cursor:pointer;font:500 .94rem/1.45 var(--sans);overflow-wrap:anywhere}
+#akChoices details {border-bottom:1px solid var(--hairline)}
+#akChoices summary {list-style:none;justify-content:flex-start;gap:2px}
+#akChoices label {display:flex;align-items:center;gap:12px;text-transform:none;letter-spacing:normal}
+#akChoices label:has(:checked) {color:var(--ink-primary);background:color-mix(in srgb,var(--ink-primary) 6%,transparent)}
+#akChoices input {width:19px;height:19px;min-height:0;flex:none;accent-color:var(--brand-red)}
+#akChoices small {margin-left:auto;color:var(--ink-secondary);font:500 .8rem var(--mono);white-space:nowrap}
+#akPicker .row {gap:8px;flex-wrap:wrap}
+#akPicker h2 {margin:0}
+#akPicker button {min-height:44px}
+#akSelection {font-weight:550}
+#akPicker #akRegular {font-size:.87rem}
+@media(max-width:440px) {
+  #akTopics button,#akPicker #akApply,#akPicker #akRegular {width:100%}
+  #akPicker #akApply {order:-1}
+  #akPicker[open] {max-height:96dvh}
+}
 #anking .ak-tools {gap:0 clamp(16px,2.3vw,28px);padding-bottom:12px}
 #anking .ak-tools > * {display:inline-flex;align-items:center;min-height:44px;padding:0;border:0;background:none;text-decoration:none;color:var(--ink-secondary);font:550 .9rem var(--sans)}
 #anking .ak-tools > *:is(:focus-visible,:hover) {color:var(--ink-primary);text-decoration:underline;text-underline-offset:5px}
@@ -21,9 +46,9 @@
 #anking .ak-deck-row > :first-child,#anking .ak-list-head > :first-child {justify-self:start;text-align:left;overflow-wrap:anywhere}
 #anking .ak-deck-row > :first-child {font:550 .94rem/1.45 var(--sans)}
 #anking .ak-list-head {color:var(--ink-secondary);font-size:.8rem}
-#akDeckRows summary::before {content:'+';display:inline-block;width:1.3em;font:500 1rem var(--mono)}
-#akDeckRows details[open] > summary::before {content:'−'}
-#akDeckRows summary::-webkit-details-marker {display:none}
+:is(#akDeckRows,#akChoices) summary::before {content:'+';display:inline-block;width:1.3em;font:500 1rem var(--mono)}
+:is(#akDeckRows,#akChoices) details[open] > summary::before {content:'−'}
+:is(#akDeckRows,#akChoices) summary::-webkit-details-marker {display:none}
 #akDeckRows summary {justify-content:flex-start;gap:2px;list-style:none;cursor:pointer;padding:13px 4px;font-weight:600;min-height:48px;border-bottom:1px solid var(--hairline)}
 #akDeckRows details .ak-deck-row > :first-child {padding-left:18px;font-weight:450}
 #anking .ak-note,#akProgress {font-size:.85rem;color:var(--ink-secondary);line-height:1.55}
