@@ -1,6 +1,7 @@
 // Load before styles. Desks always show Arrakis. Some readers also offer paper.
 const deskTheme = (() => {
   const paper = document.currentScript.dataset.light;
+  const night = document.currentScript.dataset.night || '#16120F';
   const keys = ['pharma_theme', 'mbbs_theme'];
   const valid = value => value === 'arrakis' || value === 'light';
   const normalize = value => ['light', 'paper', 'miami'].includes(value) ? 'light' : 'arrakis';
@@ -11,7 +12,7 @@ const deskTheme = (() => {
     const mode = paper ? preference : 'arrakis';
     document.documentElement.dataset.theme = mode;
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.content = mode === 'light' ? paper : '#16120F';
+    if (meta) meta.content = mode === 'light' ? paper : night;
     if (paper) {
       document.querySelectorAll('.theme-switch button').forEach(button => {
         button.setAttribute('aria-pressed', button.value === mode);
