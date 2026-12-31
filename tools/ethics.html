@@ -15,6 +15,7 @@
   <!-- The service worker also preloads the same file under its original v3 URL. -->
   <style data-page-transition>@media screen and (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } ::view-transition-group(root), ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 160ms; animation-timing-function: ease-out; } }</style>
   <link rel="stylesheet" href="../assets/desk.css?v=6" onerror="this.onerror=null; this.href='../assets/desk.css?v=3'" />
+  <link rel="stylesheet" href="../assets/horizon.css" />
   <style>
     .hero,article,.exam{padding:clamp(20px,4vw,48px)}
     .hero{position:relative;overflow:hidden}
@@ -59,7 +60,7 @@
       <span class="mast-context">Medical Ethics</span>
       <div class="mast-actions"><a href="#rules">Rules</a><a href="#practice">SBAs</a></div>
     </div>
-    <div class="ecg" aria-hidden="true"></div>
+    <div class="dune-horizon" aria-hidden="true"></div>
   </header>
 <main>
   <section class="paper hero">
@@ -622,7 +623,7 @@ function render(){
   const score=ids.filter(i=>answers[i]===cases[i].key).length;
   $('score').textContent=done+' / 60 answered · '+score+' correct';
   $('bar').value=done;
-  document.querySelector('.ecg').style.setProperty('--remaining', (100 - 100 * done / $('bar').max) + '%');
+  document.querySelector('.dune-horizon').style.setProperty('--remaining', (100 - 100 * done / $('bar').max) + '%');
   $('start').textContent=done===60?'Review all 60 →':done?'Resume practice →':'Practice 60 scenarios →';
   const q=cases[current], picked=answers[current], pos=list.indexOf(current);
   $('choices').replaceChildren();

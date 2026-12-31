@@ -121,7 +121,7 @@ html[data-study=desk] #controls #prev {
 
 /* Transform only the pressed surface. Keep the click target in its layout slot. */
 @media (prefers-reduced-motion: no-preference) {
-  html body :is(#hub-header .ctl, #hub-menu button, #desk-tabs .ctl, #tabs button,
+  html body :is(#hub-header .ctl, #desk-tabs .ctl, #tabs button,
       #cue, #dune-go, #dune-report, #dr-go, #dossier a.solid,
       #catalogue .ctl, #deck-shelf .ctl, footer .ctl.br, .rp-prompt button),
   html[data-study=desk] :is(#setup #start, #controls button, .primary),

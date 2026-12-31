@@ -1,0 +1,81 @@
+/* Daily review uses the same paper, ink and action colours as the desk. */
+#daily-review {
+  width:min(790px,calc(100% - 24px)); max-width:none; max-height:90vh; max-height:90dvh;
+  --pad:clamp(18px,4vw,38px); --rule:color-mix(in srgb,var(--ink-primary) 15%,transparent);
+  border-radius:var(--r-lg); margin:auto; background:var(--paper); overflow:auto; overscroll-behavior:contain;
+  box-shadow:0 24px 72px -18px var(--cast); font:400 16px/1.55 var(--sans); overflow-wrap:anywhere;
+}
+#daily-review .dr-row, #daily-review .dr-buttons {display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap}
+#daily-review .dr-buttons {justify-content:flex-start}
+#daily-review .dr-buttons .ctl {white-space:normal; padding:12px 16px; min-height:44px}
+#daily-review .dr-top {position:sticky; z-index:2; top:0; padding:22px var(--pad) 0; background:var(--paper); border-bottom:1px solid var(--rule)}
+#daily-review h2 {font:400 clamp(40px,6vw,60px)/1 var(--disp); letter-spacing:-.02em}
+#daily-review h3 {font:500 clamp(21px,3.5vw,28px)/1.28 var(--serif); letter-spacing:-.025em}
+#daily-review :is(h2,h3,p) {margin:0}
+#daily-review .dr-kicker, #daily-review .dr-meta, #daily-review .dr-help, #daily-review #dr-week {color:var(--ink-secondary)}
+#daily-review .dr-meta, #daily-review .dr-kicker, #daily-review #dr-week, #daily-review .dr-legend, #daily-review .dr-key {font:500 13px/1.5 var(--mono)}
+#daily-review .dr-kicker {letter-spacing:.07em; text-transform:uppercase; margin-bottom:6px}
+#daily-review .dr-help {font-size:14px; margin:8px 0 16px; max-width:66ch}
+#daily-review .dr-nav {display:flex; gap:24px; margin-top:10px}
+#daily-review .dr-nav button {color:var(--ink-secondary); border-bottom:3px solid transparent}
+#daily-review .dr-nav button[aria-pressed=true] {color:var(--ink-primary);border-color:var(--brand-red)}
+#daily-review .dr-body {padding:24px var(--pad) var(--pad)}
+#daily-review .dr-rule {margin-top:24px; border-top:1px solid var(--rule); padding-top:20px}
+#daily-review #dr-meter {height:7px; border-radius:6px; display:flex; gap:2px; overflow:hidden; margin:19px 0 12px}
+#daily-review [data-kind="0"] {background:var(--brand-red)}
+#daily-review [data-kind="1"] {background:var(--s-forensic)}
+#daily-review [data-kind="2"] {background:var(--ink-secondary)}
+#daily-review [data-kind="3"] {background:var(--ink-primary)}
+#daily-review [data-kind="4"] {background:var(--s-pharma)}
+#daily-review [data-kind="5"] {background:var(--s-physio)}
+#daily-review .dr-legend {display:flex; flex-wrap:wrap; gap:6px 18px}
+#daily-review .dr-legend i {display:inline-block; width:8px; height:8px; margin-right:6px; border-radius:50%}
+#dr-times {display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); margin:18px 0 14px; gap:4px}
+#dr-times button {background:color-mix(in srgb,var(--ink-primary) 6%,transparent); border-radius:var(--r-sm); text-transform:none}
+#daily-review button:disabled {opacity:1; color:var(--ink-secondary);background:var(--canvas-bg)}
+#daily-review #dr-times [aria-pressed=true] {background:var(--ink-primary);color:var(--paper); opacity:1}
+#daily-review #dr-error {margin-bottom:12px; color:var(--negative,var(--brand-red))}
+#daily-review #dr-confirm {padding-top:18px}
+#daily-review #dr-confirm p {margin-bottom:12px}
+#dr-week {display:grid;grid-template-columns:repeat(7,minmax(0,1fr)); gap:6px; margin-top:12px}
+#dr-week .dr-column {display:flex; flex-direction:column; align-items:center; justify-content:flex-end; min-height:138px}
+#dr-week .dr-column i {display:block; width:min(70%,48px); min-height:2px; background:var(--brand-red); border-radius:4px 4px 0 0; margin:6px 0; transform-origin:bottom}
+#dr-week span:first-child {color:var(--ink-primary)}
+#dr-subjects details {border-top:1px solid var(--rule)}
+#dr-subjects summary {list-style:none; cursor:pointer; min-height:48px}
+#dr-subjects summary::-webkit-details-marker {display:none}
+#dr-subjects details[open] summary span:first-child {font-weight:600}
+#dr-subjects details div {color:var(--ink-secondary); padding:5px 8px 8px 14px; font-size:14px}
+#dr-heat {display:grid;grid-auto-flow:column; grid-template-rows:repeat(7,auto); grid-auto-columns:minmax(0,1fr);gap:2px}
+#dr-heat i,#dr-activity .dr-key i {aspect-ratio:1; background:var(--rule); border-radius:2px}
+#daily-review .dr-key {justify-content:flex-end; gap:4px; margin:8px 0 20px; color:var(--ink-secondary)}
+#dr-activity .dr-key i {width:11px}
+#dr-heat i[data-level="1"],#dr-activity .dr-key i:nth-of-type(2) {background:color-mix(in srgb,var(--brand-red) 33%,var(--paper))}
+#dr-heat i[data-level="2"],#dr-activity .dr-key i:nth-of-type(3) {background:color-mix(in srgb,var(--brand-red) 55%,var(--paper))}
+#dr-heat i[data-level="3"],#dr-activity .dr-key i:nth-of-type(4) {background:var(--brand-red)}
+#dr-heat i[data-level="4"],#dr-activity .dr-key i:nth-of-type(5) {background:color-mix(in srgb,var(--brand-red) 52%,var(--ink-primary))}
+#dr-retention .dr-row {border-bottom:1px solid var(--rule); padding:13px 0}
+#dr-form label {display:grid; min-width:0; gap:6px; margin-bottom:16px}
+#daily-review input,#daily-review select {background:var(--canvas-bg); color:var(--ink-primary); border:1px solid var(--rule); border-radius:var(--r-sm); min-height:48px; padding:8px 10px; min-width:0; max-width:100%; font:400 16px var(--sans)}
+#dr-form .dr-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#dr-form .dr-rule {margin-bottom:24px}
+#dr-form .dr-option {display:flex;gap:12px;align-items:center;min-height:44px;margin:0}
+#dr-form .dr-option input {width:20px;height:20px;min-height:20px;accent-color:var(--brand-red);flex:none}
+#dr-form details > summary {min-height:44px;cursor:pointer;padding:12px 0}
+#dr-memory .dr-row {padding:12px 0;border-bottom:1px solid var(--rule)}
+#dr-form input {width:100%}
+#dr-form .dr-fields label {overflow-wrap:anywhere}
+@keyframes dr-grow {from{transform:scaleY(0)}}
+@media (prefers-reduced-motion:no-preference) {
+  #dr-week .dr-column i {animation:dr-grow 260ms var(--ease)}
+  #daily-review section:not([hidden]) {animation:desk-in 220ms var(--ease)}
+}
+@media (max-width:560px) {
+  #dr-times {grid-template-columns:repeat(3,minmax(0,1fr))}
+  #daily-review .dr-buttons .ctl {flex:1 1 auto}
+  #daily-review .dr-top {padding-top:15px}
+  #dr-heat {gap:1px}
+  #daily-review #dr-week {font-size:12px;gap:2px}
+  #daily-review .dr-nav {justify-content:space-between; gap:8px}
+  #daily-review .dr-body {padding-top:16px}
+}

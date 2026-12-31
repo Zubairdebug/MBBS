@@ -9,6 +9,7 @@ const exams = require('../brain/exams.js');
 const mistakes = require('../brain/mistakes.js');
 const {eligible} = require('../brain/qbmap-model.js');
 const mix = require('../brain/question-mix.js');
+const sessions = require('../brain/qbank-session.js');
 const { BRAIN, MBBS_QBANK:bank, MBBS_PRACTICE:{prof,flashcards} } = window;
 const ids = new Set(), rows = bank.items.concat(prof);
 const localOnly = /\[BD Practice\]|Bangladesh Clinical Practice \(Divergent from USMLE\)/i;
@@ -38,6 +39,38 @@ for (const c of BRAIN.chapters) {
     assert(!localOnly.test(JSON.stringify(x)) && !localOnly.test(topics.get(c.id+'/'+x.m)),c.id);
   }
 }
+// Unified recall uses complete questions or private card IDs, never fabricated choices.
+const independent=rows.filter(sessions.standalone);
+assert(independent.length>100);
+const sample=independent.slice(0,10);
+assert(!sessions.standalone({...sample[0],q:'Which of the following statements is correct?'}));
+assert.deepEqual(sessions.mix([], [1],10),[]);
+assert.deepEqual(sessions.mix(sample,[],10),[]);
+for (const available of [1,3,5,18]) {
+  const shuffled=sessions.mix(sample,Array.from({length:available},(_,i)=>i),10);
+  const cards=shuffled.filter(x=>!x.q);
+  assert.equal(shuffled.length,10);
+  assert.equal(cards.length,Math.min(5,available));
+  assert.equal(new Set(cards.map(x=>x.id)).size,cards.length);
+  assert(shuffled.every(x=>x.q ? sample.includes(x.q) : Object.keys(x).join()==='id'));
+}
+const linked=sessions.linkedPlan;
+const studyPlan={rank:()=>[[{id:1,why:'future'},{id:2,why:'buried'},{id:3,why:'match'}]],
+  eligible:id=>id!==1,allow:id=>id!==2,due:[2,3,4,4]};
+const answers=sample.map(q=>({q,answer:q.a}));
+assert.deepEqual([...linked([{q:sample[0],answer:null}],studyPlan,false)],[]);
+assert.deepEqual([...linked(answers,studyPlan,false)],[[3,'match']]);
+assert.deepEqual([...linked(answers,studyPlan,true).keys()],[3,4]);
+assert.deepEqual(sessions.topics([sample[0],sample[0]]),[[sample[0].chapter.id,sample[0].m]]);
+assert.deepEqual(sessions.topics([sample[0]],true),[[sample[0].chapter.id,0]]);
+let loaded=false, prompts=0;
+global.ankingMistakes={status:()=>({ready:true,loaded}),load:()=>prompts++};
+assert(!sessions.requirePack());
+assert.equal(prompts,1);
+loaded=true;
+assert(sessions.requirePack());
+delete global.ankingMistakes;
+
 // Mixing never renumbers a question, even when it comes from a Prof supplement.
 const catalogue = mix.catalogue(rows, BRAIN);
 const indices = [];
@@ -52,10 +85,26 @@ for (const c of catalogue) {
   }
 }
 assert.deepEqual(indices.sort((a,b)=>a-b),rows.map((_,i)=>i));
+// Chapter copies stay in the catalogue but do not repeat in general practice.
+const copies = ['abx_part1/q84','abx_part2/p2-7'].map(id=>rows.findIndex(q=>q.chapter.id+'/'+q.id===id));
+assert(copies.every(i=>i>=0));
+assert.deepEqual(mix.unique(rows,copies),[copies[0]]);
+assert.deepEqual(mix.unique(rows,copies.slice().reverse()),[copies[1]]);
+assert.deepEqual(mix.unique(rows,[copies[1]]),[copies[1]]);
 for (const track of ['all','mbbs','us']) {
   const pool = indices.filter(i=>eligible(rows[i],track));
   const original = pool.slice();
   for (const size of [10,20,40]) {
+    const balanced = mix.balanced(rows,mix.unique(rows,pool),size);
+    const subjects = Object.values(balanced.reduce((counts,i)=>{
+      const subject=rows[i].chapter.subject;
+      counts[subject]=(counts[subject]||0)+1;
+      return counts;
+    },{}));
+    assert.equal(subjects.length,3);
+    assert(Math.max(...subjects)-Math.min(...subjects)<=1);
+    assert.equal(mix.unique(rows,balanced).length,size);
+    assert(balanced.every(i=>eligible(rows[i],track)));
     const drawn = mix.draw(rows,pool,size);
     assert.equal(new Set(drawn).size,size);
     assert.equal(new Set(drawn.map(i=>rows[i].chapter.id)).size,Math.min(size,catalogue.length));
@@ -76,6 +125,7 @@ for (const c of [a,b]) {
   assert.equal(new Set(part.map(i=>rows[i].m)).size,part.length);
 }
 assert.deepEqual(mix.draw(rows,[],10),[]);
+assert.deepEqual(new Set(mix.balanced(rows,selected,selected.length+1)),new Set(selected));
 assert.deepEqual(new Set(mix.draw(rows,selected.slice(0,3),10)),new Set(selected.slice(0,3)));
 
 let raw = '{}';

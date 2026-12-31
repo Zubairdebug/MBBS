@@ -4,12 +4,14 @@
   const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
   const api=window.qbMapModel, exams=window.mbbsExams;
   const params=new URLSearchParams(location.search);
+  const embedded=document.documentElement.dataset.atlas==='embedded';
+  if(!embedded)$('conceptLink').href='./brain/index.html'+location.search+'#map';
   const pct=n=>n==null?'—':n>0&&n<.01?'<1%':n>.99&&n<1?'>99%':Math.round(n*100)+'%';
   const num=n=>n.toLocaleString('en');
   const date=ms=>new Date(ms).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
   const read=k=>{try{return localStorage.getItem(k);}catch{return null;}};
   const json=k=>{try{return JSON.parse(read(k))||{};}catch{return {};}};
-  const states={lead:'Active lead',fog:'Untested',gap:'Illusion gap',learning:'Learning',cleared:'Cleared'};
+  const states={lead:'Weak spot',fog:'Untested',gap:'Illusion gap',learning:'Learning',cleared:'Cleared'};
   const types={mechanism:'Shared mechanism',pharma_patho:'Pharma ↔ Pathology',toxicity:'Toxicity / interaction'};
   const controls=['fog','gaps','clinical','shared','confusion','density'];
   const narrow=matchMedia('(max-width:940px)');
@@ -58,7 +60,7 @@
     if(generation!==id)return;
     if(document.querySelector('dialog.ak[open]')){deferred=true;return;}
     let index;
-    try{index=schedules();}catch(error){console.warn('Anki schedule unavailable',error);}
+    try{index=schedules();}catch(error){console.warn('AnKing schedule unavailable',error);}
     const run=model&&!model.live ? history[model.end-1]?.block.run || 'start' : null;
     blocks=saved||[];
     reviews=index;
@@ -139,10 +141,14 @@
     }
     const s=api.summary([...model.byId.values()]);
     $('content').hidden=false;
-    $('coverage').textContent=num(s.answered)+' / '+num(s.total)+' tested · '+(s.answered?pct(s.right/s.answered)+' accuracy':all.length+' chapters');
-    const due=model.deck?.all.filter(c=>c.isDue).length;
+    $('coverage').textContent='QBank · '+num(s.answered)+' / '+num(s.total)+' tested · '+(s.answered?pct(s.right/s.answered)+' accuracy':all.length+' chapters');
+    const cards=model.deck?.all, due=cards?.filter(c=>c.isDue).length;
+    const state=window.ankingMap?.status();
+    $('cardCoverage').textContent=!model.live ? 'Replay · QBank answers only'
+      : cards ? 'AnKing · '+num(cards.filter(c=>c.reviewed).length)+' / '+num(cards.length)+' reviewed · '+num(due)+' due'
+      : !state || state.error ? 'AnKing unavailable' : state.ready ? 'AnKing · Load your pack to see card progress' : 'Checking AnKing…';
     $('ankiBtn').disabled=!model.live;
-    $('ankiBtn').textContent='Anki'+(due?' · '+num(due)+' due':'');
+    $('ankiBtn').textContent=cards?'AnKing cards':'AnKing';
     $('cardLegend').hidden=!model.deck;
     $('track').value=track;
     $('bankLink').href='./qbank.html?track='+track;
@@ -202,7 +208,7 @@
     const chapters=[...model.chapters.values()].filter(c=>ids.has(c.id));
     visible={...cfg,chapters,edges,offsets,lens,leadModules,moves:suggestions,volumes:BRAIN.volumes};
     $('empty').hidden=!!chapters.length;
-    if(!chapters.length)$('empty').innerHTML='<h3>No active leads</h3><p>There are no open misses, shaky questions or weak bridges in this view.</p><button class="pill" data-action="atlas">Show mastery atlas</button>';
+    if(!chapters.length)$('empty').innerHTML='<h3>No weak spots</h3><p>There are no open misses, shaky questions or weak bridges in this view.</p><button class="pill" data-action="atlas">Show mastery atlas</button>';
     $('moves').hidden=lens!=='moves';
     $('moves').innerHTML=suggestions.map(({m,why},i)=>'<button data-id="'+esc(m.id)+'"><span class="tag accent">0'+(i+1)+'</span><span>'+esc(m.short)+'<small>'+esc(why)+'</small></span></button>').join('')||'<p>No outstanding reviews.</p><button data-action="atlas">Back to atlas</button>';
     chart.set(visible,fit);
@@ -222,7 +228,7 @@
     const n=api.drill(groups).length;
     if(!n)return '';
     return '<a id="drill" class="pill primary" href="'+esc(url(groups,item))+'">'+label+' →</a>'+
-      '<div class="mono">Tutor · '+n+' question'+(n===1?'':'s')+(groups.length>1?' · Alternating sides':'')+'</div>';
+      '<div class="mono">Learn · '+n+' question'+(n===1?'':'s')+(groups.length>1?' · Alternating sides':'')+'</div>';
   }
   function entry(item,title,subtitle){
     return '<button class="entry" data-id="'+esc(item.id)+'"><span>'+esc(title)+'<small>'+esc(subtitle)+'</small></span></button>';
@@ -277,7 +283,7 @@
       const s=api.summary(rows);
       html+='<div class="module"><span class="tag">M'+m.m+(chapter.done.has(m.m)?' · Read':'')+'</span>'+
         '<button data-id="'+esc(m.id)+'">'+esc(m.title)+' ↗</button><span>'+s.answered+'/'+s.total+' tested · '+rows.filter(r=>r.issue).length+' missed'+
-        (m.cards.length?'<br>'+m.stats.scheduled+'/'+m.cards.length+' Anki · '+m.stats.due+' due':'')+'</span>'+
+        (m.cards.length?'<br>'+m.stats.scheduled+'/'+m.cards.length+' AnKing · '+m.stats.due+' due':'')+'</span>'+
         (rows.length?'<a class="pill" aria-label="Practise module '+m.m+'" href="'+esc(url([rows],m))+'">Practise '+Math.min(6,rows.length)+'</a>':
         '<a class="pill" href="'+esc(path(chapter,m.m))+'">Read ↗</a>')+'</div>';
     }
@@ -293,7 +299,7 @@
       '<input type="search" id="query" placeholder="Chapter, term or module" aria-label="Search map">'+
       '<select id="kind" aria-label="Item type"><option value="all">All items</option><option value="chapter">Chapters</option>'+
       '<option value="module">Modules</option><option value="clinical">Clinical bridges</option>'+
-      '<option value="shared">Shared terms</option><option value="confusion">Confused options</option><option value="leads">Active leads</option></select>'+
+      '<option value="shared">Shared terms</option><option value="confusion">Confused options</option><option value="leads">Weak spots</option></select>'+
       '<div id="matches"></div>');
     $('query').value=query;$('kind').value=indexGroup;
     $('query').oninput=$('kind').onchange=()=>{
@@ -331,9 +337,10 @@
   function age(s){
     return s.age==null?'Untested':s.age===0?'Today':s.age===1?'1 day ago':s.age+' days ago';
   }
-  function breakdown(s){
-    return line('Accuracy',s.answered?pct(s.accuracy)+' · '+s.right+'/'+s.answered:'Untested')+bar(s)+
-      line('Coverage',s.answered+' / '+s.total+' · '+pct(s.coverage))+
+  function breakdown(s,cards){
+    return line('QBank accuracy',s.answered?pct(s.accuracy)+' · '+s.right+'/'+s.answered:'Untested')+bar(s)+
+      line('QBank tested',s.answered+' / '+s.total+' · '+pct(s.coverage))+
+      (model.deck?line('AnKing',num(s.scheduled)+' / '+num(cards.length)+' reviewed · '+num(s.due)+' due'):'')+
       line('Fog',s.reveal?'Explored':'Unexplored')+
       line('Marked read',s.read==null?'Unavailable':pct(s.read))+
       (s.started?'<p class="mono">Reading in progress · Saved position</p>':'')+
@@ -353,7 +360,7 @@
       html+='<details><summary>'+esc(c.short+' · '+q.id+(flags.length?' · '+flags.join(' · '):''))+'</summary>'+
         '<p>'+esc(api.clean(q.q))+'</p><div class="actions"><a href="'+esc(url([[r]]))+'">Test this question →</a>'+
         '<a href="'+esc(q.chapter.href)+'">Read M'+q.m+' ↗</a>'+
-        (model.deck?'<button data-cards="question" data-question="'+esc(r.id)+'">Related Anki cards →</button>':'')+'</div></details>';
+        (model.deck?'<button data-cards="question" data-question="'+esc(r.id)+'">Related AnKing cards →</button>':'')+'</div></details>';
     }
     return html;
   }
@@ -388,11 +395,11 @@
     return '<div class="tag">'+esc(states[s.state]+' · '+(module?item.short:c.subject))+'</div>'+
       '<h2>'+esc(item.title)+'</h2>'+
       (action?'<p>'+esc(action.why)+'</p>':'')+
-      breakdown(s)+browser.controls(item)+launch([action?.rows||item.rows],item)+
+      breakdown(s,item.cards)+browser.controls(item)+launch([action?.rows||item.rows],item)+
       '<div class="actions"><a href="'+esc(module?path(c,item.m):'./'+c.path)+'">Read '+(module?'module':'chapter')+' ↗</a>'+
       (module&&item.cards.length?'<button data-action="locate">Zoom to cards</button>':'')+
       '<button data-action="modules">Module list ↓</button></div>'+
-      (s.open?'<a class="link" href="'+esc(url([item.rows.filter(r=>r.shaky||r.issue)],item))+'">Practise open leads · '+Math.min(6,s.open)+' →</a>':'')+
+      (s.open?'<a class="link" href="'+esc(url([item.rows.filter(r=>r.shaky||r.issue)],item))+'">Practise weak spots · '+Math.min(6,s.open)+' →</a>':'')+
       questions(item.rows)+errors(item.rows)+
       (related.length?'<h3>Clinical bridges</h3>'+related.map(e=>entry(e,e.name,note(e))).join(''):'')+
       (!module?'<details><summary>Shared terms · '+terms.length+' chapter pairs</summary>'+terms.map(e=>entry(e,e.name,note(e))).join('')+'</details>':'');
@@ -546,6 +553,8 @@
     close();track=value;resetFilters();rebuild();
     const p=new URLSearchParams({track});
     window.history.replaceState(null,'','?'+p);
+    if(embedded)parent.postMessage({type:'atlas:exam',track},location.protocol==='file:'?'*':location.origin);
+    else $('conceptLink').href='./brain/index.html?'+p+'#map';
   }
   $('track').onchange=()=>{
     api.rememberFilter($('track').value);

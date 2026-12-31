@@ -385,9 +385,9 @@
         main.append(el('div',X.score(b.entries)+'%','eh-grade'),
           note((b.entries.length-wrong.length)+' correct · '+(wrong.length-skipped)+' incorrect · '+skipped+' skipped · '+b.entries.filter(e=>e.flag).length+' flagged · '+duration(b.entries)+' active'));
         const review=btn('Review answers',()=>study(b,b.entries.indexOf(subset[0])),'primary');
-        const retry=(entries,mode)=>{dialog.close();callbacks.retry(b,entries,mode);};
+        const retry=(entries,mode)=>{if(callbacks.retry(b,entries,mode))dialog.close();};
         const actions=row(review,btn('Reattempt all',()=>retry(b.entries,b.mode)));
-        if(wrong.length)actions.append(btn('Retry missed & skipped',()=>retry(wrong,'tutor')));
+        if(wrong.length)actions.append(btn('Retry wrong & skipped',()=>retry(wrong,'tutor')));
         main.append(actions);
         const prior=lookup(b.parent);
         if(prior?.done){

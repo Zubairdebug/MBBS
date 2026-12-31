@@ -87,38 +87,40 @@
   }
   group('Practice questions',[
     ['bank','QBank','question bank|practice questions|sba exam|q bank|start a test|build a block',
-      'Pick a mode and question count. Use Advanced filters for one subject, chapter or module, then choose Start block.','qbank.html'],
+      'Load AnKing to practise. Learn follows each explanation with a related card when available. Unified mixes both sources and reveals them in results.','qbank.html'],
     ['mix','Mix chapters','mixed test|custom mixed block|mix topics|multiple chapters|combine subjects|make a mixed test|mixed questions',
       'In QBank, select whole chapters or open Topics to combine individual modules. Check the question count before starting.','qbank.html','#mixToggle'],
     ['history','Exam history','test history|previous exams|exam results|saved blocks|unfinished tests|retry a block|score comparison|export exams',
       'Find a saved block by date or topic. Resume an unfinished exam, compare scores or retry a completed block as a new attempt.','qbank.html','[data-exams]'],
     ['exam','Exam filter','both exams|mbbs prof filter|usmle step 1 filter|switch exams|switch between mbbs and usmle|change exam|choose an exam|exam track',
-      'Choose Both exams, MBBS Prof or USMLE Step 1. The QBank map and Mistake Review share your choice and history.','qbank.html','#examFilter'],
-    ['modes','Timed exam, Tutor and Gom Jabbar','tutor mode|gom jabbar|timed mode|weak topic challenge|stillsuit|distraction free exam|strike out|flag questions',
-      'Choose Tutor for feedback after each answer. Timed exam and the one-way Gom Jabbar challenge show explanations after submission. Use Stillsuit during a block to hide distractions.','qbank.html','#modeChoices'],
-    ['qbmap','QBank map','question map|question bank map|weak topics|question coverage|replay block',
-      'Choose a topic to see accuracy and untested questions. Practise that topic or replay a submitted block.','qbmap.html']
+      'Choose Both exams, MBBS Prof or USMLE Step 1. The progress map and Mistakes share your choice and history.','qbank.html','#examFilter'],
+    ['modes','Learn, Unified, Exam and Weak-topic challenge','learn|unified practice|blind practice|mixed recall|timed exam|tutor|tutor mode|gom jabbar|timed mode|weak topic challenge|stillsuit|distraction free exam|strike out|flag questions',
+      'Learn combines MCQs with related cards. Unified uses self-rated recall with hidden sources. Exam delays answers and cards until submission. Find the Weak-topic challenge in Advanced options.','qbank.html','#modeChoices'],
+    ['qbmap','Guild Atlas · Progress map','maps|progress map|qbank map|question map|question bank map|weak topics|question coverage|replay block',
+      'Choose a topic to see accuracy and untested questions. Practise that topic or replay a submitted block.','brain/index.html#qbank']
   ]);
   group('Review and remember',[
-    ['mistakes','Mistake Review','mistakes|mistake review deck|wrong answers|review mistakes|missed questions|repeated wrong choices|distractor analysis|retests|review wrong answers|relearn in context|explain my mistake|retry incorrect questions',
+    ['mistakes','Mistakes','mistake review|mistakes|mistake review deck|wrong answers|review mistakes|missed questions|repeated wrong choices|distractor analysis|retests|review wrong answers|relearn in context|explain my mistake|retry incorrect questions',
       'Open Questions to compare your answer with the correct one. Retry the question or choose Retest tomorrow and return to Retests for a related question.','qbank.html'],
     ['revision','Last-night revision','last night|revision sheet|revision sheets|last night revision sheets|personal revision|cheat sheet|print revision|revision pdf|quick revision',
       'Review missed questions and shaky cards by lesson. Tap a prompt to check the answer. Use Customize sheet before printing or saving a PDF.','revision.html'],
-    ['cards','Flashcards','cards|review cards|flash cards|personal flashcards|built in cards',
-      'Choose a collection and filters. Recall the answer, select Show answer, then mark the card Shaky or Got it.','qbank.html'],
+    ['cards','Flashcards','cards|review cards|flash cards|personal flashcards|built in cards|my cards|my highlights|chapter cards',
+      'Choose Built-in cards, Shaky only or My cards. Open the separate AnKing tab to study scheduled cards.','qbank.html'],
     ['shaky','Shaky flashcards','shaky cards|review shaky flashcards|shaky only|difficulty reasons|mark a card shaky',
       'Filter cards you marked Shaky by chapter or difficulty. Choose Got it after recall to clear the mark.','qbank.html'],
-    ['daily','Daily review','daily anking review|anking review|due cards|study plan|fsrs|spaced repetition|review schedule|exam countdown|set exam date|learning steps|retention',
+    ['daily','AnKing daily review','daily review|daily anking review|anking review|due cards|study plan|fsrs|spaced repetition|review schedule|exam countdown|set exam date|learning steps|retention',
       'Load an AnKing pack, check due cards and set daily limits. Rate each answer from Again to Easy to schedule the next review.','index.html','#daily-open'],
-    ['anking','AnKing pack','anking|load anking pack|import anking|load cards|linked cards|study anking',
-      'Load your pack on this device. In a chapter, expand a matching card preview or use Study AnKing to review. Previews leave due dates unchanged.','index.html','[data-anki-settings]'],
+    ['anking-tab','Study AnKing','study anking|anking tab|study cards|anking cards',
+      'Start or resume your daily reviews, study a chapter or custom deck and check your progress.','qbank.html#anking'],
+    ['anking','AnKing pack','anking|load anking pack|import anking|load cards|linked cards',
+      'Load anking_pack.mbbs on each device before starting new QBank blocks or retries. Previews leave due dates unchanged.','index.html','[data-anki-settings]'],
     ['decks','Deck library','decks|custom decks|anking decks|smart decks|make a deck|create a deck|folders|organize cards',
       'Select AnKing cards by hand or build a smart deck with topic and tag rules. Preview the selection before saving it.','index.html','[data-deck-open]'],
     ['analytics','Analytics','study analytics|progress analytics|statistics|streaks|activity heatmap|mastery|forecast|leeches|workload|compare decks',
       'Check Activity for streaks, Memory for difficult cards and Forecast for upcoming reviews. Use Compare to see two periods or decks side by side.','index.html#analytics']
   ]);
   group('Read and explore',[
-    ['archive','Case Archive','archive|library index|all subjects|browse lessons|find a module|case archive',
+    ['archive','Sietch Library','sietch|archive|library index|all subjects|browse lessons|find a module|case archive',
       'Search by chapter or lesson, or filter by progress. Open a chapter to resume reading or practise a particular module.','index.html#archive'],
     ['resume','Resume reading','continue studying|last opened|resume chapter|return to my place|remember where i left off',
       'Follow the home screen’s Resume link to your saved reading position. On a new profile, it opens the suggested starting chapter.','index.html','#cue'],
@@ -132,14 +134,16 @@
       'Search for a topic or drug, expand a table result, then choose Open passage to read the comparison in context.'],
     ['notebook','My notebook','notes|notebook|my notes|highlights|personal notes|make flashcards|highlight text|export notes|print notes|notes pdf',
       'Select lesson text to highlight it, add a note or write a flashcard prompt. In My notebook, filter saved passages and jump back to the source.','index.html','[data-notebook]'],
-    ['map','Evidence map','study map|brain map|connections|map|path finder|related terms',
-      'Search for a term and select it to follow connections. Read the linked passage to see why two terms appear together.','brain/index.html#map'],
-    ['leads','Active Leads','weak spots|unfinished modules|weak chapters',
-      'Find unfinished modules and shaky items on the Evidence Map, then select a lesson to revisit it.','brain/index.html#weak'],
-    ['quiz','Map self-test','test yourself|map quiz|evidence map quiz',
+    ['bridges','Mentat Links','mentat|clinical bridges|evidence board|evidence|riddles|blind review',
+      'Follow clinical links between chapters, group them by type or solve a riddle.','index.html#evidence'],
+    ['map','Guild Atlas · Concepts','maps|concept map|guild atlas|evidence map|study map|brain map|connections|map|path finder|related terms',
+      'Follow links between medical terms and open their teaching passages. Switch to QBank for question coverage and accuracy.','brain/index.html#map'],
+    ['leads','Weak concepts','mentat review|active leads|weak spots|unfinished modules|weak chapters',
+      'Find unfinished modules and shaky items in the Guild Atlas, then select a lesson to revisit it.','brain/index.html#weak'],
+    ['quiz','Fill the gap','quiz|map self-test|test yourself|map quiz|evidence map quiz',
       'Fill in a missing term from a chapter sentence, then reveal the answer and rate your recall.','brain/index.html#test'],
     ['unresolved','Unresolved','unresolved cases|flagged chapters|shaky chapters',
-      'Open the archive with the unresolved filter applied. Choose a chapter or jump to shaky cards and last-night revision.','index.html','#to-shaky']
+      'Open the Sietch Library with the unresolved filter applied. Choose a chapter or jump to shaky cards and last-night revision.','index.html','#to-shaky']
   ]);
   group('Cases and exam skills',[
     ['practice','Chapter practice','practice menu|practise a module|module practice|whole chapter|oral exam|chapter tools',
@@ -378,6 +382,10 @@
   const historyKey='mbbs.search.v1';
   const criteria=()=>({q:input.value.trim(),s:area.value,c:opened?chapter.value:current||'',t:track.value,k:kind.value});
   const fields=[area,chapter,track,kind];
+  function navigate(url){
+    if(document.documentElement.dataset.atlas==='embedded')window.top.location.href=url.href;
+    else location.assign(url.href);
+  }
   const onPage=tool=>location.pathname.replace(/\/$/,'/index.html')===new URL(file('../'+tool.page)).pathname;
   const hasPanel=tool=>tool.selector || ['mistakes','cards','shaky'].includes(tool.id);
   function showControl(control){
@@ -389,7 +397,7 @@
   function openPanel(tool){
     if(tool.id==='mistakes' && window.openMistakeDeck){
       const scope=window.studyPractice?.scope();
-      window.openMistakeDeck(scope?.chapter,scope?.module);
+      window.openMistakeDeck(scope?.chapter,scope?.module,scope?.subject);
       return true;
     }
     if(['cards','shaky'].includes(tool.id) && window.studyPractice?.openCards && !document.getElementById('flashcards')?.disabled){
@@ -457,7 +465,7 @@
       url.searchParams.set('from',place.m);
       url.searchParams.set('resume',token);
     }else if(place && tool.page==='index.html')url.searchParams.set('backread',token);
-    location.assign(url.href);
+    navigate(url);
   }
   function incoming(){
     const url=new URL(location.href);
@@ -603,7 +611,7 @@
       for(const c of choices)results.append(guideRow(c.title,c.subject+' · '+c.code,()=>{
         const url=chapterLink(c);
         url.searchParams.set('studyTool',view);
-        location.assign(url.href);
+        navigate(url);
       }));
     }else{
       guideTerm=term;
@@ -706,7 +714,7 @@
       if(r.kind==='AnKing'){
         p.append(btn('Preview card',()=>{dialog.close();window.ankingSearch.preview(r.card);}));
       }else if(r.dest?.card){
-        p.append(btn('Show in archive',()=>{dialog.close();window.searchDestinations.goToCard(r.dest.card);}));
+        p.append(btn('Show in Sietch Library',()=>{dialog.close();window.searchDestinations.goToCard(r.dest.card);}));
       }else if(r.dest?.href)p.append(link('Open',r.dest.href));
       else if(r.kind==='Map')p.append(link('Show on map',file('index.html')+'#n='+encodeURIComponent(r.title)));
       else if(r.c){
@@ -934,7 +942,7 @@
     }else render(groups,used);
   }
   function browse(){input.value='>';run();input.focus();}
-  function open(initial=''){
+  function open(initial='',initialKind=''){
     if(typeof initial!=='string')initial='';
     if(dialog.open){
       if(initial && library)set({q:initial});
@@ -955,7 +963,8 @@
         opened=true;
       }
       filters.hidden=false;
-      set(initial?{q:input.value}:{s:subject,c:current,k:document.getElementById('setup')?'SBA':'',q:input.value});
+      set(initialKind ? {k:initialKind,q:input.value} :
+        initial?{q:input.value}:{s:subject,c:current,k:document.getElementById('setup')?'SBA':'',q:input.value});
     }).catch(()=>{
       if(!dialog.open)return;
       notice.textContent='Study tools are available. Reconnect to search the library.';
@@ -987,7 +996,7 @@
     if(dialog.open)return;
     serial++;clearTimeout(timer);packRows=[];packState='';buttons=[];results.replaceChildren();input.value='';
   });
-  window.studySearch={open,fold,equivalents,
+  window.studySearch={open,fold,equivalents,openCards:()=>open('','AnKing'),
     library:()=>load('search-data','MBBS_SEARCH_DATA'),
     passage:(c,m,index,title,diagram)=>locate({c,m,index,title,diagram})
   };

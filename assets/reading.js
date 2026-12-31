@@ -173,7 +173,7 @@
     location.assign(link.href);
   }
   const links=node('div','read-links');
-  for(const [id,name] of [['exam','SBA exam'],['cards','Flashcards'],['mistakes','Review mistakes']]){
+  for(const [id,name] of [['exam','Questions'],['cards','Flashcards'],['mistakes','Mistakes']]){
     links.append(button(name,()=>launch(id,scope.value),id==='exam'?'read-btn read-primary':'read-btn'));
   }
   links.append(button('Prescription practice',()=>launch('prescription'),'read-btn'));

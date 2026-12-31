@@ -136,6 +136,7 @@
   if (api) {
     api.seconds = () => activity(api.read(),api.today()).seconds;
     api.activity = activity;
+    api.queue = pack => build(pack,api.schedule(),api.read(),api.today());
   }
   const dialog = document.getElementById('daily-review'), opener = document.getElementById('daily-open');
   if (!dialog || !opener || !api) return;

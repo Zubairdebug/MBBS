@@ -4,6 +4,8 @@
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   const print = matchMedia('print');
   const sky = document.querySelector('.ambience-layer');
+  const orrery = document.getElementById('slide-tray');
+  const classic = document.currentScript.hasAttribute('data-classic');
   const canvas = document.createElement('canvas');
   canvas.setAttribute('aria-hidden', 'true');
   canvas.className = 'spice';
@@ -85,9 +87,18 @@
     frame = requestAnimationFrame(tick);
   }
 
+  function isArrakis() {
+    if (root.dataset.theme === 'arrakis') return true;
+    // Day/Night chapters keep their own palette when opened from Arrakis.
+    if (!classic) return false;
+    try {
+      return (localStorage.getItem('pharma_theme') || localStorage.getItem('mbbs_theme')) === 'arrakis';
+    } catch { return false; }
+  }
+
   function sync() {
     cancelAnimationFrame(frame);
-    if (root.dataset.theme !== 'arrakis' || root.dataset.stillsuit === 'true' ||
+    if ((orrery && !orrery.hidden) || !isArrakis() || root.dataset.stillsuit === 'true' ||
         root.hasAttribute('data-reading-focus') || print.matches) {
       if (!canvas.isConnected) return;
       removeEventListener('resize', resize);
@@ -109,7 +120,13 @@
     }
   }
 
-  new MutationObserver(sync).observe(root, { attributeFilter: ['data-theme', 'data-stillsuit', 'data-reading-focus'] });
+  const observer = new MutationObserver(sync);
+  observer.observe(root, { attributeFilter: ['data-theme', 'data-stillsuit', 'data-reading-focus'] });
+  // The galaxy has its own sky. Stop drawing dust until another desk tab opens.
+  if (orrery) observer.observe(orrery, { attributeFilter: ['hidden'] });
+  if (classic) addEventListener('storage', event => {
+    if (!event.key || event.key === 'pharma_theme' || event.key === 'mbbs_theme') sync();
+  });
   document.addEventListener('visibilitychange', sync);
   still.addEventListener('change', sync);
   print.addEventListener('change', sync);

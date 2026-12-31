@@ -46,12 +46,19 @@ for(const t of tools){
 for(const [input,id] of [['wrong answers','mistakes'],['Open Mistake Review','mistakes'],
   ['TB','tuberculosis'],['one disease','tuberculosis'],['pulmonary tuberculosis','tuberculosis'],
   ['rx','prescription'],['prescribing','prescription'],
+  ['Sietch Library','archive'],['Case Archive','archive'],['Mentat Links','bridges'],['Evidence Board','bridges'],
+  ['Guild Atlas','map'],['Evidence Map','map'],['QBank map','qbmap'],['Active Leads','leads'],
+  ['Progress map','qbmap'],['Weak concepts','leads'],['Mentat Review','leads'],
+  ['Fill the gap','quiz'],['Quiz','quiz'],['AnKing daily review','daily'],['Tutor','modes'],
   ['revision sheets','revision'],['last-night revision','revision'],['shaky cards','shaky'],
   ['> exam history','history'],['go to QBank','bank'],['my notes','notebook']]){
   assert.equal(findTools(input)[0]?.id,id,input);
 }
 assert.deepEqual(findTools('MI'),[]);
+assert.equal(findTools('Concept map')[0].page,'brain/index.html#map');
+assert.equal(findTools('QBank map')[0].page,'brain/index.html#qbank');
 assert.deepEqual(findTools('> https://example.org'),[]);
+assert.equal(findTools('Study AnKing')[0].page,'qbank.html#anking');
 const guide=findFeatures('');
 assert.equal(new Set(guide.map(f=>f.id)).size,guide.length);
 assert.deepEqual(guide.filter(f=>f.page),tools);
@@ -75,7 +82,7 @@ for(const [q,id] of [
   ['help hide labels','diagrams'],['guide larger text size','reading'],
   ['where are my saved tests','history'],['how do I create a deck','decks'],
   ['when are my cards due','daily'],['how to print notes','notebook'],
-  ['help study anking','anking'],['guide clinical cases','case'],['help viva','viva']
+  ['help study anking','anking-tab'],['help load anking pack','anking'],['guide clinical cases','case'],['help viva','viva']
 ])assert.equal(findFeatures(guideQuery(q)??q)[0]?.id,id,q);
 assert.deepEqual(findFeatures('noSuchTool987'),[]);
 assert.deepEqual(findFeatures('https://example.org'),[]);

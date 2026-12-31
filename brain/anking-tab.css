@@ -1,0 +1,53 @@
+/* QBank and AnKing are two views of the same study setup. */
+#setup.show-anking > :not(.intro,.bank-nav,#anking) {display:none!important}
+#setup .bank-nav button {display:inline-flex;align-items:center}
+#setup .bank-nav {column-gap:clamp(12px,3vw,32px)}
+#setup #anking h2 {font:400 clamp(1.65rem,3vw,2.2rem)/1.16 var(--disp);letter-spacing:-.015em;margin:0}
+#anking .ak-today {padding-block:6px 12px;gap:16px}
+#anking .ak-today > div {flex:1 1 310px}
+#akStudy {min-width:174px;min-height:52px}
+#akPlan {font-size:.95rem;line-height:1.55;margin:8px 0 0}
+#anking .ak-tools {gap:0 clamp(16px,2.3vw,28px);padding-bottom:12px}
+#anking .ak-tools > * {display:inline-flex;align-items:center;min-height:44px;padding:0;border:0;background:none;text-decoration:none;color:var(--ink-secondary);font:550 .9rem var(--sans)}
+#anking .ak-tools > *:is(:focus-visible,:hover) {color:var(--ink-primary);text-decoration:underline;text-underline-offset:5px}
+#anking #deck-shelf {padding:18px 0}
+#anking #dk-shortcuts {padding-top:4px}
+#anking #dk-shortcuts p {margin:0;font-size:.92rem}
+#akCollection {border-top:1px solid var(--hairline);padding-block:22px 14px}
+#akCollection > .row {margin-bottom:10px}
+#anking .ak-deck-row,#anking .ak-list-head {display:grid;grid-template-columns:minmax(0,1fr) repeat(3,minmax(72px,12%));gap:8px;align-items:center;justify-items:end;width:100%;padding:10px 4px;text-align:right;font:500 .87rem/1.5 var(--mono);border:none;border-bottom:1px solid var(--hairline);background:none;box-shadow:none}
+#anking .ak-deck-row {min-height:48px;color:var(--ink-primary)}
+#anking .ak-deck-row:hover {background:color-mix(in srgb,var(--ink-primary) 5%,transparent)}
+#anking .ak-deck-row > :first-child,#anking .ak-list-head > :first-child {justify-self:start;text-align:left;overflow-wrap:anywhere}
+#anking .ak-deck-row > :first-child {font:550 .94rem/1.45 var(--sans)}
+#anking .ak-list-head {color:var(--ink-secondary);font-size:.8rem}
+#akDeckRows summary::before {content:'+';display:inline-block;width:1.3em;font:500 1rem var(--mono)}
+#akDeckRows details[open] > summary::before {content:'−'}
+#akDeckRows summary::-webkit-details-marker {display:none}
+#akDeckRows summary {justify-content:flex-start;gap:2px;list-style:none;cursor:pointer;padding:13px 4px;font-weight:600;min-height:48px;border-bottom:1px solid var(--hairline)}
+#akDeckRows details .ak-deck-row > :first-child {padding-left:18px;font-weight:450}
+#anking .ak-note,#akProgress {font-size:.85rem;color:var(--ink-secondary);line-height:1.55}
+#anking .ak-note {margin:14px 0 0}
+#linkedCards {margin-top:10px;text-decoration:underline;text-underline-offset:4px}
+#daily-review,#deck-library,#an-page,#an-detail {--cast:var(--scrim);--s-pharma:var(--teal-glass);--s-forensic:var(--flag);--s-physio:var(--ink-secondary);padding:0}
+:is(#daily-review,#deck-library,#an-page,#an-detail) .ctl {font:550 .88rem/1.35 var(--sans);padding:9px 14px;min-height:44px}
+:is(#daily-review,#deck-library,#an-page,#an-detail) .ctl.solid {background:var(--cta-bg);color:var(--cta-ink)}
+#daily-review .dr-nav button {border:0;border-bottom:3px solid transparent;padding-inline:2px}
+#daily-review #dr-times button {padding-inline:0}
+#daily-review .dr-option input {width:20px;height:20px}
+#an-detail {padding:clamp(14px,4vw,30px)}
+@media(max-width:600px) {
+  #setup .bank-nav {gap:3px;justify-content:space-between}
+  #setup .bank-nav > * {font-size:clamp(.76rem,3.45vw,.92rem)}
+  #setup .bank-nav small {font-size:.7rem}
+  #akStudy {width:100%}
+  #anking .ak-tools {gap:0 18px}
+  #anking .ak-tools > * {font-size:.85rem}
+  #anking .ak-deck-row,#anking .ak-list-head {grid-template-columns:minmax(0,1fr) 41px 62px 40px;font-size:.78rem;gap:4px;padding-inline:1px}
+  #anking .ak-deck-row > :first-child {font-size:.86rem}
+  #akDeckRows details .ak-deck-row > :first-child {padding-left:4px}
+  #anking .ak-list-head {font-size:.73rem}
+}
+@media(max-width:360px) {
+  #setup .bank-nav {display:grid;grid-template-columns:repeat(2,1fr)}
+}

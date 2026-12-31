@@ -31,6 +31,45 @@
     return list;
   }
 
+  // Equivalent teaching copies can have different IDs and option orders.
+  // Only collapse them at draw time. Both source passages and all historical
+  // attempts must remain addressable by their original ID and answer index.
+  const identities = new WeakMap();
+  function contentKey(q) {
+    if (!identities.has(q)) {
+      const plain = s => s.replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim().toLowerCase();
+      identities.set(q, JSON.stringify([plain(q.q), q.o.map(o=>plain(o[0])).sort(), plain(q.o[q.a][0])]));
+    }
+    return identities.get(q);
+  }
+  function unique(items, indices, seen = new Set()) {
+    return indices.filter(i => {
+      const key = contentKey(items[i]);
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+  }
+
+  // Mixed practice rotates subjects first, then topics within each subject.
+  // Explicit chapter mixes instead give each selected chapter equal weight.
+  function balanced(items, indices, limit) {
+    const groups = new Map();
+    for (const i of indices) {
+      const subject = items[i].chapter.subject;
+      if (!groups.has(subject)) groups.set(subject, []);
+      groups.get(subject).push(i);
+    }
+    const queue = shuffle([...groups.values()].map(group => draw(items,group,limit)));
+    const result = [];
+    while (queue.length && result.length < limit) {
+      const group = queue.shift();
+      result.push(group.pop());
+      if (group.length) queue.push(group);
+    }
+    return shuffle(result);
+  }
+
   // Rotate through chapters and, within them, topics. Exhausted groups drop
   // out of the rotation. Each weak-spot tier gets its own independent draw.
   function draw(items, indices, limit) {
@@ -138,6 +177,22 @@
       toggle.setAttribute('aria-expanded','false');
       toggle.textContent = 'Mix chapters';
     }
+    function restore(ids) {
+      if (!chapters) build();
+      clear();
+      const selected = new Set(ids);
+      let any = false;
+      for (const c of chapters) for (const t of c.topics) {
+        t.box.checked = selected.has(t.box.value);
+        if (t.box.checked) any = true;
+      }
+      if (!any) return;
+      panel.hidden = false;
+      $('singleScope').hidden = true;
+      toggle.setAttribute('aria-expanded','true');
+      toggle.textContent = 'Exit mix';
+      $('advanced').open = true;
+    }
     toggle.onclick = () => {
       if (panel.hidden) {
         if (!chapters) build();
@@ -201,10 +256,11 @@
       picked.hidden = $('mixClear').hidden = !n;
       return {pool, available, unavailable, count:n, label:'Mix · ' + (n && n <= 3 ? labels.join(' + ') : count)};
     }
-    return {refresh, reset};
+    const picks = () => panel.hidden ? [] : chapters.flatMap(c=>c.topics.filter(t=>t.box.checked).map(t=>t.box.value));
+    return {refresh, reset, picks, restore};
   }
 
-  const api = {catalogue, draw, mount};
+  const api = {catalogue, draw, balanced, unique, mount};
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else window.questionMix = api;
 })();

@@ -15,6 +15,7 @@
   <meta name="apple-mobile-web-app-title" content="MED RESURRECTION" />
   <link rel="icon" type="image/svg+xml" href="./icons/mark.svg" />
   <script src="./assets/desk-theme.js"></script>
+  <script src="./assets/spice.js" defer></script>
   <script>
     // A local file has no web origin from which to install a manifest.
     if (location.protocol !== 'file:') {
@@ -122,7 +123,7 @@
     *, *::before, *::after { box-sizing: border-box; }
     * { margin: 0; }
     html { overflow-x: clip; -webkit-text-size-adjust: 100%; scrollbar-gutter: stable; background: var(--canvas-bg); scroll-padding-top: calc(94px + env(safe-area-inset-top)); }
-    html:has(dialog[open]), html[data-theme="arrakis"]:has(#hub-menu:not([inert])) { overflow: hidden; }
+    html:has(dialog[open]) { overflow: hidden; }
     /* The reserved scrollbar gutter takes the dossier's colour while it is open. */
     html:has(#dossier[open]:not(.report)) { background: var(--paper); }
     body { isolation: isolate; min-height: 100vh; overflow-x: clip; background: var(--canvas-bg); color: var(--ink-primary); font: 400 16px/1.65 var(--sans); -webkit-font-smoothing: antialiased; }
@@ -227,256 +228,151 @@
       -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
     }
-    .mast-in { position: relative; padding-bottom: 2px; }
+    .mast-in { position: relative; padding-bottom: 12px; }
     .hub-identity { min-width: 0; }
     .brand { min-width: 0; max-width: 100%; line-height: 0; }
     .wordmark { display: block; width: clamp(220px, 18vw, 264px); max-width: 100%; height: auto; }
     .brand-name { color: #81500A; }
     .brand-name { font-weight: 700; white-space: nowrap; }
     .brand-name b { font: italic 900 1.05em var(--sans); letter-spacing: -.04em; color: var(--brand-red); }
-    @media (min-width: 1101px) { .session-title::after { content: ' · '; } }
-    .mast .session { margin-top: 4px; color: var(--ink-secondary); font-size: 11px; line-height: 1.25; white-space: nowrap; }
     /* Keep the sticky box in flow. Only the painted header moves, so changing
        direction doesn't shift the page or generate another scroll event. */
     .mast.is-compact { transform: translateY(calc(-1 * var(--lift))); }
     .mast.is-compact .tools { transform: translateY(calc(var(--lift) / 2)); }
-    .mast.is-compact .session { opacity: 0; }
-    .mast.is-compact .hub-identity { transform: translateY(8px); }
     @media (prefers-reduced-motion: no-preference) {
-      .mast, .mast .tools, .hub-identity { transition: transform var(--silk); }
-      .mast .session { transition: opacity 160ms ease-out; }
-    }
-    .session-count { color: var(--ink-primary); font-weight: 550; }
-    /* The sun follows module progress. Only the ridges stretch with the viewport. */
-    .dune-horizon {
-      position: absolute; inset: auto 0 0; height: 10px; overflow: hidden; pointer-events: none;
-      color: var(--brand-red);
-    }
-    .dune-horizon::before {
-      content: ''; position: absolute; top: 0; width: 17px; height: 17px; border-radius: 50%;
-      right: clamp(12px, var(--remaining, 100%), 100% - 12px); transform: translateX(50%);
-      background: var(--gold, currentColor);
-    }
-    .dune-horizon svg { position: relative; display: block; width: 100%; height: 100%; }
-    .dune-horizon .far-sand { fill: color-mix(in srgb, currentColor 19%, var(--canvas-bg)); }
-    .dune-horizon .near-sand { fill: color-mix(in srgb, currentColor 42%, var(--canvas-bg)); }
-    .dune-horizon .lit-sand { fill: currentColor; clip-path: inset(0 var(--remaining, 100%) 0 0); }
-    @media (prefers-reduced-motion: no-preference) {
-      .dune-horizon::before { transition: right 700ms var(--ease); }
-      .dune-horizon .lit-sand { transition: clip-path 700ms var(--ease); }
+      .mast, .mast .tools { transition: transform var(--silk); }
     }
     .mast .wrap { max-width: none; }
     .slim { display: none; }
-    .tools {
-      position: relative; display: grid; grid-template-columns: minmax(0,1fr) clamp(240px, 33vw, 520px) minmax(0,1fr);
-      align-items: center; column-gap: clamp(12px, 1.4vw, 24px); min-height: 76px;
-    }
-    /* Spotlight opens the shared library search in one step. */
-    #btn-search {
-      display: flex; align-items: center; min-height: 44px; width: 100%; gap: 11px;
-      padding-inline: 15px 10px; border-radius: 14px; white-space: nowrap;
-      background: color-mix(in srgb, var(--paper) 95%, var(--ink-primary));
-      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink-primary) 10%, transparent);
-      color: var(--ink-secondary); font: 500 14px/1.2 var(--mono);
-      transition: background-color var(--silk), color var(--silk);
-    }
-    html[data-theme="arrakis"] #btn-search {
-      background: transparent; border: 0; border-bottom: 1px solid var(--hairline);
-      border-radius: 0; box-shadow: none; padding-inline: 4px;
-      transition: border-color var(--silk), color var(--silk);
-    }
-    html[data-theme="arrakis"] #btn-search:is(:hover, :focus-visible) { border-bottom-color: var(--brand-red); }
-    html[data-theme="arrakis"] #jump-key { background: none; padding-inline: 0; }
-    #btn-search .icon { width: 19px; height: 19px; color: var(--ink-primary); stroke-width: 1.9; }
-    #jump-key {
-      margin-left: auto; font: 500 12px/1 var(--mono); color: var(--ink-secondary);
-      padding: 6px 8px; background: var(--paper); border-radius: 7px;
-    }
-    @media (hover: hover) {
-      #btn-search:hover { background: color-mix(in srgb, var(--paper) 91%, var(--ink-primary)); color: var(--ink-primary); }
-      #btn-search:hover .icon { color: var(--brand-red); }
-    }
-    .appearance { display: flex; align-items: center; justify-self: end; }
-    .tools .ctl { font-size: 12px; letter-spacing: .045em; }
-    /* The compact faces sit inside the full 44px .ctl touch targets. */
-    .tool-face {
-      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
-      height: 34px; border: 1px solid var(--hairline); border-radius: var(--r-sm);
-      transition: border-color var(--silk);
-    }
-
-    /* The wordmark and Index label share one hit target. */
-    #hub-more {
-      display: flex; align-items: center; gap: 10px; min-height: 44px; max-width: 100%;
-      margin-block: -5px; text-align: left; touch-action: manipulation;
-    }
-    #hub-more .wordmark { min-width: 0; }
-    #hub-more .menu-mark {
-      width: 16px; height: 16px; stroke-width: 2; color: var(--ink-secondary);
-      transition: transform var(--silk), color 180ms;
-    }
-    #hub-more[aria-expanded=true] .menu-mark { transform: rotate(45deg); color: var(--brand-red); }
-    .index-label { display: none; }
+    /* Equal outer columns keep the study bar centred between the brand and the two destinations. */
+    .desert-mark, html[data-theme="arrakis"] .mast .wordmark { display: none; }
     html[data-theme="arrakis"] .mast { --lift: 6px; }
-    html[data-theme="arrakis"] .mast-in { padding-bottom: 5px; }
-    html[data-theme="arrakis"] .tools { min-height: 56px; column-gap: clamp(16px, 1.4vw, 24px); }
-    html[data-theme="arrakis"] .mast.is-compact .dune-horizon { height: 7px; }
-    html[data-theme="arrakis"] .appearance { gap: clamp(12px, 1.8vw, 30px); }
-    html[data-theme="arrakis"] .mast .session { margin: 0; opacity: 1; }
-    html[data-theme="arrakis"] .mast .session-title { display: none; }
-    html[data-theme="arrakis"] .mast.is-compact .hub-identity { transform: none; }
-    html[data-theme="arrakis"] #hub-more { margin-block: 0; }
-    @media (min-width: 420px) {
-      html[data-theme="arrakis"] .index-label {
-        display: block; margin-left: 4px; color: var(--ink-secondary);
-        font: 500 11px/1 var(--mono); letter-spacing: .12em;
-      }
+    .mast.is-compact .dune-horizon { height: 7px; }
+    .tools {
+      display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      grid-template-areas: "brand bar routes"; align-items: center; gap: 12px;
+      padding-top: 12px; color: var(--ink-secondary);
     }
-    @media (min-width: 761px) and (max-width: 960px) {
-      html[data-theme="arrakis"] #hub-more { gap: 6px; }
+    .hub-identity { grid-area: brand; --wordmark-width: 218px; }
+    .session { margin-top: 7px; font-size: 11px; letter-spacing: .09em; line-height: 1.2; text-transform: uppercase; }
+    #sync-state { color: var(--ink-secondary); text-transform: none; }
+    .desk-bar, .study-bar, #desk-tabs, .desk-actions, .desk-routes { display: flex; align-items: center; }
+    .desk-bar, .study-bar { grid-area: bar; justify-self: center; }
+    .desk-bar {
+      padding: 3px; gap: 4px; border: 1px solid var(--hairline); border-radius: 4px;
+      background: color-mix(in srgb, var(--paper) 86%, var(--canvas-bg));
     }
-    @media (max-width: 760px) {
-      html[data-theme="arrakis"] .tools { grid-template-columns: minmax(0, 1fr) 30vw auto; column-gap: 12px; }
-      html[data-theme="arrakis"] .mast .session { display: none; }
+    .tools .ctl {
+      min-height: 44px; font-size: 12px; letter-spacing: .055em; padding-inline: 12px;
+      border-radius: 2px; gap: 7px;
     }
-    @media (max-width: 500px) {
-      html[data-theme="arrakis"] .map-label { display: none; }
-      html[data-theme="arrakis"] .to-map .tool-face { width: 40px; padding: 0; }
+    .study-bar .ctl:is(:hover, :focus-visible) { color: var(--gold); background: #f0c46b0b; }
+    #btn-search { padding: 0; flex: none; }
+    #btn-search .icon { width: 20px; height: 20px; stroke-width: 1.8; }
+    #desk-tabs { position: relative; padding-inline: 5px; margin-inline: 2px; gap: 1px; }
+    #desk-tabs::before, #desk-tabs::after {
+      content: ""; position: absolute; width: 1px; height: 20px; background: var(--hairline);
     }
-    #hub-menu {
-      position: fixed; z-index: 60; overflow-y: auto; overscroll-behavior: contain;
+    #desk-tabs::before { left: 0; }
+    #desk-tabs::after { right: 0; }
+    #desk-tabs .ctl[aria-selected="true"] {
+      background: #e889321c; box-shadow: inset 0 -2px var(--brand-red); color: var(--gold);
     }
-    #hub-menu[inert] { visibility: hidden; pointer-events: none; }
-    #hub-menu .icon { width: 14px; height: 14px; stroke-width: 2; }
-    #hub-menu .menu-plus { font-size: 17px; line-height: 1; }
-    #to-shaky.has-leads #shaky-n { font-weight: 800; }
-    #hub-menu :focus-visible { outline-offset: -4px; outline-color: currentColor; }
-    #hub-more:is(:hover, :focus-visible) :is(.menu-mark, .index-label) { color: var(--brand-red); }
-    .index-columns :is(a, button, .index-session) {
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      width: 100%; min-height: 50px; text-align: left;
-    }
-    @media (max-width: 600px) {
-      #hub-more { gap: 5px; margin-block: -8px; }
-      #hub-more .menu-mark { width: 13px; height: 13px; }
-    }
-    html:not([data-theme="arrakis"]) #hub-menu {
-      top: calc(80px + env(safe-area-inset-top)); left: 16px; width: min(280px, 100% - 32px);
-      max-height: calc(100dvh - 102px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
-    }
-    html:not([data-theme="arrakis"]) #hub-menu :is(.index-top, h2, .index-number, .index-session, .index-map) { display: none; }
-    html:not([data-theme="arrakis"]) #hub-menu .index-columns :is(a, button) {
-      padding: 12px 20px; background: var(--ink-primary); color: var(--canvas-bg);
-      font: 500 14px/1.4 var(--mono); text-transform: uppercase;
-    }
-
-    /* Imperial Index. Delay visibility only on exit so the curtain can glide away. */
-    html[data-theme="arrakis"] #hub-menu {
-      inset: 0; width: 100%; max-height: none; display: flex; flex-direction: column;
-      background: #16120F; color: var(--ink-primary);
-      transition: opacity 420ms var(--ease), transform 420ms var(--ease), visibility 0s;
-    }
-    html[data-theme="arrakis"] #hub-menu[inert] {
-      opacity: 0; transform: translateY(-12px); transition-delay: 0s, 0s, 420ms;
-    }
-    html[data-theme="arrakis"] #hub-menu::before {
-      content: ''; position: fixed; inset: 0; pointer-events: none;
-      background: var(--speck) 0 0 / 256px 256px; opacity: var(--grain);
-    }
-    .index-top {
-      position: sticky; top: 0; z-index: 1; flex: none; background: inherit;
-      display: flex; align-items: center; justify-content: space-between; gap: 16px;
-      padding: calc(10px + env(safe-area-inset-top)) max(4vw, env(safe-area-inset-right)) 10px max(4vw, env(safe-area-inset-left));
-      border-bottom: 1px solid var(--hairline);
-    }
-    #hub-close, .index-columns h2 {
-      color: var(--ink-secondary); font: 500 12px/1.4 var(--mono);
-      text-transform: uppercase; letter-spacing: .12em;
-    }
-    #hub-close { flex: none; min-height: 44px; padding-inline: 6px; }
-    html[data-theme="arrakis"] .index-columns {
-      display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(260px, 1fr);
-      gap: clamp(36px, 8vw, 132px); width: min(86%, 1260px);
-      margin: auto; padding-block: clamp(36px, 7vh, 92px) max(48px, env(safe-area-inset-bottom));
-    }
-    .index-columns h2 { padding-bottom: 18px; color: var(--brand-red); }
-    html[data-theme="arrakis"] .index-columns > * { border-bottom: 1px solid var(--hairline); align-self: start; }
-    html[data-theme="arrakis"] .index-columns :is(a, button, .index-session) {
-      background: transparent; color: var(--ink-primary); border-top: 1px solid var(--hairline);
-      scroll-margin-block: calc(70px + env(safe-area-inset-top)) 12px;
-    }
-    html[data-theme="arrakis"] .index-primary :is(a, button) {
-      justify-content: flex-start; gap: clamp(14px, 2vw, 34px);
-      padding: clamp(12px, 2.2vh, 28px) clamp(10px, 1.35vw, 24px);
-      font: 400 clamp(42px, 5.5vw, 86px)/1.05 var(--disp);
-    }
-    .index-number, #hub-menu .index-primary :is(.menu-plus, #shaky-n) { font: 500 13px/1 var(--mono); }
-    .index-number { color: var(--brand-red); }
-    .index-primary :is(.icon, .menu-plus, #shaky-n) { margin-left: auto; color: var(--ink-secondary); }
-    html[data-theme="arrakis"] .index-primary :is(a, button):is(:hover, :focus-visible, :active) {
-      box-shadow: inset 3px 0 var(--brand-red);
-    }
-    html[data-theme="arrakis"] .index-system :is(button, .index-session) {
-      min-height: clamp(56px, 8vh, 78px); padding-block: 12px; flex-wrap: wrap; row-gap: 6px;
-      font: 450 16px/1.4 var(--sans);
-    }
-    #index-count, #sync-state { color: var(--ink-secondary); font: 500 12px/1.4 var(--mono); }
-    html[data-theme="arrakis"] :is(#hub-close, .index-system button):is(:hover, :focus-visible) {
-      color: var(--brand-red);
-    }
-    @media (width < 760px) {
-      html[data-theme="arrakis"] .index-columns {
-        grid-template-columns: minmax(0, 1fr); width: calc(100% - 40px);
-        gap: 32px; padding-top: 28px;
-      }
-      .index-columns h2 { padding-bottom: 12px; }
-      html[data-theme="arrakis"] .index-primary :is(a, button) {
-        font-size: clamp(30px, 9vw, 50px); padding-block: 14px;
-      }
-    }
-    @media print { #hub-menu, .menu-mark, .index-label { display: none !important; } }
-    .desert-mark { display: none; }
-    html[data-theme="arrakis"] .mast .wordmark { display: none; }
-    .to-map .tool-face {
-      height: 36px; gap: 8px; padding-inline: 12px 14px; border-radius: 7px;
-      border-color: color-mix(in srgb, var(--crimson) 52%, var(--hairline));
-      background: linear-gradient(165deg, var(--paper), color-mix(in srgb, var(--paper) 91%, var(--ink-muted)));
-    }
-    .to-map svg { width: 23px; height: 23px; flex: none; }
-    @media (hover: hover) {
-      .tools .ctl:hover .tool-face { border-color: var(--crimson); }
-    }
-
-    /* ── Study desk ────────────────────────────────────────────────── */
-    .desk-bar, .strip, .tray-controls, #ties, #catalogue { touch-action: pan-y pinch-zoom; }
-    .desk-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 14px 16px; }
-    #desk-tabs, #tabs {
-      display: flex; padding: 3px; border: 1px solid var(--hairline); border-radius: var(--r-md);
-      background: color-mix(in srgb, var(--paper) 60%, transparent);
-    }
-    #desk-tabs { gap: 2px; }
-    #desk-tabs .ctl {
-      padding-inline: clamp(12px, 1.45vw, 24px); border-radius: var(--r-sm); color: var(--ink-secondary);
-      transition: color 180ms var(--ease), background-color 180ms var(--ease);
-    }
-    #desk-tabs .nav-ix, #desk-tabs small { font-size: 11px; color: var(--ink-muted); }
-    #desk-tabs small { min-width: 2ch; }
-    #desk-tabs .short { display: none; }
+    #desk-tabs small { font-size: 11px; letter-spacing: 0; color: var(--ink-muted); }
+    #desk-tabs [aria-selected="true"] small { color: inherit; }
     #tab-tray[aria-selected="true"]::after {
-      content: ""; width: 6px; height: 6px; flex: none; margin-inline: 2px;
+      content: ""; width: 6px; height: 6px; flex: none; margin-inline: 1px;
       border: solid currentColor; border-width: 0 1.5px 1.5px 0;
       transform: translateY(-2px) rotate(45deg);
     }
     #tab-tray[aria-selected="true"][aria-expanded="true"]::after { transform: translateY(2px) rotate(225deg); }
-    #desk-tabs .ctl[aria-selected="true"] {
-      color: var(--ink-primary); background: color-mix(in srgb, var(--crimson) 19%, var(--paper));
-      box-shadow: inset 0 -2px var(--brand-red);
+    .study-bar .short, .desk-actions .icon { display: none; }
+    #shaky-n { font-variant-numeric: tabular-nums; color: var(--ink-muted); letter-spacing: 0; }
+    #to-shaky.has-leads #shaky-n { color: var(--gold); font-weight: 700; }
+    .tools #cue { grid-area: cue; padding-inline: 14px; gap: 10px; }
+    .cue i { font: 400 17px/1 var(--mono); }
+    html[data-keys] .mast .tools :focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
+
+    /* Cut corners, an open book at sunrise and the Guild Atlas compass. */
+    .desk-routes { grid-area: routes; justify-self: end; gap: 8px; }
+    .tools .desk-routes a {
+      --cut: 8px;
+      position: relative; isolation: isolate; overflow: hidden;
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 44px; min-height: 48px; padding-inline: 13px; gap: 8px; border-radius: 0;
+      clip-path: polygon(var(--cut) 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%,0 var(--cut));
+      font: 600 12px/1 var(--mono); letter-spacing: .085em; text-transform: uppercase; white-space: nowrap;
     }
-    #desk-tabs [aria-selected="true"] :is(.nav-ix, small) { color: inherit; }
-    html[data-keys] #desk-tabs :focus-visible { outline-color: currentColor; outline-offset: -4px; }
-    .desk-bar .cue { min-height: 44px; }
-    @media (hover: hover) {
-      #desk-tabs [aria-selected="false"]:hover { color: var(--ink-primary); background: var(--paper); }
+    .desk-routes .qbank-link { color: #211409; background: #e39b50; }
+    .qbank-link .codex { width: 28px; height: 28px; flex: none; }
+    .qbank-link .dunes { position: absolute; inset: auto 0 0; width: 100%; height: 15px; z-index: -1; }
+    .desk-routes .atlas-link { color: #ffda91; background: #402c18; }
+    .desk-routes .atlas-link::before { width: 28px; height: 28px; }
+    .desk-routes .atlas-link::after { opacity: .52; }
+    .desk-routes .qbank-link:is(:hover, :focus-visible) { background: #f4b86d; }
+    .desk-routes .atlas-link:is(:hover, :focus-visible) { background: #573a1e; color: #fff1d5; }
+    @media (prefers-reduced-motion: no-preference) {
+      .desk-routes a, .study-bar .ctl { transition: background-color 180ms ease, color 180ms ease; }
+    }
+    @media (max-width: 1320px) {
+      .tools .ctl { padding-inline: 9px; gap: 5px; letter-spacing: .035em; }
+      .tools #cue { padding-inline: 10px; gap: 6px; }
+      .tools .desk-routes a { padding-inline: 10px; gap: 6px; }
+    }
+    @media (min-width: 981px) and (max-width: 1210px), (max-width: 800px) {
+      .study-bar .long { display: none; }
+      .study-bar .short { display: inline; }
+      .tools .ctl { padding-inline: 7px; }
+    }
+    @media (min-width: 981px) and (max-width: 1060px), (max-width: 680px) {
+      #desk-tabs small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+      .tools .desk-routes a { font-size: 11px; padding-inline: 8px; gap: 5px; }
+      .desk-routes .atlas-link::before, .qbank-link .codex { width: 23px; height: 23px; }
+    }
+    @media (max-width: 980px) {
+      html { scroll-padding-top: calc(132px + env(safe-area-inset-top)); }
+      .tools { grid-template-columns: 1fr auto; grid-template-areas: "brand routes" "bar bar"; gap: 8px; padding-top: 8px; }
+      .tools .desk-routes a { min-height: 44px; }
+    }
+    @media (max-width: 680px) {
+      .tools { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "brand cue routes" "bar bar bar"; }
+      .desk-bar { display: contents; }
+      .study-bar {
+        width: 100%; padding: 2px; border: 1px solid var(--hairline); border-radius: 4px; background: var(--paper);
+      }
+      #desk-tabs { flex: 1; }
+      #desk-tabs .ctl { flex: 1; }
+      .tools #cue { font-size: 11px; padding-inline: 8px; gap: 4px; }
+      .desk-routes { gap: 5px; }
+    }
+    @media (max-width: 540px) {
+      .mast-in.wrap { width: calc(100% - 16px); }
+      .tools { gap: 6px; }
+      .mast .session, .desk-actions .short, .desk-actions .action-name { display: none; }
+      .desk-actions .icon { display: block; width: 20px; height: 20px; }
+      .study-bar .ctl { padding-inline: 4px; font-size: 11px; letter-spacing: .03em; }
+      #desk-tabs { padding-inline: 2px; margin: 0; }
+      #shaky-n { font-size: 11px; }
+    }
+    @media (max-width: 389px) {
+      .tools #cue { padding-inline: 5px; gap: 3px; }
+      .tools .desk-routes a { padding-inline: 6px; gap: 3px; letter-spacing: .035em; }
+      .desk-routes .atlas-link::before, .qbank-link .codex { width: 20px; height: 20px; }
+      #desk-tabs .ctl { padding-inline: 2px; letter-spacing: 0; gap: 3px; }
+    }
+    @media (max-width: 349px) {
+      .tools #cue i { display: none; }
+      .tools .desk-routes a { padding-inline: 4px; }
+      .study-bar .ctl { font-size: 10px; }
+      #to-shaky .icon { width: 16px; }
+    }
+    @media print { .desk-bar, .desk-routes { display: none !important; } }
+
+    /* ── Study desk ────────────────────────────────────────────────── */
+    .study-bar, .strip, .tray-controls, #ties, #catalogue { touch-action: pan-y pinch-zoom; }
+    #tabs {
+      display: flex; padding: 3px; border: 1px solid var(--hairline); border-radius: var(--r-md);
+      background: color-mix(in srgb, var(--paper) 60%, transparent);
     }
     @keyframes desk-in { from { opacity: 0; transform: translateY(4px); } }
     [data-panel]:not([hidden]) { animation: desk-in 180ms var(--ease); }
@@ -787,7 +683,21 @@
     html[data-keys] :is(#ties, #catalogue, footer, dialog) :focus-visible { outline-color: var(--crimson); }
     html[data-keys] :is(.ix-find, .find) input:focus-visible { outline: none; }
 
-    /* ── Evidence Board ───────────────────────────────────────────────── */
+    .dune-gloss {
+      position: fixed; inset: auto; margin: 0; z-index: 100;
+      width: min(284px, calc(100vw - 24px)); padding: 13px 16px;
+      border: 1px solid var(--hairline); border-left: 2px solid var(--brand-red);
+      background: var(--paper); color: var(--ink-primary); box-shadow: 0 8px 24px #0004;
+      font: 14px/1.5 var(--sans); text-align: left;
+    }
+    .dune-gloss strong {
+      display: block; margin-bottom: 5px; color: var(--gold, var(--ink-primary));
+      font: 600 12px/1.4 var(--mono); letter-spacing: .09em; text-transform: uppercase;
+    }
+    .dune-gloss span { display: block; color: var(--ink-secondary); }
+    [data-gloss]:is(h2, h3, span, p) { cursor: help; }
+
+    /* ── Mentat Links ───────────────────────────────────────────────── */
     .ties { overflow-wrap: anywhere; }
     /* Keep both arrows in place as the volume title changes. */
     .ties .head {
@@ -898,7 +808,7 @@
     .is-hit { animation: hit 1600ms ease-out; }
     @keyframes hit { 0%, 55% { background-color: color-mix(in oklab, var(--ink-primary) 12%, transparent); } }
 
-    /* ── Case Archive: phase, then subject, then chapter ───────────────── */
+    /* ── Sietch Library: phase, then subject, then chapter ───────────────── */
     .totals { display: flex; flex-wrap: wrap; gap: 4px 30px; margin-top: 20px; }
     .totals > div { display: flex; flex-direction: row-reverse; align-items: baseline; gap: 8px; }
     .totals dd { font: 400 30px/1.1 var(--disp); font-variant-numeric: lining-nums; }
@@ -980,9 +890,14 @@
     .in-phase > .soon { margin: 22px 0 0 40px; }
 
     footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px 40px; margin-top: 72px; padding: 22px 0 calc(44px + env(safe-area-inset-bottom)); border-top: 1px solid var(--hairline); color: var(--ink-secondary); font: 400 13px/1.7 var(--mono); }
-    footer p { max-width: 60ch; font: 400 clamp(15px, 1.25vw, 16px)/1.7 var(--mono); text-wrap: pretty; }
-    footer strong { color: var(--ink-primary); font: 550 clamp(12px, 3.2vw, 13px)/1.8 var(--mono); letter-spacing: .025em; text-wrap: balance; }
+    footer p { max-width: 60ch; font: 400 12px/1.5 var(--mono); text-wrap: pretty; }
+    footer strong { display: inline-block; margin-bottom: 4px; color: var(--ink-primary); font: 550 12px/1.4 var(--mono); text-wrap: balance; }
     footer nav { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; }
+    @media (max-width: 600px) {
+      footer nav { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      footer nav #beta-account { grid-column: 1 / -1; justify-content: space-between; }
+      footer nav .ctl.br { padding-inline: 6px; font-size: 12px; white-space: normal; text-align: center; }
+    }
 
     @media (hover: hover) {
       .tabs button:hover { color: var(--ink-primary); }
@@ -1027,6 +942,7 @@
     #d-mode { color: var(--ink-secondary); letter-spacing: .04em; }
     @media (max-width: 420px) { .d-top { gap: 4px; } .d-top .ctl { font-size: 11px; gap: 4px; } }
     .d-top > div { display: flex; gap: 5px; }
+    .d-top .ctl { white-space: normal; }
     .d-top .ctl.br { padding-inline: 8px; }
     .d-text .label { border-color: var(--hairline); }
     .d-body > * { animation: swap 640ms calc(var(--n, 0) * 60ms + 120ms) var(--ease) backwards; }
@@ -1063,7 +979,7 @@
     .d-body dl > div { display: grid; grid-template-columns: 12ch minmax(0, 1fr); gap: 20px; padding: 10px 0; font: 400 13.5px/1.65 var(--mono); }
     .d-body dt { color: var(--ink-muted); }
 
-    /* The lab sheet and the book share the same dossier and chapter links. */
+    /* The Mentat dossier and the book share the same dossier and chapter links. */
     #dossier.report { background: transparent; animation: none; padding: clamp(0px, 4vw - 16px, 36px) 0; }
     #dossier.report::backdrop { background: var(--scrim); }
     .report .d-grid {
@@ -1170,88 +1086,6 @@
     .study-route small { grid-column: 1; color: var(--ink-secondary); font-size: 15px; }
     .study-route::after { content: "→"; grid-column: 2; grid-row: 1 / 3; }
 
-    /* Daily review uses the same paper, ink and action colours as the desk. */
-    #daily-review {
-      width:min(790px,calc(100% - 24px)); max-width:none; max-height:90vh; max-height:90dvh;
-      --pad:clamp(18px,4vw,38px); --rule:color-mix(in srgb,var(--ink-primary) 15%,transparent);
-      border-radius:var(--r-lg); margin:auto; background:var(--paper); overflow:auto; overscroll-behavior:contain;
-      box-shadow:0 24px 72px -18px var(--cast); font:400 16px/1.55 var(--sans); overflow-wrap:anywhere;
-    }
-    #daily-review .dr-row, #daily-review .dr-buttons {display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap}
-    #daily-review .dr-buttons {justify-content:flex-start}
-    #daily-review .dr-buttons .ctl {white-space:normal; padding:12px 16px; min-height:44px}
-    #daily-review .dr-top {position:sticky; z-index:2; top:0; padding:22px var(--pad) 0; background:var(--paper); border-bottom:1px solid var(--rule)}
-    #daily-review h2 {font:400 clamp(40px,6vw,60px)/1 var(--disp); letter-spacing:-.02em}
-    #daily-review h3 {font:500 clamp(21px,3.5vw,28px)/1.28 var(--serif); letter-spacing:-.025em}
-    #daily-review :is(h2,h3,p) {margin:0}
-    #daily-review .dr-kicker, #daily-review .dr-meta, #daily-review .dr-help, #daily-review #dr-week {color:var(--ink-secondary)}
-    #daily-review .dr-meta, #daily-review .dr-kicker, #daily-review #dr-week, #daily-review .dr-legend, #daily-review .dr-key {font:500 13px/1.5 var(--mono)}
-    #daily-review .dr-kicker {letter-spacing:.07em; text-transform:uppercase; margin-bottom:6px}
-    #daily-review .dr-help {font-size:14px; margin:8px 0 16px; max-width:66ch}
-    #daily-review .dr-nav {display:flex; gap:24px; margin-top:10px}
-    #daily-review .dr-nav button {color:var(--ink-secondary); border-bottom:3px solid transparent}
-    #daily-review .dr-nav button[aria-pressed=true] {color:var(--ink-primary);border-color:var(--brand-red)}
-    #daily-review .dr-body {padding:24px var(--pad) var(--pad)}
-    #daily-review .dr-rule {margin-top:24px; border-top:1px solid var(--rule); padding-top:20px}
-    #daily-review #dr-meter {height:7px; border-radius:6px; display:flex; gap:2px; overflow:hidden; margin:19px 0 12px}
-    #daily-review [data-kind="0"] {background:var(--brand-red)}
-    #daily-review [data-kind="1"] {background:var(--s-forensic)}
-    #daily-review [data-kind="2"] {background:var(--ink-secondary)}
-    #daily-review [data-kind="3"] {background:var(--ink-primary)}
-    #daily-review [data-kind="4"] {background:var(--s-pharma)}
-    #daily-review [data-kind="5"] {background:var(--s-physio)}
-    #daily-review .dr-legend {display:flex; flex-wrap:wrap; gap:6px 18px}
-    #daily-review .dr-legend i {display:inline-block; width:8px; height:8px; margin-right:6px; border-radius:50%}
-    #dr-times {display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); margin:18px 0 14px; gap:4px}
-    #dr-times button {background:color-mix(in srgb,var(--ink-primary) 6%,transparent); border-radius:var(--r-sm); text-transform:none}
-    #daily-review button:disabled {opacity:1; color:var(--ink-secondary);background:var(--canvas-bg)}
-    #daily-review #dr-times [aria-pressed=true] {background:var(--ink-primary);color:var(--paper); opacity:1}
-    #daily-review #dr-error {margin-bottom:12px; color:var(--negative,var(--brand-red))}
-    #daily-review #dr-confirm {padding-top:18px}
-    #daily-review #dr-confirm p {margin-bottom:12px}
-    #dr-week {display:grid;grid-template-columns:repeat(7,minmax(0,1fr)); gap:6px; margin-top:12px}
-    #dr-week .dr-column {display:flex; flex-direction:column; align-items:center; justify-content:flex-end; min-height:138px}
-    #dr-week .dr-column i {display:block; width:min(70%,48px); min-height:2px; background:var(--brand-red); border-radius:4px 4px 0 0; margin:6px 0; transform-origin:bottom}
-    #dr-week span:first-child {color:var(--ink-primary)}
-    #dr-subjects details {border-top:1px solid var(--rule)}
-    #dr-subjects summary {list-style:none; cursor:pointer; min-height:48px}
-    #dr-subjects summary::-webkit-details-marker {display:none}
-    #dr-subjects details[open] summary span:first-child {font-weight:600}
-    #dr-subjects details div {color:var(--ink-secondary); padding:5px 8px 8px 14px; font-size:14px}
-    #dr-heat {display:grid;grid-auto-flow:column; grid-template-rows:repeat(7,auto); grid-auto-columns:minmax(0,1fr);gap:2px}
-    #dr-heat i,#dr-activity .dr-key i {aspect-ratio:1; background:var(--rule); border-radius:2px}
-    #daily-review .dr-key {justify-content:flex-end; gap:4px; margin:8px 0 20px; color:var(--ink-secondary)}
-    #dr-activity .dr-key i {width:11px}
-    #dr-heat i[data-level="1"],#dr-activity .dr-key i:nth-of-type(2) {background:color-mix(in srgb,var(--brand-red) 33%,var(--paper))}
-    #dr-heat i[data-level="2"],#dr-activity .dr-key i:nth-of-type(3) {background:color-mix(in srgb,var(--brand-red) 55%,var(--paper))}
-    #dr-heat i[data-level="3"],#dr-activity .dr-key i:nth-of-type(4) {background:var(--brand-red)}
-    #dr-heat i[data-level="4"],#dr-activity .dr-key i:nth-of-type(5) {background:color-mix(in srgb,var(--brand-red) 52%,var(--ink-primary))}
-    #dr-retention .dr-row {border-bottom:1px solid var(--rule); padding:13px 0}
-    #dr-form label {display:grid; min-width:0; gap:6px; margin-bottom:16px}
-    #daily-review input,#daily-review select {background:var(--canvas-bg); color:var(--ink-primary); border:1px solid var(--rule); border-radius:var(--r-sm); min-height:48px; padding:8px 10px; min-width:0; max-width:100%; font:400 16px var(--sans)}
-    #dr-form .dr-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-    #dr-form .dr-rule {margin-bottom:24px}
-    #dr-form .dr-option {display:flex;gap:12px;align-items:center;min-height:44px;margin:0}
-    #dr-form .dr-option input {width:20px;height:20px;min-height:20px;accent-color:var(--brand-red);flex:none}
-    #dr-form details > summary {min-height:44px;cursor:pointer;padding:12px 0}
-    #dr-memory .dr-row {padding:12px 0;border-bottom:1px solid var(--rule)}
-    #dr-form input {width:100%}
-    #dr-form .dr-fields label {overflow-wrap:anywhere}
-    @keyframes dr-grow {from{transform:scaleY(0)}}
-    @media (prefers-reduced-motion:no-preference) {
-      #dr-week .dr-column i {animation:dr-grow 260ms var(--ease)}
-      #daily-review section:not([hidden]) {animation:desk-in 220ms var(--ease)}
-    }
-    @media (max-width:560px) {
-      #dr-times {grid-template-columns:repeat(3,minmax(0,1fr))}
-      #daily-review .dr-buttons .ctl {flex:1 1 auto}
-      #daily-review .dr-top {padding-top:15px}
-      #dr-heat {gap:1px}
-      #daily-review #dr-week {font-size:12px;gap:2px}
-      #daily-review .dr-nav {justify-content:space-between; gap:8px}
-      #daily-review .dr-body {padding-top:16px}
-    }
-
     /* AnKing creates its dialog at runtime. Keep these overrides on the hub. */
     html[data-theme] dialog.ak {
       --ak-bg: var(--paper); --ak-fg: var(--ink-primary); --ak-muted: var(--ink-secondary);
@@ -1268,23 +1102,9 @@
     dialog.ak .ak-ratings small { font: 400 13px/1.4 var(--mono); }
 
     /* ── iPad ──────────────────────────────────────────────────────────── */
-    @media (max-width: 1320px) {
-      .tools { column-gap: 12px; }
-      .tools .ctl { font-size: 11.5px; letter-spacing: .02em; }
-    }
-    @media (max-width: 1399px) {
-      .tools .wide { display: none; }
-    }
-    @media (max-width: 1100px) { .mast .session-title { display: none; } }
     @media (max-width: 1080px) {
       .mast-in { width: calc(100% - 32px); }
-      .tools { column-gap: 9px; }
-      .to-map .tool-face { gap: 6px; padding-inline: 9px 11px; }
-      .to-map svg { width: 20px; height: 20px; }
       .chs { grid-template-columns: minmax(0, 1fr); }
-    }
-    @media (min-width: 761px) and (max-width: 1010px) {
-      .tools .ctl { font-size: 11px; letter-spacing: .01em; }
     }
     @media (min-width: 761px) and (max-width: 960px) {
       .ix-find { flex: 1 1 260px; }
@@ -1292,26 +1112,10 @@
       .subject > summary { grid-template-columns: 14px minmax(0, 1fr) 18% 10em 78px; gap: 18px; }
       .subject > summary + *, .in-phase > .soon { margin-left: 32px; }
     }
-    @media (min-width: 761px) and (max-width: 960px) {
-      .tools { column-gap: 6px; }
-      .mast .session { font-size: 10px; }
-    }
     /* ── Phone and narrow split view ───────────────────────────────────── */
     @media (max-width: 760px) {
       .wrap { width: calc(100% - 32px); }
-      html { scroll-padding-top: calc(82px + env(safe-area-inset-top)); }
-      .mast { --lift: 12px; }
-      .tools { grid-template-columns: minmax(0,1fr) clamp(130px, 100% - 420px, 240px) minmax(0,1fr); min-height: 70px; column-gap: 10px; }
-      .mast .session { font-size: 10px; line-height: 1.2; }
-      .wordmark { width: 190px; }
-      #btn-search { justify-content: center; padding-inline: 8px; gap: 7px; font-size: 13px; }
-      #btn-search .icon { width: 17px; height: 17px; }
-      html[data-keys] .tools .ctl:focus-visible { outline-offset: 0; }
-      .nav-ix, #jump-key { display: none; }
-      .desk-bar { gap: 8px; padding-block: 10px 12px; }
-      #desk-tabs { flex: 1; }
-      #desk-tabs .ctl { flex: 1 0 auto; }
-      #desk-tabs .ctl, .desk-bar .cue { font-size: 11.5px; padding-inline: 6px; gap: 4px; }
+      #btn-search .icon { width: 18px; height: 18px; }
       .tabs .wide { display: none; }
       .slim { display: inline; }
       .tabs button { padding: 0 8px; }
@@ -1349,23 +1153,6 @@
       .hit .code, .keys { display: none; }
       .find input { font-size: 19px; }
     }
-    /* Fit the wider mono label in the existing search slot. */
-    @media (min-width: 761px) and (max-width: 839px) {
-      #btn-search { font-size: 12px; }
-      #jump-key { font-size: 11px; }
-    }
-    @media (max-width: 648px) {
-      #btn-search .search-detail { display: none; }
-    }
-    @media (max-width: 610px) {
-      .tools { grid-template-columns: minmax(0,1fr) clamp(110px, 30vw, 168px) minmax(0,1fr); column-gap: 6px; }
-      #btn-search { font-size: 12px; gap: 5px; padding-inline: 5px; }
-    }
-    @media (max-width: 545px) {
-      .mast-in { width: calc(100% - 24px); }
-      .tools { grid-template-columns: minmax(0,1fr) clamp(90px, 30vw, 155px) minmax(0,1fr); }
-      .tools .ctl { font-size: 11px; letter-spacing: .01em; }
-    }
     @media (max-width: 520px) {
       .totals { display: grid; grid-template-columns: auto 1fr; gap: 6px 24px; }
       .totals > div { justify-content: flex-end; }
@@ -1373,42 +1160,22 @@
       .finder .tabs button { text-align: left; }
     }
     @media (max-width: 480px) {
-      #desk-tabs .long { display: none; }
-      #desk-tabs .short { display: inline; }
       .ties-volume { min-height: 62px; }
-    }
-    @media (max-width: 389px), (min-width: 761px) and (max-width: 810px) {
-      .mast-in { width: calc(100% - 16px); }
-      .tools { column-gap: clamp(4px, calc(50vw - 179px), 8px); }
-    }
-    @media (max-width: 359px) {
-      .to-map .tool-face { width: 36px; padding: 0; }
-      .map-label { display: none; }
     }
     @media (max-width: 365px) {
       .phase.bare > summary { gap: 8px; }
       .phase.bare .n { max-width: 10ch; }
       .finder .tabs button { padding-inline: 6px; }
-      .mast .session { font-size: 9.5px; letter-spacing: -.025em; }
     }
     @media (max-width: 410px) {
-      .desk-bar { width: calc(100% - 16px); gap: 6px; }
-      #desk-tabs .ctl { padding-inline: 4px; }
-      .desk-bar .cue { white-space: normal; text-align: center; text-wrap: balance; }
-      .desk-bar .cue i { display: none; }
       .strip .tabs button { padding: 0 5px; }
     }
     @media (max-width: 350px) {
-      .tools .ctl { font-size: 10px; letter-spacing: -.025em; }
       .strip .tabs button { font-size: 12px; padding-inline: 4px; }
-      .desk-bar { gap: 4px; }
-      #desk-tabs { gap: 0; }
-      #desk-tabs .ctl, .desk-bar .cue { font-size: 11px; padding-inline: 3px; gap: 3px; }
-      #desk-tabs small { font-size: 10px; }
       .strip .tabs .dot { margin-right: 4px; }
       .archive-tools .ctl { font-size: 12px; }
     }
-    /* The archive owns its reading shortcuts and chapter practice links. */
+    /* The library owns its reading shortcuts and chapter practice links. */
     #catalogue .archive-heading, #catalogue .head {
       display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:14px 24px;
     }
@@ -1524,16 +1291,21 @@
     .dune-links { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
     .dune-links > * { display: inline-flex; align-items: center; min-height: 46px; padding: 0 clamp(10px, 3vw, 18px); text-transform: inherit; letter-spacing: .04em; }
     .dune-choose:hover { color: var(--ink-primary); text-decoration: underline; text-underline-offset: 5px; }
-    /* The caption can wrap as chapters change. Give the remaining space to the sky. */
+    /* The second navigation row on smaller screens shares the available sky with the filters. */
+    .hero { --desk-space: 130px; }
+    .strip:has(#tabs:not([hidden])) + .workbench { --filter-space: 52px; }
+    html[data-theme="arrakis"] main { padding-top: 12px; }
     html[data-theme="arrakis"] .case-view {
-      height: clamp(384px, 100svh - 286px - env(safe-area-inset-bottom), 870px);
+      height: clamp(360px, 100svh - var(--desk-space) - var(--filter-space, 0px) - env(safe-area-inset-top) - env(safe-area-inset-bottom), 960px);
       grid-template-rows: auto minmax(208px, 1fr) auto;
+    }
+    @media (max-width: 980px) {
+      .hero { --desk-space: 160px; }
+      html[data-theme="arrakis"] main { padding-top: 4px; }
     }
     .dune-sky { align-self: stretch; min-height: 0; }
     html[data-theme="arrakis"] .workbench.wrap { padding-bottom: 28px; }
     @media (min-width: 761px) and (max-height: 790px) {
-      html[data-theme="arrakis"] .desk-bar { padding-block: 5px; }
-      html[data-theme="arrakis"] .case-view { height: max(360px, 100svh - 253px - env(safe-area-inset-bottom)); }
       #dune-title { font-size: 29px; margin-block: 2px; }
       .dune-links { margin-top: 6px; }
     }
@@ -1542,21 +1314,21 @@
       html[data-theme="arrakis"] .tray-controls { grid-area: 4 / 1; max-width: none; gap: 0; }
       #dune-path { justify-content: center; gap: 0 5px; font-size: 10px; letter-spacing: .055em; }
       html[data-theme="arrakis"] .case-view {
-        height: clamp(408px, 100svh - 188px - env(safe-area-inset-bottom), 786px);
+        min-height: 408px; max-height: 786px;
         grid-template-rows: auto minmax(188px, 1fr) auto auto;
       }
       #dune-meta { font-size: clamp(10px, 2.85vw, 12px); }
       #dune-context, .dune-links, .dune-choose { font-size: 10px; }
     }
     @media (max-width: 490px) and (max-height: 830px) {
-      html[data-theme="arrakis"] .desk-bar { padding-block: 6px; }
       #dune-title { margin-block: 4px; }
       #dune-progress { margin-block: 8px 0; }
     }
     /* Keep the chapter actions and subject selector together on short phones. */
     @media (max-width: 600px) and (min-height: 501px) and (max-height: 660px) {
       html[data-theme="arrakis"] .case-view {
-        height: max(324px, 100svh - 184px - env(safe-area-inset-bottom));
+        height: max(324px, 100svh - 140px - var(--filter-space, 0px) - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+        min-height: 0;
         grid-template-rows: auto minmax(164px, 1fr) auto auto;
       }
       html[data-theme="arrakis"] #slide-tray #dune-title { margin-block: 4px; --arrakis-size: clamp(14px, 4vw, 18px); }
@@ -1566,21 +1338,29 @@
       *, *::before, *::after { animation: none !important; transition: none !important; }
     }
   </style>
+  <link rel="stylesheet" href="./brain/daily.css">
   <link rel="stylesheet" href="./brain/decks.css">
   <link rel="stylesheet" href="./brain/analytics.css">
   <link rel="stylesheet" href="./assets/typography.css">
+  <link rel="stylesheet" href="./assets/horizon.css">
+  <link rel="stylesheet" href="./assets/atlas.css">
   <link rel="stylesheet" href="./assets/actions.css" media="screen">
   <style media="screen">
     /* Keep the home desk's original control and counter faces over the shared study styles. */
-    html body :is(#hub-header .tools .ctl, .desk-bar .ctl, #tabs button, .dk-row .ctl,
+    html body :is(#hub-header .tools .ctl, #desk-tabs .ctl, #tabs button, .dk-row .ctl,
                   footer .ctl, .dune-links, .dune-choose, #dune-go, #dr-go,
                   #catalogue .ctl.solid, #dossier a.solid) {
       font-family: var(--mono);
       font-weight: 500;
     }
-    html body :is(.mast .session-count, #shaky-n, #desk-tabs small, #dune-meta, .nav-ix) {
+    html body :is(.session-count, #shaky-n, #desk-tabs small, #dune-meta) {
       font-family: var(--mono);
     }
+    /* Keep the filled spice button distinct from the reading shortcut. */
+    #hub-header #cue {
+      background: #352617; color: #ffd390; border-color: #78502b; box-shadow: none;
+    }
+    #hub-header #cue:is(:hover, :focus-visible) { background: #50331a; border-color: var(--brand-red); }
   </style>
 </head>
 <body>
@@ -1601,102 +1381,66 @@
       <nav class="tools" aria-label="Hub">
         <div class="hub-identity">
           <h1 class="brand">
-            <button type="button" id="hub-more" aria-controls="hub-menu" aria-expanded="false" aria-describedby="hub-sync-status">
-              <img class="wordmark" id="wm-o" src="./assets/med-resurrection.svg" width="392" height="60" alt="Resurrection Medicine">
-              <span class="desert-mark"><span class="brand-name"><b>MED</b> RESURRECTION</span></span>
-              <span class="vh">Menu</span>
-              <span class="index-label">INDEX</span>
-              <svg class="icon menu-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 10h16M10 2v16"/></svg>
-            </button>
+            <img class="wordmark" id="wm-o" src="./assets/med-resurrection.svg" width="392" height="60" alt="Resurrection Medicine">
+            <span class="desert-mark"><span class="brand-name"><b>MED</b> RESURRECTION</span></span>
           </h1>
-          <span class="vh" id="hub-sync-status">Local only</span>
+          <p class="mono session" id="index-count"><span class="session-count"><span id="all-done">0</span> / <span id="all-total">0</span> modules</span></p>
         </div>
-        <button type="button" id="btn-search" aria-label="Search the library" aria-haspopup="dialog" aria-keyshortcuts="/ Control+K Meta+K">
-          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-search"/></svg>
-          <span class="search-label">Search<span class="search-detail"> the library</span></span>
-          <kbd id="jump-key" aria-hidden="true">Ctrl K</kbd>
-        </button>
-        <div class="appearance">
-          <p class="mono session"><span class="session-title">Tonight's session</span><span class="session-count"><span id="all-done">0</span> / <span id="all-total">0</span> modules</span></p>
-          <a class="ctl to-map" href="brain/index.html#map" aria-label="Evidence Map">
-            <span class="tool-face">
-              <svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
-                <path d="M2 6 9 3l8 3 7-3v17l-7 3-8-3-7 3ZM9 3v17m8-14v17"/>
-                <path stroke="var(--gold)" d="m5 16 6-5 4 3 6-5"/>
-              </svg>
-              <span class="map-label"><span class="wide">Evidence </span>Map</span>
-            </span>
+
+        <div class="desk-bar">
+          <div class="study-bar">
+            <button type="button" class="ctl" id="btn-search" aria-label="Search the library" aria-haspopup="dialog" aria-keyshortcuts="/ Control+K Meta+K" aria-describedby="jump-key">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-search"/></svg>
+              <kbd id="jump-key" class="vh" aria-hidden="true">Ctrl K</kbd>
+            </button>
+            <div id="desk-tabs" role="tablist" aria-label="Study desk" aria-orientation="horizontal">
+              <button type="button" class="ctl" role="tab" id="tab-tray" data-view="tray" aria-controls="slide-tray" aria-selected="true" aria-expanded="false" tabindex="0">Orrery</button>
+              <button type="button" class="ctl" role="tab" id="tab-evidence" data-view="evidence" aria-controls="ties" aria-selected="false" tabindex="-1">
+                <span class="long">Mentat Links</span><span class="short">Mentat</span>
+                <small id="desk-ties-n"></small><span class="vh"> bridges</span>
+              </button>
+              <button type="button" class="ctl" role="tab" id="tab-archive" data-view="archive" aria-controls="catalogue" aria-selected="false" tabindex="-1">
+                <span class="long">Sietch Library</span><span class="short">Sietch</span>
+                <small id="desk-arch-n"></small><span class="vh"> chapters</span>
+              </button>
+            </div>
+            <div class="desk-actions">
+              <a class="ctl" href="./qbank.html#anking" aria-label="Study AnKing" title="Study AnKing">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M2 17h20M5 21h14M6 17a6 6 0 0 1 12 0M12 3v4M3.5 7l2.8 2.8M20.5 7l-2.8 2.8"/>
+                </svg>
+                <span class="action-name">AnKing</span>
+              </a>
+              <a class="ctl" id="to-shaky" href="#catalogue" title="Unresolved" aria-labelledby="shaky-label shaky-n">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V3m0 1c5-4 9 4 15 0v10c-6 4-10-4-15 0"/></svg>
+                <span class="action-name" id="shaky-label">Unresolved</span><span id="shaky-n">0</span>
+              </a>
+            </div>
+          </div>
+          <a class="cue ctl plus" id="cue" href="pharma/cvs_part1.html"><span id="cue-text">Start</span><i aria-hidden="true">→</i></a>
+        </div>
+
+        <div class="desk-routes">
+          <a class="qbank-link" href="./qbank.html" aria-label="MBBS and USMLE QBank" title="Question bank">
+            <svg class="codex icon" viewBox="0 0 32 32" aria-hidden="true">
+              <path d="M2 12q8-1 14 4 6-5 14-4v13q-8-1-14 4-6-5-14-4zM16 16v13"/>
+              <path d="M6 17q3 0 6 2m-6 2q3 0 6 2m8-3 2 2 5-6"/>
+              <path fill="currentColor" stroke="none" d="M9 11a7 7 0 1 1 14 0q-4 .5-7 3-3-2.5-7-3"/>
+            </svg>
+            QBank
+            <svg class="dunes" viewBox="0 0 110 15" preserveAspectRatio="none" aria-hidden="true">
+              <path fill="#a94b13" opacity=".45" d="M0 10Q26 14 50 9T85 5Q98 5 110 0V15H0Z"/>
+              <path fill="#703207" opacity=".45" d="M0 11Q15 6 32 10T77 10Q92 7 110 8V15H0Z"/>
+            </svg>
           </a>
+          <a class="atlas-link" href="./brain/index.html#map" aria-label="Guild Atlas · Concept and progress maps">Map</a>
         </div>
       </nav>
     </div>
-    <div class="dune-horizon" id="session-pulse" aria-hidden="true">
-      <svg viewBox="0 0 960 10" preserveAspectRatio="none" focusable="false">
-        <path class="far-sand" d="M0 8C62 9 95 5 132 3Q158 9 254 8C341 8 362 4 403 5Q470 10 568 7C626 6 660 2 681 3Q732 9 803 8T960 4V10H0Z"/>
-        <defs>
-          <path id="sand-crest" d="M0 9Q43 9 71 6C121 10 184 11 244 4Q286 10 370 9C455 8 476 4 505 4Q553 11 653 9C737 8 757 5 811 4Q849 9 960 9V10H0Z"/>
-        </defs>
-        <use class="near-sand" href="#sand-crest"/>
-        <use class="lit-sand" href="#sand-crest"/>
-      </svg>
-    </div>
+    <div class="dune-horizon" id="study-horizon" aria-hidden="true"></div>
   </header>
 
-  <!-- Keep the fixed curtain outside the sticky masthead's blur and transforms. -->
-  <div id="hub-menu" role="group" aria-label="Study menu" inert>
-    <div class="index-top">
-      <span class="desert-mark" aria-hidden="true"><span class="brand-name"><b>MED</b> RESURRECTION</span></span>
-      <button type="button" id="hub-close" aria-keyshortcuts="Escape">Esc / Close</button>
-    </div>
-    <div class="index-columns">
-      <nav class="index-primary" aria-label="Imperial Index">
-        <h2>Imperial Index</h2>
-        <button type="button" id="daily-open" aria-label="Daily AnKing review" aria-haspopup="dialog" aria-controls="daily-review" hidden>
-          <span class="index-number" aria-hidden="true">01</span>Daily review <span class="menu-plus" aria-hidden="true">+</span>
-        </button>
-        <a href="./qbank.html" aria-label="MBBS and USMLE QBank">
-          <span class="index-number" aria-hidden="true">02</span>QBank
-          <svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 17 17 3M4 3h13v13"/></svg>
-        </a>
-        <a id="to-shaky" href="#catalogue"><span class="index-number" aria-hidden="true">03</span>Unresolved <span id="shaky-n">0</span></a>
-        <a class="index-map" href="brain/index.html#map" aria-label="Evidence Map">
-          <span class="index-number" aria-hidden="true">04</span>Evidence Map
-          <svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 17 17 3M4 3h13v13"/></svg>
-        </a>
-      </nav>
-      <div class="index-system">
-        <h2>System</h2>
-        <p class="index-session">Tonight's session <span id="index-count"></span></p>
-        <button type="button" id="beta-account" aria-haspopup="dialog">
-          <span id="btn-sync">Account / Sync</span><span id="sync-state">Sign in</span>
-        </button>
-        <button type="button" id="hub-backup" aria-haspopup="dialog">Back up progress <span class="menu-plus" aria-hidden="true">+</span></button>
-        <button type="button" id="beta-guide" aria-haspopup="dialog">Study guide <span class="menu-plus" aria-hidden="true">+</span></button>
-      </div>
-    </div>
-  </div>
-
   <main>
-    <div class="desk-bar wrap">
-      <div id="desk-tabs" role="tablist" aria-label="Study desk">
-        <button type="button" class="ctl" role="tab" id="tab-tray" data-view="tray" aria-controls="slide-tray" aria-selected="true" aria-expanded="false" title="Show subject filters" tabindex="0">
-          <span class="nav-ix" aria-hidden="true">01</span>
-          <span>Orrery</span>
-        </button>
-        <button type="button" class="ctl" role="tab" id="tab-evidence" data-view="evidence" aria-controls="ties" aria-selected="false" tabindex="-1">
-          <span class="nav-ix" aria-hidden="true">02</span>
-          <span class="long">Evidence Board</span><span class="short">Evidence</span>
-          <small id="desk-ties-n"></small><span class="vh"> bridges</span>
-        </button>
-        <button type="button" class="ctl" role="tab" id="tab-archive" data-view="archive" aria-controls="catalogue" aria-selected="false" tabindex="-1">
-          <span class="nav-ix" aria-hidden="true">03</span>
-          <span class="long">Case Archive</span><span class="short">Archive</span>
-          <small id="desk-arch-n"></small><span class="vh"> chapters</span>
-        </button>
-      </div>
-      <a class="cue ctl plus" id="cue" href="pharma/cvs_part1.html"><span id="cue-text">Start</span><i aria-hidden="true" style="font-style:normal">→</i></a>
-    </div>
-
     <section class="hero" id="slide-tray" data-panel="tray" role="tabpanel" aria-labelledby="tab-tray">
       <div class="wrap strip">
         <div class="tabs" role="group" aria-label="Explore a star system" id="tabs" hidden>
@@ -1723,7 +1467,7 @@
               <div id="dune-progress" aria-hidden="true"><i></i></div>
               <div class="dune-links">
                 <a id="dune-go"></a>
-                <button type="button" id="dune-report" aria-controls="dossier" aria-haspopup="dialog">Lab report</button>
+                <button type="button" id="dune-report" aria-controls="dossier" aria-haspopup="dialog">Mentat dossier</button>
               </div>
             </div>
             <div class="tray-controls">
@@ -1777,18 +1521,18 @@
     <section class="ties wrap" id="ties" data-panel="evidence" role="tabpanel" aria-labelledby="tab-evidence" hidden>
       <div class="head">
         <div>
-          <span class="eyebrow"><span>ARRAKIS · CLINICAL BRIDGES</span></span>
-          <h2 id="ties-title">Evidence Board</h2>
-          <div class="ties-volume" role="group" aria-label="Evidence volume">
+          <span class="eyebrow"><span><span data-gloss="arrakis">ARRAKIS</span> · CLINICAL BRIDGES</span></span>
+          <h2 id="ties-title">Mentat Links</h2>
+          <div class="ties-volume" role="group" aria-label="Mentat Links volume">
             <button type="button" class="ctl br" id="ties-vol-prev" aria-label="Previous volume">←</button>
             <span id="ties-where" aria-live="polite"></span>
             <button type="button" class="ctl br" id="ties-vol-next" aria-label="Next volume">→</button>
           </div>
         </div>
-        <div class="conn-modes" role="group" aria-label="Evidence Board view" id="ties-modes">
-          <button type="button" class="ctl" data-mode="bridges">EVIDENCE</button>
-          <button type="button" class="ctl" data-mode="by_type">FILES</button>
-          <button type="button" class="ctl" data-mode="puzzle">PROFILE</button>
+        <div class="conn-modes" role="group" aria-label="Mentat Links view" id="ties-modes">
+          <button type="button" class="ctl" data-mode="bridges">Bridges</button>
+          <button type="button" class="ctl" data-mode="by_type">By type</button>
+          <button type="button" class="ctl" data-mode="puzzle">Riddles</button>
         </div>
       </div>
       <div class="conn-types" role="group" aria-label="Clinical type" id="ties-types" hidden></div>
@@ -1797,8 +1541,7 @@
       <p class="go">
         <button type="button" class="ctl br" id="ties-next">Show another</button>
         <button type="button" class="ctl br ties-test" id="ties-test" aria-pressed="false">Blind review</button>
-        <a class="ctl" href="./qbmap.html">QBank map →</a>
-        <a class="ctl" href="./brain/index.html#map">Full evidence map →</a>
+        <a class="atlas-link" href="./brain/index.html#map" aria-label="Guild Atlas · Concept and progress maps">Guild Atlas</a>
       </p>
     </section>
 
@@ -1807,7 +1550,7 @@
       <p class="cloth-names mono" id="cloth-names" aria-hidden="true"></p>
       <div class="archive-heading">
         <div>
-          <div class="head"><h2 id="cat-title">Case Archive</h2><p id="ix-count" role="status"></p></div>
+          <div class="head"><h2 id="cat-title">Sietch Library</h2><p id="ix-count" role="status"></p></div>
           <dl class="totals" id="totals"></dl>
           <p class="archive-scope">Chapter totals include BD Practice questions and cards that are only available in the lessons.</p>
         </div>
@@ -1832,7 +1575,9 @@
     <section class="wrap dk" id="deck-shelf" aria-labelledby="dk-heading" hidden>
       <div class="dk-row">
         <h2 id="dk-heading">AnKing decks</h2>
-        <div class="dk-row"><button type="button" class="ctl br" data-deck-open aria-haspopup="dialog">Deck library →</button>
+        <div class="dk-row">
+          <button type="button" class="ctl solid" id="daily-open" aria-label="AnKing daily review" aria-haspopup="dialog" aria-controls="daily-review" hidden>Daily review →</button>
+          <button type="button" class="ctl br" data-deck-open aria-haspopup="dialog">Deck library →</button>
           <a class="ctl br" href="#analytics">Analytics →</a></div>
       </div>
       <div id="dk-shortcuts"></div>
@@ -1850,138 +1595,17 @@
 
   <footer class="wrap">
     <p><strong>© 2026 <span class="brand-name"><b>MED</b> RESURRECTION</span> ·&nbsp;BY&nbsp;ZUBAIRDEBUG</strong><br>Free during beta. Your progress stays on this device unless you turn on sync. For study only. Check clinical decisions against current guidance with your supervisor.</p>
-    <nav aria-label="Footer"><button type="button" class="ctl br" id="btn-backup" aria-haspopup="dialog">Back up progress</button><button type="button" class="ctl br" data-anki-settings aria-haspopup="dialog">Load AnKing Pack</button><a class="ctl br" href="https://github.com/zubairdebug/MBBS">GitHub</a></nav>
+    <nav aria-label="Footer">
+      <button type="button" class="ctl br" id="beta-account" aria-haspopup="dialog" aria-describedby="hub-sync-status">
+        <span id="btn-sync">Account / Sync</span><span id="sync-state">Sign in</span>
+      </button>
+      <span class="vh" id="hub-sync-status">Local only</span>
+      <button type="button" class="ctl br" id="btn-backup" aria-haspopup="dialog"><span id="hub-backup">Back up progress</span></button>
+      <button type="button" class="ctl br" id="beta-guide" aria-haspopup="dialog">Study guide</button>
+      <button type="button" class="ctl br" data-anki-settings aria-haspopup="dialog">Load AnKing Pack</button>
+      <a class="ctl br" href="https://github.com/zubairdebug/MBBS">GitHub</a>
+    </nav>
   </footer>
-
-  <dialog id="an-page" aria-labelledby="an-title">
-    <div class="an-wrap">
-      <div class="an-head">
-        <button type="button" class="ctl" id="an-back">← Study hub</button>
-        <div class="an-row">
-          <button type="button" id="an-export" class="ctl solid" disabled>Export</button></div>
-      </div>
-      <div class="an-title"><div><p class="an-mono">AnKing / Study report</p><h1 id="an-title">Analytics</h1></div>
-        <p id="an-date" class="an-mono"></p></div>
-      <div id="an-filters"></div>
-      <div id="an-status" role="status" hidden></div>
-      <nav aria-label="Analytics views" id="an-nav"></nav>
-      <div id="an-body"></div>
-    </div>
-  </dialog>
-  <dialog id="an-detail" aria-labelledby="an-heading">
-    <div class="an-head"><h2 id="an-heading"></h2><button type="button" class="ctl br" id="an-close">Close</button></div>
-    <div id="an-content"></div>
-  </dialog>
-  <dialog class="dk" id="deck-library" aria-labelledby="dk-title">
-    <div class="dk-row dk-header">
-      <div><div class="dk-label">AnKing / Collection</div><h2 id="dk-title">Deck library</h2></div>
-      <button class="ctl br" type="button" id="dk-close">Close</button>
-    </div>
-    <div id="dk-body"></div>
-    <p id="dk-error" role="alert" hidden></p>
-  </dialog>
-
-  <dialog id="daily-review" aria-labelledby="dr-title">
-    <div class="dr-top">
-      <div class="dr-row">
-        <div><p id="dr-date" class="dr-kicker"></p><h2 id="dr-title">Daily review</h2></div>
-        <button type="button" class="ctl" id="dr-close" autofocus>Close</button>
-      </div>
-      <div class="dr-nav" role="group" aria-label="Daily review views">
-        <button class="ctl" data-dr="today" aria-pressed="true">Today</button>
-        <button class="ctl" data-dr="activity" aria-pressed="false">Activity</button>
-        <button class="ctl" data-dr="plan" aria-pressed="false">Plan</button>
-      </div>
-    </div>
-    <div class="dr-body">
-      <p id="dr-error" role="alert" hidden></p>
-      <section id="dr-today">
-        <p id="dr-loading" role="status">Preparing your review…</p>
-        <div id="dr-loaded" hidden>
-          <div class="dr-row"><h3 id="dr-size" aria-live="polite"></h3><span class="dr-meta" id="dr-done"></span></div>
-          <p class="dr-help" id="dr-pace"></p>
-          <div class="dr-meter" id="dr-meter" aria-hidden="true"></div>
-          <div class="dr-legend" id="dr-legend"></div>
-          <div id="dr-times" role="group" aria-label="Study time in minutes"></div>
-          <p class="dr-help" id="dr-notes"></p>
-          <div class="dr-buttons">
-            <button class="ctl solid" id="dr-go">Begin daily review</button>
-            <button class="ctl br" id="dr-reset" hidden>End saved session</button>
-            <button class="ctl br" id="dr-adjust">Edit plan</button>
-          </div>
-          <div id="dr-confirm" hidden>
-            <p>End this session and build a fresh queue? Your ratings will stay saved.</p>
-            <div class="dr-buttons"><button class="ctl br" id="dr-keep">Keep session</button><button class="ctl solid" id="dr-end">End session</button></div>
-          </div>
-          <div class="dr-rule"><h3>Next seven days</h3>
-            <div id="dr-week"></div><p class="dr-help">Scheduled cards only. Future ratings can change these counts.</p>
-          </div>
-          <div class="dr-rule"><h3>By subject</h3><p class="dr-help">Cards in this session. Each card counts once, even if several chapters use it.</p>
-            <div id="dr-subjects"></div>
-          </div>
-        </div>
-        <div id="dr-empty" hidden><h3>Bring your cards</h3><p class="dr-help">Load your AnKing pack on this device to build a queue. You can set your plan now.</p></div>
-        <div class="dr-buttons dr-rule"><button class="ctl br" data-deck-open aria-haspopup="dialog" hidden>Deck library</button><a href="#analytics" class="ctl br">Analytics</a><button class="ctl br" id="dr-pack">Load AnKing pack</button><a class="ctl br" href="./qbank.html#mistakes">Mistake deck</a></div>
-      </section>
-      <section id="dr-activity" hidden>
-        <div class="dr-row"><h3 id="dr-streak"></h3><span class="dr-meta" id="dr-best"></span></div>
-        <p id="dr-year" class="dr-help"></p>
-        <div id="dr-heat" aria-hidden="true"></div>
-        <div class="dr-row dr-key"><span>Fewer</span><i></i><i></i><i></i><i></i><i></i><span>More</span></div>
-        <div class="dr-row"><label for="dr-day">Inspect a day</label><input type="date" id="dr-day"></div>
-        <p id="dr-inspect" class="dr-help" aria-live="polite"></p>
-        <div class="dr-rule"><h3>Recall on first try</h3><div id="dr-retention"></div>
-          <p class="dr-help">Recall compares successful first attempts on previously studied cards. New cards and same-session retries count toward activity only. Tracking starts with your first rating after this update.</p>
-        </div>
-        <div class="dr-rule" id="dr-memory" hidden>
-          <h3>Card memory</h3>
-          <p class="dr-help" id="dr-model"></p>
-          <div id="dr-metrics"></div>
-          <p class="dr-help" id="dr-hard"></p>
-          <button type="button" id="dr-focus" class="ctl br" hidden>Preview leeches</button>
-        </div>
-      </section>
-      <section id="dr-plan" hidden>
-        <h3>Daily limits</h3>
-        <p class="dr-help">These limits apply to the daily queue. Ratings in other AnKing sessions count toward them. Timed learning steps return when due.</p>
-        <form id="dr-form">
-          <div class="dr-fields">
-            <label>New cards<input id="dr-new" required type="number" inputmode="numeric" min="0" step="1"></label>
-            <label>Reviews<input id="dr-limit" required type="number" inputmode="numeric" min="0" step="1"></label>
-          </div>
-          <label>New cards from<select id="dr-scope"><option value="0">Chapters I’ve started</option><option value="1">All matched chapters</option></select></label>
-          <div class="dr-rule"><h3>Exam preparation</h3>
-            <p class="dr-help">Spread new cards across the days before your exam, within your limit. Exam day is for reviews only. Clear the date to turn this off.</p>
-            <label>Exam date (optional)<input type="date" id="dr-exam"></label>
-          </div>
-          <div class="dr-rule">
-            <h3>Review scheduling</h3>
-            <p class="dr-help">FSRS adapts to each rating. Your existing due dates stay in place until you rate a card. Switch to Classic to restore the original schedules. A Classic rating replaces that card’s FSRS state.</p>
-            <label>Scheduler<select id="dr-engine"><option value="1">FSRS 6 · Adaptive</option><option value="0">Classic · Fixed intervals</option></select></label>
-            <div id="dr-options">
-              <label>Target recall (%)<input type="number" id="dr-goal" min="70" max="99" required></label>
-              <p class="dr-help">Higher targets mean more frequent reviews. Ratings apply to a card wherever it appears, including the mistake deck.</p>
-              <details id="dr-advanced">
-                <summary>Advanced settings</summary>
-                <label>Maximum interval (days)<input type="number" id="dr-max" min="1" max="36500" required></label>
-                <label>Learning steps (minutes)<input type="text" id="dr-learn" required></label>
-                <label>After a lapse (minutes)<input type="text" id="dr-relearn" required></label>
-                <p class="dr-help">Enter increasing whole minutes separated by commas. Each step must be shorter than a day.</p>
-                <label>Flag a leech after this many misses<input type="number" id="dr-leech" min="2" max="100" required></label>
-                <label class="dr-option"><input type="checkbox" id="dr-bury">Keep sibling clozes on separate days</label>
-                <label class="dr-option"><input type="checkbox" id="dr-balance">Move long intervals to quieter days</label>
-                <label class="dr-option"><input type="checkbox" id="dr-adapt">Calibrate intervals to my recall</label>
-                <label class="dr-option"><input type="checkbox" id="dr-before">Schedule a final review before the exam</label>
-                <p class="dr-help">Balancing can move a review by up to 10%, capped at seven days. Exam preparation caps new intervals at the day before the exam.</p>
-              </details>
-            </div>
-          </div>
-          <div class="dr-buttons"><button type="submit" class="ctl solid">Save plan</button><button type="button" class="ctl br" id="dr-defaults">Use defaults</button></div>
-        </form>
-        <p class="dr-help">Changes apply to the next queue. With sync enabled, open the hub with the same pack to continue on another device.</p>
-      </section>
-    </div>
-  </dialog>
 
   <dialog id="dune-reader" aria-labelledby="dune-credit">
     <div class="reader-row">
@@ -2023,6 +1647,7 @@
 
   <script src="./assets/dune-orrery.js?v=2"></script>
   <script src="./brain/mistakes.js"></script>
+  <script src="./brain/review-panels.js" defer></script>
   <script src="./brain/anki.js" defer></script>
   <script src="./brain/daily.js" defer></script>
   <dialog id="jump" aria-label="Quick jump">
@@ -2130,7 +1755,7 @@
         scope: 'Phase 1 from cells to systems. Study normal function, predict a change and interpret a practical, with direct links to the related Pharmacology lessons.',
         words: 'physiology phase 1 bmdc costanzo boron viva practical cellular physiology organelles diffusion osmosis cell signalling Nernst Goldman action potential neuromuscular junction sarcomere myasthenia cell blood physiology Hoffbrand haematology hematology transfusion erythropoiesis anaemia platelets haemostasis coagulation ABO RhD heart cardiovascular respiratory physiology renal kidney endocrine nervous system gastrointestinal reflex hearing special senses reproduction muscle qbank ospe' }
     ];
-    // Everything else the search can find. `card` scrolls to a phase of the Case Archive.
+    // Everything else the search can find. `card` scrolls to a phase of the Sietch Library.
     // A subject's `phase` files it in the index, and its `tone` colours everything it owns.
     const OTHERS = [
       { group: 'Subjects', title: 'Pharmacology', phase: 2, tone: 'pharma', href: 'pharma/index.html', status: 'Live', words: 'drugs phase 2' },
@@ -2193,12 +1818,13 @@
       return {
         // Agonist, the same curve shifted by an antagonist, and a partial agonist
         gen_ch01: p('M12 12V104H110', 'q') + p(sigmoid(38, 84)) + p(sigmoid(66, 84)) + p(sigmoid(52, 42), 'q') + p('M38 60H66', 'd') + c(38, 60, 2.6, 'f') + c(66, 60, 2.6, 'f'),
-        // Pressure-volume loops under the end-systolic line
+        // Autonomic control of the pupil
         ans_part1: c(60,60,47) + c(60,60,18) + c(60,60,21,'q') + span(76, i => p('M' + pt(22 + i%4, i*360/76) + 'Q' + pt(31, i*360/76+5) + ' ' + pt(45 - i%3, i*360/76), i%3 ? 'q' : '')) + c(54,54,3,'f'),
-        ans_part2: c(60,60,47) + c(60,60,43,'q') + p('M14 63H34L43 49L54 83L66 27L78 63H106') + span(5,i=>p('M24 '+(71+i*4)+'H37M83 '+(51-i*4)+'H94','q')),
+        ans_part2: p('M6 60Q60 2 114 60Q60 118 6 60Z') + c(60,60,28) + c(60,60,12,'f') + span(40,i=>p('M'+pt(15,i*9)+'L'+pt(25,i*9+5),'q')) + p('M20 38Q60 4 100 38M20 82Q60 116 100 82','d'),
+        // Pressure-volume loops under the end-systolic line
         cvs_part1: p('M12 10V106H112', 'q') + p('M20 104 46 14', 'q') + p('M36 92C54 96 80 94 98 84V46C92 24 54 14 40 34Z') + p('M43 85C56 88 76 86 89 79V52C84 37 58 30 47 44Z', 'q') + p('M51 78C60 80 72 79 80 74V59C76 50 62 46 54 54Z') + c(98, 84, 2.6, 'f') + c(40, 34, 2.6, 'f'),
-        // Seven leads
-        cvs_part2: span(7, (i) => { const a = 0.3 + 0.9 * Math.sin(Math.PI * (i + 0.5) / 7), s = (v) => n(v * a); return p(`M10 ${22 + i * 14}h20q4 ${s(-7)} 8 0h7l2 ${s(3)}l5 ${s(-27)}l5 ${s(33)}l3 ${s(-9)}h9q7 ${s(-12)} 14 0h27`, i % 2 ? 'q' : ''); }),
+        // A stream of red cells within the vessel wall
+        cvs_part2: span(4,i=>p(`M8 ${57-i*6}C52 ${58-i*6} 66 ${21-i*6} 112 ${21-i*6}M8 ${97+i*6}C55 ${96+i*6} 72 ${61+i*6} 112 ${61+i*6}`,i?'q':'')) + [[22,76],[48,67],[72,53],[98,42]].map(([x,y])=>c(x,y,10)+c(x,y,5,'q')).join(''),
         // One nephron, glomerulus to collecting duct
         renal_p1: p('M10 58H112', 'd') + p('M10 82H112', 'd') + c(30, 32, 9) + c(30, 32, 4.4, 'q') + p('M44 26A16 16 0 1 0 44 38') + p('M44 26q4-9 8 0t8 0 8 0V94a7 7 0 0 0 14 0V44q4-9 8 0t8 0') + p('M98 14V110') + p('M44 38q4 9 8 0t8 0V92a15 15 0 0 0 30 0V54', 'q') + c(75, 101, 2.4, 'f') + c(98, 44, 2.4, 'f'),
         // Gamblegram: cations against anions, the gap in solid foil
@@ -2216,7 +1842,7 @@
         cns_part1: p('M44 8V20C44 26 26 26 26 38C26 50 94 50 94 38C94 26 76 26 76 20V8') + p('M20 112V92C20 74 100 74 100 92V112') + p('M28 112V96C28 83 92 83 92 96V112', 'q') + [[42, 36], [54, 32], [66, 32], [78, 36], [60, 41], [48, 42], [72, 42]].map(([x, y]) => c(x, y, 3.4, 'q')).join('') + [[46, 54], [60, 55], [74, 54], [53, 62], [67, 62], [40, 62], [80, 62], [60, 69], [48, 70], [72, 70]].map(([x, y]) => c(x, y, 1.6, 'f')).join(''),
         // Pyramidal neuron, myelinated
         cns_part2: p('M60 44 47 66H73Z') + c(60, 58.5, 2.8, 'f') + p('M60 44V10') + p('M60 38 44 26V12M60 30 76 18V8M60 38 80 32V22M60 24 50 16V8') + p('M47 66 30 74V84M47 66 36 62 22 64M73 66 90 74V84M73 66 84 62 98 64', 'q') + p('M60 66V112') + span(3, (i) => `<rect x="55.5" y="${72 + i * 13}" width="9" height="10" rx="3" style="fill:var(--cloth)"/>`),
-        cns_part3: p('M8 59H28L39 43L48 80L59 14L70 104L80 51L88 59H112') + c(59, 59, 45, 'q'),
+        cns_part3: c(60,60,50,'d') + p('M79 26A39 39 0 1 0 95 78A35 35 0 0 1 79 26Z') + c(83,46,8,'f') + c(70,59,3),
         // Arachidonic cascade
         autacoids_ch11: c(60, 14, 5) + p('M60 19V30M32 30H88M32 30V44M88 30V44') + c(32, 48, 4) + c(88, 48, 4) + p('M32 52V62M18 62H46M18 62V74M46 62V74M88 52V62M74 62H102M74 62V74M102 62V74') + [18, 46, 74, 102].map((x) => c(x, 77, 3) + p(`M${x} 80V88M${x - 7} 88H${x + 7}M${x - 7} 88V100M${x + 7} 88V100`, 'q') + c(x - 7, 103, 2.6, 'f') + c(x + 7, 103, 2.6, 'f')).join(''),
         // Urate needles
@@ -2228,7 +1854,7 @@
         // Normal nucleus, pyknosis, karyorrhexis, karyolysis
         path_ch03: p('M10 37Q45 43 66 27L94 10M10 83Q45 77 66 93L94 110M111 33L79 53Q69 60 79 67L111 87') + span(6, i => p('M'+(21+6*i)+' 80Q'+(34+4*i)+' '+(29+7*i)+' 69 71L75 96', i%2?'q':'')) + c(29,53,4) + c(50,44,3) + c(78,32,4) + c(91,24,3),
         path_ch04: p('M56 110V68Q56 60 47 51L16 18M64 110V68Q64 60 73 51L104 18M44 60L10 25M76 60L110 25M55 71H65M55 79H65M24 36L30 31M90 31L96 36') + c(12,12,7) + c(108,12,7) + c(60,60,49,'d'),
-        physio_ch01: c(60,60,51) + p('M5 60H24Q30 42 36 60H44L49 75L56 22L64 98L71 60H81Q90 33 100 60H115'),
+        physio_ch01: c(60,60,51) + c(60,60,46,'d') + c(51,44,15) + c(79,32,4,'f') + p('M6 60H19M101 60H114M60 6V19M60 101V114') + span(5,i=>p(`M${18+5*i} ${74+5*i}Q54 ${73+5*i} 76 ${55+6*i}Q84 ${64+5*i} ${103-4*i} ${65+5*i}`,i?'q':'')),
         path_ch01: c(33, 33, 23) + c(33, 33, 9) + c(35, 31, 2.4, 'f') + c(87, 33, 23) + c(87, 33, 5.2, 'f') + c(33, 87, 23) + [[29, 82, 2.4], [37, 85, 1.8], [31, 91, 2.8], [39, 92, 1.5], [25, 88, 1.4], [35, 78, 1.3]].map(([x, y, r]) => c(x, y, r, 'f')).join('') + c(87, 87, 23, 'd') + c(87, 87, 9, 'd'),
         // Granuloma: caseum, epithelioid cells, lymphocyte cuff
         path_ch02: c(60, 60, 13, 'd') + c(60, 60, 8, 'd') + c(60, 60, 3, 'd') + span(11, (i) => { const a = i * 360 / 11, [x, y] = at(25, a); return `<ellipse cx="${n(x)}" cy="${n(y)}" rx="8" ry="4.6" transform="rotate(${n(a)} ${n(x)} ${n(y)})"/>` + c(x, y, 1.5, 'f'); }) + span(24, (i) => c(...at(40, i * 15), 2.7, 'f')) + span(32, (i) => c(...at(49, i * 11.25), 1.7, 'q')),
@@ -2238,66 +1864,118 @@
 
     const root = document.documentElement;
     const $ = (id) => document.getElementById(id);
-    const mast = $('hub-header'), menuButton = $('hub-more'), hubMenu = $('hub-menu');
-    const menuBackground = document.querySelectorAll('#hub-header, body > main, .quote-colophon, body > footer');
-    const menuItems = () => [...hubMenu.querySelectorAll('.index-columns :is(a, button)')]
-      .filter(item => item.getClientRects().length);
-    function openHubMenu(position = 0) {
-      hubMenu.inert = false;
-      menuButton.setAttribute('aria-expanded', 'true');
-      hubMenu.scrollTop = 0;
-      menuItems().at(position).focus({ preventScroll: position === 0 });
-      if (root.dataset.theme === 'arrakis') menuBackground.forEach(el => el.inert = true);
+    // Share each definition between the desk controls and their section headings.
+    function describeTerm(el, key) {
+      el.dataset.gloss = key;
+      el.setAttribute('aria-describedby', 'gloss-' + key);
     }
-    function closeHubMenu(restoreFocus = false) {
-      if (hubMenu.inert) return;
-      menuBackground.forEach(el => el.inert = false);
-      menuButton.setAttribute('aria-expanded', 'false');
-      if (restoreFocus) menuButton.focus({ preventScroll: true });
-      hubMenu.inert = true;
-    }
-    menuButton.addEventListener('click', () => {
-      if (!hubMenu.inert) return closeHubMenu(true);
-      openHubMenu();
-    });
-    menuButton.addEventListener('keydown', event => {
-      if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
-      event.preventDefault();
-      openHubMenu(event.key === 'ArrowDown' ? 0 : -1);
-    });
-    hubMenu.addEventListener('keydown', event => {
-      // Tab includes Close. Arrow keys cycle through the destinations only.
-      if (event.key === 'Tab' && root.dataset.theme === 'arrakis') {
-        const first = $('hub-close'), last = menuItems().at(-1);
-        if (document.activeElement === (event.shiftKey ? first : last)) {
-          event.preventDefault();
-          (event.shiftKey ? last : first).focus();
-        }
-        return;
+    {
+      const terms = {
+        orrery: ['Orrery', 'An orrery models a planetary system. Here, planets are chapters and moons are modules.', 'Select Orrery again to filter subjects.', '#tab-tray'],
+        links: ['Mentat Links', 'A Mentat is trained to reason like a human computer.', 'Trace clinical connections between chapters.', '#tab-evidence, #ties-title'],
+        library: ['Sietch Library', 'A sietch is a hidden Fremen settlement on Arrakis.', 'Find chapters by phase and subject, or filter by progress.', '#tab-archive, #cat-title'],
+        atlas: ['Guild Atlas', 'The Spacing Guild guides ships between stars.', 'Navigate the concept map and the progress map.', '.atlas-link'],
+        dossier: ['Mentat Dossier', 'A Mentat is a trained analyst. A dossier collects the facts.', 'Check chapter progress, practice questions and references.', '#dune-report'],
+        universe: ['Known Universe', 'In Dune, this is the realm of humanity among the stars.', 'Return to the overview of all subjects.'],
+        arrakis: ['Arrakis', 'Also called Dune, this desert planet is home to the Fremen.', 'Its sand and spice inspired the study desk.'],
+        riddle: ['Mentat Riddle', 'A Mentat uses clues to draw a conclusion.', 'Work out the clinical connection before revealing the answer.', '#ties-modes [data-mode="puzzle"]']
+      };
+      for (const [key, [name, meaning, action, selector]] of Object.entries(terms)) {
+        const tip = document.createElement('div');
+        tip.id = 'gloss-' + key;
+        tip.className = 'dune-gloss';
+        tip.setAttribute('role', 'tooltip');
+        tip.setAttribute('popover', 'manual');
+        tip.hidden = true;
+        tip.innerHTML = `<strong>${name}</strong>${meaning}<span>${action}</span>`;
+        document.body.append(tip);
+        if (selector) document.querySelectorAll(selector).forEach(el => describeTerm(el, key));
       }
-      if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
-      event.preventDefault();
-      const items = menuItems(), index = items.indexOf(document.activeElement);
-      const next = { Home: 0, End: -1, ArrowDown: (index + 1) % items.length, ArrowUp: index > 0 ? index - 1 : -1 };
-      items.at(next[event.key]).focus();
-    });
-    function dismissOutsideMenu(event) {
-      if (!hubMenu.inert && !menuButton.contains(event.target) && !hubMenu.contains(event.target)) closeHubMenu();
+
+      let active, timer, held;
+      function dismiss() {
+        clearTimeout(timer);
+        if (!active) return;
+        active.hidePopover?.();
+        active.hidden = true;
+        active = null;
+      }
+      function reveal(el) {
+        dismiss();
+        if (!el.getClientRects().length) return;
+        const tip = active = $('gloss-' + el.dataset.gloss);
+        const r = el.getBoundingClientRect();
+        tip.hidden = false;
+        tip.showPopover?.();
+        const x = (r.left + r.right - tip.offsetWidth) / 2;
+        const below = r.bottom + 8;
+        const y = below + tip.offsetHeight + 10 <= innerHeight ? below : r.top - tip.offsetHeight - 8;
+        tip.style.left = Math.max(12, Math.min(x, document.documentElement.clientWidth - tip.offsetWidth - 12)) + 'px';
+        tip.style.top = Math.max(8, y) + 'px';
+      }
+      const term = e => e.target.closest?.('[data-gloss]');
+      document.addEventListener('pointerover', e => {
+        if (e.pointerType === 'touch') return;
+        const el = term(e);
+        if (active?.contains(e.target)) clearTimeout(timer);
+        else if (el && !el.contains(e.relatedTarget)) {
+          dismiss();
+          timer = setTimeout(() => reveal(el), 240);
+        }
+      });
+      document.addEventListener('pointerout', e => {
+        if (e.pointerType === 'touch') return;
+        const el = term(e) || e.target.closest('.dune-gloss');
+        if (el && !el.contains(e.relatedTarget)) {
+          clearTimeout(timer);
+          timer = setTimeout(dismiss, 160);
+        }
+      });
+      document.addEventListener('focusin', e => {
+        const el = term(e);
+        if (el?.matches(':focus-visible')) reveal(el);
+      });
+      document.addEventListener('focusout', e => {
+        if (term(e) && !held) dismiss();
+      });
+      document.addEventListener('keydown', e => {
+        if (e.key !== 'Escape' || !active) return;
+        dismiss();
+        e.preventDefault();
+        e.stopPropagation();
+      }, true);
+      // A long press explains a control. Keep a normal tap for its original action.
+      document.addEventListener('pointerdown', e => {
+        dismiss();
+        held = null;
+        const el = term(e);
+        if (el && e.pointerType === 'touch' && e.isPrimary) {
+          timer = setTimeout(() => { held = el; reveal(el); }, 450);
+        }
+      }, true);
+      document.addEventListener('pointerup', () => clearTimeout(timer));
+      document.addEventListener('pointercancel', dismiss);
+      document.addEventListener('contextmenu', e => {
+        if (term(e) && e.pointerType === 'touch') e.preventDefault();
+      });
+      document.addEventListener('click', e => {
+        if (held && held === term(e) && e.detail) {
+          e.preventDefault();
+          e.stopPropagation();
+        } else if (term(e)?.matches('h2,h3,span,p')) reveal(term(e));
+        else dismiss();
+        held = null;
+      }, true);
+      addEventListener('scroll', dismiss, true);
+      addEventListener('resize', dismiss);
     }
-    document.addEventListener('pointerdown', dismissOutsideMenu, true);
-    document.addEventListener('focusin', dismissOutsideMenu);
-    // Return to the logo before a dialog records its focus target.
-    hubMenu.addEventListener('click', event => {
-      if (event.target.closest('a, button')) closeHubMenu(true);
-    }, true);
-    $('hub-backup').addEventListener('click', () => $('btn-backup').click());
+    const mast = $('hub-header');
 
     // Measure travel since the last change of direction. Ignore tiny touch
     // reversals and let the browser keep the same scroll position throughout.
     let scrollEdge = Math.max(0, scrollY);
     addEventListener('scroll', () => {
       const y = Math.max(0, scrollY);
-      if (!hubMenu.inert && y > 12) { scrollEdge = y; return; }
       if (mast.classList.contains('is-compact')) {
         scrollEdge = Math.max(scrollEdge, y);
         if (y > 12 && scrollEdge - y < 10) return;
@@ -2563,14 +2241,14 @@
     }
     function puzzleCard(c, total) {
       return `<li class="conn-puzzle">
-        <p class="mono soft">PROFILE · ${puzzle + 1} / ${total}</p>
+        <p class="mono soft" data-gloss="riddle">MENTAT RIDDLE · ${puzzle + 1} / ${total}</p>
         <h3 id="conn-question" tabindex="-1">${esc(c.puzzle)}</h3>
         <button type="button" class="ctl br" id="conn-reveal" aria-controls="conn-solution">Reveal bridge</button>
         <div id="conn-solution" tabindex="-1" hidden>
           ${badge(c)}<p class="serif">${pairTitle(c)}</p>
           <p class="conn-why">${esc(c.why)}</p>
           <div class="conn-links">${bookLink(mapBooks.get(tiesFrom).id, c.sourceBook, c.sourceHref)}${targetLink(c)}</div>
-          <button class="ctl br" type="button" id="conn-next">Next profile</button>
+          <button class="ctl br" type="button" id="conn-next">Next riddle</button>
         </div>
       </li>`;
     }
@@ -2603,7 +2281,7 @@
       $('ties-test').setAttribute('aria-pressed', testing);
       const visible = byType ? cards.filter((c) => c.type === bucket)
         : Array.from({ length: Math.min(3, cards.length) }, (_, i) => cards[(offset + i) % cards.length]);
-      if (!MAP) connList.innerHTML = `<li class="conn-empty" role="status">${mapFailed ? 'Evidence is unavailable. Reload the desk to try again.' : 'Loading evidence…'}</li>`;
+      if (!MAP) connList.innerHTML = `<li class="conn-empty" role="status">${mapFailed ? 'Mentat Links are unavailable. Reload the desk to try again.' : 'Loading Mentat Links…'}</li>`;
       else if (!cards.length) connList.innerHTML = '<li class="conn-empty">No reviewed bridges for this book yet. Explore its terms on the whole map.</li>';
       else if (quiz) connList.innerHTML = puzzleCard(cards[puzzle], cards.length);
       else if (!visible.length) connList.innerHTML = '<li class="conn-empty">No bridges of this type for this volume. <button type="button" class="ctl br" id="conn-reset">Reset</button></li>';
@@ -2745,7 +2423,7 @@
       clearTimeout(quoteTimer);
       if (!quoteVisible || reader.open || document.hidden || calm()) return;
       quoteTimer = setTimeout(() => {
-        if (!hubMenu.inert || quote.matches(':focus-visible') || $('dune-open').matches(':focus-visible') || document.querySelector('dialog[open]')) scheduleQuote();
+        if (quote.matches(':focus-visible') || $('dune-open').matches(':focus-visible') || document.querySelector('dialog[open]')) scheduleQuote();
         else nextQuote();
       }, 12000);
     }
@@ -2833,7 +2511,7 @@
     matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', setupLitany);
     setupLitany();
 
-    // The orrery uses chapters (including individual parts) and the Archive's
+    // The orrery uses chapters (including individual parts) and the library's
     // existing module index. No reading or review state is written by browsing.
     const duneCanvas = $('dune-orrery'), dunePick = $('dune-pick');
     function refreshOrrery() {
@@ -2862,6 +2540,7 @@
       const path = $('dune-path');
       const refocus = path.contains(document.activeElement);
       path.innerHTML = labels.map((name, i) => `<button type="button" data-level="${i}"${i === depth ? ' aria-current="location"' : ''}>${esc(name)}</button>`).join('<span aria-hidden="true">/</span>');
+      describeTerm(path.firstElementChild, 'universe');
       if (refocus) path.lastElementChild.focus({preventScroll: true});
       const subjects = !depth || uncharted;
       const choices = subjects ? systems : depth === 1 ? system.children : planet.children;
@@ -2939,14 +2618,15 @@
     const deskTabs = [...$('desk-tabs').children];
     function markSubject(subject) {
       for (const b of $('tabs').children) b.setAttribute('aria-pressed', b.dataset.f === subject);
-      $('tab-tray').setAttribute('aria-description', 'Subject filters · ' + (subject === 'all' ? 'All subjects' : subject));
+      const filter = 'Subject filters · ' + (subject === 'all' ? 'All subjects' : subject);
+      $('tab-tray').setAttribute('aria-description', filter);
+      $('gloss-orrery').querySelector('span').textContent = filter + '. Select Orrery again to change them.';
     }
     function showSubjects(open, focusChoice = false) {
       const tab = $('tab-tray'), options = $('tabs');
       const returnFocus = options.contains(document.activeElement);
       options.hidden = !open;
       tab.setAttribute('aria-expanded', String(open));
-      tab.title = open ? 'Hide subject filters' : 'Show subject filters';
       if (open && focusChoice) {
         (options.querySelector('[aria-pressed="true"]') || options.firstElementChild).focus({ preventScroll: true });
       } else if (!open && returnFocus) tab.focus({ preventScroll: true });
@@ -2989,11 +2669,11 @@
     deskTabs.forEach(b => b.addEventListener('click', event => {
       if (view === 'tray' && b === $('tab-tray')) showSubjects($('tabs').hidden, event.detail === 0);
       else setView(b.dataset.view);
+      scrollTo(0, 0);
     }));
 
     // A single horizontal swipe changes tabs. Leave vertical scrolling and pinch zoom native.
-    {
-      const surface = document.querySelector('main');
+    for (const surface of [document.querySelector('main'), document.querySelector('.study-bar')]) {
       let start = null;
       surface.addEventListener('touchstart', e => {
         start = e.touches.length === 1 && !e.target.closest('#case-stage, #light-table, input, select, textarea, [contenteditable]') ? e.touches[0] : null;
@@ -3048,7 +2728,7 @@
 
     function reportHeader(vol) {
       return `<div class="letterhead">
-          <div><span class="eyebrow"><span><span class="brand-name"><b>MED</b> RESURRECTION</span> · ARRAKIS</span></span><h3>Laboratory Report</h3></div>
+          <div><span class="eyebrow"><span><span class="brand-name"><b>MED</b> RESURRECTION</span> · <span data-gloss="arrakis">ARRAKIS</span></span></span><h3 data-gloss="dossier">Mentat Dossier</h3></div>
         </div>
         <p class="report-meta"><span>${subjectOf(vol)} · Vol. ${esc(vol.code)}</span>
           <span>${plural(vol.modules, 'module')}</span><span>${plural(sum(vol.parts, p => p.sba), 'SBA')}</span><span>${plural(sum(vol.parts, p => p.cards), 'card')}</span>
@@ -3058,7 +2738,11 @@
       const vol = now(id), many = vol.parts.length > 1, c = vol.parts.find((p) => p.id === picked) || partFor(vol);
       const report = dossier.classList.contains('report');
       const open = $('d-body').querySelector('details')?.open, refs = refsOf(c), books = booksOf(vol);
-      $('d-mode').textContent = report ? '3D book' : 'Lab report';
+      $('d-mode').textContent = report ? '3D book' : 'Mentat dossier';
+      if (report) {
+        $('d-mode').removeAttribute('data-gloss');
+        $('d-mode').removeAttribute('aria-describedby');
+      } else describeTerm($('d-mode'), 'dossier');
       // A chapter with a stale build forgets its position on opening, so a jump would miss.
       const sbaOf = (p) => {
         const v = volumeOf(p);
@@ -3084,7 +2768,7 @@
         ${many ? `<ul class="parts" data-tone="${vol.tone}" aria-label="Parts of this volume">${vol.parts.map(card).join('')}</ul>` : ''}
         ${report ? '' : `<p class="sum">${esc(c.scope)}</p>`}
         ${many ? '' : `<div data-tone="${c.tone}">${meter(c)}<div class="d-acts">${goOf(c)}${sbaOf(c)}</div></div>`}
-        ${tiesOf(id).length ? `<div class="d-ties"><p class="label"><span class="ctl" style="min-height:0">Evidence Board</span><a class="ctl" href="${onMap('v', mapBooks.get(id).id)}">All its names →</a></p>
+        ${tiesOf(id).length ? `<div class="d-ties"><p class="label"><span class="ctl" data-gloss="links" style="min-height:0">Mentat Links</span><a class="ctl" href="${onMap('v', mapBooks.get(id).id)}">All its names →</a></p>
           <ul>${tiesOf(id).slice(0, 4).map((t) => `<li><a href="${esc(t.targetHref)}">${swatch(t.targetId)}<span class="serif">${pairTitle(t)}</span><span class="mono soft">→</span><small>${esc(t.why)}</small><small>${esc(t.targetBook)}</small></a></li>`).join('')}</ul></div>` : ''}
         <details${open ? ' open' : ''}><summary class="ctl br">Colophon${many ? ` ${c.code}` : ''}<b aria-hidden="true"></b></summary><dl>
           ${row('Modules', `${c.modules}`)}${row('SBAs', count(c.sba))}${row('Flashcards', count(c.cards))}
@@ -3239,7 +2923,7 @@
       if (leaving) return;
       leaving = true;
 
-      const label = chapter.code ? 'CASE ' + chapter.code : 'CASE';
+      const label = chapter.code ? 'MENTAT DOSSIER · ' + chapter.code : 'MENTAT DOSSIER';
       const title = chapter.title || chapter.short || 'Chapter';
       const stamp = label + ' · ' + title.split(':', 1)[0];
       shutter.querySelector('span').textContent = stamp;
@@ -3312,17 +2996,16 @@
       updateSun(done, next);
       $('all-done').textContent = done;
       $('all-total').textContent = total;
-      $('index-count').textContent = mast.querySelector('.session-count').textContent;
       $('desk-arch-n').textContent = count(state.length);
-      $('session-pulse').style.setProperty('--remaining', (total ? 100 - 100 * done / total : 100) + '%');
+      $('study-horizon').style.setProperty('--remaining', (total ? 100 - 100 * done / total : 100) + '%');
 
       const place=readingPlaces()[next.id];
       const m=place?.m<=next.modules ? place.m : 0;
-      const cue = m ? 'Resume' : label === 'Start here' ? 'Start here' : next.pct === 1 ? 'Revisit' : 'Resume';
+      const cue = m ? 'Resume' : label === 'Start here' ? 'Start' : next.pct === 1 ? 'Revisit' : 'Resume';
       $('cue').href = hrefOf(next)+(m?'?continue=1#m'+m:'');
       $('cue').title=next.title+(m?' · Module '+m:'');
       $('cue').setAttribute('aria-label', cue+' '+$('cue').title);
-      $('cue-text').textContent = cue !== 'Start here' && partsText(now(resume)) ? `${cue} ${next.code}` : cue;
+      $('cue-text').textContent = cue;
 
       const leads = sum(state, (c) => c.shaky_n);
       $('shaky-n').textContent = count(leads);
@@ -3340,7 +3023,7 @@
       refreshOrrery();
     }
 
-    // ── Case Archive ───────────────────────────────────────────────────
+    // ── Sietch Library ───────────────────────────────────────────────────
     // Phase, then subject, then chapter, each a <details>. Subjects with no chapters yet share one line per phase.
     const PHASES = [[1, 'First Prof'], [2, 'Second Prof'], [3, 'Third Prof'], [4, 'Final Prof']];
     const SHOW = {
@@ -3361,7 +3044,7 @@
       try { localStorage.setItem(FOLDS, JSON.stringify([...closed])); } catch (e) { /* storage is off: remembered until you leave */ }
     }
     const says = { '✓': 'Done', '~': 'In progress', ' ': 'Unread' };
-    // Use the existing offline map for lesson names, only on an Archive visit.
+    // Use the existing offline map for lesson names, only on a library visit.
     // Numbered links still work if the map has not been saved on this device.
     const archiveNames = new Map(), archiveChoices = new Map();
     let archiveLoading = false;
@@ -3400,7 +3083,7 @@
       return hrefOf(c) + (progress.resumeAt === m ? '?continue=1' : '') + '#m' + m;
     }
     const archivePractice = c => [
-      ['exam', 'Chapter QBank', c.sba], ['cards', 'Chapter cards', c.cards], ['mistakes', 'Mistakes (' + c.missed + ')', c.missed]
+      ['exam', 'Questions', c.sba], ['cards', 'Flashcards', c.cards], ['mistakes', 'Mistakes (' + c.missed + ')', c.missed]
     ].filter(([, , n]) => n > 0).map(([action, name]) =>
       `<a class="ctl br" href="./qbank.html?practice=${action}&amp;chapter=${encodeURIComponent(c.id)}" aria-label="${name} · ${esc(c.title)}">${name}</a>`
     ).join('');
@@ -3450,7 +3133,7 @@
     const tallyOf = (rows) => { const done = sum(rows, (c) => c.done), all = sum(rows, (c) => c.modules); return { done, all, pct: done / all, text: `<span class="n">${done}<span class="vh"> of </span><span aria-hidden="true">/</span>${all}<span class="wide"> modules</span><span class="vh"> done</span></span>` }; };
     const chapterRow = (c, places, match) => `<details class="ch" data-k="${c.id}"${unfolded.has(c.id) ? ' open' : ''}>
         <summary>
-          <span class="case-no"><span class="wide">CASE </span>${c.code}</span>
+          <span class="case-no"><span class="wide">VOL. </span>${c.code}</span>
           <span class="t">${esc(c.title)}${c.shaky_n ? '<i class="amb" aria-hidden="true"></i>' : ''}<span class="vh">. ${says[mark(c)]}.</span>${match ? `<span class="archive-match">Lesson ${match} · ${esc(archiveNames.get(c.id).get(match))}</span>` : ''}</span>
           <span class="ch-status">
             ${mark(c) === '✓' ? '<span class="cleared" aria-hidden="true">CLEARED</span>' : bar(c)}
@@ -3507,7 +3190,7 @@
       $('ix-none').hidden = !nothing;
       $('ix-count').textContent = narrowed ? `${rows.length} of ${plural(state.length, 'chapter')}` : plural(state.length, 'chapter');
       $('ix-none-title').textContent = words.length ? `No match for “${$('ix-q').value.trim()}”`
-        : show === 'shaky' ? 'Clean table. No active leads.' : `No chapters under “${SHOW[show][0]}”`;
+        : show === 'shaky' ? 'No chapters need review.' : `No chapters under “${SHOW[show][0]}”`;
       $('ix-none-hint').textContent = words.length ? (show === 'all' ? 'Try a drug name, a disease or a subject.' : `Only chapters under “${SHOW[show][0]}” were searched.`)
         : { open: 'Finish a module in any chapter and it shows up here.', done: 'A chapter lands here once every module is ticked.', shaky: 'Mark a question or card Shaky inside a chapter and it shows up here.' }[show] || 'You have started every chapter.';
     }
@@ -3519,7 +3202,7 @@
       paintIndex();
       $('ix-tabs').querySelector(`[data-show="${show}"]`).focus({ preventScroll: true });
     });
-    // The Unresolved count opens the archive with only flagged chapters showing.
+    // The Unresolved count opens the library with only flagged chapters showing.
     $('to-shaky').addEventListener('click', (e) => {
       e.preventDefault();
       setView('archive');
@@ -3911,7 +3594,7 @@
           <a class="study-route" href="./pharma/index.html"><strong>Pharmacology</strong><small>Choose a drug class and follow its mechanism.</small></a>
           <a class="study-route" href="./pathology/index.html"><strong>Pathology</strong><small>Start with cell injury or pick a chapter.</small></a>
           <a class="study-route" href="./physiology/index.html"><strong>Physiology</strong><small>Start Phase 1 with cells, systems and practicals.</small></a>
-          <a class="study-route" href="./qbank.html"><strong>Question bank</strong><small>Practise both exams together or filter by exam. The map and Mistake Review remember your choice.</small></a>
+          <a class="study-route" href="./qbank.html"><strong>Question bank</strong><small>Practise both exams together or filter by exam. The progress map and Mistakes remember your choice.</small></a>
         </nav>
         <p>Mark a flashcard shaky in a chapter or in QBank. Open <b>Unresolved → Review shaky flashcards</b> to revisit it or add a reason.</p>${privacy}
         <div class="bk-acts"><button class="ctl br" data-sy="account">${hub?.user() ? 'My account' : 'Set up sync'}</button>
@@ -3932,7 +3615,7 @@
     }
     function updateSyncStatus() {
       const signedIn = Boolean(hub?.user?.());
-      menuButton.classList.toggle('signed-in', signedIn);
+      $('beta-account').classList.toggle('signed-in', signedIn);
       $('hub-sync-status').textContent = signedIn ? 'Signed in' : 'Local only';
       $('sync-state').textContent = signedIn ? (hub.error ? 'Check sync' : 'Signed in') : 'Sign in';
       if (signedIn && $('sy-status')) {
@@ -4091,13 +3774,10 @@
     });
 
     if (/Mac|iPhone|iPad/.test(navigator.platform)) $('jump-key').textContent = '⌘K';
+    $('btn-search').title = 'Search the library · ' + $('jump-key').textContent;
     addEventListener('keydown', (e) => { if (e.key === 'Tab') root.dataset.keys = ''; }, true);
     addEventListener('pointerdown', () => { delete root.dataset.keys; }, true);
     document.addEventListener('keydown', (e) => {
-      if (!hubMenu.inert) {
-        if (e.key === 'Escape') { e.preventDefault(); closeHubMenu(true); }
-        return;
-      }
       if (reader.open || document.querySelector('.nb-dialog[open], dialog.ak[open], #daily-review[open], #deck-library[open], #an-page[open]')) return;
       const typing = e.target.closest && e.target.closest('input, textarea, select, [contenteditable]');
       if ((e.key.toLowerCase() === 'k' && (e.metaKey || e.ctrlKey)) || (e.key === '/' && !typing && !e.metaKey && !e.ctrlKey && !e.altKey)) { e.preventDefault(); if (backup.open) return; if (dossier.open) dossier.close(); openJump(); return; }
@@ -4111,6 +3791,7 @@
         }
         if (e.target === $('tab-tray') && e.key === 'ArrowDown') {
           e.preventDefault();
+          scrollTo(0, 0);
           showSubjects(true, true);
           return;
         }
@@ -4127,7 +3808,17 @@
         const i = deskTabs.indexOf(e.target);
         const next = by ? deskTabs[mod(i + by, deskTabs.length)]
           : e.key === 'Home' ? deskTabs[0] : e.key === 'End' ? deskTabs[deskTabs.length - 1] : null;
-        if (next) { e.preventDefault(); setView(next.dataset.view); }
+        if (next) { e.preventDefault(); setView(next.dataset.view); scrollTo(0, 0); }
+        return;
+      }
+      if (mast.contains(e.target)) {
+        // Keep the arrow keys in the navigation while a shortcut has focus.
+        if (by || e.key === 'Home' || e.key === 'End') {
+          const items = [...mast.querySelectorAll('button, a')].filter(el => el.tabIndex >= 0 && el.getClientRects().length);
+          const next = by ? mod(items.indexOf(e.target) + by, items.length) : e.key === 'Home' ? 0 : -1;
+          e.preventDefault();
+          items.at(next).focus();
+        }
         return;
       }
       if ($('ties').contains(e.target)) {

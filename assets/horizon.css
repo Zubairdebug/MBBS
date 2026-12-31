@@ -1,0 +1,31 @@
+/* The two ridges stretch with the header. The sun stays round as progress moves it. */
+.dune-horizon {
+  --travel: calc(100% - var(--remaining, 100%));
+  position: absolute;
+  inset: auto 0 0;
+  height: 10px;
+  pointer-events: none;
+  color: var(--brand-red);
+  background: radial-gradient(circle at 50% 85%, var(--gold) 8px, transparent 8.7px)
+    var(--travel) 0 / 24px 10px no-repeat;
+}
+.dune-horizon::before, .dune-horizon::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  -webkit-mask: var(--ridge) center / 100% 100% no-repeat;
+  mask: var(--ridge) center / 100% 100% no-repeat;
+}
+.dune-horizon::before {
+  --ridge: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 960 10' preserveAspectRatio='none'%3E%3Cpath d='M0 8C62 9 95 5 132 3Q158 9 254 8C341 8 362 4 403 5Q470 10 568 7C626 6 660 2 681 3Q732 9 803 8T960 4V10H0Z'/%3E%3C/svg%3E");
+  background: color-mix(in srgb, currentColor 19%, var(--canvas-bg));
+}
+.dune-horizon::after {
+  --ridge: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 960 10' preserveAspectRatio='none'%3E%3Cpath d='M0 9Q43 9 71 6C121 10 184 11 244 4Q286 10 370 9C455 8 476 4 505 4Q553 11 653 9C737 8 757 5 811 4Q849 9 960 9V10H0Z'/%3E%3C/svg%3E");
+  background: linear-gradient(currentColor, currentColor) left / var(--travel) 100% no-repeat,
+    color-mix(in srgb, currentColor 42%, var(--canvas-bg));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dune-horizon { transition: background-position 700ms var(--ease); }
+  .dune-horizon::after { transition: background-size 700ms var(--ease); }
+}

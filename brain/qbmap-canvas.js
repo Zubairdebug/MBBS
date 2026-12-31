@@ -290,7 +290,7 @@
         ctx.fillStyle=card.reviewed?color:colors.bg;ctx.fill();ctx.stroke();
         if(hot)ring(x,y,10,colors.ink);
         hotNodes.push({x,y,r:10,item:{kind:'anki',id,scope:m.id,cardId:card.id,parent:m.parent,
-          name:'Anki · Card '+(card.id+1)+' · '+(card.isDue?'Due':card.reviewed?'Scheduled':'New')}});
+          name:'AnKing · Card '+(card.id+1)+' · '+(card.isDue?'Due':card.reviewed?'Scheduled':'New')}});
       });
     }
     function volumes(points){

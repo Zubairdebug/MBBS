@@ -59,7 +59,8 @@
   const trackNow = () => exam?.value || 'all';
   const due = plan => plan && plan.due <= model.today();
   function badges() {
-    let total = 0, pending = 0, ready = 0;
+    const scope = window.studyPractice?.scope();
+    let total = 0, pending = 0, ready = 0, scoped = 0, reminders = 0;
     try {
       const saved = model.read();
       for (const source of model.questions(saved,window.MBBS_QBANK)) {
@@ -67,11 +68,25 @@
         total++;
         if (!source.resolved) pending++;
         if (due(model.retest?.(saved,source.q))) ready++;
+        const q = source.q;
+        if ((!scope?.subject || q.chapter.subject===scope.subject) &&
+            (!scope?.chapter || q.chapter.id===scope.chapter) &&
+            (!scope?.module || q.m===scope.module)) {
+          if (!source.resolved) scoped++;
+          if (due(model.retest?.(saved,q))) reminders++;
+        }
       }
     } catch { /* The dialog explains unavailable storage. */ }
     for (const trigger of triggers) {
       trigger.hidden = false;
-      trigger.textContent = 'Mistake review deck' + (total ? ' · ' + pending + ' unresolved' : '') +
+      if (trigger.closest('.bank-nav')) {
+        trigger.textContent = 'Mistakes';
+        if (scoped) trigger.append(el('small',String(scoped)));
+        trigger.setAttribute('aria-label','Mistakes · '+scoped+' need a retry · '+reminders+' retests due');
+        trigger.title = scoped+' need a retry · '+reminders+' retests due';
+        continue;
+      }
+      trigger.textContent = 'Mistakes' + (total ? ' · ' + pending + ' need a retry' : '') +
         (ready ? ' · ' + ready + (ready===1?' retest due':' retests due') : '');
     }
   }
@@ -143,7 +158,9 @@
     const drawer = el('details');
     drawer.className = 'md-refine';
     drawer.open = filterOpen;
-    drawer.append(el('summary','Filters' + (Object.values(selected).some(Boolean) ? ' · Applied' : '')),result);
+    const scope = [selected.chapter ? fields.get(selected.chapter) : selected.subject, selected.topic,
+      selected.state && states.find(([key])=>key===selected.state)?.[1]].filter(Boolean);
+    drawer.append(el('summary',['Filters',...scope].join(' · ')),result,button('Reset filters',reset));
     drawer.ontoggle = () => { if (drawer.isConnected) filterOpen = drawer.open; };
     return drawer;
   }
@@ -265,7 +282,7 @@
   if (help) help.explain=explain;
 
   // Keep answers out of the collapsed summary. Use the filtered question
-  // list before pagination, never the optional pack's question-card links.
+  // list before pagination, never the pack's question-card links.
   function repeatedChoices(list) {
     const pairs=help?.repeatedChoices?.(list,help.pending?.());
     if (!pairs?.length) return;
@@ -312,12 +329,13 @@
   }
 
   function retry(source,related,plan) {
+    if (!window.requireQBankPack()) return;
     const q = related || source.q;
     const followUp = related && plan ? {ref:plan.ref,stamp:plan.stamp,target:help.ref(q)} : undefined;
     if (window.practiceRetry?.(q,followUp)) { dialog.close(); return; }
     const heading = el('h3', related ? 'Related question' : 'Retry original question');
     heading.tabIndex = -1;
-    body.replaceChildren(button('Back to deck', () => render(true)), heading, el('p', questionLabel({q}), 'md-meta'), el('p', plain(q.q)));
+    body.replaceChildren(button('Back to mistakes', () => render(true)), heading, el('p', questionLabel({q}), 'md-meta'), el('p', plain(q.q)));
     const buttons = q.o.map(([answer], i) => button(letter(i) + '. ' + plain(answer), () => {
       if (!save(() => model.capture([[q,i]],model.runId(),followUp))) return;
       buttons.forEach((b,j) => { b.disabled = true; b.setAttribute('aria-pressed', String(i === j)); });
@@ -329,7 +347,7 @@
       if (detail) body.append(detail);
       for (const text of new Set(detail?[q.e]:[q.e, q.o[i][1], q.o[q.a][1]])) if (text) body.append(el('p', plain(text)));
       rebuild();
-      body.append(button('Back to deck', () => render(true), 'primary'));
+      body.append(button('Back to mistakes', () => render(true), 'primary'));
       result.focus();
     }, 'md-option'));
     body.append(...buttons);
@@ -358,8 +376,13 @@
     const item = el('div', null, 'md-row');
     const count = source.misses.length;
     item.append(el('div', questionLabel(source), 'md-meta'), el('h3', plain(source.q.q)),
-      el('p', source.status + (source.resolved ? ' · Passed retry' : ' · Needs retry') + ' · ' + count +
-        (count === 1 ? ' miss' : ' misses') + (source.total ? ' · ' + source.completed + '/' + source.total + ' cards mastered' : ''), 'md-meta'));
+      el('p', (source.resolved ? 'Passed retry' : 'Needs retry') + ' · ' + count +
+        (count === 1 ? ' miss' : ' misses'), 'md-meta'));
+    const lesson=el('a','Open lesson ↗');
+    lesson.href=source.q.chapter.href;
+    lesson.target='_blank';
+    lesson.rel='noopener';
+    item.append(row(button('Retry question', () => retry(source)),lesson));
     const details = el('details');
     details.append(el('summary','Show answer history'));
     details.ontoggle = () => {
@@ -376,7 +399,19 @@
       }
       item.append(helpBox);
     }
-    item.append(button('Retry question', () => retry(source)), details);
+    item.append(details);
+    if (source.total) {
+      const linked=el('details');
+      linked.append(el('summary','Related AnKing cards · '+source.completed+'/'+source.total+' mastered'));
+      linked.ontoggle=()=>{
+        if (!linked.open || linked.childElementCount>1) return;
+        const list=cards.filter(c=>c.links.some(l=>l.source===source));
+        for (const card of sortCards(model.scopedCards(list,s=>s===source))) {
+          if (card.control!==2) linked.append(cardRow(card));
+        }
+      };
+      item.append(linked);
+    }
     return item;
   }
 
@@ -446,15 +481,16 @@
     const scroll = top ? 0 : dialog.scrollTop;
     body.replaceChildren();
     if (!sources.length) {
-      body.append(el('p', 'No missed questions in this edition yet. Incorrect Tutor answers appear here immediately. Timed answers appear after submission.'));
+      body.append(el('p', 'No incorrect answers yet. Learn saves mistakes immediately. Exams save them after submission. Skipped questions stay in Exam history.'));
       if (model.histories(data).size) body.append(message('Older questions that changed or were retired are excluded from review.'));
       return;
     }
     const tabs = row();
     const visibleCards = model.scopedCards(cards,inScope);
     const visibleQuestions = sources.filter(inScope);
-    for (const [name, count] of [['cards',visibleCards.length], ['questions',visibleQuestions.length]]) {
-      const b = button((name === 'cards' ? 'Cards' : 'Questions') + ' (' + count + ')', () => chooseView(name));
+    for (const [name, count] of [['questions',visibleQuestions.length], ['cards',visibleCards.length]]) {
+      if (name==='cards' && !matched) continue;
+      const b = button((name === 'cards' ? 'AnKing cards' : 'Questions') + ' (' + count + ')', () => chooseView(name));
       b.id = 'md-' + name;
       b.setAttribute('aria-pressed', String(name === view));
       tabs.append(b);
@@ -473,9 +509,10 @@
       tabs.append(picker);
     }
     body.append(tabs);
-    if (!matched) {
-      body.append(message(packError || 'Your questions are saved. Load the same AnKing pack on each device to review matching cards.'));
-      if (!packError && window.ankingMistakes) body.append(button('Load AnKing Pack', window.ankingMistakes.load));
+    if (packError) body.append(message(packError));
+    else if (!matched && window.ankingMistakes) {
+      body.append(message('Load AnKing to retry questions and study related cards. You can review past answers below.'),
+        button('Load AnKing pack',window.ankingMistakes.load));
     }
     policy = matched && window.ankingMistakes.policy();
     const isCards = view === 'cards';
@@ -488,7 +525,15 @@
     if (!isCards && selected.state==='Retests')
       filtered.sort((a,b)=>model.retest(data,a.q).due-model.retest(data,b.q).due);
     const due = isCards ? filtered.filter(c => c.ready && policy.allow(c.id)) : [];
-    const actions = row(button('Reset filters', reset));
+    const actions = row();
+    const pending = filtered.filter(s=>!s.resolved);
+    if (!isCards && selected.state!=='Retests' && pending.length>1 && !document.getElementById('setup').hidden) {
+      // Respect the saved exam format's 40-question maximum.
+      const batch = pending.slice(0,40).map(s=>s.q);
+      actions.append(button(pending.length>40 ? 'Retry next 40 of '+pending.length : 'Retry incorrect questions (' + batch.length + ')',()=>{
+        if (window.practiceRetry?.(batch)) dialog.close();
+      },'primary'));
+    }
     const reminders=button('Retests',()=>{
       view='questions';
       selected.state='Retests';
@@ -506,7 +551,7 @@
       about.append(el('summary','How reviews work'), message(policy?.enabled ? 'Repeated misses come first. FSRS uses your ratings across sessions. A linked card is mastered at a review interval of 30 days or longer. A new mistake reopens it.' : 'Repeated misses come first. After initial recall, review again after 1, 3, 7, 14 and 30 days. Passing the last check marks the card Mastered. This schedule is separate from regular AnKing reviews.'));
       body.append(about);
     } else {
-      body.append(message('Retry correctly to clear the automatic Shaky mark. Master the linked cards to finish the question. Your own Shaky marks stay in place.'));
+      body.append(message('A correct retry clears the mistake. Shaky marks you add yourself stay until you remove them.'));
       repeatedChoices(filtered);
     }
     const list = el('div', null, 'md-list');
@@ -529,15 +574,16 @@
     dialog.scrollTop = scroll;
   }
   let filterOpen;
-  async function open(chapter, module) {
+  async function open(chapter, module, subject, initialView='questions') {
     const token = ++generation;
     selected = defaults();
     selected.chapter = chapter || '';
+    selected.subject = subject || '';
     if (chapter && module) selected.topic = modules.get(chapter+'/'+module) || 'Module '+module;
-    filterOpen = !!chapter || innerWidth > 520;
+    filterOpen = false;
     if (!dialog.open) dialog.showModal();
     dialog.scrollTop = 0;
-    body.replaceChildren(message('Finding cards for your missed questions…'));
+    body.replaceChildren(message('Opening your missed questions…'));
     try {
       matched = null;
       packError = '';
@@ -547,10 +593,13 @@
           const result = await window.ankingMistakes.prepare();
           if (token !== generation || !dialog.open) return;
           matched = result;
-        } catch { packError = 'Card matching is unavailable. Check storage or reconnect and reload. Your questions are available below.'; }
+        } catch {
+          if (token !== generation || !dialog.open) return;
+          packError = 'Card matching is unavailable. Check storage or reconnect and reload. Your questions are available below.';
+        }
         rebuild();
       }
-      view = cards.some(c=>c.links.some(l=>inScope(l.source))) ? 'cards' : 'questions';
+      view = initialView==='cards' && matched ? 'cards' : 'questions';
       render(true);
     } catch { body.replaceChildren(); warn('Could not open the deck. Check browser storage and reload.'); }
   }
@@ -558,7 +607,7 @@
   window.openMistakeDeck = open;
   for (const trigger of triggers) trigger.onclick = () => {
     const scope = trigger.closest('#setup') && window.studyPractice?.scope();
-    open(scope?.chapter,scope?.module);
+    open(scope?.chapter,scope?.module,scope?.subject);
   };
   dialog.addEventListener('close', () => {
     generation++;
@@ -570,6 +619,7 @@
     try { window.history.replaceState(null,'',location.pathname + location.search); } catch { /* file URL */ }
   }
   addEventListener('mistakes:changed', badges);
+  addEventListener('qbank:scope', badges);
   addEventListener('qbank:filter', () => {
     badges();
     const picker = document.getElementById('md-exam');
@@ -583,7 +633,10 @@
   });
   addEventListener('anking:pause', () => {
     if (!dialog.open || document.querySelector('dialog.ak[open]')) return;
-    if (!matched) return open(selected.chapter);
+    if (!matched) {
+      const m = selected.topic && sources.find(inScope)?.q.m;
+      return open(selected.chapter,m,selected.subject);
+    }
     rebuild();
     render();
   });

@@ -4,14 +4,14 @@ This guide covers the features implemented during the study-app review, starting
 
 ## How the parts work together
 
-Students can read, practise and revise in this app without another study app or an account. A private AnKing pack adds related cards. Chapter flashcards, personal flashcards and missed questions remain usable without it.
+Students can read, practise and revise in this app without another study app or an account. New QBank question blocks and retries require a private AnKing pack on this device. Saved blocks, answer history, chapter flashcards and personal flashcards remain accessible without it.
 
 | Starting point | What the student can do | Main files |
 | --- | --- | --- |
-| Home | Explore subjects, chapters and modules in the Arrakis orrery. Use the arrows or chooser to navigate. Resume a chapter, open a module or use Lab report for chapter details and the 3D book. The Evidence Board, Case Archive, search, Unresolved, QBank and review remain available. | `index.html`, `assets/dune-orrery.js`, `assets/desk-theme.js` |
+| Home | Explore subjects, chapters and modules in the Arrakis orrery. Use the arrows or chooser to navigate. Resume a chapter, open a module or use Mentat dossier for chapter details and the 3D book. Use Mentat Links for clinical bridges, Sietch Library for chapters and Guild Atlas for both maps. Search, Unresolved, QBank and review remain available. | `index.html`, `assets/dune-orrery.js`, `assets/desk-theme.js` |
 | Chapter | Learn the mechanism, use the visual model, ask why, practise a viva or open a scoped QBank session. | Subject HTML, `assets/reading.js`, `brain/practice.js` |
-| Evidence map | Explore terms, explanations, connections, paths, recall and weak spots. | `brain/index.html`, `brain/web.js`, `brain/bridges.js` |
-| QBank map | See tested questions and accuracy, find gaps, practise linked topics and replay a submitted block. | `qbmap.html`, `brain/qbmap*.js` |
+| Guild Atlas · Concepts | Explore terms, explanations, connections, paths and recall. Open Weak concepts for weak spots. Switch to Progress to see question coverage. | `brain/index.html`, `brain/web.js`, `brain/bridges.js` |
+| Guild Atlas · Progress | See tested questions and accuracy, find gaps, practise linked topics and replay a submitted block. The atlas loads this view on demand and keeps it open across switches. Direct QBank map links still work. | `brain/index.html#qbank`, `qbmap.html`, `brain/qbmap*.js` |
 | Review | Revisit shaky cards, retry mistakes, work through a daily queue or open a custom deck. | `brain/card-review.js`, `brain/mistakedeck.js`, `brain/daily.js`, `brain/decks.js` |
 
 ## AnKing and revision
@@ -29,9 +29,9 @@ The exam selector starts with the QBank preference. Changing the sheet leaves th
 ### Chapter, question and inline links
 
 * On integrated chapters, the reader offers module counts, Study AnKing, review-state filters and a chapter fallback when a module has no match. Keep unmatched cards accessible in the pack. Topic matching is approximate.
-* In QBank, rank matches for the stem, correct option and chosen distractor. Explain the match, show review status and allow previews and bookmarks. Tutor can show the explanation after an answer. Timed and Gom Jabbar blocks keep answer material hidden until submission.
+* In QBank, rank matches for the stem, correct option and chosen distractor. Explain the match, show review status and allow previews and bookmarks. Learn can show the explanation after an answer. Timed and Gom Jabbar blocks keep answer material hidden until submission.
 * Inline teaching drawers link passages, tables and diagram stages to relevant cards. Keep them compact and collapsible. Recall masks the drawers. Students can correct links, add cards to decks and rate them inside the app. Preview, search and bookmark actions leave due dates unchanged.
-* Keep the optional pack and its media in the browser. Require the same pack on each device for matching. A card keeps its identity and schedule when reached from another lesson, deck, question or map.
+* Keep the private pack and its media in the browser. Require the same pack on each device for matching. A card keeps its identity and schedule when reached from another lesson, deck, question or map.
 
 The reader and matching logic live in `brain/anki.js`, `brain/ankimatch.js` and `brain/teaching.js`. The [chapter setup instructions](chapter_blueprint.md#inline-anking-teaching-cards) describe the loader and markup.
 
@@ -49,15 +49,29 @@ Analytics has six views. **Overview** summarises progress, **Activity** covers t
 
 ## Practice and history
 
+### QBank navigation
+
+* **AnKing** must be loaded once per browser before a new block, map drill or retry. Check for the installed pack before creating an attempt or starting a timer. Keep a requested drill intact through setup. Removing the pack leaves active blocks, saved attempts, mistake history and answer review accessible.
+* **Learn** starts with ten multiple-choice questions. Answers lock immediately. Read the explanation, then choose Next for a matching new or due AnKing card when available. Rating the card advances the session. After submission, review outstanding matches and remaining due cards in the selected topics.
+* **Unified** shuffles standalone questions and text clozes into a single recall queue. Both use the same prompt, reveal and ratings. The results identify each source. Aim for an even mix and fill from the other source when needed. Skip option-dependent questions and cards requiring media. A queue needs at least one of each source. The tab saves question snapshots, card references and ratings, with no private card text. Self-ratings never count as exam answers. AnKing ratings use the shared Classic or FSRS schedule.
+* **Exam** allows 90 seconds per question across the block. Matching cards and due review wait for submission. Choose a chapter to see its modules. A module with up to 40 available questions offers the whole set and any smaller presets. Advanced options contains the weak-topic challenge, chapter mixer and search.
+* **Mistakes** opens on the original questions. Retry one or start a Learn block of up to 40 pending questions. **Retry wrong & skipped** on results and in history includes skips from that particular attempt. Skips alone never create an unresolved mistake. Passing an original retry clears the automatic mark independently of manual Shaky marks and linked AnKing reviews.
+* **AnKing** on the home desk opens a separate tab at `qbank.html#anking`. Start or resume daily review, study a chapter or a custom deck, find cards, review saved and mistake cards, or open the daily plan, analytics and pack settings. All entry points share one schedule. The live progress map shows QBank coverage and accuracy alongside AnKing cards reviewed and due. Studying cards can put a topic into Learning without creating any exam answers. Replays use historical QBank answers only. Use the same site and browser for both pages. Opening HTML files directly can isolate their storage.
+* **Flashcards** includes Built-in cards, Shaky only and My cards from highlights. It starts with the current exam and single-topic selection. A submitted exam or a revealed Learn answer offers related cards when a pack is installed. Previewing a card leaves its schedule unchanged.
+
+Starting a configured block saves the mode, preferred size and regular topic or custom mix locally in `mbbs_qbank_setup_v1`. A chapter or map link overrides the topic without replacing the regular choice. Exam selection stays in `mbbs_qbank_filter_v1`. A new block keeps the current setup. The exam history and progress map remain accessible below it.
+
+General mixed blocks rotate through subjects, then chapters and topics. A custom mix gives each selected chapter equal weight. The setup count groups equivalent stems with the same answer and option texts even when their order differs. Chapter-specific practice, history, original retries and the progress map retain each source ID and option order. There are currently 3,070 distinct questions in 3,089 source records. Use `node scripts/check_practice.js` to check distribution, duplicate handling and original indices.
+
 ### One bank, optional exam filter
 
 QBank, the QBank map and Mistake Review share one exam selector. A fresh profile opens on **Both exams**. MBBS Prof and USMLE Step 1 narrow the view. Shared questions appear under either filter and count once in the combined view. Show a small cue from the question's own tag. A filtered view never creates a second question, answer history or card schedule.
 
 Use the [tag and filter table](chapter_blueprint.md#one-question-bank). A chapter can supply a one-time exam, chapter and module scope. Keep the return point and the student's saved preference. Timed, Tutor and Gom Jabbar practice, flags, sticky navigation and Stillsuit stay available. Keep chapter-specific Ask Why, oral, written, practical and OSPE exercises in place.
 
-**Gom Jabbar** is the timed weak-topic challenge. It prioritizes weak spots and gives the block 60 seconds per question. Choose an answer and tap **Next**. You cannot go back during the challenge. Explanations appear after submission.
+**Advanced options → Weak-topic challenge** (Gom Jabbar) starts a timed exam. It prioritizes weak spots and gives the block 60 seconds per question. Choose an answer and tap **Next**. You cannot go back during the challenge. Explanations appear after submission.
 
-**Stillsuit** is distraction-free mode. Tap it or press **S** during a block to hide the header and navigator. The timer stays visible in timed blocks. Tap **Exit Stillsuit** or press **S** again to restore the usual view.
+**Focus mode** (Stillsuit) hides distractions. Tap it or press **S** during a block to hide the header and navigator. The timer stays visible in timed blocks. Tap **Exit focus** or press **S** again to restore the usual view.
 
 **Practice** beside a module title preselects that module for SBA exams, flashcards and mistake review. Choose another module or **Whole chapter** from the same menu. The return link takes you to the passage you started from. Chapter-wide shortcuts keep their wider scope. In Physiology, **Practise in QBank** carries the active lesson and exam. **All cards** covers the chapter with the selected exam filter.
 
@@ -65,13 +79,13 @@ When an exam filter leaves no matches, **Show both exams here** keeps the module
 
 ### One disease, every subject
 
-Open **Case Archive → Tuberculosis across subjects** or search for `TB` or `one disease`. The [first case](../diseases/tuberculosis.html) follows Farah from physiology to follow-up. Use the subject list or the small-screen dropdown to jump between subjects. Open the questions for explanations and follow the subject links for the full chapters. Bangladesh guidance has a separate section.
+Open **Sietch Library → Tuberculosis across subjects** or search for `TB` or `one disease`. The [first case](../diseases/tuberculosis.html) follows Farah from physiology to follow-up. Use the subject list or the small-screen dropdown to jump between subjects. Open the questions for explanations and follow the subject links for the full chapters. Bangladesh guidance has a separate section.
 
 **Practice** launches the existing clinical case or opens the central questions and flashcards for Antimicrobials Part 2, module 2. The QBank keeps the saved exam filter. **Return to tuberculosis** returns to Practice. This page has no duplicate question bank, scores or module completion keys. Register new destinations in search and the offline library, and only accept known return destinations in `brain/practice.js`.
 
 ### Universal prescription practice
 
-Open [Prescription practice](../tools/prescription.html) in the Case Archive, search for `Rx`, or use **Practice** in a chapter. In Human Physiology it is beside **All cards**. The return link preserves the starting chapter even if you pick cases from another subject.
+Open [Prescription practice](../tools/prescription.html) in the Sietch Library, search for `Rx`, or use **Practice** in a chapter. In Human Physiology it is beside **All cards**. The return link preserves the starting chapter even if you pick cases from another subject.
 
 * **Free writing** checks which fields contain an entry. Use fictional information. You can add orders and switch exercises without losing drafts. Reloading the page clears them. Nothing is added to backups, history or exam scores.
 * **Chapter cases** uses the chapter’s wording. A structured exercise compares each line in chapter order. Differences, alternatives and condition-dependent steps need review. A narrative order stays intact for self-assessment. Matching text cannot establish that an order is appropriate for a patient.
@@ -97,11 +111,11 @@ The retry list lasts for the current exercise. Use the chapter’s shaky flag to
 
 ### Custom mixed blocks
 
-Open **QBank → Advanced filters → Mix chapters**. Select chapters across subjects or open **Topics** to choose individual modules. For example, combine Cardiovascular Part 1, Hemodynamic Disorders and the Physiology module on valves and ECG. A chapter or module you already chose is selected when you enter the mixer.
+Open **QBank → Advanced options → Mix chapters**. Select chapters across subjects or open **Topics** to choose individual modules. For example, combine Cardiovascular Part 1, Hemodynamic Disorders and the Physiology module on valves and ECG. A chapter or module you already chose is selected when you enter the mixer.
 
 Search narrows the list without changing your picks. Counts follow the exam filter. Tap a selection below the list to remove that chapter. **Clear mix** leaves the exam filter in place. **Exit mix** returns to the single selectors. Flashcards and Mistake Review have their own filters.
 
-Timed and Tutor spread questions across eligible chapters and rotate through their topics. If one runs out, the others fill the remaining slots. Gom Jabbar applies the same approach within each weak-spot priority. No question appears twice in a block. **New block** keeps your mix on the current page. History saves the questions drawn for an attempt.
+Exam and Learn spread questions across eligible chapters and rotate through their topics. If one runs out, the others fill the remaining slots. Gom Jabbar applies the same approach within each weak-spot priority. No question appears twice in a block. **New block** keeps your mix on the current page. History saves the questions drawn for an attempt.
 
 ### Saved exams
 
@@ -111,22 +125,22 @@ Timed and Tutor spread questions across eligible chapters and rotate through the
 
 | Collection | How an item enters | What clears or advances it |
 | --- | --- | --- |
-| Mistake Review questions | Incorrect Tutor answer or submitted exam miss | Correct retry clears the automatic unresolved mark. Attempt history stays available. |
-| Mistake Review linked cards | An optional pack matches the question, correct choice or mistaken choice | Rate the shared card. Keep learning, mastery, suspend, remove, restore and undo controls. |
+| Mistake Review questions | Incorrect Learn answer or submitted exam miss | Correct retry clears the automatic unresolved mark. Attempt history stays available. |
+| Mistake Review linked cards | AnKing matches the question, correct choice or mistaken choice | Rate the shared card. Keep learning, mastery, suspend, remove, restore and undo controls. |
 | Shaky flashcards | Student marks a built-in card or a card made from a highlight | Remove the mark in the chapter or choose Got it in QBank. Clearing the mark removes its optional difficulty reason. |
 | Chapter viva and written practice | Student uses the chapter's own exercise | Keep its own completion, marks and self-assessment records. |
 
 Mistake Review groups repeated misses, identifies confused options and keeps the original question available for retry even if no card matches. Classic follow-ups use 1, 3, 7, 14 and 30 days. Adaptive reviews use shared FSRS records. When a card links to multiple questions, filter its visible history, count and explanation together. Retain the original card reference and latest miss for scheduling.
 
-**Explain my mistake** appears for a wrong Tutor answer immediately and for a wrong exam answer after submission. It compares the two choices using the question’s own explanations. When options share a rationale, the comparison shows it once. In Mistake Review, expand the question for the latest miss or open its answer history for other choices.
+**Explain my mistake** appears for a wrong Learn answer immediately and for a wrong exam answer after submission. It compares the two choices using the question’s own explanations. When options share a rationale, the comparison shows it once. In Mistake Review, expand the question for the latest miss or open its answer history for other choices.
 
-**Mistake Review → Questions → Repeated wrong choices** appears when you’ve picked the same wrong answer in place of the same correct one at least twice within a chapter. It matches full answer text, so the letters can differ between questions. The most frequent pairs come first. Both the count and the examples follow the exam, subject, chapter, topic and status filters. Questions still hidden in the current block are excluded.
+**Mistakes → Questions → Repeated wrong choices** appears when you’ve picked the same wrong answer in place of the same correct one at least twice within a chapter. It matches full answer text, so the letters can differ between questions. The most frequent pairs come first. Both the count and the examples follow the exam, subject, chapter, topic and status filters. Questions still hidden in the current block are excluded.
 
 Open a pair to compare the choices and their explanations, revisit the lesson or retry the displayed question. If the pair occurs in several questions, choose a question to see its exact wording and reasoning. “2 of 3 misses here” means you chose this option twice among three wrong answers to that question. Successful retries change the status and keep earlier misses in the history. Viewing a comparison leaves scores, retest reminders and card schedules unchanged.
 
 **Relearn in context** uses the teaching index in the same module. The excerpt lets you judge the match before opening the passage or a nearby diagram. If no close passage is available, open the module instead. Passage and retest matches use shared terms and can be approximate.
 
-**Retest tomorrow** adds an optional reminder for the next local calendar day. Open **Mistake Review → Retests** and choose **Try related question**. It uses a different stem in the same module that fits the saved and current exam filters. Unrevealed questions in an active block stay out of the suggestions. Without a close match, retry the original. Answering a related question consumes the reminder and leaves the original miss intact. A correct original retry still clears that miss. Retests work without an AnKing pack.
+**Retest tomorrow** adds an optional reminder for the next local calendar day. Open **Mistakes → Retests** and choose **Try related question**. It uses a different stem in the same module that fits the saved and current exam filters. Unrevealed questions in an active block stay out of the suggestions. Without a close match, retry the original. Answering a related question consumes the reminder and leaves the original miss intact. A correct original retry still clears that miss. Retest reminders remain visible without a pack. Starting a retest requires AnKing.
 
 The matcher lives in `brain/mistake-help.js`. Reminder records use `t/<chapter>/<question>` inside the existing mistakes store. Preserve the timestamp, edition, answer key, due day and filter code in sync and backup merges. A zero due day cancels an earlier reminder.
 
@@ -213,7 +227,7 @@ Keep relative paths and register shared resources in `sw.js`. Preserve opt-in pr
 * **Skipped in the partial review.** Timed OSPE stations, typed diagram annotations, remembering the exact animation step, iPad split view and extra reading preferences.
 * **Skipped in the remaining list.** Confidence ratings, exam error categories, a general study planner, an expanded exam countdown, the university past-paper explorer, Bangla explanations, an offline download manager, medical correction history, screenshot regression tests and expanded automated accessibility checks. Preserve existing functionality and routine testing.
 
-The [quality review](quality_review.md) counted 25 chapters and 410 modules. The Archive includes 3,124 SBAs and 3,238 built-in flashcards. Central practice includes 3,089 questions and 3,237 cards. The remaining 35 questions and one card stay in BD Practice within lessons. All 25 chapters use the shared AnKing loader. Derive future totals from the registry and the generated practice data. Private packs and personal highlights are additional.
+The [quality review](quality_review.md) counted 25 chapters and 410 modules. The Sietch Library includes 3,124 SBAs and 3,238 built-in flashcards. Central practice includes 3,089 questions and 3,237 cards. The remaining 35 questions and one card stay in BD Practice within lessons. All 25 chapters use the shared AnKing loader. Derive future totals from the registry and the generated practice data. Private packs and personal highlights are additional.
 
 * **Open checks.** The chapter verifier lists `.deep` locations for [teaching depth review](chapter_blueprint.md#reviewing-teaching-depth). Check adequacy against the sources and learning objectives. No block count determines whether a chapter passes.
 * **Audit follow-up.** Repeat the home screen and touch checks on physical devices, especially for terms embedded in text and landmarks inside diagrams. The earlier diagram sampling and coverage audit did not verify every medical claim or every anatomical landmark.

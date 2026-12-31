@@ -21,12 +21,12 @@
     function controls(item) {
       if(!model().live)return '';
       const deck=model().deck;
-      if(!deck)return '<button class="link" data-cards="scope">Connect Anki →</button>';
+      if(!deck)return '<button class="link" data-cards="scope">Connect AnKing →</button>';
       const list=linked(item);
-      if(!list.length)return '<p class="mono">No linked Anki cards here.</p>';
+      if(!list.length)return '<p class="mono">No linked AnKing cards here.</p>';
       const due=list.filter(c=>c.isDue).length,newCount=list.filter(c=>!c.reviewed&&!c.isDue).length;
       const n=Math.min(10,due+newCount);
-      return '<div class="actions cardLinks"><button data-cards="scope">Anki · '+num(list.length)+(list.length===1?' card':' cards')+' ↗</button>'+
+      return '<div class="actions cardLinks"><button data-cards="scope">AnKing · '+num(list.length)+(list.length===1?' card':' cards')+' ↗</button>'+
         (n?'<button data-cards="auto">Review up to '+n+' →</button>':'')+'</div>'+
         '<div class="mono">'+num(due)+' due · '+num(newCount)+' new · '+num(list.filter(c=>c.reviewed).length)+' reviewed</div>';
     }
@@ -48,8 +48,10 @@
         const info=reader?.status();
         const waiting=info&&!info.ready&&!info.error;
         const note=info?.error||(!reader?'Reconnect and reload to open the card reader.':waiting?
-          'Indexing your cards on this device…':'Load your private AnKing .mbbs pack here. If you already use Daily Review, open this map in the same browser and on the same site.');
-        panel('cards','<div class="tag">Anki</div><h2>Connect your cards</h2><p>'+esc(note)+'</p>'+
+          'Indexing your cards on this device…':location.protocol==='file:'?
+          'Your browser may store each local HTML file separately. Open QBank and the map on the same website to share your cards and progress.':
+          'Load your private AnKing .mbbs pack here. If you already use Daily Review, open this map in the same browser and on the same site.');
+        panel('cards','<div class="tag">AnKing</div><h2>Connect your cards</h2><p>'+esc(note)+'</p>'+
           (waiting||!reader?'':'<button class="primary pill" data-cards="settings">AnKing pack settings</button>'));
         return;
       }
@@ -72,12 +74,12 @@
       const help=row||item?.kind==='confusion'&&scope?'Matched to the question or its answer options.':
         scope&&item?.sides?'Matched by term. Only recall of a cloze target strengthens that end of the link.':
         scope?'Linked by the chapter matcher. A card can appear in more than one module.':'Includes cards outside the current exam filter and cards without a module.';
-      let html='<div class="tag">Anki · '+num(cards.length)+(cards.length===1?' card':' cards')+'</div><h2>'+esc(title)+'</h2>'+
+      let html='<div class="tag">AnKing · '+num(cards.length)+(cards.length===1?' card':' cards')+'</div><h2>'+esc(title)+'</h2>'+
         (message?'<p class="good" role="status">'+esc(message)+'</p>':'')+
         '<p class="mono">'+help+'</p>'+
         (!deck.indexed?'<p>Module matching is unavailable. Reload to rebuild the index.</p>':'')+
         '<div class="actions">'+(scope?'<button data-cards="return">← Back to map item</button><button data-cards="all">All cards</button>':'')+
-        '<button data-cards="settings">Pack settings</button></div>'+
+        '<a href="./qbank.html#anking">Study AnKing →</a><button data-cards="settings">Pack settings</button></div>'+
         '<form id="cardSearch" role="search"><input type="search" aria-label="Indexed term or card number" placeholder="Term or card number" value="'+esc(query)+'">'+
         '<button class="link">Find</button>'+(query?'<button class="link" type="button" data-cards="clear">Reset</button>':'')+'</form>';
       function show(markup){
@@ -93,7 +95,7 @@
         show(html+(query?'<p>No matching cards. Search an indexed term or reset the search.</p>':
           '<p>No matching cards. Try the full deck or another module.</p>'));return;
       }
-      html+='<select aria-label="Filter Anki cards" id="cardFilter">'+Object.entries(groups).map(([key,g])=>
+      html+='<select aria-label="Filter AnKing cards" id="cardFilter">'+Object.entries(groups).map(([key,g])=>
         '<option value="'+key+'" '+(filter===key?'selected ':'')+(g.length?'':'disabled')+'>'+key[0].toUpperCase()+key.slice(1)+' · '+num(g.length)+'</option>').join('')+'</select>'+
         '<div class="mono">'+num(due.length)+' due · '+num(fresh.length)+' new · '+num(later.length)+' scheduled</div>'+
         (count?'<button class="primary pill" data-cards="start">Review up to '+count+' →</button><p class="mono">'+

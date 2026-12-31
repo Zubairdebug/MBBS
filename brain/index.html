@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Evidence Map | MED RESURRECTION</title>
-  <meta name="description" content="Test yourself on the names in your chapters, trace connections on the Evidence Map and review your active leads." />
+  <title>Guild Atlas | MED RESURRECTION</title>
+  <meta name="description" content="Switch between the concept map and QBank in the Guild Atlas. Trace links between terms, find weak spots and replay a block." />
   <meta name="theme-color" content="#16120F" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="MED RESURRECTION" />
@@ -117,8 +117,6 @@
     }
     html[data-theme="arrakis"] footer { color: var(--ink-secondary); }
     html[data-theme="arrakis"] .mast { --ink-muted: var(--ink-secondary); box-shadow: inset 0 1px 0 var(--hairline); }
-    html[data-theme="arrakis"] .ecg::before { background: rgba(217, 119, 36, 0.34); }
-    html[data-theme="arrakis"] .ecg::after { background: var(--brand-red); filter: drop-shadow(0 0 3px color-mix(in srgb, var(--brand-red) 42%, transparent)); }
     h1, h2, h3 { font-weight: 400; text-wrap: balance; }
     ul, ol { padding: 0; list-style: none; }
     a { color: inherit; text-decoration: none; }
@@ -170,19 +168,16 @@
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
     }
     .mast-in, .map-nav, .map-tools { display: flex; align-items: center; }
-    .mast-in { justify-content: space-between; gap: 16px; min-height: var(--mast-height); max-width: none; padding-bottom: 3px; }
+    .mast-in { justify-content: space-between; gap: 16px; min-height: var(--mast-height); max-width: none; padding-bottom: 8px; }
     .map-nav { gap: clamp(16px, 4vw, 68px); }
-    .map-tools { flex: 0 1 480px; gap: clamp(8px, .8vw, 14px); }
+    .map-tools { flex: 0 1 560px; gap: clamp(8px, .8vw, 14px); }
+    html.questions { overflow: hidden; scrollbar-gutter: auto; }
+    html.questions body { display: flex; flex-direction: column; height: 100dvh; min-height: 0; }
+    html.questions .mast { flex: none; }
+    html.questions :is(.map-tools, #view, body > footer) { display: none; }
+    #atlas-questions { flex: 1; width: 100%; min-height: 0; }
+    #atlas-questions iframe { display: block; width: 100%; height: 100%; border: 0; }
     .mast-in .ctl { font-size: 12px; letter-spacing: .045em; }
-    /* Reveal the ink without stretching the 2px trace or moving its peaks. */
-    .ecg { position: absolute; inset: auto 0 0; height: 3px; pointer-events: none; }
-    .ecg::before, .ecg::after {
-      content: ''; position: absolute; inset: auto 0 0; height: 14px;
-      --trace: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='252' height='14'%3E%3Cpath d='M0 11H37c3 0 3 -2 5 -2s2 2 5 2h4l2 1 3 -11 3 12 2 -2h4c3 0 3 -3 6 -3s3 3 7 3H252' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E");
-      -webkit-mask: var(--trace) 112px 0 repeat-x; mask: var(--trace) 112px 0 repeat-x;
-    }
-    .ecg::before { background: rgba(200, 30, 43, 0.34); }
-    .ecg::after { background: var(--brand-red); clip-path: inset(0 var(--remaining, 100%) 0 0); transition: clip-path 700ms var(--ease); }
     .home { gap: 14px; min-width: 0; color: var(--ink-secondary); }
     .back { flex: none; width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
     .wordmark { display: block; min-width: 0; width: clamp(206px, 18vw, 264px); height: auto; }
@@ -193,7 +188,6 @@
     .brand-name b { font: italic 900 1.05em var(--sans); letter-spacing: -.04em; color: var(--brand-red); }
     .brand-name::after { content: ""; display: inline-block; width: .95em; height: .7em; margin-left: .17em; background: currentColor; clip-path: polygon(0 0, 50% 50%, 50% 0, 100% 50%, 50% 100%, 50% 50%, 0 100%); }
     .views { display: flex; gap: 4px; }
-    .nav-ix { font: 500 10px/1 var(--mono); color: var(--ink-muted); }
     .views a { position: relative; padding: 0 11px; color: var(--ink-secondary); }
     .views a[aria-current] { color: var(--ink-primary); }
     .views a::after { content: ''; position: absolute; left: 11px; right: 11px; bottom: 6px; height: 2px; background: var(--brand-red); transform: scaleX(0); transition: transform var(--silk); }
@@ -359,7 +353,7 @@
     .web .tools [data-act="route"].active { color: var(--paper); background: var(--gold); }
     .books-btn { display: none; }
     .peek { position: absolute; z-index: 2; top: 10px; right: 10px; width: min(370px, calc(100% - 20px)); max-height: calc(100% - 80px); overflow: auto; overscroll-behavior: contain; padding: 16px 18px; background: var(--paper); box-shadow: 0 24px 48px -20px var(--cast); }
-    .peek::before { content: 'CASE FILE'; display: block; padding-bottom: 8px; margin-bottom: 10px; font: 600 11px/1.4 var(--mono); letter-spacing: .16em; color: var(--brand-red); border-bottom: 1px solid var(--hairline); }
+    .peek::before { content: 'MENTAT DOSSIER'; display: block; padding-bottom: 8px; margin-bottom: 10px; font: 600 11px/1.4 var(--mono); letter-spacing: .16em; color: var(--brand-red); border-bottom: 1px solid var(--hairline); }
     .peek .mono { font-size: 12px; }
     .peek h2 { margin: 0 0 4px; font-size: 27px; }
     .peek .def { margin-top: 8px; font-size: 14.5px; line-height: 1.55; }
@@ -505,11 +499,12 @@
       :root { --mast-height: 106px; }
       .wrap { width: calc(100% - 32px); }
       .mast-in { display: block; padding-block: 3px 12px; }
+      html.questions .mast-in { min-height: 0; }
       .mast :focus-visible { outline-offset: 0; }
       .map-nav { justify-content: space-between; }
       .map-tools { position: relative; }
       .find { position: static; }
-      .nav-ix, .slash { display: none; }
+      .slash { display: none; }
       #q { padding-right: 8px; }
       .title { margin-bottom: 10px; }
       .stats { gap: 22px; }
@@ -535,12 +530,11 @@
     }
     @media (max-width: 420px) {
       .names { margin-left: 0; }
-      .views { gap: 8px; }
+      .views a { padding-inline: 3px; }
+      .mast-in .ctl:not(.home) { font-size: 11px; }
     }
     @media (max-width: 369px) {
       .wrap { width: calc(100% - 16px); }
-      .views a { padding-inline: 3px; }
-      .mast-in .ctl:not(.home) { font-size: 11px; }
       .lens { left: 8px; }
       #q { padding-inline: 25px 4px; }
     }
@@ -550,6 +544,8 @@
   <script src="../sync.js" defer></script>
   <script src="./search.js" data-local-filter="q" defer></script>
   <link rel="stylesheet" href="../assets/study.css">
+  <link rel="stylesheet" href="../assets/horizon.css">
+  <link rel="stylesheet" href="../assets/atlas.css">
 </head>
 <body>
   <div class="ambience-layer" aria-hidden="true"></div>
@@ -587,9 +583,9 @@
           </g>
         </svg>
       </a>
-      <nav class="views" aria-label="Map views">
-        <a class="ctl" href="#map"><span class="nav-ix" aria-hidden="true">01</span><span><span class="full-name">Evidence </span>Map</span></a>
-        <a class="ctl" href="#weak"><span class="nav-ix" aria-hidden="true">02</span><span><span class="full-name">Active </span>Leads</span></a>
+      <nav class="atlas-switch" aria-label="Guild Atlas maps" data-map="map">
+        <a href="#map" aria-current="page">Concepts</a>
+        <a href="#qbank">Progress</a>
       </nav>
     </div>
     <div class="map-tools">
@@ -601,14 +597,67 @@
         </label>
         <ul class="hits" id="hits" role="listbox" aria-label="Names" hidden></ul>
       </div>
+      <nav class="views" aria-label="Concept practice">
+        <a class="ctl" href="#weak">Weak concepts</a>
+        <a class="ctl" href="#test">Fill the gap</a>
+      </nav>
       <button type="button" class="ctl br" data-anki-settings aria-haspopup="dialog" aria-label="Load AnKing Pack">AnKing</button>
     </div>
-  </div><div class="ecg" id="session-pulse" aria-hidden="true"></div></header>
+  </div><div class="dune-horizon" id="study-horizon" aria-hidden="true"></div></header>
 
   <main class="wrap" id="view" tabindex="-1"></main>
+  <div id="atlas-questions" hidden></div>
   <p class="vh" id="say" role="status"></p>
   <footer class="wrap"><span>© 2026 <span class="brand-name"><b>MED</b> RESURRECTION</span> · By zubairdebug</span><span>Automatic links mean two names share a sentence or table row. They light up when you focus on a name. Read the passage to check the connection.</span></footer>
 
+  <script>
+  (() => {
+    const toggle = document.querySelector('.atlas-switch');
+    const panel = document.getElementById('atlas-questions');
+    // Keep the exam engine, replay and canvas alive across switches. A concept
+    // visit alone never downloads the question bank or opens exam history.
+    function switchMap() {
+      const questions = location.hash === '#qbank';
+      document.documentElement.classList.toggle('questions', questions);
+      panel.hidden = !questions;
+      toggle.dataset.map = questions ? 'qbank' : 'map';
+      for (const link of toggle.children) {
+        if (link.hash === '#' + toggle.dataset.map) link.setAttribute('aria-current', 'page');
+        else link.removeAttribute('aria-current');
+      }
+      if (!questions) return;
+      document.title = 'Progress map · Guild Atlas | MED RESURRECTION';
+      if (panel.firstElementChild) return;
+      const frame = document.createElement('iframe');
+      frame.name = 'guild-qbank';
+      frame.title = 'Guild Atlas · Progress map and practice';
+      frame.src = '../qbmap.html' + location.search;
+      panel.append(frame);
+    }
+    // Retire the original drill or replay parameters when the student picks
+    // another exam, including when this page is opened from disk.
+    addEventListener('message', event => {
+      if (!panel.firstElementChild || event.source !== panel.firstElementChild.contentWindow ||
+          event.origin !== location.origin || event.data?.type !== 'atlas:exam') return;
+      const {track} = event.data;
+      if (['all', 'mbbs', 'us'].includes(track)) {
+        history.replaceState(history.state, '', '?track=' + track + location.hash);
+      }
+    });
+    toggle.addEventListener('keydown', event => {
+      if (event.altKey || event.ctrlKey || event.metaKey) return;
+      const link = ['ArrowLeft', 'Home'].includes(event.key) ? toggle.firstElementChild
+        : ['ArrowRight', 'End'].includes(event.key) ? toggle.lastElementChild
+        : event.key === ' ' ? event.target : null;
+      if (!link) return;
+      event.preventDefault();
+      link.focus();
+      link.click();
+    });
+    addEventListener('hashchange', switchMap);
+    switchMap();
+  })();
+  </script>
   <script src="./graph.js"></script>
   <script src="./mistakes.js"></script>
   <script src="./sentences.js"></script>
@@ -659,7 +708,7 @@
       });
       shaky.sort((a, b) => b.n - a.n);
       missed = list(MISSED).map((n) => byName.get(String(n).toLowerCase())).filter(Boolean);
-      $('session-pulse').style.setProperty('--remaining', `${100 - done.size / mods.length * 100}%`);
+      $('study-horizon').style.setProperty('--remaining', `${100 - done.size / mods.length * 100}%`);
       return { done, shaky, missed };
     }
     const learned = (n) => n.places.some((p) => done.has(p[0]));
@@ -742,7 +791,7 @@
     let web = null;
     function drawMap() {
       view.innerHTML = `<header class="title">
-        <div><span class="mono sector">ARRAKIS · SECTOR GRAPH</span><h1>Evidence <em>Map</em></h1></div>
+        <div><span class="mono sector">ARRAKIS · GUILD ATLAS</span><h1>Concept <em>map</em></h1></div>
         <dl class="stats">${[[vols.length, 'books'], [names.length, 'names'], [bridges.length, 'explained'], [`${Math.round(done.size / mods.length * 100)}%`, 'finished']].map(([n, t]) => `<div><dt>${t}</dt><dd>${typeof n === 'number' ? count(n) : n}</dd></div>`).join('')}</dl>
       </header><div id="web"></div>`;
       web = window.brainWeb($('web'), { names, vols, chs, mods, ties: tieList, bridges, texts: T, byName, done, shaky, progress, esc, to, hrefOf, quote });
@@ -842,16 +891,16 @@
       if (card.getBoundingClientRect().top > innerHeight * 0.75 || card.getBoundingClientRect().top < 60) card.scrollIntoView({ block: innerWidth < 980 ? 'center' : 'nearest', behavior: calm() ? 'auto' : 'smooth' });
     }
 
-    // ── Active leads ──
+    // ── Weak concepts ──
     function drawWeak() {
       const begun = chs.map((c, i) => { const all = mods.filter((m) => m.c === i && !m.skip); return { c, i, all, left: all.filter((m) => !done.has(m.i)) }; }).filter((x) => x.left.length && x.left.length < x.all.length);
       const none = !missed.length && !shaky.length && !begun.length;
       const top = (m) => names.filter((n) => n.places[0]?.[0] === m.i).sort((a, b) => b.n - a.n).slice(0, 4).map((n) => n.name).join(', ');
-      view.innerHTML = `<div class="head"><h1>Active Leads</h1><p>${none ? 'Clean table. No active leads.' : [missed.length && `${missed.length} missed`, shaky.length && `${shaky.reduce((s, x) => s + x.n, 0)} shaky`].filter(Boolean).join(', ') || 'Unfinished chapters'}</p></div>
-        <p class="lede">${none ? 'Names you miss in tests, questions you mark Shaky and unfinished modules will appear here.' : 'Review names you missed, questions you marked Shaky and chapters you started.'}</p>
+      view.innerHTML = `<div class="head"><h1>Weak concepts</h1><p>${none ? 'Nothing to review yet.' : [missed.length && `${missed.length} missed`, shaky.length && `${shaky.reduce((s, x) => s + x.n, 0)} shaky`].filter(Boolean).join(', ') || 'Unfinished chapters'}</p></div>
+        <p class="lede">${none ? 'Terms you miss in Fill the gap, questions you mark Shaky and unfinished modules will appear here.' : 'Review names you missed, questions you marked Shaky and chapters you started.'}</p>
         ${none ? '<div class="acts"><a class="ctl solid" href="#test">Fill the gap · All books</a></div>' : ''}
         ${chs.some(c => window.mbbsMistakes?.unresolved(c.id).length) ? '<div class="acts"><a class="ctl solid" href="../qbank.html#mistakes">Review QBank mistakes</a></div>' : ''}
-        ${missed.length ? `<h2>Missed in tests</h2><div class="names" style="margin-left:0">${missed.map((n) => nameLink(n)).join('')}</div><div class="acts"><button type="button" class="ctl solid" data-do-missed>Fill the gap · Missed names</button></div>` : ''}
+        ${missed.length ? `<h2>Missed in Fill the gap</h2><div class="names" style="margin-left:0">${missed.map((n) => nameLink(n)).join('')}</div><div class="acts"><button type="button" class="ctl solid" data-do-missed>Fill the gap · Missed names</button></div>` : ''}
         ${shaky.length ? `<h2>Marked shaky</h2><ul class="rows">${shaky.map((x) => { const m = mods.find((k) => k.c === x.c && k.m === x.m); return `<li><a class="row" href="${hrefOf(x.c, m?.a)}">${chip(chs[x.c].vol)}<span class="t">${esc(m ? m.title : chs[x.c].title)}</span><span class="mono">${esc(chs[x.c].short)}${m ? ` ${m.m}` : ''} · ${x.n} shaky</span></a></li>`; }).join('')}</ul>` : ''}
         ${begun.map((x) => `<h2>${esc(x.c.title)}</h2><p class="mono">${plural(x.left.length, 'module')} left</p><ul class="rows">${x.left.slice(0, 5).map((m) => `<li><a class="row" href="${hrefOf(x.i, m.a)}">${chip(x.c.vol)}<span class="t">${esc(m.title)}</span><span class="mono">${esc(top(m))}</span></a></li>`).join('')}</ul>`).join('')}`;
     }
@@ -863,19 +912,24 @@
       let val = '';
       try { val = decodeURIComponent(raw); } catch (e) { /* a broken address opens the test */ }
       watch?.disconnect(); web?.destroy(); web = null; mid = null; progress();
+      if (key === 'qbank') {
+        shown = hash;
+        view.replaceChildren();
+        return;
+      }
       const vol = key === 'v' ? vols.findIndex((v) => v.id === val) : -1, name = key === 'n' && byName.get(val.toLowerCase());
       const tie = key === 't' && tieList.find((t) => `${t.a}-${t.b}` === val);
-      let tab = 'map', title = 'Study Map';
+      let tab = 'map', title = 'Guild Atlas';
       view.classList.toggle('wide', key === 'map');
       if (name) { drawName(name); title = name.name; }
       else if (vol >= 0) { if (shown !== hash) { unfolded = new Set(); sort = 'all'; } drawVol(vol); title = vols[vol].title; }
       else if (tie) { drawTie(tie); title = 'Shared names'; }
-      else if (key === 'map') { drawMap(); title = 'Evidence Map'; }
-      else if (key === 'weak') { drawWeak(); tab = 'weak'; title = 'Active Leads'; }
+      else if (key === 'map') { drawMap(); title = 'Concept map · Guild Atlas'; }
+      else if (key === 'weak') { drawWeak(); tab = 'weak'; title = 'Weak concepts'; }
       else { if (!test.round.length) deal(); drawTest(); tab = 'test'; title = 'Test yourself'; }
       document.title = `${title} | MED RESURRECTION`;
       document.querySelectorAll('.views a').forEach((a) => { if (a.getAttribute('href') === `#${tab}`) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-      if (shown !== null && shown !== hash) view.focus({ preventScroll: true });
+      if (shown !== null && shown !== hash && !document.activeElement.closest('.atlas-switch')) view.focus({ preventScroll: true });
       shown = hash;
     }
     const top = () => scrollTo(0, 0);
@@ -933,6 +987,7 @@
     hits.addEventListener('click', (e) => { if (e.target.closest('[data-clear]')) { q.value = ''; shut(); q.focus(); } else go(found[Number(e.target.closest('[data-i]')?.dataset.i)]); });
 
     document.addEventListener('keydown', (e) => {
+      if (location.hash === '#qbank') return;
       const typing = e.target.closest?.('input, select, canvas');
       if ((e.key === '/' && !typing) || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k')) { e.preventDefault(); q.focus(); return; }
       if (typing || e.ctrlKey || e.metaKey || e.altKey) return;

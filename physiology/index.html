@@ -1,5 +1,6 @@
 <!doctype html><html lang="en" data-theme="arrakis"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#16120F"><title>Phase 1 · Physiology · MED RESURRECTION</title>
 <script src="../assets/desk-theme.js" data-light="#F1F0EC"></script>
+<script src="../assets/spice.js" defer></script>
 <link rel="icon" href="../icons/mark.svg"><style data-page-transition>@media screen and (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } ::view-transition-group(root), ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 160ms; animation-timing-function: ease-out; } }</style>
 <link rel="stylesheet" href="../assets/typography.css">
 <style>@font-face{font-family:Inter;src:url(../fonts/inter-latin-wght-normal.woff2)}
@@ -112,10 +113,23 @@ if (/^https?:$/.test(location.protocol)) {
 <p class="lead">How does the body keep its balance? Follow a signal from one cell to a whole organ, then predict what happens when something changes.</p>
 <div class="actions"><a class="btn strong" href="./human_physiology.html#m1" id="resume">Start studying →</a><a class="btn" href="../qbank.html?chapter=physio_ch01&amp;practice=exam">QBank</a></div>
 <div class="trackline"><i id="meter"></i></div><div class="mono" id="status"></div></div>
-<svg viewBox="0 0 360 300" fill="none" stroke="currentColor" role="img" aria-label="An electrical trace across concentric cycles">
-<defs><radialGradient id="ink"><stop stop-color="currentColor" stop-opacity=".14"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></radialGradient></defs>
-<circle cx="180" cy="150" r="145" stroke="none" fill="url(#ink)"/><g stroke-opacity=".33"><circle cx="180" cy="150" r="130"/><circle cx="180" cy="150" r="117" stroke-dasharray="1 6"/><circle cx="180" cy="150" r="97"/><circle cx="180" cy="150" r="73" stroke-dasharray="3 6"/><path d="M180 10V290M14 150H346"/></g>
-<g stroke-width="2.4"><path d="M7 157H64 C76 157 77 138 91 138 S108 157 118 157 H141L152 177L173 46L191 227L208 157 H228 C250 157 250 115 273 115 S297 157 319 157H353" stroke-linejoin="round"/><circle cx="173" cy="46" r="5" fill="currentColor"/></g></svg>
+<svg viewBox="0 0 360 300" fill="none" stroke="currentColor" aria-hidden="true" focusable="false">
+<defs>
+  <clipPath id="horizon-disc"><circle cx="180" cy="150" r="122"/></clipPath>
+  <path id="sand-fold" d="M28 215C120 220 181 152 224 143Q261 170 338 172"/>
+</defs>
+<circle cx="180" cy="150" r="136" stroke-opacity=".6"/>
+<circle cx="180" cy="150" r="129" stroke-width="5" stroke-dasharray="1 6" stroke-opacity=".55"/>
+<circle cx="180" cy="150" r="122" stroke-width="1.8"/>
+<path d="M180 1V39M180 261V299M16 150H70M290 150H344" stroke-width="2"/>
+<g clip-path="url(#horizon-disc)">
+  <circle cx="158" cy="117" r="38" fill="currentColor" fill-opacity=".16" stroke-width="2"/>
+  <circle cx="158" cy="117" r="47" stroke-dasharray="1 4"/>
+  <circle cx="232" cy="80" r="10" fill="currentColor"/>
+  <path d="M32 156Q89 159 112 140Q140 164 185 162M34 166Q90 169 112 148Q135 168 168 170M44 179Q92 179 111 157Q130 176 153 179" stroke-opacity=".66"/>
+  <use href="#sand-fold" stroke-width="2.7"/>
+  <g stroke-opacity=".7"><use href="#sand-fold" y="8"/><use href="#sand-fold" y="16"/><use href="#sand-fold" y="24"/><use href="#sand-fold" y="32"/><use href="#sand-fold" y="40"/><use href="#sand-fold" y="48"/><use href="#sand-fold" y="56"/><use href="#sand-fold" y="64"/><use href="#sand-fold" y="72"/><use href="#sand-fold" y="80"/></g>
+</g></svg>
 </section>
 <div class="actions" id="materials" role="group" aria-label="Choose material"><button data-view="lessons" aria-pressed="true">Theory</button><button data-view="practicals" aria-pressed="false">Practicals</button><button data-view="pharma" aria-pressed="false">Pharmacology</button></div>
 <div class="actions"><input class="search" id="search" type="search" placeholder="Find a topic, chapter or term" aria-label="Search this view"><select id="paper" aria-label="Exam paper or term"><option value="">All topics</option><option value="cells">Cellular physiology</option><option value="blood">Blood physiology</option><option value="1">Term 1</option><option value="2">Term 2</option><option value="3">Term 3</option><option value="I">Paper I</option><option value="II">Paper II</option><option value="extra">Extensions</option></select><button id="clear">Reset</button></div>

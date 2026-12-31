@@ -636,7 +636,8 @@
       if (!key || !/^[\w-]+\/[\w-]+\.html$/.test(path)) continue;
       if (!target.isConnected || location.pathname.endsWith('/'+path)) continue;
       target.append(button('Open explanation · '+path.split('/')[1].slice(0,-5).replaceAll('_',' '), () => {
-        location.href = new URL('../'+path+'#ak-'+encodeURIComponent(key), matcherURL).href;
+        const reader = document.documentElement.dataset.atlas === 'embedded' ? window.top : window;
+        reader.location.href = new URL('../'+path+'#ak-'+encodeURIComponent(key), matcherURL).href;
       }));
       break;
     }
@@ -665,8 +666,63 @@
     });
   }
 
+  // All study surfaces commit the same prediction, schedule and analytics event.
+  function commitRating(id,grade,elapsed,prediction,{miss,normal,progress},options={}) {
+    const state = dailyRead(), {deck,retry=false} = options;
+    if (!!prediction !== !!adaptive(state)) throw Error('changed');
+    let leech = false;
+    const legacy = legacySchedule()[id], key = fs.key(packStamp(),id);
+    const saved = state[key];
+    const fresh = normal && !legacy && !(saved?.length>1 && prediction);
+    const tested = prediction ? prediction.probability != null : normal ? !fresh : progress?.step > 0;
+    if (prediction) {
+      if (saved?.[0] !== prediction.version || state.fsrs?.[0] !== prediction.config ||
+          state.plan?.[0] !== prediction.plan || !prediction.choices[grade]) throw Error('changed');
+    } else {
+      grade = Math.min(grade,2);
+      if (miss) window.mbbsMistakes.rate(miss,grade);
+      if (normal) record(id,grade);
+    }
+    options.advance?.();
+    try {
+      dailyWrite(data => {
+        const device = activity(data,grade,fresh,tested,retry,elapsed);
+        if (deck?.id) {
+          const counts = data['deckstats/'+deck.id+'/'+device] ||= [0,0,0,0];
+          counts[0] = stamp(counts);
+          counts[1]++;
+          if (!retry && tested) { counts[2]++; counts[3]+=Number(grade!==0); }
+        }
+        if (prediction) {
+          const row = prediction.choices[grade].row.slice();
+          // Time the learning step from the click, even after a long explanation.
+          if (row[2]) {
+            row[2] += Date.now()-row[0];
+            row[1] = fsDay(new Date(row[2]));
+          } else row[1] = today()+row[9];
+          row[0] = stamp(saved);
+          data[key] = row;
+          fs.fit(data,device,prediction.sample,grade!==0,row[0]);
+          if (!grade && row[11] >= prediction.leech) leech = true;
+        } else if (saved) data[key] = [stamp(saved)];
+        options.checkpoint?.(data);
+      });
+      const now=new Date();
+      logEvents([[{pack:packStamp(),id,day:fsDay(now),hour:now.getHours(),
+        rating:prediction ? grade+1 : !grade ? 1 : !normal ? 5 : grade===1 ? 3 : 4,
+        test:!!tested && !retry, fresh:!!fresh && !retry, retry,
+        ms:elapsed>=500 && elapsed<=120000 ? Math.round(elapsed) : 0,
+        deck:deck?.id || ''}]]);
+    } catch (error) {
+      if (prediction) throw error;
+      // Classic has committed the rating even if the separate activity write failed.
+      options.report?.();
+    }
+    return leech;
+  }
+
   let activeReader, tabReader;
-  function reader(host, ids, filters = false, session = false, reasons = null, drill = null, daily = null, deck = null, teaching = null) {
+  function reader(host, ids, filters = false, session = false, reasons = null, drill = null, daily = null, deck = null, teaching = null, linked = false) {
     const initial = [...new Set(ids)];
     const missed = new Set(daily?.[5] || []);
     let prediction = null, leeches = 0;
@@ -728,62 +784,24 @@
       const id = list[pos], retry = pos >= initial.length;
       time();
       try {
-        const state = dailyRead(), {miss,normal,progress} = target(id);
-        if ((daily && !dailyReadSafe()) || !!prediction !== !!adaptive(state)) throw Error('changed');
-        const legacy = legacySchedule()[id], key = fs.key(packStamp(),id);
-        const saved = state[key];
-        const fresh = normal && !legacy && !(saved?.length>1 && prediction);
-        const tested = prediction ? prediction.probability != null : normal ? !fresh : progress?.step > 0;
-        if (prediction) {
-          if (saved?.[0] !== prediction.version || state.fsrs?.[0] !== prediction.config ||
-              state.plan?.[0] !== prediction.plan || !prediction.choices[grade]) throw Error('changed');
-        } else {
-          grade = Math.min(grade,2);
-          if (miss) window.mbbsMistakes.rate(miss,grade);
-          if (normal) record(id,grade);
-        }
-        if (!prediction && grade === 0 && !missed.has(id)) {
-          missed.add(id);
-          list.push(id);
-        }
-        pos++;
-        revealed = false;
+        if (daily && !dailyReadSafe()) throw Error('changed');
+        const previous = daily, before = pos;
         try {
-          dailyWrite(data => {
-            const device = activity(data,grade,fresh,tested,retry,elapsed);
-            if (deck?.id) {
-              const counts = data['deckstats/'+deck.id+'/'+device] ||= [0,0,0,0];
-              counts[0] = stamp(counts);
-              counts[1]++;
-              if (!retry && tested) { counts[2]++; counts[3]+=Number(grade!==0); }
+          const leech = commitRating(id,grade,elapsed,prediction,target(id),{
+            retry, deck, checkpoint, report,
+            advance() {
+              if (!prediction && grade === 0 && !missed.has(id)) {
+                missed.add(id);
+                list.push(id);
+              }
+              pos++;
+              revealed = false;
             }
-            if (prediction) {
-              const row = prediction.choices[grade].row.slice();
-              // Time the learning step from the click, even after a long explanation.
-              if (row[2]) {
-                row[2] += Date.now()-row[0];
-                row[1] = fsDay(new Date(row[2]));
-              } else row[1] = today()+row[9];
-              row[0] = stamp(saved);
-              data[key] = row;
-              fs.fit(data,device,prediction.sample,grade!==0,row[0]);
-              if (!grade && row[11] >= prediction.leech) leeches++;
-            } else if (saved) data[key] = [stamp(saved)];
-            checkpoint(data);
           });
-          const now=new Date();
-          logEvents([[{pack:packStamp(),id,day:fsDay(now),hour:now.getHours(),
-            rating:prediction ? grade+1 : !grade ? 1 : !normal ? 5 : grade===1 ? 3 : 4,
-            test:!!tested && !retry, fresh:!!fresh && !retry, retry,
-            ms:elapsed>=500 && elapsed<=120000 ? Math.round(elapsed) : 0,
-            deck:deck?.id || ''}]]);
+          if (leech) leeches++;
         } catch (error) {
-          if (prediction) {
-            pos--; revealed = true;
-            if (daily) daily = state.session;
-            throw error;
-          }
-          report();
+          pos = before; revealed = true; daily = previous;
+          throw error;
         }
       } catch (error) {
         $('.ak-review .ak-meta', cardBox).textContent = error.message === 'changed'
@@ -901,6 +919,7 @@
       cardBox.replaceChildren();
       if (session && !teaching) modal.scrollTop = 0;
       if (session && pos === list.length) {
+        if (linked) { modal.close(); return; }
         const done = element('p', 'Session complete', 'ak-title');
         done.setAttribute('role', 'status');
         const back = teaching ? button('Back to explanation',teaching.back) : mapPage ? button('Back to map',()=>modal.close()) : deck ? button('Back to deck',()=>modal.close()) : daily ? button('Back to Daily review', () => modal.close()) : reasons ? button(drill ? 'Back to mistakes' : 'Back to QBank', () => modal.close())
@@ -1053,7 +1072,7 @@
     }
     reader(content, ids, false, !drill?.preview, reasons, drill, null, deck);
   }
-  function sessionPlan(moduleIds, scopeChapter = chapter) {
+  function sessionPlan(moduleIds, scopeChapter = chapter, initialMode = 'auto') {
     const plan = element('div', undefined, 'ak-plan');
     const scopeLabel = element('label'), scope = element('select');
     scopeLabel.append(element('span', 'Chapter / Scope', 'ak-meta'), scope);
@@ -1073,11 +1092,12 @@
           group.append(new Option(c.label + ' · Original', 'original:' + c.id));
         if (group.children.length) scope.append(group);
       }
-      if (scopeChapter && pack.chapters[scopeChapter]) scope.value = scopeChapter;
+      if (scopeChapter && (scopeChapter === 'all' || pack.chapters[scopeChapter])) scope.value = scopeChapter;
     }
     const filterLabel = element('label'), filter = element('select');
     filterLabel.append(element('span', 'Review status', 'ak-meta'), filter);
     for (const [key, label] of Object.entries(modes)) filter.add(new Option(label, key));
+    filter.value = initialMode;
     const limit = element('div'), pills = element('div', undefined, 'ak-row ak-caps');
     pills.setAttribute('role', 'group');
     pills.setAttribute('aria-label', 'Session cap');
@@ -1154,7 +1174,9 @@
         actions.replaceChildren(button('Cancel', () => settings()), button('Remove from device', () => change(null), 'ak-main'));
         actions.firstChild.focus();
       }));
-    } else if (!manifest && !busy) content.append(element('p', 'No pack loaded in this browser.'));
+    } else if (!manifest && !busy) content.append(element('p', related
+      ? 'Load your AnKing pack to start a new block or retry questions. You can still resume saved blocks and review past answers.'
+      : 'No pack loaded in this browser.'));
     content.append(status, actions, input,
       element('p', 'Load the same anking_pack.mbbs on each device. Review schedules and QBank mistakes travel with progress. Cards and images stay here. Loading replaces the local pack.', 'ak-meta'));
     input.onchange = () => { if (input.files[0]) change(input.files[0]); };
@@ -1162,6 +1184,7 @@
 
   async function change(file) {
     if (busy) return;
+    const firstQBankImport = related && file && !pack;
     busy = true;
     settings(file ? 'Reading pack…' : 'Removing pack…');
     let message;
@@ -1171,6 +1194,7 @@
       await replace(data);
       await refresh();
       channel?.postMessage('changed');
+      if (firstQBankImport && pack && modal.open) modal.close();
       message = file ? 'Saved on this device.' : 'Pack removed from this device.';
     } catch (error) {
       message = error.name === 'QuotaExceededError' ? 'Insufficient browser storage. Free space or make a smaller pack.'
@@ -1466,13 +1490,18 @@
 
   function showRelated() {
     if (!related) return;
+    const drawer = related.closest('#relatedCards');
+    if (drawer) {
+      drawer.hidden = !questionView || !pack;
+      drawer.querySelector('summary').textContent = 'Related AnKing cards';
+    }
     if (activeReader && related.contains(activeReader.host)) stopReader();
     related.replaceChildren();
     related.hidden = !questionView;
     if (!questionView) return;
     const { q, picked } = questionView;
     const heading = element('div', undefined, 'row spread');
-    heading.append(element('h3', 'Related AnKing cards'));
+    if (!drawer) heading.append(element('h3', 'Related AnKing cards'));
     const status = element('p', undefined, 'ak-state');
     status.setAttribute('role', 'status');
     related.append(heading, status);
@@ -1480,6 +1509,7 @@
       packReady = false;
       refresh().catch(() => {
         dbError = 'Could not read your pack. Check browser storage and reload.';
+        dispatchEvent(new Event('anking:ready'));
         showRelated();
       });
     }
@@ -1503,6 +1533,7 @@
       return;
     }
     const groups = rankQuestion(q, picked);
+    if (drawer && groups[0].length) drawer.querySelector('summary').textContent += ' · ' + groups[0].length;
     const label = element('label', undefined, 'ak-picker');
     const scope = element('select');
     label.append(element('span', 'Match by', 'label'), scope);
@@ -1525,7 +1556,7 @@
     start.setAttribute('aria-haspopup', 'dialog');
     const reset = button('Reset', () => { scope.value = '0'; select(); scope.focus(); });
     actions.append(start, open, reset);
-    const note = element('p', 'Matches use shared terms. Bookmarks stay in this browser. Only ratings change your schedule.', 'soft ak-note');
+    const note = element('p', 'Matches use shared terms. Preview freely or rate a card to schedule its next review. Bookmarks stay in this browser.', 'soft ak-note');
     related.append(label, status, actions, note, preview);
     let ids, reasons;
     function toggle(show) {
@@ -1579,6 +1610,7 @@
   }
   if (related) {
     window.ankingMistakes = {
+      status: () => ({ready:packReady || !!dbError,loaded:!!pack && !dbError,error:dbError,stamp:pack && packStamp()}),
       policy,
       load: () => settings(),
       async prepare() {
@@ -1589,6 +1621,64 @@
         if (pack.pending) await refresh(true);
         if (!rankQuestion) throw Error('The card index is unavailable. Reconnect and reload to try again.');
         return { rank: rankQuestion, stamp: packStamp() };
+      },
+      // Only references cross into the session plan. Private prompts stay in this browser.
+      async practice(scope) {
+        if (!pack || dbError) throw Error('Load your AnKing pack before starting.');
+        if (!packReady) await new Promise(resolve=>addEventListener('anking:ready',resolve,{once:true}));
+        if (pack?.pending && !dbError) await refresh(true);
+        if (!pack || dbError) throw Error('The pack changed. Reopen the session.');
+        const expected = packStamp(), data = schedule();
+        const ids = scope.length ? scope.flatMap(([chapter,m]) =>
+          (m ? pack.modules?.[chapter]?.[m] : pack.chapters[chapter]) || []) : null;
+        const available = queue(ids ? 'module' : 'all','auto',ids,data);
+        return {
+          stamp:expected, due:available.filter(i=>data[i]), fresh:available.filter(i=>!data[i]),
+          rank:rankQuestion, allow:policy().allow, adaptive:!!adaptive(),
+          eligible(id) {
+            const row = data[id];
+            return !row || (row.due<=today() && !(row.at>Date.now()));
+          }
+        };
+      },
+      // One front and one answer, without exposing the topic, pack or note fields.
+      async recall(expected,id) {
+        check(validSelection(expected,[id]),'Reopen the original pack to continue this session.');
+        const card = await read('cards',id);
+        check(card && validSelection(expected,[id]),'The pack changed. Reopen the session.');
+        const template = document.createElement('template');
+        template.innerHTML = clozes(card.fields.Text,card.cloze,true);
+        const body = template.content;
+        body.querySelectorAll('script,style,svg,iframe,object,template').forEach(n=>n.remove());
+        if (body.querySelector('img,audio,video') || /\[sound:/i.test(body.textContent)) return null;
+        body.querySelectorAll('br,p,div,li').forEach(n=>n.before(' '));
+        const answers = [];
+        for (const slot of body.querySelectorAll('ak-answer')) {
+          if (!body.contains(slot)) continue;
+          answers.push(slot.textContent.trim());
+          slot.replaceWith(' ____ ');
+        }
+        const prompt = body.textContent.replace(/\s+/g,' ').replace(/\s+([.,!?])/g,'$1').trim();
+        if (!prompt.replace(/[_\s.,?!]/g,'') || !answers.length || answers.some(a=>!a)) return null;
+        return {prompt,answer:answers.join(' · ')};
+      },
+      async gradeRecall(expected,id,grade,elapsed,useAdaptive) {
+        const available = () => validSelection(expected,[id]) && policy().allow(id);
+        check(available(),'The review plan changed. Reopen your session.');
+        const data = dailyRead(), base = legacySchedule(), legacy = base[id];
+        check(useAdaptive===!!adaptive(data),'The schedule changed. Reopen your session.');
+        const prediction = useAdaptive ? {
+          ...await fs.preview({data,stamp:expected,id,normal:true,schedule:base,legacy}),
+          version:data[fs.key(expected,id)]?.[0],config:data.fsrs?.[0],plan:data.plan?.[0]
+        } : null;
+        check(available(),'The pack changed. Reopen your session.');
+        commitRating(id,grade,elapsed,prediction,{normal:true});
+      },
+      linked(expected,ids,reasons,complete) {
+        check(validSelection(expected,ids),'The pack changed. Reopen your session.');
+        showDialog('AnKing review');
+        modal.addEventListener('close',complete,{once:true});
+        reader(content,ids,false,true,reasons,null,null,null,null,true);
       },
       study(ids, reasons, drill) { startSession(ids, reasons, drill); }
     };
@@ -1631,6 +1721,11 @@
   if (dailyHub) window.ankingDaily = {
     read: dailyRead, today, schedule, fronts, settings: () => settings(),
     scheduler:() => fs, policy,
+    custom(scope='all', mode='auto') {
+      if (!pack) return settings();
+      showDialog('Custom study');
+      content.append(sessionPlan(null,scope,mode));
+    },
     inspect(ids) { showDialog('Focused revision'); reader(content,ids); },
     historyEvents,
     async linkOutcomes(events) {
@@ -1700,6 +1795,9 @@
       if (!packReady && !dbError) await new Promise(resolve => addEventListener('anking:ready', resolve, { once:true }));
       if (dbError) throw Error(dbError);
       if (!pack) return null;
+      // A direct QBank visit delays indexing until card study or the first revealed answer.
+      if (pack.pending) await refresh(true);
+      check(pack,'Pack changed. Reopen Daily review.');
       const current = pack;
       const mistakes = window.mbbsMistakes, errors = mistakes.read();
       let cards = [], unavailable = false;
@@ -1717,11 +1815,12 @@
         } catch { unavailable = true; }
       }
       check(current === pack, 'Pack changed. Reopen Daily review.');
-      const registry = window.ankingChapters();
+      const registry = window.ankingChapters?.() || window.BRAIN?.chapters || [];
       const linked = new Map(linkedChapters().map(c => [c.id,c.active]));
       const chapters = registry.map(c => ({ id:c.id, label:c.short || c.title,
         subject:c.subject || 'Pharmacology', active:linked.get(c.id), ids:current.chapters[c.id] || [] }));
-      return { stamp:packStamp(), chapters, total:current.manifest.cards, cards, unavailable, errors, siblings:current.siblings };
+      return { stamp:packStamp(), chapters, total:current.manifest.cards, cards, unavailable, errors,
+        unsorted:current.chapters.unsorted || [], siblings:current.siblings };
     },
     start(expected, items) {
       check(pack && packStamp() === expected, 'Pack changed. Reopen Daily review.');

@@ -43,7 +43,7 @@
   const compact=matchMedia('(max-width:640px)');
   const bucketCount=()=>compact.matches?Math.max(4,Math.floor((innerWidth-50)/60)):12;
   const views=['Overview','Activity','Memory','Mastery','Forecast','Compare'];
-  let ctx,filter,s,view=views[0],period='30',horizon=30,dimension='subject',generation=0,priorHash='',returnTo=null;
+  let ctx,filter,s,view=views[0],period='30',horizon=30,dimension='subject',generation=0,priorHash=document.getElementById('anking')?'#anking':'',returnTo=null;
   const targetKey='mbbs_anking_weekly_v1';
   function weeklyGoal() {return Math.max(1,Math.min(7,Number(localStorage.getItem(targetKey))||5));}
   function section(title,note,...children) {
@@ -537,7 +537,7 @@
   $('close').onclick=()=>panel.close();
   function openPage() {
     page.showModal();page.scrollTop=0;message('Reading study history…');
-    $('back').textContent=document.getElementById('daily-review')?.open?'← Daily review':'← Study hub';
+    $('back').textContent=document.getElementById('daily-review')?.open?'← Daily review':document.getElementById('anking')?'← AnKing':'← Study hub';
     load();
   }
   function leave() {

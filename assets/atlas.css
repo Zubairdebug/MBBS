@@ -1,0 +1,65 @@
+/* A compass over two dunes, with the twin moons above the horizon. */
+.atlas-link {
+  --compass: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36' fill='none' stroke='black' stroke-width='1.45' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 4.4a14 14 0 1 0 6 0M18 1v5M1 18h5m24 0h5M18 30v5M5 23q8 0 14-4 6 4 12 4M8 27q7 0 15-3l5 2'/%3E%3Cpath fill='black' stroke='none' d='m18 7 4 11-4-2-4 2z'/%3E%3Ccircle cx='10.3' cy='13' r='1.8' fill='black' stroke='none'/%3E%3Ccircle cx='24' cy='10' r='1.2' fill='black' stroke='none'/%3E%3C/svg%3E");
+}
+body a.atlas-link {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  position: relative; isolation: isolate; overflow: hidden;
+  min-height: 46px; padding: 0 16px; border-radius: 3px;
+  font: 600 12px/1.2 var(--mono); text-transform: uppercase; letter-spacing: .065em;
+  background: #382713; color: #ffdc95; text-decoration: none; white-space: nowrap;
+}
+.atlas-link::before {
+  content: ""; width: 30px; height: 30px; flex: none; background: var(--gold, currentColor);
+  -webkit-mask: var(--compass) center / contain no-repeat;
+  mask: var(--compass) center / contain no-repeat;
+}
+.atlas-link::after {
+  content: ""; position: absolute; z-index: -1; inset: 0; opacity: .36;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='104' height='56' fill='none' stroke='%23e49e44' stroke-width='0.85'%3E%3Cpath id='c' d='M106-5C69 14 97 30 53 36S20 62-7 64'/%3E%3Cuse href='%23c' x='6' y='2'/%3E%3Cuse href='%23c' x='12' y='4'/%3E%3Cuse href='%23c' x='18' y='6'/%3E%3Cuse href='%23c' x='24' y='8'/%3E%3Cuse href='%23c' x='30' y='10'/%3E%3C/svg%3E") right bottom / auto 100% no-repeat;
+}
+body .study-tools .atlas-link { justify-content: flex-start; padding-inline: 10px; margin-top: 7px; }
+@media (width < 960px) {
+  body .study-tools .atlas-link { justify-content: center; margin: 4px 6px 4px 0; gap: 5px; min-height: 44px; padding-inline: 6px; font-size: inherit; }
+  .study-tools .atlas-link::before { width: 25px; height: 25px; }
+}
+@media (max-width: 359px) {
+  .study-tools .atlas-link .short { display: none; }
+}
+@media (hover: hover) {
+  body a.atlas-link:hover { background: #4b3219; color: #fff0c9; }
+  .atlas-link:hover::after { opacity: .65; }
+}
+.atlas-link:focus-visible { outline: 2px solid var(--gold); outline-offset: -3px; }
+
+/* The same two-way selector is available on a standalone QBank map. */
+.atlas-switch {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 0; position: relative;
+  flex: none; padding: 3px; border-radius: 26px; background: #35291e;
+  font: 560 13px/1.2 Inter, system-ui, sans-serif; letter-spacing: .01em;
+}
+.atlas-switch::before {
+  content: ""; position: absolute; inset: 3px 50% 3px 3px; border-radius: inherit;
+  background: #f0c46b; pointer-events: none;
+}
+.atlas-switch[data-map="qbank"]::before { transform: translateX(100%); }
+.atlas-switch a {
+  position: relative; display: flex; align-items: center; justify-content: center;
+  min-height: 44px; min-width: 0; padding: 0 18px; color: #f4dfbe; border-radius: inherit;
+}
+.atlas-switch a:hover { color: white; }
+.atlas-switch a[aria-current="page"] { color: #28190c; font-weight: 650; }
+.atlas-switch a:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
+@media (prefers-reduced-motion: no-preference) {
+  .atlas-switch::before { transition: transform 220ms var(--ease); }
+  .atlas-switch a { transition: color 160ms ease; }
+  .atlas-link::after { transition: opacity 180ms ease; }
+}
+@media (max-width: 520px) {
+  .atlas-switch { font-size: 12px; }
+  .atlas-switch a { padding-inline: 10px; }
+}
+@media (forced-colors: active) {
+  .atlas-switch [aria-current="page"] { text-decoration: underline; }
+  .atlas-link::before { background: LinkText; forced-color-adjust: none; }
+}

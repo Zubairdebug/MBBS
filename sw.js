@@ -10,7 +10,7 @@ const PATIENCE = 5000;
 const HOME = new URL('index.html', registration.scope).href;
 const STUDY_TOOLS = ['assets/study.css', 'assets/reading.js', 'brain/resume.js', 'brain/resume.css', 'brain/pronounce.js', 'brain/pronounce.css', 'brain/chapter-preview.js', 'brain/chapter-preview.css', 'brain/dictionary.js', 'brain/dictionary.css', 'qbank.html', 'tools/biostats.html', 'tools/ethics.html', 'brain/graph.js', 'brain/qbank.js', 'brain/practice-data.js', 'brain/practice.js', 'brain/notebook.js', 'brain/notebook.css', 'brain/search.js', 'brain/search.css', 'brain/search-data.js', 'brain/exams.js', 'brain/exam-history.js', 'brain/exam-history.css', 'brain/anki.js', 'brain/ankimatch.js', 'brain/teaching.js', 'brain/mistakes.js', 'brain/mistakedeck.js', 'brain/daily.js', 'brain/decks.js', 'brain/decks.css', 'brain/analytics-model.js', 'brain/analytics-export.js', 'brain/analytics.js', 'brain/analytics.css', 'brain/fsrs.js', 'brain/ts-fsrs.js', 'brain/ts-fsrs.LICENSE.txt', 'brain/srs-kit.LICENSE.txt'];
 STUDY_TOOLS.push('qbmap.html', 'brain/qbmap-model.js', 'brain/qbmap.js', 'brain/qbmap.css', 'brain/qbmap-anki.js', 'brain/qbmap-canvas.js', 'brain/bridges.js', 'brain/home.js');
-STUDY_TOOLS.push('brain/index.html', 'brain/web.js', 'brain/sentences.js', 'brain/mistake-help.js', 'brain/question-mix.js', 'brain/viva.js');
+STUDY_TOOLS.push('brain/index.html', 'brain/web.js', 'brain/sentences.js', 'brain/mistake-help.js', 'brain/question-mix.js', 'brain/qbank-session.js', 'brain/anking-tab.js', 'brain/review-panels.js', 'brain/daily.css', 'brain/anking-tab.css', 'brain/viva.js');
 STUDY_TOOLS.push('brain/encounters.js','brain/patients.js','brain/encounters.css');
 STUDY_TOOLS.push('revision.html','brain/revision.js','brain/revision.css');
 STUDY_TOOLS.push('diseases/tuberculosis.html', 'pharma/antimicrobials_part2.html');
@@ -21,7 +21,7 @@ const PATHOLOGY_SHELL = [
   'pathology/index.html', 'pathology/gen_01_cell_injury.html', 'pathology/gen_02_inflammation_repair.html',
   'pathology/hemodynamic_disorders.html', 'pathology/gen_04_immunopathology_amyloidosis.html'
 ];
-STUDY_TOOLS.push('assets/typography.css', 'assets/subjects.css', 'assets/subjects.js', 'assets/actions.css', 'assets/notation.js', 'assets/diagrams.css', 'assets/diagrams.js');
+STUDY_TOOLS.push('assets/horizon.css', 'assets/atlas.css', 'assets/typography.css', 'assets/subjects.css', 'assets/subjects.js', 'assets/actions.css', 'assets/notation.js', 'assets/diagrams.css', 'assets/diagrams.js');
 const SHELL = ['index.html', 'pharma/index.html', 'pharma/ans_part1.html', 'pharma/ans_part2.html', 'pharma/cns_part3.html', 'pharma/respiratory_pharmacology.html', ...PATHOLOGY_SHELL, 'sync.js', ...STUDY_TOOLS];
 const STATIC = [
   'manifest.webmanifest', 'icons/mark.svg', 'icons/icon-192.png?v=2', 'icons/icon-512.png?v=2',
@@ -40,7 +40,7 @@ const STATIC = [
 const inScope = (url) => url.href.startsWith(registration.scope) &&
   !/\/(?:private|references)\//i.test(url.pathname);
 // sync.js and the map's data go with the pages: a saved copy older than the page calling it would break.
-const isPage = (url) => inScope(url) && /(\/|\.html|\/sync\.js|\/brain\/[\w-]+\.(?:js|css|LICENSE\.txt)|\/assets\/(?:(?:study|typography|subjects|actions|diagrams)\.css|(?:reading|notation|diagrams|subjects)\.js))$/.test(url.pathname);
+const isPage = (url) => inScope(url) && /(\/|\.html|\/sync\.js|\/brain\/[\w-]+\.(?:js|css|LICENSE\.txt)|\/assets\/(?:(?:study|typography|subjects|actions|diagrams|atlas|horizon)\.css|(?:reading|notation|diagrams|subjects)\.js))$/.test(url.pathname);
 const isAsset = (url) => inScope(url) && !isPage(url) &&
   /^(?:(?:assets|fonts|icons)\/|manifest\.webmanifest$)/.test(url.href.slice(registration.scope.length));
 

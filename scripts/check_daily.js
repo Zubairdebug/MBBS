@@ -3,6 +3,17 @@
 const assert = require('node:assert/strict');
 const { build, activity } = require('../brain/daily');
 const today = 21000;
+const {counts} = require('../brain/anking-tab');
+assert.deepEqual(counts([0,1,2,3,4],{
+  1:{due:today,learning:true}, 2:{due:today,ivl:5},
+  3:{due:today+2,ivl:4}, 4:{due:today,ivl:3,at:101}
+},today,100),{fresh:1,learning:1,due:1});
+for (const file of ['index.html','qbank.html']) {
+  const html = require('node:fs').readFileSync(require('node:path').join(__dirname,'..',file),'utf8');
+  const panels=html.indexOf('brain/review-panels.js');
+  assert(panels>=0 && panels<html.indexOf('brain/anki.js'),file+' needs shared panels before card setup');
+  assert(!html.includes('id="daily-review"'),file+' should use the shared review dialog');
+}
 const pack = {
   stamp:'sample-50', total:50,
   chapters:[

@@ -10,7 +10,7 @@
 (() => {
   'use strict';
   const TAU = Math.PI * 2, STEP = 15, MOD_R = 62, FIRST = 92;
-  // Ink comes from the same --link-* tokens as the filter and case file.
+  // Ink comes from the same --link-* tokens as the filter and dossier.
   const TYPES = {
     phys: { label: 'Physiology foundation', dash: [] },
     mech: { label: 'Mechanism or pathway', dash: [9, 5] },
@@ -127,7 +127,7 @@
       <nav class="tree" aria-label="Books and modules"><label class="vh" for="web-filter">Filter books and modules</label><input id="web-filter" type="search" placeholder="Filter: a module or a drug" autocomplete="off" spellcheck="false" /><div class="leaves"></div></nav>
       <div class="pane">
         <canvas class="back" aria-hidden="true"></canvas>
-        <canvas class="base" tabindex="0" role="application" aria-label="Evidence Map. Arrow keys move, plus and minus zoom, 0 shows everything. Use the list of books, the search box or the path finder to reach any name."></canvas>
+        <canvas class="base" tabindex="0" role="application" aria-label="Guild Atlas concept map. Arrow keys move, plus and minus zoom, 0 shows everything. Use the list of books, the search box or the path finder to reach any name."></canvas>
         <canvas class="over" aria-hidden="true"></canvas>
         <p class="mentat-note mono" hidden></p>
         <div class="map-coords mono" aria-hidden="true">ARRAKIS · DUNE SEA</div>
@@ -511,7 +511,7 @@
       if (centre && shown(dots[centre.i])) write(centre.name, sx(pin(centre.i).x), sy(pin(centre.i).y) - 18, "600 14px Inter, system-ui, sans-serif", colour.hot, 'center', true);
       if (focus?.lens || focus?.path) {
         // On long routes adjacent landmarks can be close together. Try both
-        // sides of each dot and keep the complete sequence in the case file.
+        // sides of each dot and keep the complete sequence in the dossier.
         const font = "600 13px Inter, system-ui, sans-serif";
         g.font = font;
         const right = keep.sel && w >= 850 ? w - 380 : w;
@@ -722,7 +722,7 @@
     // ── Moving about ──
     // Everything in view, leaving room round the edge for the book titles.
     const fitted = () => Math.max(0.05, Math.min((w - (w < 620 ? 40 : 250)) / (reachX * 2), (h - (w < 620 ? 190 : 110)) / (reachY * 2)));
-    // Measure once on selection. The case file docks below the graph or to its right.
+    // Measure once on selection. The dossier docks below the graph or to its right.
     function freeSpace() {
       const below = peek.offsetLeft < 20;
       const top = routeBox.hidden ? 0 : routeBox.offsetTop + routeBox.offsetHeight;

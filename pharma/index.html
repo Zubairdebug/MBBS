@@ -11,6 +11,7 @@
   <!-- The service worker also preloads the same file under its original v3 URL. -->
   <style data-page-transition>@media screen and (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } ::view-transition-group(root), ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 160ms; animation-timing-function: ease-out; } }</style>
   <link rel="stylesheet" href="../assets/desk.css?v=6" onerror="this.onerror=null; this.href='../assets/desk.css?v=3'" />
+  <link rel="stylesheet" href="../assets/horizon.css" />
   <style>
     :root {
       --sys: var(--brand-red);
@@ -604,14 +605,14 @@
       <span class="mast-context">Pharmacology</span>
       <nav class="mast-actions" aria-label="Pharmacology">
         <button type="button" data-nav="plates">Volumes</button>
-        <button type="button" class="wide-only" data-nav="index">Archive</button>
+        <button type="button" class="wide-only" data-nav="index">Sietch Library</button>
         <button type="button" class="wide-only" data-sources aria-haspopup="dialog">Sources</button>
         <button type="button" id="btn-menu" aria-expanded="false" aria-controls="menu">Menu</button>
         <button type="button" id="btn-add" aria-haspopup="dialog">Add<span> (<span id="add-no">01</span>)</span></button>
         <button type="button" id="btn-search" aria-label="Search" aria-expanded="false" aria-controls="drawer"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><span>Find</span></button>
       </nav>
     </div>
-    <div class="ecg" aria-hidden="true"></div>
+    <div class="dune-horizon" aria-hidden="true"></div>
     <div id="drawer" class="drawer" role="search" hidden>
       <div class="drawer-field">
         <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
@@ -627,7 +628,7 @@
       <p class="drawer-status mono soft">Browse by system</p>
       <div class="chips" id="menu-systems"></div>
       <button type="button" class="bar-link menu-row" data-nav="plates">Volumes</button>
-      <button type="button" class="bar-link menu-row" data-nav="index">Archive</button>
+      <button type="button" class="bar-link menu-row" data-nav="index">Sietch Library</button>
       <button type="button" class="bar-link menu-row" id="menu-add" aria-haspopup="dialog">Add volume</button>
       <button type="button" class="bar-link menu-row" data-sources aria-haspopup="dialog">Sources</button>
     </div>
@@ -662,7 +663,7 @@
         <h2 id="collection-title" class="serif">Volumes</h2>
         <div class="segmented paper" role="group" aria-label="Collection view">
           <button type="button" class="pill micro" data-view="plates">Plates</button>
-          <button type="button" class="pill micro" data-view="index">Archive</button>
+          <button type="button" class="pill micro" data-view="index">Sietch Library</button>
         </div>
       </div>
       <div id="filters" class="filters" role="group" aria-label="Filter by organ system"></div>
@@ -1415,13 +1416,18 @@
         + dot(150, 58, 10, 'ac') + dot(306, 142, 10, 'ac') + times(5, (i) => dot(212 + i * 32, 58, 4.5, 'fa pulse', i))
         + `<rect class="ln fl" x="374" y="28" width="52" height="60" rx="16"/><rect class="ln fl" x="374" y="112" width="52" height="60" rx="16"/>`,
 
-      // ECG
+      // Branching vessels and flowing red cells beneath the twin moons.
       cvs_part1: () => ART.cvs(),
       cvs_part2: () => ART.cvs(),
       renal_p1: () => ART.cvs(),
       renal_p2: () => ART.cvs(),
-      cvs: () => times(11, (i) => `<path class="ln faint" d="M${i * 44} 0V200"/>`) + times(5, (i) => `<path class="ln faint" d="M0 ${12 + i * 44}H440"/>`)
-        + trace(118, 110, 'h20q8-14 16 0h10l4 8l7-84l8 100l5-24h12q12-26 26 0h2', 'ac'),
+      cvs: () => dot(119, 57, 36, 'ln fl') + dot(119, 57, 30, 'ac') + dot(177, 36, 8, 'fa')
+        + times(4, i => `<path class="${i ? 'ln' : 'ac'}" transform="translate(0 ${-6*i})" d="M0 108C124 106 149 164 240 93S340 32 440 36"/>`)
+        + times(4, i => `<path class="${i ? 'ln' : 'ac'}" transform="translate(0 ${6*i})" d="M0 151C102 149 157 187 243 164S363 101 440 127"/>`)
+        + '<path class="ac" d="M440 62C354 58 322 65 274 108Q259 123 282 114C349 86 394 86 440 99"/>'
+        + flow('M212 132C290 76 305 43 440 49') + flow('M212 152C294 141 347 88 440 113')
+        + [[36,131,3],[75,131,8],[112,141,10],[153,148,1],[188,137,-14]].map(([x,y,a]) =>
+          `<g transform="translate(${x} ${y}) rotate(${a})"><ellipse class="ac fl" rx="12" ry="8"/><ellipse class="ln" rx="6" ry="3"/></g>`).join(''),
 
       // Hypothalamus, pituitary, gland, with negative feedback returning
       endo: () => flow('M88 72H188') + flow('M244 72H338') + `<path class="ln" d="M366 102C366 196 60 196 60 104" stroke-dasharray="3 6"/><path class="ac" d="M50 114l10-12 10 12"/>`
@@ -1598,7 +1604,7 @@
       const shaky = tracked.map(shakyOf);
       const sum = (list, key) => list.reduce((n, item) => n + item[key], 0);
       const pct = tracked.length ? Math.round(sum(progress, 'pct') / tracked.length) : 0;
-      document.querySelector('.ecg').style.setProperty('--remaining', (100 - pct) + '%');
+      document.querySelector('.dune-horizon').style.setProperty('--remaining', (100 - pct) + '%');
       $('ledger').innerHTML = [
         ['Library mastery', pct + '%'],
         ['Modules complete', `${sum(progress, 'done')}/${sum(progress, 'total')}`],

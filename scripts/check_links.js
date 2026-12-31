@@ -82,11 +82,13 @@ const routes = new Map([
   ['index.html#evidence',['index.html',"hash === '#evidence'"]],
   ['index.html#analytics',['brain/analytics.js','#analytics']],
   ['brain/index.html#map',['brain/index.html',"key === 'map'"]],
+  ['brain/index.html#qbank',['brain/index.html',"key === 'qbank'"]],
   ['brain/index.html#weak',['brain/index.html',"key === 'weak'"]],
   ['brain/index.html#test',['brain/index.html',"drawTest(); tab = 'test'"]],
   ['physiology/index.html#cells',['physiology/index.html',"part==='cells'"]],
   ['physiology/index.html#blood',['physiology/index.html',"part==='blood'"]],
   ['pharma/gonadal_bone_pharmacology.html#pin-follicle',['pharma/gonadal_bone_pharmacology.html',"'cycle','follicle'"]],
+  ['qbank.html#analytics',['brain/analytics.js','#analytics']],
   ['qbank.html#shaky-cards',['brain/practice.js','#shaky-cards']]
 ]);
 function checkAnchor(source,file,id,required=false) {

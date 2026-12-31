@@ -15,6 +15,7 @@
   <!-- The service worker also preloads the same file under its original v3 URL. -->
   <style data-page-transition>@media screen and (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } ::view-transition-group(root), ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 160ms; animation-timing-function: ease-out; } }</style>
   <link rel="stylesheet" href="../assets/desk.css?v=6" onerror="this.onerror=null; this.href='../assets/desk.css?v=3'" />
+  <link rel="stylesheet" href="../assets/horizon.css" />
   <style>
     main {touch-action:pan-y pinch-zoom}
     nav {display:flex;gap:3px;margin-bottom:26px;padding:3px;border:1px solid var(--hairline);border-radius:var(--r-md);background:var(--paper)}
@@ -71,7 +72,7 @@
       </a>
       <span class="mast-context">Biostatistics</span>
     </div>
-    <div class="ecg" aria-hidden="true"></div>
+    <div class="dune-horizon" aria-hidden="true"></div>
   </header>
 <main>
 <div class="label">Public health sciences · Study tool / V2</div>
@@ -274,7 +275,7 @@ const questions=[
 const letters='ABCDE';
 let answers,position,deadline,interval,finished;
 function menu(){
-  document.querySelector('.ecg').style.removeProperty('--remaining');
+  document.querySelector('.dune-horizon').style.removeProperty('--remaining');
   $('clock').textContent='';
   $('quiz').innerHTML='<h2>25 clinical questions</h2><p>Practice gives feedback after each answer. Timed mode gives you 37 minutes 30 seconds for the full set, with explanations at the end. The clock continues across sections. Reloading clears the attempt.</p><div class="actions"><button class="primary" id="practice">Practice</button><button id="timed">Timed</button></div><small>Use 1–5 to select A–E. Answers lock on selection.</small>';
   $('practice').onclick=()=>start(false);
@@ -295,7 +296,7 @@ function tick(){
 }
 function show(){
   const [stem,options,key,why,page]=questions[position];
-  document.querySelector('.ecg').style.setProperty('--remaining', (100 - 100 * answers.length / questions.length) + '%');
+  document.querySelector('.dune-horizon').style.setProperty('--remaining', (100 - 100 * answers.length / questions.length) + '%');
   const selected=answers[position], reveal=finished||(!deadline&&selected);
   $('quiz').innerHTML=`<small>Question ${position+1} / ${questions.length} · ${finished?'Review':deadline?'Timed':'Practice'}</small>
     <h3 tabindex="-1" id="stem">${stem}</h3>

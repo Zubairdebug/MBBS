@@ -24,7 +24,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
 h1,h2,h3,p{margin:0}
 h1,h2{font:400 clamp(40px,3.6vw,64px)/1.08 var(--display);letter-spacing:-.022em;text-wrap:balance}
-h1 i,.title svg,.accent{color:var(--accent)}
+h1 i,.accent{color:var(--accent)}
 h3{font-size:16px;font-weight:550}
 p{max-width:68ch;line-height:1.7;color:var(--soft)}
 a,button,input,summary,select{font:inherit;color:inherit;min-height:44px;min-width:44px;touch-action:manipulation}
@@ -42,11 +42,13 @@ svg{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-l
 header,footer,.mast,.toolbar,.mapfoot,.drawerbar,.heading,.guide,.side>div,#timeline,.line{
   display:flex;align-items:center;justify-content:space-between;gap:16px
 }
-nav,.title,.zoom,.utility,.switch,.when,.scrub,.timeactions,.tools,.actions,.legend{display:flex;align-items:center}
+nav,.zoom,.utility,.switch,.when,.scrub,.timeactions,.tools,.actions,.legend{display:flex;align-items:center}
 header,footer,.mast,#timeline,.guide,#modules{padding:0 var(--pad)}
 header,footer{min-height:62px;font-size:14px}
 header,.mast,#stage,#timeline,.guide,.drawerbar{border-bottom:1px solid var(--rule)}
 nav{gap:28px}
+html[data-atlas=embedded] header{display:none}
+header nav:first-child,.brand{min-width:0}
 .brand,.tag,.mono,#scale,footer,.module>span,.when,.count,.timeactions,.legend,#coverage{font:500 13px/1.5 var(--mono);font-variant-numeric:tabular-nums}
 .brand,.tag,footer{letter-spacing:.085em;text-transform:uppercase}
 .brand{font-weight:650;text-align:left}
@@ -61,10 +63,13 @@ nav{gap:28px}
 .pill{border:1px solid var(--rule)}
 .mast{min-height:88px}
 #track{font-size:14px;border-radius:var(--tool-control,22px);padding-inline:12px;background:var(--ghost)}
-.title{gap:16px}
-.title svg{width:32px;height:32px;stroke-width:1.35}
+.title{flex:none}
+.sector{display:block;font-size:11px;letter-spacing:.12em}
+#bankLink{font:550 12px/1.3 var(--mono);white-space:nowrap;color:var(--accent)}
 .progress{margin-right:auto;padding:0 10px}
 #discovery{font-size:12px}
+#cardCoverage{margin:2px 0;font-size:12px}
+@media(max-width:940px){.mast .progress{display:grid;gap:2px}.mast #cardCoverage{margin:0;font-size:11px}}
 #ankiBtn:before,.legend #cardLegend:before{content:'';width:8px;height:8px;transform:rotate(45deg);border:1.5px solid var(--anki);border-radius:0}
 #ankiBtn{color:var(--anki)}
 .cardLinks{border-top:1px solid var(--rule);margin-top:12px;padding-top:5px}
@@ -205,15 +210,18 @@ footer{border-top:1px solid var(--rule)}
   header{min-height:55px}
   .brand,.theme-switch button,footer{font-size:11px;letter-spacing:0}
   .theme-switch button{padding:0 6px}
-  .title{gap:7px}
-  .title svg{width:24px;height:24px}
-  h1{font-size:32px}
-  .mast{gap:4px;padding-block:8px}
-  #track{font-size:13px;padding-inline:8px}
-  .evidence,.utility span{display:none}
+  .sector{font-size:9px}
+  h1{font-size:clamp(27px,8.4vw,32px)}
+  .mast{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 6px;padding-block:8px}
+  .title{grid-column:1}
+  #track{grid-area:1/2/2/4;justify-self:end;font-size:13px;padding-inline:6px;max-width:41vw}
+  #bankLink{grid-area:2/2;font-size:11px}
+  #bankLink span{display:none}
+  .utility span{display:none}
   #coverage,#discovery{font-size:11px}
-  .progress{display:block;width:auto;max-width:65%}
-  #ankiBtn{order:4;font-size:12px;padding:0 10px}
+  .progress{grid-area:2/1;display:block;width:auto;overflow-wrap:anywhere}
+  #ankiBtn{grid-area:2/3;justify-self:end;font-size:12px;padding:0 7px;max-width:105px;white-space:normal}
+  .mast .title h1{font-size:clamp(17px,4.8vw,27px);overflow-wrap:anywhere}
   #stage{height:max(610px,calc(100svh - 249px))}
   .toolbar{gap:8px;align-items:flex-start;flex-wrap:wrap;top:10px}
   #lens{width:100%}

@@ -2,7 +2,7 @@
    progress document. Never resolve old answer positions against a new bank. */
 ((root)=>{
   'use strict';
-  const modes={timed:'Timed exam',tutor:'Tutor',gom:'Gom Jabbar'};
+  const modes={timed:'Exam',tutor:'Learn',gom:'Weak-topic challenge'};
   const uid=()=>Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
   const stamp=b=>{ b.updated=Math.max(Date.now(),(b.updated||0)+1); b.rev=uid(); return b; };
   const ordinal=e=>e.answer==null?'skipped':e.answer===e.q.a?'correct':'incorrect';

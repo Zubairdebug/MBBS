@@ -195,7 +195,7 @@
     const gap=!!s.total && read>=.5 && (accuracy==null || accuracy<.65);
     const cleared=read===1 && coverage>=.8 && accuracy>=.85 && s.answered>=Math.min(s.total,5) &&
       repeated>=Math.max(1,Math.ceil(s.answered/2)) && !open;
-    const state=open?'lead':gap?'gap':cleared?'cleared':!s.answered?'fog':'learning';
+    const state=open?'lead':gap?'gap':cleared?'cleared':s.answered||scheduled?'learning':'fog';
     return {...s,read,started,cardSignal,reveal:cleared?1:reveal,coverage,accuracy,repeated,retests,retained,open,age,scheduled,due,refresh,gap,state,
       fsrs:reviews.filter(r=>r.fsrs).length,shaky:sum('shaky')};
   }

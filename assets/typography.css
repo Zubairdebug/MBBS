@@ -182,7 +182,7 @@
     font-family:var(--type-data);font-variant-numeric:tabular-nums;
   }
   html body #dk-shortcuts > p {
-    font:var(--type-weight) clamp(16px,1.4vw,18px)/1.7 var(--type-copy);
+    font:400 14px/1.45 var(--type-copy);color:var(--ink-secondary);
     max-width:60ch;text-wrap:pretty;
   }
   /* Keep the wordmark as readable text for speech, selection and forced colours. */

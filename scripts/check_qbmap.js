@@ -150,6 +150,12 @@ const deck=(data,time=now)=>{
   return api.reviewIndex({pack,stamp:'test-4',schedule:fsrs.overlay({},records),records},s=>s,time);
 };
 const reviews=deck(daily);
+const cardsOnly=api.measure([],0,now,reviews.all);
+assert.equal(cardsOnly.state,'learning');
+assert.equal(cardsOnly.answered,0);
+assert.equal(cardsOnly.accuracy,null);
+assert.equal(cardsOnly.scheduled,3);
+assert.equal(cardsOnly.due,1);
 const empty=model.modules.get(key).stats, reading=sample([]).modules.get(key).stats;
 const rated=sample([],{reviews}), learned=rated.modules.get(key).stats;
 assert.equal(empty.reveal,0);

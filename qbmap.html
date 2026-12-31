@@ -6,9 +6,15 @@
   <meta name="theme-color" content="#16120F">
   <link rel="icon" href="./icons/mark.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
-  <title>QBank map | MED RESURRECTION</title>
+  <title>Progress map · Guild Atlas | MED RESURRECTION</title>
   <script src="./assets/desk-theme.js"></script>
+  <script src="./assets/spice.js" defer></script>
   <script>
+    // Inside the atlas, lessons and practice must still open in the full tab.
+    if (window !== window.top && window.name === 'guild-qbank') {
+      document.documentElement.dataset.atlas = 'embedded';
+      document.head.append(Object.assign(document.createElement('base'), { target: '_top' }));
+    }
     // A local file has no web origin from which to install a manifest.
     if (location.protocol !== 'file:') {
       document.head.append(Object.assign(document.createElement('link'), { rel: 'manifest', href: 'manifest.webmanifest' }));
@@ -17,6 +23,7 @@
   <style data-page-transition>@media screen and (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } ::view-transition-group(root), ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 160ms; animation-timing-function: ease-out; } }</style>
   <link rel="stylesheet" href="./brain/qbmap.css">
   <link rel="stylesheet" href="./assets/typography.css">
+  <link rel="stylesheet" href="./assets/atlas.css">
   <script src="./brain/graph.js" defer></script>
   <script src="./brain/home.js" defer></script>
   <script src="./brain/bridges.js" defer></script>
@@ -35,8 +42,6 @@
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
-    <symbol id="network" viewBox="0 0 32 32"><path d="M6 12 16 5l10 12-16 10-4-15 13 5-3-12M10 27l9-10h7"/>
-      <g fill="var(--bg)"><circle cx="6" cy="12" r="3"/><circle cx="16" cy="5" r="3"/><circle cx="26" cy="17" r="3"/><circle cx="10" cy="27" r="3"/><circle cx="19" cy="17" r="2"/></g></symbol>
     <symbol id="sliders" viewBox="0 0 24 24"><path d="M3 6h5m4 0h9M3 12h10m4 0h4M3 18h2m4 0h12"/><circle cx="10" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="7" cy="18" r="2"/></symbol>
     <symbol id="fit" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5"/><circle cx="12" cy="12" r="3"/></symbol>
     <symbol id="find" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.8"/><path d="m16 16 5 5"/></symbol>
@@ -48,16 +53,20 @@
         <span aria-hidden="true">←</span>
         <span class="desert-mark"><span class="brand-name"><b>MED</b> RESURRECTION</span></span>
       </a>
-      <a id="bankLink" href="./qbank.html">QBank</a>
-      <a href="./brain/index.html#map" class="evidence">Evidence map</a>
+    </nav>
+    <nav class="atlas-switch" aria-label="Guild Atlas maps" data-map="qbank">
+      <a id="conceptLink" href="./brain/index.html#map">Concepts</a>
+      <a href="#stage" aria-current="page">Progress</a>
     </nav>
   </header>
   <main>
     <div class="mast">
-      <div class="title"><svg aria-hidden="true"><use href="#network"/></svg><h1>QBank <i>map</i></h1></div>
+      <div class="title"><span class="mono sector">ARRAKIS · GUILD ATLAS</span><h1>Progress <i>map</i></h1></div>
       <div class="progress"><p id="coverage" role="status">Reading your exam history…</p>
+        <p id="cardCoverage" class="mono" role="status">Checking AnKing…</p>
         <div id="discovery" class="mono"></div></div>
-      <button class="pill" id="ankiBtn" disabled>Anki</button>
+      <a id="bankLink" href="./qbank.html" aria-label="Open QBank"><span>Open</span>QBank ↗</a>
+      <button class="pill" id="ankiBtn" disabled>AnKing</button>
       <select id="track" aria-label="Exam filter">
         <option value="all">Both exams</option>
         <option value="mbbs">MBBS Prof</option>
@@ -65,14 +74,14 @@
       </select>
     </div>
     <p id="notice" role="alert" hidden></p>
-    <noscript>Turn on JavaScript to build your QBank map.</noscript>
+    <noscript>Turn on JavaScript to build your Progress map.</noscript>
     <div id="content" hidden>
       <section id="stage" aria-label="Question map">
         <div class="viewport">
           <div class="toolbar">
             <div class="switch glass" id="lens" role="group" aria-label="Map view">
               <button value="atlas" aria-pressed="true">Mastery atlas</button>
-              <button value="leads">Active leads</button>
+              <button value="leads">Weak spots</button>
               <button value="moves">Next best moves</button>
             </div>
             <div class="utility glass">
@@ -90,13 +99,13 @@
             <label>Labels<select id="density"><option value="quiet">Sparse</option><option value="auto" selected>Auto</option><option value="all">Dense</option></select></label>
             <button id="defaults">Reset display</button>
           </div>
-          <canvas id="plot" tabindex="0" aria-label="QBank graph. Arrow keys pan, plus and minus zoom, zero resets. Press slash to search all nodes and links."></canvas>
+          <canvas id="plot" tabindex="0" aria-label="QBank and AnKing progress graph. Arrow keys pan, plus and minus zoom, zero resets. Press slash to search all nodes and links."></canvas>
           <div id="tooltip" class="glass" hidden></div>
           <div id="empty" class="glass" hidden></div>
           <div id="moves" class="glass" hidden></div>
           <div class="mapfoot">
             <div class="legend">
-              <span>Untested</span><span>Learning</span><span>Active lead</span><span>Illusion gap</span><span>Cleared</span><span id="cardLegend" hidden>Anki</span>
+              <span>Untested</span><span>Learning</span><span>Weak spot</span><span>Illusion gap</span><span>Cleared</span><span id="cardLegend" hidden>AnKing</span>
             </div>
             <div class="glass zoom"><button id="out" aria-label="Zoom out">−</button><output id="scale">100%</output><button id="in" aria-label="Zoom in">+</button>
               <button id="reset" title="Fit and reset positions" aria-label="Reset graph"><svg><use href="#fit"/></svg></button></div>
@@ -115,12 +124,12 @@
       <div class="guide">
         <details><summary>How to read the map</summary>
           <p>Fog of war starts with chapter outlines. A saved reading position begins to reveal a module. Mark it read, rate a linked card or submit a question to see more. Scrolling alone never marks anything complete. A wrong answer uncovers a weak spot. Correct answers and later recall brighten the route. Open Display to lift the fog without changing your progress.</p>
-          <p>Zoom past 250% for individual Anki diamonds. Tap one to preview or rate the card. Open Anki in any chapter, module or connection for the full list. The extra arc shows support from recall. A shared card counts once in its chapter. Previewing a card leaves the map unchanged.</p>
-          <p>Large hubs have more questions. Tiny satellites are modules. Zoom in to see them, drag a hub to move it, or drag the background to pan. Select a line to inspect it. Double-click the background or use Reset to fit. Use the map index (/) for keyboard access to every chapter, module and link.</p>
+          <p>The live map combines submitted QBank answers with AnKing ratings from daily review, decks, Unified practice and lessons. QBank self-ratings in Unified stay out of exam scores. Zoom past 250% for individual AnKing diamonds. Tap one to preview or rate the card. Open AnKing in any chapter, module or connection for the full list. The extra arc shows support from recall. A shared card counts once in its chapter. Previewing a card leaves the map unchanged.</p>
+          <p>The map tracks each chapter’s original questions. When a question appears in two chapters, QBank draws only one copy in a mixed block. Large hubs have more questions. Tiny satellites are modules. Zoom in to see them, drag a hub to move it, or drag the background to pan. Select a line to inspect it. Double-click the background or use Reset to fit. Use the map index (/) for keyboard access to every chapter, module and link.</p>
           <p>The outer ring tracks reading. The inner arc counts correct answers across the whole question pool. Accuracy uses attempted questions only. A dashed amber ring flags an illusion gap when at least half the material is marked read and accuracy is below 65% or untested. A miss or shaky question takes priority in red.</p>
-          <p>Cleared requires all reading, at least 80% coverage, at least five attempts on distinct questions (or the entire pool if smaller), 85% accuracy, no open leads and consecutive correct results on different days for at least half the attempted questions. These are study targets.</p>
+          <p>Cleared requires all reading, at least 80% coverage, at least five attempts on distinct questions (or the entire pool if smaller), 85% accuracy, no unresolved mistakes and consecutive correct results on different days for at least half the attempted questions. These are study targets.</p>
           <p>Clinical bridges use reviewed explanations. Practice counts stem or correct-option mentions in the designated chapters. The solid part tracks the lower correct fraction. Both sides need later-day success to thicken the line. Thin grey links only show matching stem words. Red dashed loops mark repeated wrong choices.</p>
-          <p>Short strokes from each end of a link show Anki support. Recalling the exact term in a cloze strengthens that end. Longer intervals give more weight. Due cards fade until reviewed. Only submitted questions change QBank accuracy and only QBank results and reading can clear a chapter.</p>
+          <p>Short strokes from each end of a link show AnKing support. Recalling the exact term in a cloze strengthens that end. Longer intervals give more weight. Due cards fade until reviewed. Only submitted questions change QBank accuracy and only QBank results and reading can clear a chapter.</p>
           <p>Next best moves weigh misses, repeated errors, read but untested questions, review dates, weak connections and question counts. Without a schedule, 30 days since testing triggers an estimated refresh.</p>
           <p>History uses the last submitted answer for each current question. Shared questions appear under either exam filter and count once in Both exams. Skips leave prior results intact. Past snapshots omit reading, shaky flags and card schedules because those records have no historical snapshots.</p>
         </details>
@@ -144,6 +153,6 @@
       </section>
     </div>
   </main>
-  <footer>© 2026 MED RESURRECTION · BY ZUBAIRDEBUG <a href="./brain/index.html#map">Evidence map ↗</a></footer>
+  <footer>© 2026 MED RESURRECTION · BY ZUBAIRDEBUG</footer>
 </body>
 </html>

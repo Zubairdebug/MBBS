@@ -58,6 +58,7 @@
       select(topic,'All modules',topics,value);
       topic.disabled=ci<0;
       $('linkedCards').hidden=!chapter.value || !window.ankingScope;
+      $('linkedCards').textContent=topic.value?'Study this module in AnKing':'Study this chapter in AnKing';
     }
     function chaptersFor(value,module){
       const options=chapters.filter(c=>!subject.value||subjects.get(c.id)===subject.value);
@@ -65,6 +66,10 @@
       modulesFor(module);
     }
     function info(){
+      $('collectionHint').textContent=filter.value==='shaky'
+        ? 'Cards you marked Shaky. Choose Got it to remove a mark.'
+        : filter.value==='notes' ? 'Your flashcards made from highlighted passages.'
+        : 'Chapter flashcards. Mark difficult cards Shaky to practise them again.';
       const c=byId.get(chapter.value);
       const labels=[c?.short||subject.value||'All subjects'];
       if(topic.value)labels.push('Module '+topic.value);
@@ -199,7 +204,8 @@
     }
     filter.value=initial==='shaky'?'shaky':'';
     const exam=$('examFilter').value;
-    const scoped=initial==='chapter' || (initial==='shaky' && params.has('track'));
+    // A direct "all shaky cards" link stays global unless it supplied an exam.
+    const scoped=initial!=='shaky' || params.has('track');
     track.value=scoped && (exam==='mbbs'||exam==='us') ? exam : '';
     review.options(reason,'No reason selected');
     review.options(why,'All reasons');
