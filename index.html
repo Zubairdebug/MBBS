@@ -368,7 +368,7 @@
       .study-bar .ctl { font-size: 10px; }
       #to-shaky .icon { width: 16px; }
     }
-    @media print { .desk-bar, .desk-routes { display: none !important; } }
+    @media print { .desk-bar, .desk-routes, #about { display: none !important; } }
 
     /* ── Study desk ────────────────────────────────────────────────── */
     .study-bar, .strip, .tray-controls, #ties, #catalogue { touch-action: pan-y pinch-zoom; }
@@ -1348,12 +1348,33 @@
   <link rel="stylesheet" href="./assets/atlas.css">
   <link rel="stylesheet" href="./assets/actions.css" media="screen">
   <style media="screen">
-    /* Keep the home desk's original control and counter faces over the shared study styles. */
-    html body :is(#hub-header .tools .ctl, #desk-tabs .ctl, #tabs button, .dk-row .ctl,
-                  footer .ctl, .dune-links, .dune-choose, #dune-go, #dr-go,
-                  #catalogue .ctl.solid, #dossier a.solid) {
-      font-family: var(--mono);
-      font-weight: 500;
+    /* Use the shared serif for text controls. Keep counters and icons independent. */
+    html body #hub-header .tools .ctl, #hub-header .desk-routes a,
+    html body #slide-tray :is(#dune-path, .dune-choose, #dune-go, #dune-report, #tabs button),
+    html body #catalogue :is(.ctl, #archive-study .archive-actions > a.solid),
+    html body #ties .ctl, html body :is(footer .ctl, #dossier a.solid) {
+      font: var(--type-action);
+      letter-spacing: .005em;
+      text-transform: none;
+    }
+    #slide-tray #dune-path button { font: inherit; }
+    #slide-tray .dune-links { margin-top: clamp(8px, 1.6vh, 18px); }
+    #desk-quote { font: italic 400 clamp(24px,2.35vw,38px)/1.2 var(--disp); letter-spacing: .005em; }
+    #ties, #catalogue { padding-block: clamp(18px, 2.5vw, 42px) clamp(48px, 6vw, 94px); }
+    @media (max-width: 1320px) {
+      html body #hub-header .tools .ctl, #hub-header .desk-routes a { font-size: 18px; }
+    }
+    @media (max-width: 680px) {
+      html body #hub-header .tools .ctl, #hub-header .desk-routes a { font-size: 17px; }
+      #hub-header .tools { row-gap: 10px; }
+    }
+    @media (max-width: 359px) {
+      html body #hub-header .tools .ctl, #hub-header .desk-routes a { font-size: 15px; }
+      #hub-header .study-bar .ctl { padding-inline: 1px; gap: 2px; }
+      #hub-header .tools .desk-routes a { padding-inline: 5px; gap: 2px; }
+    }
+    @media (max-height: 680px) {
+      #slide-tray .dune-links { margin-top: 5px; }
     }
     html body :is(.session-count, #shaky-n, #desk-tabs small, #dune-meta) {
       font-family: var(--mono);
@@ -1364,6 +1385,7 @@
     }
     #hub-header #cue:is(:hover, :focus-visible) { background: #50331a; border-color: var(--brand-red); }
   </style>
+  <link rel="stylesheet" href="./assets/desk-imprint.css" media="screen">
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -1580,6 +1602,123 @@
     </button>
   </div>
 
+  <section id="about" aria-label="About Med Resurrection">
+    <h2 class="desk-byline">
+      <span class="vh">by zubairdebug</span>
+      <svg viewBox="0 0 540 160" aria-hidden="true" focusable="false">
+        <path id="byline-arc" d="M10 155Q270 -7 530 155" fill="none"/>
+        <text text-anchor="middle"><textPath href="#byline-arc" startOffset="50%">by zubairdebug</textPath></text>
+      </svg>
+    </h2>
+    <div class="about-columns">
+      <div>
+        <p>Med Resurrection is a study companion for the Bangladesh MBBS and USMLE Step 1 exams.</p>
+        <p>Pick a chapter from the <a href="#archive" data-plate="library" data-desk-view="archive">Sietch Library</a> or follow a single idea across subjects with <a href="#evidence" data-plate="stars" data-desk-view="evidence">Mentat Links</a>.</p>
+      </div>
+      <button type="button" class="desk-window" data-show="sand" title="Show the next illustration">
+        <span class="vh">Show the next illustration. Currently </span>
+        <svg viewBox="0 0 200 304" aria-hidden="true" focusable="false">
+          <defs>
+            <path id="lancet" d="M20 284V123Q20 59 100 24Q180 59 180 123V284Z"/>
+            <clipPath id="opening"><use href="#lancet"/></clipPath>
+            <linearGradient id="sunset" x2="0" y2="1">
+              <stop stop-color="#2c1c19"/><stop offset=".32" stop-color="#87482d"/>
+              <stop offset=".61" stop-color="#de8660"/><stop offset=".8" stop-color="#ffce82"/>
+            </linearGradient>
+            <linearGradient id="desert-night" x2="0" y2="1">
+              <stop stop-color="#1e130e"/><stop offset="1" stop-color="#65381e"/>
+            </linearGradient>
+            <pattern id="engraved" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(21)">
+              <path d="M0 0V4" stroke="#fbdba2" stroke-width=".8"/>
+            </pattern>
+            <path id="rose" d="M0-12Q1-1 9 0Q1 1 0 12Q-1 1-9 0Q-1-1 0-12"/>
+            <g id="night-specks" fill="#fff0cc">
+              <circle cx="125" cy="66" r="1"/><circle cx="59" cy="109" r="1.4"/>
+              <circle cx="48" cy="127" r=".8"/><circle cx="44" cy="98" r=".6"/>
+              <circle cx="76" cy="83" r=".9"/><circle cx="126" cy="94" r=".7"/>
+              <circle cx="160" cy="124" r="1"/><circle cx="80" cy="142" r=".7"/>
+              <circle cx="98" cy="106" r=".65"/><circle cx="113" cy="76" r=".6"/>
+              <circle cx="146" cy="100" r="1.2"/><circle cx="66" cy="70" r=".6"/>
+              <use href="#rose" transform="translate(79 64) scale(.45)"/>
+              <use href="#rose" transform="translate(150 139) scale(.5)"/>
+            </g>
+            <g id="page-half" stroke-linejoin="round">
+              <path d="M100 202Q77 187 38 199V123Q73 111 100 130Z" fill="#b56e40"/>
+              <path d="M100 198Q76 183 42 195V117Q76 111 100 130Z" fill="#d8a36d"/>
+              <path d="M100 195Q82 178 48 188V108Q78 105 100 130Z" fill="#fae0ac"/>
+              <path d="M100 195L90 120 83 115Q99 148 100 195" fill="#d7ab77" stroke="none"/>
+              <path d="M55 124Q73 121 87 134M55 131Q73 128 87 141M55 138Q73 135 87 148M55 145Q73 142 87 155M55 152Q73 149 87 162M55 159Q73 156 87 169M55 166Q66 164 74 167" fill="none" stroke="#946041"/>
+            </g>
+            <g id="study-card" stroke="#633f29">
+              <rect width="65" height="96" x="-32.5" y="-48" rx="4" fill="#f0c688"/>
+              <rect width="56" height="87" x="-28" y="-43.5" rx="1" fill="none"/>
+              <circle r="18" fill="#24465a" stroke="#986a3c"/>
+              <use href="#rose" fill="#ffe7b8" stroke="none"/>
+              <path d="M-20-33H20M-12 33H12" stroke="#a66e41"/>
+            </g>
+          </defs>
+          <g clip-path="url(#opening)">
+            <path fill="url(#desert-night)" d="M0 0H200V300H0Z"/>
+            <use href="#night-specks"/>
+            <g class="imprint-plate plate-sand">
+              <path fill="url(#sunset)" d="M0 0H200V300H0Z"/>
+              <use href="#night-specks"/>
+              <circle cx="100" cy="162" r="48" fill="none" stroke="#fbdba2" opacity=".48"/>
+              <circle cx="100" cy="162" r="38" fill="#ffe3a6"/>
+              <circle cx="125" cy="95" r="11" fill="#f0b894"/>
+              <path d="M114 97A11 11 0 0 1 134 88Q117 85 119 104Z" fill="#956c69"/>
+              <path d="M0 174Q18 181 54 166T138 186L200 154V300H0Z" fill="#d98a50"/>
+              <path d="M0 174Q34 181 65 163Q46 191 97 191L0 226Z" fill="#ad5542"/>
+              <path d="M0 203Q39 182 83 186T200 153V298H0Z" fill="#ecaf6c"/>
+              <path d="M200 153Q138 169 117 195Q156 220 200 204Z" fill="#8f4841"/>
+            </g>
+            <g class="imprint-plate plate-stars" stroke="#e4bc81" fill="none" stroke-width=".9">
+              <circle cx="100" cy="147" r="57"/><circle cx="100" cy="147" r="53" stroke-dasharray="1 3"/>
+              <ellipse cx="100" cy="147" rx="75" ry="27" transform="rotate(-37 100 147)"/>
+              <ellipse cx="100" cy="147" rx="70" ry="20" transform="rotate(27 100 147)"/>
+              <circle cx="100" cy="147" r="21" fill="#d78248"/><circle cx="100" cy="147" r="17" fill="#ffe09b"/>
+              <circle cx="47" cy="111" r="6" fill="#83a6a3"/><circle cx="140" cy="92" r="3" fill="#fff0cc"/>
+              <circle cx="138" cy="181" r="8" fill="#c77b54"/><circle cx="68" cy="141" r="3" fill="#fff0cc"/>
+            </g>
+            <g class="imprint-plate plate-library" stroke="#5f3828">
+              <use href="#page-half"/><use href="#page-half" transform="translate(200 0) scale(-1 1)"/>
+              <path d="M113 168L123 162V208L117 202L112 210Z" fill="#b85637"/>
+            </g>
+            <g class="imprint-plate plate-cards">
+              <use href="#study-card" transform="translate(75 151) rotate(-20)"/>
+              <use href="#study-card" transform="translate(99 148) rotate(-2)"/>
+              <use href="#study-card" transform="translate(124 149) rotate(18)"/>
+            </g>
+            <path d="M0 207Q62 194 126 218T200 244V300H0Z" fill="#a85239"/>
+            <path d="M0 207Q62 194 126 218T200 244V300H0Z" fill="url(#engraved)"/>
+            <path d="M0 246Q65 226 90 222Q68 206 0 205Z" fill="#633839"/>
+            <path d="M0 260C65 224 127 243 200 189V300H0Z" fill="#df9255"/>
+            <path d="M0 263C65 224 127 247 200 189Q132 224 142 266L0 298Z" fill="#873e32"/>
+            <path d="M0 271Q98 232 200 251V300H0Z" fill="#48251c"/>
+            <path d="M0 242Q123 276 200 244V300H0Z" fill="#231511"/>
+            <path d="M0 246Q123 281 200 249M0 251Q114 285 200 258" stroke="#e7b179" stroke-width=".7" opacity=".65" fill="none"/>
+          </g>
+          <g stroke="currentColor" fill="none" stroke-width=".95">
+            <use href="#lancet"/>
+            <path d="M14 290V122Q14 55 100 17Q186 55 186 122V290ZM9 295V120Q9 53 100 12Q191 53 191 120V295Z" opacity=".66"/>
+            <path d="M7 295H193M3 299H197M100 0V32M91 10H109M14 96L3 111L14 126L20 111ZM186 96L197 111L186 126L180 111Z"/>
+            <path d="M27 274H173M38 279H162" opacity=".5"/>
+          </g>
+          <use href="#rose" fill="currentColor" transform="translate(100 11) scale(.8)"/>
+        </svg>
+        <span id="plate-name" aria-live="polite">Arrakis at dusk</span>
+      </button>
+      <div>
+        <p>Try a block of questions in <a data-plate="library" href="./qbank.html">QBank</a>, then review the details you missed with <a data-plate="cards" href="./qbank.html#anking">AnKing</a>.</p>
+        <p>The <a data-plate="stars" href="./qbmap.html">progress map</a> brings your answers and card reviews together. <em>What needs another look?</em></p>
+      </div>
+    </div>
+    <div class="desk-imprint">
+      <button type="button" id="open-imprint" aria-controls="desk-imprint" aria-haspopup="dialog" aria-keyshortcuts="c">Colophon <kbd aria-hidden="true">C</kbd></button>
+      <button type="button" id="desk-top">Back to top <span aria-hidden="true">↑</span></button>
+    </div>
+  </section>
+
   <footer class="wrap">
     <p><strong>© 2026 <span class="brand-name"><b>MED</b> RESURRECTION</span> ·&nbsp;BY&nbsp;ZUBAIRDEBUG</strong><br>Free during beta. Your progress stays on this device unless you turn on sync. For study only. Check clinical decisions against current guidance with your supervisor.</p>
     <nav aria-label="Footer">
@@ -1593,6 +1732,22 @@
       <a class="ctl br" href="https://github.com/zubairdebug/MBBS">GitHub</a>
     </nav>
   </footer>
+
+  <dialog id="desk-imprint" aria-labelledby="imprint-title">
+    <form method="dialog"><button autofocus aria-label="Close colophon">×</button></form>
+    <h2 id="imprint-title">Colophon</h2>
+    <p>Med Resurrection <i>by zubairdebug</i></p>
+    <h3>Typography</h3>
+    <dl>
+      <div><dt>Dune Rise</dt><dd>Wordmark &amp; chapter titles</dd></div>
+      <div><dt>Instrument Serif</dt><dd>Navigation &amp; prose</dd></div>
+      <div><dt>Grenze Gotisch</dt><dd>Byline</dd></div>
+      <div><dt>Pinyon Script</dt><dd>Illustration captions</dd></div>
+    </dl>
+    <h3>Illustrations</h3>
+    <p>Tap the arched window to turn through four illustrations, or focus a study link in the About section to see its illustration.</p>
+    <p>Design inspiration from <a href="https://haleypark.design/about">Haley Park</a>.</p>
+  </dialog>
 
   <dialog id="dune-reader" aria-labelledby="dune-credit">
     <div class="reader-row">
@@ -1632,7 +1787,7 @@
     <input type="file" id="bk-file" accept="application/json,.json" aria-label="Backup file" tabindex="-1" hidden />
   </dialog>
 
-  <script src="./assets/dune-orrery.js?v=4"></script>
+  <script src="./assets/dune-orrery.js?v=5"></script>
   <script src="./brain/mistakes.js"></script>
   <script src="./brain/review-panels.js" defer></script>
   <script src="./brain/anki.js" defer></script>
@@ -2652,7 +2807,11 @@
       // Normalize the legacy anchor so the browser doesn't scroll past the tabs.
       setView(next, { pushHash: hash === '#catalogue' });
     }
-    addEventListener('hashchange', () => { readDeskHash(); scrollTo(0, 0); });
+    addEventListener('hashchange', () => {
+      if (location.hash === '#about') return;
+      readDeskHash();
+      scrollTo(0, 0);
+    });
     deskTabs.forEach(b => b.addEventListener('click', event => {
       if (view === 'tray' && b === $('tab-tray')) showSubjects($('tabs').hidden, event.detail === 0);
       else setView(b.dataset.view);
@@ -3795,15 +3954,58 @@
       openFile(text);
     });
 
+    // A pointer or keyboard focus previews a plate. Tapping the window turns the page.
+    const about = $('about');
+    const plateWindow = about.querySelector('.desk-window');
+    const plates = {sand: 'Arrakis at dusk', library: 'The library', stars: 'The orrery', cards: 'The deck'};
+    const plateOrder = Object.keys(plates);
+    let chosenPlate = 'sand';
+    function showPlate(key) {
+      if (key === plateWindow.dataset.show) return;
+      plateWindow.dataset.show = key;
+      $('plate-name').textContent = plates[key];
+    }
+    plateWindow.addEventListener('click', () => {
+      chosenPlate = plateOrder[(plateOrder.indexOf(chosenPlate) + 1) % plateOrder.length];
+      showPlate(chosenPlate);
+    });
+    for (const link of about.querySelectorAll('[data-plate]')) {
+      const preview = () => showPlate(link.dataset.plate);
+      const restore = () => showPlate(about.querySelector('[data-plate]:focus-visible')?.dataset.plate || chosenPlate);
+      link.addEventListener('pointerenter', preview);
+      link.addEventListener('pointerleave', restore);
+      link.addEventListener('focus', preview);
+      link.addEventListener('blur', () => showPlate(chosenPlate));
+      if (link.dataset.deskView) link.addEventListener('click', event => {
+        if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+        event.preventDefault();
+        setView(link.dataset.deskView);
+        $('tab-' + link.dataset.deskView).focus({ preventScroll: true });
+        scrollTo(0, 0);
+      });
+    }
+    $('open-imprint').addEventListener('click', () => $('desk-imprint').showModal());
+    $('desk-top').addEventListener('click', () => {
+      $('desk-tabs').querySelector('[aria-selected="true"]').focus({ preventScroll: true });
+      scrollTo({ top: 0, behavior: calm() ? 'instant' : 'smooth' });
+    });
     if (/Mac|iPhone|iPad/.test(navigator.platform)) $('jump-key').textContent = '⌘K';
     $('btn-search').title = 'Search the library · ' + $('jump-key').textContent;
     addEventListener('keydown', (e) => { if (e.key === 'Tab') root.dataset.keys = ''; }, true);
     addEventListener('pointerdown', () => { delete root.dataset.keys; }, true);
     document.addEventListener('keydown', (e) => {
-      if (reader.open || document.querySelector('.nb-dialog[open], dialog.ak[open], #daily-review[open], #deck-library[open], #an-page[open]')) return;
+      if (reader.open || document.querySelector('#desk-imprint[open], .nb-dialog[open], dialog.ak[open], #daily-review[open], #deck-library[open], #an-page[open]')) return;
       const typing = e.target.closest && e.target.closest('input, textarea, select, [contenteditable]');
       if ((e.key.toLowerCase() === 'k' && (e.metaKey || e.ctrlKey)) || (e.key === '/' && !typing && !e.metaKey && !e.ctrlKey && !e.altKey)) { e.preventDefault(); if (backup.open) return; if (dossier.open) dossier.close(); openJump(); return; }
       if (typing || box.open || backup.open || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+      if (e.key === 'c' && !e.repeat && !e.isComposing && !e.defaultPrevented && !document.querySelector('dialog[open]')) {
+        const bounds = about.getBoundingClientRect();
+        if (bounds.top >= innerHeight || bounds.bottom <= 0) return;
+        e.preventDefault();
+        $('open-imprint').click();
+        return;
+      }
+      if (about.contains(e.target)) return;
       const by = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
       if (!document.querySelector('dialog[open]') && view === 'tray') {
         if (e.key === 'Escape' && !$('tabs').hidden) {

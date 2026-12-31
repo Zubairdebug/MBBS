@@ -10,6 +10,7 @@
 @media screen {
   :root {
     --type-display:"Instrument Serif",Georgia,serif;
+    --type-action:400 clamp(18px,1.62vw,24px)/1.12 var(--type-display);
     --type-arrakis:"Dune Rise",Inter,system-ui,sans-serif;
     --type-story:Newsreader,"Source Serif 4",Georgia,serif;
     --type-copy:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
@@ -50,8 +51,8 @@
     font:italic 400 1em/1.015 var(--type-display);letter-spacing:inherit;
   }
   html[data-study=chapter] body .hero h1 + p:not(.micro,.mono,.src) {
-    font:var(--type-weight) clamp(20px,calc(17px + .58vw),25px)/1.48 var(--type-story);
-    max-width:40ch;text-wrap:pretty;letter-spacing:0;overflow-wrap:anywhere;
+    font:400 clamp(23px,calc(18px + .8vw),30px)/1.24 var(--type-display);
+    max-width:44ch;text-wrap:pretty;letter-spacing:.005em;overflow-wrap:anywhere;
   }
   html[data-study=chapter] .hero :is(.chapter-no,.eyebrow,.kicker,.micro) {
     font:500 clamp(11px,1vw,13px)/1.6 var(--type-data);letter-spacing:.095em;
@@ -63,14 +64,14 @@
   html[data-study=chapter] body .mod :is(.mod-head,.mhead) > h2,
   html[data-study=chapter] body .mod > h2:first-of-type {
     font:400 clamp(36px,calc(22px + 3.2vw),64px)/1.065 var(--type-display);
-    max-width:min(100%,27ch);letter-spacing:-.019em;text-wrap:balance;
+    max-width:min(100%,27ch);letter-spacing:-.01em;text-wrap:balance;
     margin-block:12px 16px;overflow-wrap:anywhere;
   }
   html[data-study=chapter] body .mod > h3,
   html[data-study=chapter] body .mod .ly > h3,
   html[data-study=chapter] body .mod > .body > h3 {
-    font:500 clamp(26px,calc(21px + 1.45vw),38px)/1.22 var(--type-story);
-    text-wrap:balance;letter-spacing:-.012em;max-width:min(100%,36ch);overflow-wrap:anywhere;
+    font:400 clamp(28px,calc(22px + 1.45vw),40px)/1.2 var(--type-display);
+    text-wrap:balance;letter-spacing:-.01em;max-width:min(100%,36ch);overflow-wrap:anywhere;
   }
   html[data-study=chapter] .mod :is(.ly > h4,.drug-h h4,.st-h h4,.stage h3,.stage h4,.figure-title) {
     font:500 clamp(21px,calc(17px + .72vw),27px)/1.28 var(--type-story);
@@ -80,18 +81,18 @@
   html[data-study=chapter] body .mod > p:not(.src,.micro,.mono,.label,.soft,.kicker,.meta,.qs,.q),
   html[data-study=chapter] body .mod :is(.ly,.why,.primer,.note,.drug) > :is(ul,ol) > li,
   html[data-study=chapter] body .mod .why li {
-    font-family:var(--type-copy);font-weight:var(--type-weight);
+    font-family:var(--type-story);font-weight:var(--type-weight);
     font-size:var(--read-size,17px);line-height:var(--read-line,1.8);
     max-width:min(100%,var(--read-width,64ch));text-wrap:pretty;
-    letter-spacing:normal;overflow-wrap:anywhere;
+    letter-spacing:.005em;overflow-wrap:anywhere;
   }
   html[data-study=chapter] .mod :is(.ly,.why,.primer,.note) > :is(ul,ol) > li + li {margin-block-start:.42em}
   html[data-study=chapter] body .mod :is(.mod-head,.mhead) > p:not(.micro,.mono,.src,.meta),
   html[data-study=chapter] body .mod > p:is(.case,.lead,.lede,.intro),
   html[data-study=chapter] body .mod .case > p:not(.src,.micro,.mono) {
-    font-family:var(--type-story);font-size:calc(var(--read-size,17px) * 1.23);
-    line-height:calc(var(--read-line,1.8) * .87);max-width:min(100%,var(--read-width,64ch),58ch);
-    font-weight:var(--type-weight);letter-spacing:0;text-wrap:pretty;
+    font-family:var(--type-display);font-size:calc(var(--read-size,17px) * 1.36);
+    line-height:calc(var(--read-line,1.8) * .78);max-width:min(100%,var(--read-width,64ch),58ch);
+    font-weight:400;letter-spacing:.005em;text-wrap:pretty;
   }
   html[data-study=chapter] .mod :is(p,li,dd,td) :is(strong,b,dfn):not(.mono,.term-key) {
     font-weight:var(--type-strong);
@@ -146,9 +147,22 @@
 
   /* Exams, viva, flashcards, subject catalogues and the two maps. */
   html[data-study=desk] main :is(h1,h2):not(.vh,.micro,.mono,.label),
-  html[data-study=qbmap] :is(h1,h2) {font-family:var(--type-display);font-weight:400;letter-spacing:-.018em}
-  html[data-study=desk] main :is(.lede,.lead,.intro > p:not(.mono,.label),.ask .q) {
-    font-family:var(--type-story);font-weight:var(--type-weight);text-wrap:pretty;
+  html[data-study=qbmap] :is(h1,h2) {font-family:var(--type-display);font-weight:400;letter-spacing:-.01em}
+  html[data-study=desk] main :is(.lede,.lead,.intro > p:not(.mono,.label),.ask .q,.hero > p:not(.mono,.label),#scenario),
+  html[data-study=prescription] :is(.intro > p,#prompt),
+  html[data-study=disease] :is(.case p:not(.label),.question),
+  html[data-study=revision] main :is(h2,.cue) {
+    font-family:var(--type-display);font-weight:400;line-height:1.24;letter-spacing:.005em;text-wrap:pretty;
+  }
+  html[data-study=desk] #setup .bank-nav > *,
+  html[data-study=desk] :is(nav.views,nav.row) > :is(button,a),
+  html[data-study] nav.atlas-switch > :is(button,a) {
+    font:var(--type-action);letter-spacing:.005em;
+  }
+  html[data-study=desk] #setup :is(#description,#akPlan,#packStatus),
+  html[data-study=disease] article > p:not(.source,.label),
+  html[data-study=revision] main .answer {
+    font-family:var(--type-story);letter-spacing:.005em;
   }
   html[data-study=desk] body #stem,html body #revision #cardFront,
   html[data-study=chapter] body :is(.mod .q,.panel .q,.qs,.vq,.cmp-q,.fc-s .big,.question-text,.patientStem),
@@ -157,10 +171,10 @@
   html body .ak .ak-deck,html body .ak .ak-deck p {
     font-family:var(--type-story);font-weight:450;
     font-size:clamp(21px,calc(18px + .55vw),26px);line-height:1.53;
-    text-wrap:pretty;letter-spacing:0;overflow-wrap:anywhere;max-width:62ch;
+    text-wrap:pretty;letter-spacing:.005em;overflow-wrap:anywhere;max-width:62ch;
   }
   html[data-study=desk] :is(#choices .choice,#explanation,#cardBack,.reason,.card p,.exam p) {
-    font-family:var(--type-copy);font-weight:var(--type-weight);
+    font-family:var(--type-story);font-weight:var(--type-weight);letter-spacing:.005em;
   }
   html[data-study=desk] #choices .choice {
     font-size:var(--read-size,17px);line-height:1.6;text-align:start;
@@ -250,8 +264,8 @@
     --arrakis-size:min(38px,6.15cqi);
   }
   html[data-theme=arrakis][data-study=desk] .slide .hero-rest {
-    font:var(--type-weight) clamp(21px,2.2vw,30px)/1.32 var(--type-story);
-    letter-spacing:normal;text-transform:none;
+    font:400 clamp(23px,2.2vw,30px)/1.24 var(--type-display);
+    letter-spacing:.005em;text-transform:none;
   }
   html body :is(dialog.ak .ak-title,.nb-dialog .nb-head h2,.us-find .us-top h3,#read-title,#practice-title),
   html body #term-dictionary #td-term,html body #say-term #say-title {

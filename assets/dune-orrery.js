@@ -519,14 +519,21 @@
       const star = b.node.depth === 1;
       const shift = star ? half * .8 : Math.min(half, b.r + 6);
       if (extended && Math.abs(cx - b.x) > half / 2) return;
-      const columns = extended ? [cx] : [cx, fit(b.x - shift), fit(b.x + shift)];
+      const columns = extended || b.central ? [cx] : [cx, fit(b.x - shift), fit(b.x + shift)];
       const rows = [y];
-      if (star) rows.push(y + tall * 2 + 2);
+      if (star || b.central) rows.push(y + tall * 2 + 2);
       if (b.node.dim) rows.push(y + tall * 4 + 2);
+      // A chapter or module can pass directly above another. Try its lower
+      // corners and a second baseline before hiding the compact number.
+      if (!star && !extended && !b.central) {
+        const corner = half + b.r * .65;
+        columns.push(fit(b.x - corner), fit(b.x + corner));
+        rows.push(y + tall * 1.5);
+      }
       for (const cy of rows) for (const x of columns) {
         if (cy + tall > height * .96) continue;
         if (occupied.some(o => Math.abs(o.x - x) < o.w + half && Math.abs(o.y - cy) < o.h + tall)) continue;
-        if (extended && Math.abs(sx(system) - x) < radius(system) + half &&
+        if (extended && !b.central && Math.abs(sx(system) - x) < radius(system) + half &&
           Math.abs(sy(system) - cy) < radius(system) + tall) continue;
         if (hits.some(o => {
           if (o === b) return false;
@@ -545,9 +552,16 @@
       g.textAlign = 'center';
       g.textBaseline = 'middle';
       const priority = b => b.node.dim ? 3 : b.node === hover ? 0 : b.node === planet ? 1 : 2;
-      for (const b of hits.slice().sort((a, b) => priority(a) - priority(b))) {
+      const bodies = hits.slice().sort((a, b) => priority(a) - priority(b));
+      // Name the central star or planet only after its satellites have labels.
+      // This caption doesn't add a zoom target or intercept a tap on an orbit.
+      if (at === 1 || at === 2) {
+        const node = at === 1 ? system : planet;
+        bodies.push({node, x: sx(node), y: sy(node), r: radius(node), central: true});
+      }
+      for (const b of bodies) {
         const n = b.node, pointed = n === hover;
-        const star = n.depth === 1, major = star && !n.dim;
+        const star = n.depth === 1, major = star && !n.dim && !b.central;
         if (pointed && at !== 3) arc(b.x, b.y, b.r + 5, '#F9DAA8', opacity * .8);
         if (at === 3 && n !== moon) continue;
         const size = major ? (phone ? 12 : 14) : phone ? 10 : 11;
@@ -562,7 +576,7 @@
         let name = n.name;
         if (star) name = phone ? n.caption.replace('Medicine', 'Med.').replace('Obstetrics & Gyn.', 'OB/GYN') : n.caption;
         if (at === 3) name = 'Module ' + n.name;
-        if (at === 1 && n.short && (!phone || system.children.length < 6)) {
+        if (n.short && (b.central || (at === 1 && (!phone || system.children.length < 6)))) {
           b.label = caption(b, name + '  ' + n.short, y, tall, occupied, true);
         }
         b.label ||= caption(b, name, y, tall, occupied);

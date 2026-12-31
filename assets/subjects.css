@@ -109,8 +109,8 @@
     border: 1px solid var(--line);
     border-radius: var(--r-md);
     box-shadow: 0 12px 32px -10px rgb(0 0 0 / .38);
-    font: 500 16px/1.4 var(--type-copy);
-    letter-spacing: normal;
+    font: var(--type-action);
+    letter-spacing: .005em;
     text-transform: none;
   }
   .subject-switch nav > * {
@@ -148,7 +148,8 @@
     max-width: 45ch;
     margin: 0;
     color: inherit;
-    font: 400 clamp(21px,2.35vw,32px)/1.38 var(--type-story);
+    font: 400 clamp(23px,2.35vw,32px)/1.24 var(--type-display);
+    letter-spacing: .005em;
     text-wrap: pretty;
   }
 
@@ -168,8 +169,8 @@
   .pharmacology .hero h2.is-long { font-size: clamp(36px,4.5vw,62px) }
   .pharmacology .hero-rest {
     margin-top: 14px;
-    font: 400 clamp(21px,2vw,28px)/1.3 var(--type-story);
-    letter-spacing: normal;
+    font: 400 clamp(23px,2vw,28px)/1.24 var(--type-display);
+    letter-spacing: .005em;
   }
   .pharmacology .hero-actions { margin-top: 32px }
   .pharmacology .spec {
@@ -236,7 +237,7 @@
   .physiology .list small { font-family: var(--type-data); color: var(--quiet) }
   .physiology .list summary > small, .physiology .list summary::after { flex: none; white-space: nowrap }
   .physiology .station { padding-inline: var(--inset); margin-block: 24px }
-  .physiology .station > summary { font: 400 clamp(23px,2.2vw,32px)/1.3 var(--type-story); padding-block: 22px }
+  .physiology .station > summary { font: 400 clamp(23px,2.2vw,32px)/1.24 var(--type-display); letter-spacing: .005em; padding-block: 22px }
 
   @media (max-width: 760px) {
     .subject-heading { margin-inline: 6px; gap: 8px; font-size: 11px; letter-spacing: .04em }

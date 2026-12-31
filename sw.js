@@ -21,14 +21,16 @@ const PATHOLOGY_SHELL = [
   'pathology/index.html', 'pathology/gen_01_cell_injury.html', 'pathology/gen_02_inflammation_repair.html',
   'pathology/hemodynamic_disorders.html', 'pathology/gen_04_immunopathology_amyloidosis.html'
 ];
-STUDY_TOOLS.push('assets/horizon.css', 'assets/atlas.css', 'assets/typography.css', 'assets/subjects.css', 'assets/subjects.js', 'assets/actions.css', 'assets/notation.js', 'assets/diagrams.css', 'assets/diagrams.js');
+STUDY_TOOLS.push('assets/horizon.css', 'assets/atlas.css', 'assets/typography.css', 'assets/subjects.css', 'assets/subjects.js', 'assets/actions.css', 'assets/notation.js', 'assets/diagrams.css', 'assets/diagrams.js', 'assets/desk-imprint.css');
 const SHELL = ['index.html', 'pharma/index.html', 'pharma/ans_part1.html', 'pharma/ans_part2.html', 'pharma/cns_part3.html', 'pharma/respiratory_pharmacology.html', ...PATHOLOGY_SHELL, 'sync.js', ...STUDY_TOOLS];
 const STATIC = [
   'manifest.webmanifest', 'icons/mark.svg', 'icons/icon-192.png?v=2', 'icons/icon-512.png?v=2',
   'icons/icon-maskable-192.png?v=2', 'icons/icon-maskable-512.png?v=2', 'icons/apple-touch-icon.png',
   'assets/desk.css?v=2', 'assets/desk.css?v=3', 'assets/desk.css?v=4', 'assets/desk.css?v=5', 'assets/desk.css?v=6', 'assets/spice.js',
-  'assets/med-resurrection.svg', 'assets/dune-orrery.js?v=4',
+  'assets/med-resurrection.svg', 'assets/dune-orrery.js?v=5',
   'assets/desk-theme.js',
+  'fonts/grenze-gotisch-latin-wght-normal.woff2', 'fonts/grenze-gotisch-LICENSE.txt',
+  'fonts/pinyon-script-latin-400-normal.woff2', 'fonts/pinyon-script-LICENSE.txt',
   'fonts/instrument-serif-latin-400-normal.woff2', 'fonts/instrument-serif-latin-400-italic.woff2',
   'fonts/source-serif-4-latin-standard-normal.woff2', 'fonts/inter-latin-wght-normal.woff2',
   'fonts/geist-mono-latin-wght-normal.woff2',
@@ -40,7 +42,7 @@ const STATIC = [
 const inScope = (url) => url.href.startsWith(registration.scope) &&
   !/\/(?:private|references)\//i.test(url.pathname);
 // sync.js and the map's data go with the pages: a saved copy older than the page calling it would break.
-const isPage = (url) => inScope(url) && /(\/|\.html|\/sync\.js|\/brain\/[\w-]+\.(?:js|css|LICENSE\.txt)|\/assets\/(?:(?:study|typography|subjects|actions|diagrams|atlas|horizon)\.css|(?:reading|notation|diagrams|subjects)\.js))$/.test(url.pathname);
+const isPage = (url) => inScope(url) && /(\/|\.html|\/sync\.js|\/brain\/[\w-]+\.(?:js|css|LICENSE\.txt)|\/assets\/(?:(?:study|typography|subjects|actions|diagrams|atlas|horizon|desk-imprint)\.css|(?:reading|notation|diagrams|subjects)\.js))$/.test(url.pathname);
 const isAsset = (url) => inScope(url) && !isPage(url) &&
   /^(?:(?:assets|fonts|icons)\/|manifest\.webmanifest$)/.test(url.href.slice(registration.scope.length));
 
