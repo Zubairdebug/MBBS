@@ -988,7 +988,10 @@
         if (tag === 'IMG') {
           const key = node.getAttribute('src');
           const img = element('img');
-          img.alt = node.getAttribute('alt') || 'Card image unavailable';
+          const description=node.getAttribute('alt') || 'Card illustration';
+          img.alt = key ? 'Loading card image…' : 'Card image unavailable';
+          img.addEventListener('load',()=>{img.alt=description;});
+          img.addEventListener('error',()=>{img.alt='Card image unavailable';});
           if (masks?.length) {
             const wrap=element('span');
             wrap.style.cssText='position:relative;display:inline-block;max-width:100%;line-height:0';
@@ -1008,11 +1011,15 @@
             };
           } else dest.append(img);
           if (key) illustration(key).then(blob => {
-            if (!blob || token !== revision || !img.isConnected) return;
+            if (token !== revision || !img.isConnected) return;
+            if (!blob) { img.alt='Card image unavailable'; return; }
             const url = URL.createObjectURL(blob);
             urls.add(url);
             img.src = url;
-          }).catch(() => { img.alt = pack?.drive ? 'Reconnect Google Drive in Account to load this image.' : 'Could not read this image.'; });
+          }).catch(error => {
+            img.alt = error.code==='OFFLINE' ? 'Connect to the internet to load this image.'
+              : pack?.drive ? 'Reconnect Google Drive in Account to load this image.' : 'Could not read this image.';
+          });
           return;
         }
         let child = dest;
