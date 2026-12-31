@@ -274,6 +274,16 @@
     }
     #desk-tabs small { font-size: 11px; letter-spacing: 0; color: var(--ink-muted); }
     #desk-tabs [aria-selected="true"] small { color: inherit; }
+    #desk-tabs #tab-tray {
+      color: #fff1c4;
+      font-weight: 700;
+      background-image: radial-gradient(ellipse 52% 48% at center, #ff941d4d, transparent);
+      text-shadow: 0 0 4px #ffbc45, 0 0 10px #ff8a16d9, 0 0 18px #ff791780;
+    }
+    #desk-tabs #tab-tray:is([aria-selected="true"], :hover, :focus-visible) {
+      color: #fffbed;
+      text-shadow: 0 0 4px #ffd369, 0 0 10px #ff981d, 0 0 18px #ff7917b3;
+    }
     #tab-tray[aria-selected="true"]::after {
       content: ""; width: 6px; height: 6px; flex: none; margin-inline: 1px;
       border: solid currentColor; border-width: 0 1.5px 1.5px 0;
@@ -1442,7 +1452,7 @@
           <div class="case-view" role="group" aria-label="Known Universe">
             <nav id="dune-path" aria-label="Orrery zoom"></nav>
             <div class="dune-sky">
-              <canvas id="dune-orrery" tabindex="0" aria-label="Explore subjects, chapters and modules. Hover for names. Tap a body or zoom with the wheel or two fingers. Use arrows to browse, Enter to zoom in and Escape to zoom out."></canvas>
+              <canvas id="dune-orrery" tabindex="0" aria-label="Explore subjects, chapters and modules. Tap a body or its label. Hover for full names. Zoom with the wheel or two fingers. Use arrows to browse, Enter to zoom in and Escape to zoom out."></canvas>
               <div id="dune-hover" hidden aria-hidden="true"><small></small><span></span></div>
             </div>
             <div id="dune-caption">
@@ -1622,7 +1632,7 @@
     <input type="file" id="bk-file" accept="application/json,.json" aria-label="Backup file" tabindex="-1" hidden />
   </dialog>
 
-  <script src="./assets/dune-orrery.js?v=2.1"></script>
+  <script src="./assets/dune-orrery.js?v=4"></script>
   <script src="./brain/mistakes.js"></script>
   <script src="./brain/review-panels.js" defer></script>
   <script src="./brain/anki.js" defer></script>

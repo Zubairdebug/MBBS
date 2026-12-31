@@ -174,6 +174,8 @@
         system.ring = ring;
         system.phase = ring.start + i * tau / group.length;
         system.subject = s.title;
+        system.caption = s.title.replace('Forensic Medicine & Toxicology', 'Forensic Medicine')
+          .replace('Obstetrics & Gynaecology', 'Obstetrics & Gyn.');
         system.dim = dim;
         const radius = parts.length > 8 ? .042 : .066;
         for (const c of parts) {
@@ -201,6 +203,7 @@
     const camera = { x: 0, y: 0, scale: 1 };
     let width, height, w, h, unit, ratio;
     let galaxyTilt, galaxyHeight;
+    const labelSpace = 18;
     let time = 0, last = 0, raf = 0, speed = 1, enabled = false, visible = true, paused = false;
     let level = 0, target = 0, flight;
     let planet = planets.get(selected), system = planet.parent, moon = planet.children[0];
@@ -226,7 +229,8 @@
       canvas.height = py;
       g.setTransform(ratio, 0, 0, ratio, 0, 0);
       w = Math.min(width, height * 2.7);
-      h = Math.min(height, width * 1.15);
+      // Leave room for captions below the lowest orbit, inside the canvas fade.
+      h = Math.max(1, Math.min(height - labelSpace, width * 1.15));
       unit = Math.min(w, h);
       // A tall phone would otherwise turn the overview into a near-circle.
       // Incline the galaxy only. Chapter and module views keep their own planes.
@@ -337,7 +341,7 @@
     }
 
     const sx = n => width / 2 + (n.x - camera.x) * camera.scale;
-    const sy = n => height / 2 + (n.y - camera.y) * camera.scale;
+    const sy = n => (height - labelSpace) / 2 + (n.y - camera.y) * camera.scale;
     const radius = n => unit * n.radius * camera.scale / n.zoom;
     function space() {
       const alpha = 1 - fade(.05, 1, level);
@@ -505,46 +509,77 @@
       if (tooltip.style.transform !== position) tooltip.style.transform = position;
     }
 
-    // Labels share hit areas with their bodies. Draw the live subjects first,
-    // and omit low-priority labels where two projected orbits come too close.
+    // Try the space directly below the body first. Keep the same bounds for taps.
+    function caption(b, text, y, tall, occupied, extended = false) {
+      const half = g.measureText(text).width / 2 + 2;
+      const edge = width * .04 + half;
+      if (edge > width / 2) return;
+      const fit = x => clamp(x, edge, width - edge);
+      const cx = fit(b.x);
+      const star = b.node.depth === 1;
+      const shift = star ? half * .8 : Math.min(half, b.r + 6);
+      if (extended && Math.abs(cx - b.x) > half / 2) return;
+      const columns = extended ? [cx] : [cx, fit(b.x - shift), fit(b.x + shift)];
+      const rows = [y];
+      if (star) rows.push(y + tall * 2 + 2);
+      if (b.node.dim) rows.push(y + tall * 4 + 2);
+      for (const cy of rows) for (const x of columns) {
+        if (cy + tall > height * .96) continue;
+        if (occupied.some(o => Math.abs(o.x - x) < o.w + half && Math.abs(o.y - cy) < o.h + tall)) continue;
+        if (extended && Math.abs(sx(system) - x) < radius(system) + half &&
+          Math.abs(sy(system) - cy) < radius(system) + tall) continue;
+        if (hits.some(o => {
+          if (o === b) return false;
+          const dx = Math.max(0, Math.abs(o.x - x) - half), dy = Math.max(0, Math.abs(o.y - cy) - tall);
+          return dx * dx + dy * dy < (o.r + 1) ** 2;
+        })) continue;
+        return {node: b.node, text, x, y: cy, w: half, h: tall};
+      }
+    }
+
     function labels() {
       const at = depth(), opacity = 1 - fade(.16, .63, Math.abs(level - at));
       if (!opacity) return;
       const phone = width < 620;
-      const occupied = hits.map(b => ({ x: b.x, y: b.y, w: b.r + 2, h: b.r + 2, node: b.node }));
-      if (at > 0 && at < 3) {
-        const center = tracking()[at], r = radius(center) + 3;
-        occupied.push({ x: sx(center), y: sy(center), w: r, h: r });
-      }
+      const occupied = [];
       g.textAlign = 'center';
       g.textBaseline = 'middle';
-      const priority = b => b.node === hover ? 0 : b.node.dim ? 3 : b.node === planet ? 1 : 2;
+      const priority = b => b.node.dim ? 3 : b.node === hover ? 0 : b.node === planet ? 1 : 2;
       for (const b of hits.slice().sort((a, b) => priority(a) - priority(b))) {
         const n = b.node, pointed = n === hover;
         const star = n.depth === 1, major = star && !n.dim;
         if (pointed && at !== 3) arc(b.x, b.y, b.r + 5, '#F9DAA8', opacity * .8);
-        if (at === 3 || (at === 2 && !pointed && (phone || planet.children.length > 28))) continue;
-        const subject = n.subject?.replace('Forensic Medicine & Toxicology', 'Forensic Medicine')
-          .replace('Obstetrics & Gynaecology', 'Obstetrics & Gyn.');
-        const text = star ? subject : at === 1 && system.children.length < 6 && !phone
-          ? n.name + '  ' + n.short : n.name;
-        g.font = major ? '400 ' + (phone ? 19 : 25) + 'px "Instrument Serif", serif'
-          : '500 ' + (phone ? 10 : 12) + 'px "Geist Mono", monospace';
-        const half = g.measureText(text).width / 2 + 3, tall = major ? (phone ? 11 : 15) : 8;
-        const x = clamp(b.x, half + 1, width - half - 1);
-        const dy = tall + (major ? h * .1 + 5 : b.r + (n === planet ? 10 : 5));
-        const y = [b.y + dy, b.y - dy].find(y => y > tall + 4 && y < height - tall - 4 &&
-          (pointed || !occupied.some(o => o.node !== n && Math.abs(o.x - x) < o.w + half && Math.abs(o.y - y) < o.h + tall)));
-        if (y === undefined && !major) continue;
-        b.label = {node: n, x, y: y ?? clamp(b.y - dy, tall, height - tall), w: half, h: tall};
+        if (at === 3 && n !== moon) continue;
+        const size = major ? (phone ? 12 : 14) : phone ? 10 : 11;
+        g.font = star ? (major ? '600 ' : '500 ') + size + 'px Inter, sans-serif'
+          : '500 ' + size + 'px "Geist Mono", monospace';
+        const tall = size / 2 + 1;
+        // A live subject includes its entire cluster of little planets.
+        let bottom = b.y + b.r;
+        if (major) for (const p of n.children) bottom = Math.max(bottom, sy(p) + radius(p));
+        const gap = at === 3 ? 14 : n === planet ? 10 : n.missed ? 6 : 3;
+        const y = bottom + gap + tall;
+        let name = n.name;
+        if (star) name = phone ? n.caption.replace('Medicine', 'Med.').replace('Obstetrics & Gyn.', 'OB/GYN') : n.caption;
+        if (at === 3) name = 'Module ' + n.name;
+        if (at === 1 && n.short && (!phone || system.children.length < 6)) {
+          b.label = caption(b, name + '  ' + n.short, y, tall, occupied, true);
+        }
+        b.label ||= caption(b, name, y, tall, occupied);
+        if (!b.label && major) b.label = caption(b, name, b.y + b.r + gap + tall, tall, occupied);
+        if (!b.label && n.dim) {
+          const short = name.split(' ')[0].replace('Community', 'Comm.').replace('OB/GYN', 'O&G');
+          b.label = caption(b, short, y, tall, occupied);
+        }
+        if (!b.label) continue;
         occupied.push(b.label);
         g.globalAlpha = opacity;
         g.lineWidth = 3;
         g.strokeStyle = '#16120FE0';
-        g.strokeText(text, x, b.label.y);
+        g.strokeText(b.label.text, b.label.x, b.label.y);
         g.lineWidth = 1;
-        g.fillStyle = pointed || major ? '#F9E6C4' : n.dim ? '#A28C74' : '#D3B996';
-        g.fillText(text, x, b.label.y);
+        g.fillStyle = pointed || major ? '#F9E6C4' : n.dim ? '#BFA88D' : '#E1C7A4';
+        g.fillText(b.label.text, b.label.x, b.label.y);
       }
     }
     function draw() {
