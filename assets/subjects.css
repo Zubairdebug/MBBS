@@ -173,6 +173,18 @@
     letter-spacing: .005em;
   }
   .pharmacology .hero-actions { margin-top: 32px }
+  .pharmacology .reel-marks {
+    scroll-snap-type: x proximity;
+    overscroll-behavior-inline: contain;
+    scroll-padding-inline: 4px;
+  }
+  .pharmacology .mark { scroll-snap-align: start; font-weight: 570 }
+  .pharmacology .reel-keys { flex: none; gap: 4px }
+  @media (min-width:761px) and (max-width:1120px) {
+    .pharmacology .reel { flex-wrap: wrap; gap: 8px }
+    .pharmacology .reel-marks { flex-basis: 100% }
+    .pharmacology .reel-keys { margin-inline: auto }
+  }
   .pharmacology .spec {
     display: grid;
     grid-template-columns: 1fr auto;

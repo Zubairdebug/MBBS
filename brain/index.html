@@ -336,10 +336,10 @@
     .tree ol button::before { content: ''; position: absolute; left: 19px; top: 16px; width: 10px; height: 10px; border: 2px solid var(--tone); border-radius: 50%; background: var(--paper); transition: background-color var(--silk); }
     .tree ol button:is(:hover, [aria-current])::before { background: var(--tone); }
     .tree ol small { font-size: 10.5px; white-space: nowrap; }
-    .tree button { display: flex; width: 100%; align-items: center; gap: 10px; min-height: 44px; padding: 4px 14px; font: 400 15px/1.3 var(--serif); }
+    .tree button { display: flex; width: 100%; align-items: center; gap: 10px; min-height: 44px; padding: 4px 14px; font: 520 15px/1.4 var(--serif); }
     .tree button span { flex: 1; min-width: 0; }
     .tree small { flex: none; font: 400 11px/1.2 var(--mono); color: var(--ink-secondary); }
-    .tree ol button { align-items: baseline; gap: 7px; padding: 11px 10px 11px 36px; font: 400 13.5px/1.35 var(--sans); color: var(--ink-secondary); }
+    .tree ol button { align-items: baseline; gap: 8px; padding: 12px 10px 12px 36px; font: 490 13.5px/1.45 var(--sans); color: var(--ink-secondary); }
     .tree ol small { min-width: 2.2em; }
     .pane { position: relative; min-width: 0; min-height: 0; overflow: hidden; container-type: inline-size; }
     .pane canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
@@ -351,7 +351,7 @@
     .web .tools [data-act="route"].active { color: var(--paper); background: var(--gold); }
     .books-btn { display: none; }
     .peek { position: absolute; z-index: 2; top: 10px; right: 10px; width: min(370px, calc(100% - 20px)); max-height: calc(100% - 80px); overflow: auto; overscroll-behavior: contain; padding: 16px 18px; background: var(--paper); box-shadow: 0 24px 48px -20px var(--cast); }
-    .peek::before { content: 'MENTAT DOSSIER'; display: block; padding-bottom: 8px; margin-bottom: 10px; font: 600 11px/1.4 var(--mono); letter-spacing: .16em; color: var(--brand-red); border-bottom: 1px solid var(--hairline); }
+    .peek .peek-heading { padding-bottom: 8px; margin-bottom: 10px; font: 600 11px/1.4 var(--mono); letter-spacing: .16em; color: var(--brand-red); border-bottom: 1px solid var(--hairline); }
     .peek .mono { font-size: 12px; }
     .peek h2 { margin: 0 0 4px; font-size: 27px; }
     .peek .def { margin-top: 8px; font-size: 14.5px; line-height: 1.55; }
@@ -359,7 +359,6 @@
     .peek .name { font-size: 14px; }
     .peek .acts { margin-top: 12px; }
     .peek.golden { padding: 10px 14px; }
-    .peek.golden::before { display: none; }
     .golden .path-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .path-head strong { font: 600 12px/1.3 var(--mono); text-transform: uppercase; letter-spacing: .09em; color: var(--gold); }
     .golden h2 { margin: 6px 0; font: 500 18px/1.35 var(--serif); }
@@ -370,6 +369,10 @@
     .golden summary:focus-visible { outline: 2px solid var(--brand-red); outline-offset: -2px; }
     .mentat-note { position: absolute; top: 10px; left: 10px; max-width: calc(100% - 20px); padding: 5px 9px; border-radius: var(--r-sm); background: var(--paper); pointer-events: none; }
     .pane:has(.mentat-note:not([hidden]), .peek:not([hidden])) .map-coords { display: none; }
+    .pane:not(.overview) .map-coords { display: none; }
+    .web .tools .ctl { font-weight: 600; }
+    .web .tools .ctl:focus-visible { outline-offset: -4px; }
+    .web .tools .ctl:active { background-color: var(--cta-bg); color: var(--cta-ink); opacity: 1; }
     .mentat-list { margin: 10px 0; }
     .mentat-list li { padding-block: 6px; border-top: 1px solid var(--hairline); }
     .mentat-list button { min-width: 44px; min-height: 44px; font-size: 14px; }
@@ -409,8 +412,16 @@
     }
     @container (max-width: 849px) {
       .peek { top: auto; bottom: 60px; right: 8px; left: 8px; width: auto; max-height: 50%; }
+      .pane:has(.route:not([hidden])) .peek { display: none; }
     }
-    @container (max-width: 580px) { .route input { flex-basis: 100%; } .route .solid { flex: 1; } }
+    @container (max-width: 580px) {
+      .route input { flex-basis: 0; padding-inline: 7px; text-overflow: ellipsis; }
+      .route input:focus { flex-grow: 2.4; }
+      .route .solid { flex: 1 0 100%; }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .route input { transition: flex-grow 180ms ease-out; }
+    }
     .route p { flex: 1 0 100%; }
     .route p:empty { display: none; }
     .sift { position: absolute; z-index: 3; left: 8px; bottom: 60px; max-width: calc(100% - 16px); max-height: calc(100% - 70px); overflow: auto; padding: 6px 16px; background: var(--paper); box-shadow: 0 24px 48px -20px var(--cast); }
@@ -515,10 +526,18 @@
       .web.open .tree { display: block; border-radius: var(--r-lg); }
       .books-btn { display: inline-flex; }
       .web .tools { justify-content: center; }
+      .map-tools { margin-top: 4px; }
+      .mast-in .views { gap: 6px; }
+    }
+    @media (max-width: 480px) {
+      .web:not(.full) { min-height: 510px; }
+      .map-tools .views a { padding-inline: 3px; max-width: 66px; }
+      .mast-in .views { gap: 3px; }
+      .map-tools .find { min-width: 0; }
+      .mast-in #q { padding-left: 30px; }
     }
     @media (max-width: 430px) {
       .map-nav, .map-tools { gap: 6px; }
-      .views { gap: 0; }
       .mast [data-anki-settings] { padding-inline: 7px; }
       #q { padding-inline: 26px 4px; }
       #q::placeholder { font-size: 12px; }
@@ -536,9 +555,24 @@
       .lens { left: 8px; }
       #q { padding-inline: 25px 4px; }
     }
+    @media (max-width: 355px) {
+      .mast-in .views a { max-width: 59px; padding-inline: 0; }
+      .mast-in .map-tools { gap: 3px; }
+      .mast-in .map-nav { gap: 3px; }
+      .mast-in .atlas-switch a { padding-inline: 6px; }
+    }
+    @container (max-width: 300px) {
+      .web .tools { grid-template-columns: repeat(3,1fr); }
+      .web .tools :is([data-act="mentat"], [data-act="prescience"], [data-act="full"]) { grid-column: auto; }
+      .peek, .sift, .prescience { bottom: 154px; }
+      .peek { max-height: min(42%, max(120px, 100% - 320px)); }
+      .sift, .prescience { max-height: calc(100% - 166px); }
+      .route { max-height: calc(100% - 166px); }
+    }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
   </style>
   <script src="../assets/spice.js" defer></script>
+  <script src="../assets/study-labels.js" defer></script>
   <script src="../sync.js" defer></script>
   <script src="./search.js" data-local-filter="q" defer></script>
   <link rel="stylesheet" href="../assets/study.css">
@@ -591,7 +625,7 @@
         <label class="query" for="q">
           <span class="vh">Find a drug or term</span>
           <svg class="lens" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><kbd class="slash" aria-hidden="true">/</kbd>
-          <input id="q" type="search" placeholder="Drug or term" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" role="combobox" aria-expanded="false" aria-controls="hits" aria-autocomplete="list" aria-keyshortcuts="/ Control+K Meta+K" />
+          <input id="q" type="search" placeholder="Find term" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" role="combobox" aria-expanded="false" aria-controls="hits" aria-autocomplete="list" aria-keyshortcuts="/ Control+K Meta+K" />
         </label>
         <ul class="hits" id="hits" role="listbox" aria-label="Names" hidden></ul>
       </div>

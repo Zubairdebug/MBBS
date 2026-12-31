@@ -53,7 +53,7 @@ header nav:first-child,.brand{min-width:0}
 .brand,.tag,footer{letter-spacing:.085em;text-transform:uppercase}
 .brand{font-weight:650;text-align:left}
 .tag,.mono,footer,.module>span,.legend,#coverage,#scale{color:var(--soft)}
-.switch,.pill,.zoom,.utility{background:var(--ghost);border-radius:var(--tool-field,50px);font-size:14px;font-weight:500}
+.switch,.pill,.zoom,.utility{background:var(--ghost);border-radius:var(--tool-field,50px);font-size:14px;font-weight:580}
 .switch{padding:3px}
 .switch button,.pill{border-radius:var(--tool-control,40px);padding:0 16px;white-space:nowrap}
 .switch button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
@@ -61,7 +61,8 @@ header nav:first-child,.brand{min-width:0}
 .theme-switch button{padding:0 12px}
 .theme-switch button[aria-pressed=true]{background:var(--ghost);color:var(--accent)}
 .pill{border:1px solid var(--rule)}
-.mast{min-height:88px}
+.mast{min-height:88px;padding-block:12px}
+.mast :is(#track,#bankLink,#ankiBtn){flex-shrink:0}
 #track{font-size:14px;border-radius:var(--tool-control,22px);padding-inline:12px;background:var(--ghost)}
 .title{flex:none}
 .sector{display:block;font-size:11px;letter-spacing:.12em}
@@ -193,12 +194,14 @@ footer{border-top:1px solid var(--rule)}
   .module span:nth-child(3){grid-column:2}
   .module a:last-child{grid-column:3;grid-row:1/3}
 }
-@media(max-width:940px){
-  #stage.open .viewport{right:0}
-  #drawer{width:min(470px,100%);background:color-mix(in srgb,var(--surface) 96%,transparent)}
+@media(max-width:1160px){
   .progress{order:3;width:100%;padding:0;display:flex;align-items:center;justify-content:space-between;gap:8px}
   #coverage{max-width:none}
   .mast{flex-wrap:wrap;gap:8px;padding-block:14px}
+}
+@media(max-width:940px){
+  #stage.open .viewport{right:0}
+  #drawer{width:min(470px,100%);background:color-mix(in srgb,var(--surface) 96%,transparent)}
   #timeline{flex-wrap:wrap;gap:4px;padding-block:8px}
   .scrub{order:3;flex-basis:100%}
   .legend{max-width:370px}
@@ -219,7 +222,9 @@ footer{border-top:1px solid var(--rule)}
   #bankLink span{display:none}
   .utility span{display:none}
   #coverage,#discovery{font-size:11px}
-  .progress{grid-area:2/1;display:block;width:auto;overflow-wrap:anywhere}
+  .mast .progress{grid-area:2/1;display:grid;width:auto;overflow-wrap:anywhere;gap:4px;line-height:1.45}
+  .mast #cardCoverage{margin:0}
+  #bankLink,#ankiBtn{align-self:start}
   #ankiBtn{grid-area:2/3;justify-self:end;font-size:12px;padding:0 7px;max-width:105px;white-space:normal}
   .mast .title h1{font-size:clamp(17px,4.8vw,27px);overflow-wrap:anywhere}
   #stage{height:max(610px,calc(100svh - 249px))}
@@ -229,7 +234,7 @@ footer{border-top:1px solid var(--rule)}
   .utility{margin-left:auto}
   .utility button:first-child{padding:0 8px}
   #display{top:124px}
-  .mapfoot{bottom:10px;flex-direction:column-reverse;gap:8px}
+  .mapfoot{bottom:12px;flex-direction:column-reverse;gap:10px}
   .zoom{align-self:end}
   .legend,.open .legend{gap:4px 10px;font-size:11px;max-width:none;justify-content:center}
   .legend span:before{margin-right:4px;width:6px;height:6px}
@@ -249,7 +254,20 @@ footer{border-top:1px solid var(--rule)}
   .module a:last-child{grid-column:2;grid-row:1/4;padding:0 10px}
   #details{padding:18px}
 }
+@media(max-width:360px){
+  .mast{grid-template-columns:1fr auto;gap:6px}
+  .mast .progress{grid-area:2/1/3/3}
+  #track{grid-area:1/2}
+  #bankLink{grid-area:3/1;justify-self:start}
+  #ankiBtn{grid-area:3/2}
+  #lens button,.open #lens button{padding-inline:3px;white-space:normal;line-height:1.2}
+  header .atlas-switch a{padding-inline:6px}
+}
 @media(prefers-reduced-motion:no-preference){
+  #lens button,.pill,.zoom button,.utility button{transition:background-color 200ms ease,color 180ms ease,translate 150ms var(--ease)}
+  #lens button:active,.pill:enabled:active,.zoom button:active,.utility button:active{translate:0 1px}
+  #display:not([hidden]),#moves:not([hidden]){animation:map-panel 240ms var(--ease) both}
+  @keyframes map-panel{from{opacity:0;translate:0 5px}}
   .pulses i:before{animation:breathe 2.8s ease-in-out infinite alternate}
   #plot,.spotlight,.pulses{transition:opacity 160ms var(--ease,cubic-bezier(.22,1,.36,1))}
   #drawer{animation:slide var(--rd-silk,400ms cubic-bezier(.22,1,.36,1))}

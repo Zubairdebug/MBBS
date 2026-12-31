@@ -16,6 +16,7 @@
   <link rel="icon" type="image/svg+xml" href="./icons/mark.svg" />
   <script src="./assets/desk-theme.js"></script>
   <script src="./assets/spice.js" defer></script>
+  <script src="./assets/study-labels.js" defer></script>
   <script>
     // A local file has no web origin from which to install a manifest.
     if (location.protocol !== 'file:') {
@@ -270,20 +271,10 @@
     #desk-tabs::before { left: 0; }
     #desk-tabs::after { right: 0; }
     #desk-tabs .ctl[aria-selected="true"] {
-      background: #e889321c; box-shadow: inset 0 -2px var(--brand-red); color: var(--gold);
+      background: #e889321c; box-shadow: inset 0 -2px var(--brand-red); color: var(--gold); font-weight: 670;
     }
     #desk-tabs small { font-size: 11px; letter-spacing: 0; color: var(--ink-muted); }
     #desk-tabs [aria-selected="true"] small { color: inherit; }
-    #desk-tabs #tab-tray {
-      color: #fff1c4;
-      font-weight: 700;
-      background-image: radial-gradient(ellipse 52% 48% at center, #ff941d4d, transparent);
-      text-shadow: 0 0 4px #ffbc45, 0 0 10px #ff8a16d9, 0 0 18px #ff791780;
-    }
-    #desk-tabs #tab-tray:is([aria-selected="true"], :hover, :focus-visible) {
-      color: #fffbed;
-      text-shadow: 0 0 4px #ffd369, 0 0 10px #ff981d, 0 0 18px #ff7917b3;
-    }
     #tab-tray[aria-selected="true"]::after {
       content: ""; width: 6px; height: 6px; flex: none; margin-inline: 1px;
       border: solid currentColor; border-width: 0 1.5px 1.5px 0;
@@ -1249,7 +1240,7 @@
       display: flex; align-items: center; flex-wrap: wrap; gap: 0 10px; color: var(--ink-secondary);
     }
     #dune-path button { min-height: 44px; min-width: 44px; letter-spacing: inherit; text-transform: inherit; }
-    #dune-path span { color: var(--spice); }
+    #dune-path > span { color: var(--spice); }
     #dune-path [aria-current], #dune-path button:hover { color: var(--ink-primary); }
     .dune-choose { position: relative; display: flex; align-items: center; height: 44px; gap: 7px; margin-right: 10px; color: var(--ink-secondary); }
     .dune-choose::after { content: ''; width: 6px; height: 6px; transform: translateY(-2px) rotate(45deg); border: solid currentColor; border-width: 0 1px 1px 0; }
@@ -1343,7 +1334,7 @@
       src: url("./fonts/space-grotesk-latin-wght-normal.woff2") format("woff2");
     }
     html body #hub-header .tools .ctl, #hub-header .desk-routes a {
-      font: 500 clamp(14px,1.1vw,17px)/1.2 "Space Grotesk", var(--sans);
+      font: 590 clamp(14px,1.1vw,17px)/1.2 "Space Grotesk", var(--sans);
       letter-spacing: .005em;
       text-transform: none;
     }
@@ -1355,6 +1346,22 @@
       text-transform: none;
     }
     #slide-tray #dune-path button { font: inherit; }
+    #slide-tray #dune-meta { font-weight: 520; line-height: 1.65; }
+    #slide-tray #dune-context { font-weight: 620; }
+    @media (prefers-reduced-motion: no-preference) {
+      #dune-progress i { transition: transform 360ms var(--ease), background-color 260ms ease; }
+      #slide-tray :is(.turn, #case-reset, #dune-path button, .dune-choose) {
+        transition: scale 180ms var(--ease), color 180ms ease, background-color 180ms ease;
+      }
+      #slide-tray :is(.turn, #case-reset, #dune-path button):enabled:active { scale: .94; }
+    }
+    #slide-tray .tray-controls :is(.turn, #case-reset):enabled:is(:hover,:focus-visible) {
+      color: var(--gold); background: color-mix(in srgb, currentColor 9%, transparent);
+    }
+    @media (max-width: 420px) {
+      html body #slide-tray :is(#dune-path, .dune-choose, #dune-go, #dune-report) { font-size: 13px; }
+      #slide-tray .dune-links > * { padding-inline: 10px; }
+    }
     #slide-tray .dune-links { margin-top: clamp(8px, 1.6vh, 18px); }
     #desk-quote { font: italic 400 clamp(24px,2.35vw,38px)/1.2 var(--disp); letter-spacing: .005em; }
     #ties, #catalogue { padding-block: clamp(18px, 2.5vw, 42px) clamp(48px, 6vw, 94px); }
@@ -1364,11 +1371,29 @@
     }
     @media (max-width: 359px) {
       html body #hub-header .tools .ctl, #hub-header .desk-routes a { font-size: 12px; }
+      #desk-tabs #tab-tray { flex: 0 0 57px; }
+      html body #slide-tray .dune-links :is(#dune-go,#dune-report) { padding-inline: 7px; font-size: 12px; }
+      #slide-tray .dune-links { gap: 6px; }
       #hub-header .study-bar .ctl { padding-inline: 1px; gap: 2px; }
       #hub-header .tools .desk-routes a { padding-inline: 5px; gap: 2px; }
     }
     @media (max-height: 680px) {
       #slide-tray .dune-links { margin-top: 5px; }
+    }
+    /* Keep the chosen chapter and the sky in the same view on landscape phones. */
+    @media (min-width: 640px) and (max-height: 540px) {
+      html[data-theme="arrakis"] .case-view {
+        height: auto; min-height: max(236px, 100svh - var(--desk-space) - var(--filter-space, 0px));
+        grid-template-columns: minmax(0, 1fr) clamp(292px, 40%, 420px);
+        grid-template-rows: auto minmax(188px, 1fr); column-gap: 10px;
+      }
+      html[data-theme="arrakis"] .tray-controls { grid-area: 1 / 2; justify-content: center; }
+      #dune-path { grid-area: 1 / 1; justify-content: center; gap: 0 5px; }
+      .dune-sky { grid-area: 2 / 1; contain: size; }
+      #dune-caption { grid-area: 2 / 2; margin: 0; padding-block: 6px; }
+      html[data-theme="arrakis"] #slide-tray #dune-title { --arrakis-size: clamp(15px, 2vw, 22px); }
+      #slide-tray .dune-links > * { padding-inline: 9px; }
+      #slide-tray #dune-meta { font-size: 11px; }
     }
     html body :is(.session-count, #shaky-n, #desk-tabs small, #dune-meta) {
       font-family: var(--mono);
@@ -1412,13 +1437,17 @@
               <kbd id="jump-key" class="vh" aria-hidden="true">Ctrl K</kbd>
             </button>
             <div id="desk-tabs" role="tablist" aria-label="Study desk" aria-orientation="horizontal">
-              <button type="button" class="ctl" role="tab" id="tab-tray" data-view="tray" aria-controls="slide-tray" aria-selected="true" aria-expanded="false" tabindex="0">Orrery</button>
+              <button type="button" class="ctl" role="tab" id="tab-tray" data-view="tray" aria-controls="slide-tray" aria-selected="true" aria-expanded="false" tabindex="0">
+                <span class="study-name"><span>Browse</span> <span>Orrery</span></span>
+              </button>
               <button type="button" class="ctl" role="tab" id="tab-evidence" data-view="evidence" aria-controls="ties" aria-selected="false" tabindex="-1">
-                <span class="long">Mentat Links</span><span class="short">Mentat</span>
+                <span class="long"><span class="study-name"><span>Clinical links</span> <span>Mentat Links</span></span></span>
+                <span class="short"><span class="study-name"><span>Links</span> <span>Mentat</span></span></span>
                 <small id="desk-ties-n"></small><span class="vh"> bridges</span>
               </button>
               <button type="button" class="ctl" role="tab" id="tab-archive" data-view="archive" aria-controls="catalogue" aria-selected="false" tabindex="-1">
-                <span class="long">Sietch Library</span><span class="short">Sietch</span>
+                <span class="long"><span class="study-name"><span>Chapter list</span> <span>Sietch Library</span></span></span>
+                <span class="short"><span class="study-name"><span>Library</span> <span>Sietch</span></span></span>
                 <small id="desk-arch-n"></small><span class="vh"> chapters</span>
               </button>
             </div>
@@ -1466,7 +1495,7 @@
       <div class="workbench wrap">
         <div class="case-stage" id="case-stage">
           <div class="case-view" role="group" aria-label="Known Universe">
-            <nav id="dune-path" aria-label="Orrery zoom"></nav>
+            <nav id="dune-path" aria-label="Browse subjects, chapters and modules"></nav>
             <div class="dune-sky">
               <canvas id="dune-orrery" tabindex="0" aria-label="Explore subjects, chapters and modules. Tap a body or its label. Hover for full names. Zoom with the wheel or two fingers. Use arrows to browse, Enter to zoom in and Escape to zoom out."></canvas>
               <div id="dune-hover" hidden aria-hidden="true"><small></small><span></span></div>
@@ -1480,7 +1509,7 @@
               <div id="dune-progress" aria-hidden="true"><i></i></div>
               <div class="dune-links">
                 <a id="dune-go"></a>
-                <button type="button" id="dune-report" aria-controls="dossier" aria-haspopup="dialog">Mentat dossier</button>
+                <button type="button" id="dune-report" aria-controls="dossier" aria-haspopup="dialog"><span class="study-name"><span>Chapter details</span> <span>Mentat dossier</span></span></button>
               </div>
             </div>
             <div class="tray-controls">
@@ -1535,7 +1564,7 @@
       <div class="head">
         <div>
           <span class="eyebrow"><span><span data-gloss="arrakis">ARRAKIS</span> · CLINICAL BRIDGES</span></span>
-          <h2 id="ties-title">Mentat Links</h2>
+          <h2 id="ties-title"><span class="study-name"><span>Clinical links</span> <span>Mentat Links</span></span></h2>
           <div class="ties-volume" role="group" aria-label="Mentat Links volume">
             <button type="button" class="ctl br" id="ties-vol-prev" aria-label="Previous volume">←</button>
             <span id="ties-where" aria-live="polite"></span>
@@ -1554,7 +1583,7 @@
       <p class="go">
         <button type="button" class="ctl br" id="ties-next">Show another</button>
         <button type="button" class="ctl br ties-test" id="ties-test" aria-pressed="false">Blind review</button>
-        <a class="atlas-link" href="./brain/index.html#map" aria-label="Guild Atlas · Concept and progress maps">Guild Atlas</a>
+        <a class="atlas-link" href="./brain/index.html#map" aria-label="Study maps · Guild Atlas"><span class="study-name"><span>Study maps</span> <span>Guild Atlas</span></span></a>
       </p>
     </section>
 
@@ -1563,7 +1592,7 @@
       <p class="cloth-names mono" id="cloth-names" aria-hidden="true"></p>
       <div class="archive-heading">
         <div>
-          <div class="head"><h2 id="cat-title">Sietch Library</h2><p id="ix-count" role="status"></p></div>
+          <div class="head"><h2 id="cat-title"><span class="study-name"><span>Chapter list</span> <span>Sietch Library</span></span></h2><p id="ix-count" role="status"></p></div>
           <dl class="totals" id="totals"></dl>
           <p class="archive-scope">Chapter totals include BD Practice questions and cards that are only available in the lessons.</p>
         </div>
@@ -1619,7 +1648,7 @@
       <div class="about-columns">
         <div>
           <p>Med Resurrection is a study companion for the Bangladesh MBBS and USMLE Step 1 exams.</p>
-          <p>Pick a chapter from the <a href="#archive" data-plate="library" data-desk-view="archive">Sietch Library</a> or follow a single idea across subjects with <a href="#evidence" data-plate="stars" data-desk-view="evidence">Mentat Links</a>.</p>
+          <p>Open the <a href="#archive" data-plate="library" data-desk-view="archive"><span class="study-name"><span>chapter library</span> <span>Sietch Library</span></span></a> to find a lesson, or use <a href="#evidence" data-plate="stars" data-desk-view="evidence"><span class="study-name"><span>clinical links</span> <span>Mentat Links</span></span></a> to follow an idea across subjects.</p>
         </div>
         <button type="button" class="desk-window" data-show="sand" title="Show the next illustration">
           <span class="vh">Show the next illustration. Currently </span>
@@ -1773,7 +1802,7 @@
         <div class="d-top">
           <div><button type="button" class="ctl br" id="d-prev" aria-label="Previous volume">←</button><button type="button" class="ctl br" id="d-next" aria-label="Next volume">→</button></div>
           <button type="button" class="ctl br" id="d-mode">3D book</button>
-          <button type="button" class="ctl" id="d-close"><span aria-hidden="true">← Esc</span><span><span class="vh">Back </span><span id="d-back-label">to orrery</span></span></button>
+          <button type="button" class="ctl" id="d-close"><span aria-hidden="true">← Esc</span><span id="d-back-label">Back</span></button>
         </div>
         <div class="d-body" id="d-body"></div>
       </div>
@@ -1787,7 +1816,7 @@
     <input type="file" id="bk-file" accept="application/json,.json" aria-label="Backup file" tabindex="-1" hidden />
   </dialog>
 
-  <script src="./assets/dune-orrery.js?v=5"></script>
+  <script src="./assets/dune-orrery.js?v=6"></script>
   <script src="./brain/mistakes.js"></script>
   <script src="./brain/review-panels.js" defer></script>
   <script src="./brain/anki.js" defer></script>
@@ -2013,11 +2042,11 @@
     }
     {
       const terms = {
-        orrery: ['Orrery', 'An orrery models a planetary system. Here, planets are chapters and moons are modules.', 'Select Orrery again to filter subjects.', '#tab-tray'],
-        links: ['Mentat Links', 'A Mentat is trained to reason like a human computer.', 'Trace clinical connections between chapters.', '#tab-evidence, #ties-title'],
-        library: ['Sietch Library', 'A sietch is a hidden Fremen settlement on Arrakis.', 'Find chapters by phase and subject, or filter by progress.', '#tab-archive, #cat-title'],
+        orrery: ['Browse · Orrery', 'Choose a subject, chapter or module. Each planet is a chapter and each moon is a module.', 'Select this tab again to filter subjects.', '#tab-tray'],
+        links: ['Clinical links · Mentat', 'Trace clinical connections between chapters.', 'A Mentat is trained to reason like a human computer.', '#tab-evidence, #ties-title'],
+        library: ['Chapter list · Sietch Library', 'Find chapters by phase and subject, or filter by progress.', 'A sietch is a hidden Fremen settlement on Arrakis.', '#tab-archive, #cat-title'],
         atlas: ['Guild Atlas', 'The Spacing Guild guides ships between stars.', 'Navigate the concept map and the progress map.', '.atlas-link'],
-        dossier: ['Mentat Dossier', 'A Mentat is a trained analyst. A dossier collects the facts.', 'Check chapter progress, practice questions and references.', '#dune-report'],
+        dossier: ['Chapter details · Mentat dossier', 'Check progress, practice questions and references.', 'A Mentat is a trained analyst. A dossier collects the facts.', '#dune-report'],
         universe: ['Known Universe', 'In Dune, this is the realm of humanity among the stars.', 'Return to the overview of all subjects.'],
         arrakis: ['Arrakis', 'Also called Dune, this desert planet is home to the Fremen.', 'Its sand and spice inspired the study desk.'],
         riddle: ['Mentat Riddle', 'A Mentat uses clues to draw a conclusion.', 'Work out the clinical connection before revealing the answer.', '#ties-modes [data-mode="puzzle"]']
@@ -2383,7 +2412,7 @@
     }
     function puzzleCard(c, total) {
       return `<li class="conn-puzzle">
-        <p class="mono soft" data-gloss="riddle">MENTAT RIDDLE · ${puzzle + 1} / ${total}</p>
+        <p class="mono soft" data-gloss="riddle"><span class="study-name"><span>LINK PUZZLE</span> <span>MENTAT RIDDLE</span></span> · ${puzzle + 1} / ${total}</p>
         <h3 id="conn-question" tabindex="-1">${esc(c.puzzle)}</h3>
         <button type="button" class="ctl br" id="conn-reveal" aria-controls="conn-solution">Reveal bridge</button>
         <div id="conn-solution" tabindex="-1" hidden>
@@ -2423,7 +2452,7 @@
       $('ties-test').setAttribute('aria-pressed', testing);
       const visible = byType ? cards.filter((c) => c.type === bucket)
         : Array.from({ length: Math.min(3, cards.length) }, (_, i) => cards[(offset + i) % cards.length]);
-      if (!MAP) connList.innerHTML = `<li class="conn-empty" role="status">${mapFailed ? 'Mentat Links are unavailable. Reload the desk to try again.' : 'Loading Mentat Links…'}</li>`;
+      if (!MAP) connList.innerHTML = `<li class="conn-empty" role="status">${mapFailed ? 'Clinical links are unavailable. Reload the desk to try again.' : 'Loading clinical links…'}</li>`;
       else if (!cards.length) connList.innerHTML = '<li class="conn-empty">No reviewed bridges for this book yet. Explore its terms on the whole map.</li>';
       else if (quiz) connList.innerHTML = puzzleCard(cards[puzzle], cards.length);
       else if (!visible.length) connList.innerHTML = '<li class="conn-empty">No bridges of this type for this volume. <button type="button" class="ctl br" id="conn-reset">Reset</button></li>';
@@ -2673,15 +2702,21 @@
       })));
     }
     function paintOrrery(focus) {
+      const previous = duneFocus;
       duneFocus = focus;
       const { depth, system, planet, moon, systems } = focus;
       const uncharted = depth > 0 && system.dim;
       const c = state.find(c => c.id === planet.id);
       const m = depth === 3 ? moon.m : 0;
       const labels = ['Known Universe', system.name, subjectCode(c), 'M' + moon.name].slice(0, depth + 1);
+      const plain = ['All subjects', system.subject];
       const path = $('dune-path');
       const refocus = path.contains(document.activeElement);
-      path.innerHTML = labels.map((name, i) => `<button type="button" data-level="${i}"${i === depth ? ' aria-current="location"' : ''}>${esc(name)}</button>`).join('<span aria-hidden="true">/</span>');
+      path.innerHTML = labels.map((name, i) => {
+        const label = plain[i] && plain[i] !== name
+          ? `<span class="study-name"><span>${esc(plain[i])}</span> <span>${esc(name)}</span></span>` : esc(name);
+        return `<button type="button" data-level="${i}"${i === depth ? ' aria-current="location"' : ''}>${label}</button>`;
+      }).join('<span aria-hidden="true">/</span>');
       describeTerm(path.firstElementChild, 'universe');
       if (refocus) path.lastElementChild.focus({preventScroll: true});
       const subjects = !depth || uncharted;
@@ -2693,10 +2728,18 @@
         dunePick.add(new Option(subjects ? n.subject + (n.dim ? ' · Planned' : '')
           : n.name + ' · ' + n.title + status, n.index));
       }
-      const group = subjects ? 'system' : 'chapter';
+      const group = subjects ? 'system' : depth === 1 ? 'chapter' : 'module';
       for (const id of ['prev', 'next']) {
-        $(id).disabled = !subjects && system.children.length < 2;
+        $(id).disabled = choices.length < 2;
         $(id).setAttribute('aria-label', (id === 'prev' ? 'Previous ' : 'Next ') + group);
+      }
+      if (previous && (depth !== previous.depth || system !== previous.system ||
+          planet !== previous.planet || moon !== previous.moon) &&
+          !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const caption = $('dune-title').parentElement;
+        caption.getAnimations().forEach(animation => animation.cancel());
+        caption.animate([{opacity:.4, transform:'translateY(6px)'}, {opacity:1, transform:'none'}],
+          {duration:300, easing:'cubic-bezier(.22,1,.36,1)'});
       }
       markSubject(depth ? system.subject : 'all');
       $('dune-progress').hidden = $('dune-go').hidden = $('dune-report').hidden = uncharted;
@@ -2762,7 +2805,7 @@
       for (const b of $('tabs').children) b.setAttribute('aria-pressed', b.dataset.f === subject);
       const filter = 'Subject filters · ' + (subject === 'all' ? 'All subjects' : subject);
       $('tab-tray').setAttribute('aria-description', filter);
-      $('gloss-orrery').querySelector('span').textContent = filter + '. Select Orrery again to change them.';
+      $('gloss-orrery').querySelector('span').textContent = filter + '. Select this tab again to change them.';
     }
     function showSubjects(open, focusChoice = false) {
       const tab = $('tab-tray'), options = $('tabs');
@@ -2874,7 +2917,7 @@
 
     function reportHeader(vol) {
       return `<div class="letterhead">
-          <div><span class="eyebrow"><span><span class="brand-name"><b>MED</b> RESURRECTION</span> · <span data-gloss="arrakis">ARRAKIS</span></span></span><h3 data-gloss="dossier">Mentat Dossier</h3></div>
+          <div><span class="eyebrow"><span><span class="brand-name"><b>MED</b> RESURRECTION</span> · <span data-gloss="arrakis">ARRAKIS</span></span></span><h3 data-gloss="dossier"><span class="study-name"><span>Chapter details</span> <span>Mentat Dossier</span></span></h3></div>
         </div>
         <p class="report-meta"><span>${subjectOf(vol)} · Vol. ${esc(vol.code)}</span>
           <span>${plural(vol.modules, 'module')}</span><span>${plural(sum(vol.parts, p => p.sba), 'SBA')}</span><span>${plural(sum(vol.parts, p => p.cards), 'card')}</span>
@@ -2884,7 +2927,7 @@
       const vol = now(id), many = vol.parts.length > 1, c = vol.parts.find((p) => p.id === picked) || partFor(vol);
       const report = dossier.classList.contains('report');
       const open = $('d-body').querySelector('details')?.open, refs = refsOf(c), books = booksOf(vol);
-      $('d-mode').textContent = report ? '3D book' : 'Mentat dossier';
+      $('d-mode').innerHTML = report ? '3D book' : '<span class="study-name"><span>Chapter details</span> <span>Mentat dossier</span></span>';
       if (report) {
         $('d-mode').removeAttribute('data-gloss');
         $('d-mode').removeAttribute('aria-describedby');
@@ -2914,7 +2957,7 @@
         ${many ? `<ul class="parts" data-tone="${vol.tone}" aria-label="Parts of this volume">${vol.parts.map(card).join('')}</ul>` : ''}
         ${report ? '' : `<p class="sum">${esc(c.scope)}</p>`}
         ${many ? '' : `<div data-tone="${c.tone}">${meter(c)}<div class="d-acts">${goOf(c)}${sbaOf(c)}</div></div>`}
-        ${tiesOf(id).length ? `<div class="d-ties"><p class="label"><span class="ctl" data-gloss="links" style="min-height:0">Mentat Links</span><a class="ctl" href="${onMap('v', mapBooks.get(id).id)}">All its names →</a></p>
+        ${tiesOf(id).length ? `<div class="d-ties"><p class="label"><span class="ctl" data-gloss="links" style="min-height:0"><span class="study-name"><span>Clinical links</span> <span>Mentat Links</span></span></span><a class="ctl" href="${onMap('v', mapBooks.get(id).id)}">All its names →</a></p>
           <ul>${tiesOf(id).slice(0, 4).map((t) => `<li><a href="${esc(t.targetHref)}">${swatch(t.targetId)}<span class="serif">${pairTitle(t)}</span><span class="mono soft">→</span><small>${esc(t.why)}</small><small>${esc(t.targetBook)}</small></a></li>`).join('')}</ul></div>` : ''}
         <details${open ? ' open' : ''}><summary class="ctl br">Colophon${many ? ` ${c.code}` : ''}<b aria-hidden="true"></b></summary><dl>
           ${row('Modules', `${c.modules}`)}${row('SBAs', count(c.sba))}${row('Flashcards', count(c.cards))}
@@ -3289,7 +3332,7 @@
         <div class="ch-in"><p>${esc(c.scope)}</p>
           <p class="facts">${[progressOf(c), plural(c.sba, 'SBA'), plural(c.cards, 'flashcard'), c.shaky_n ? `${c.shaky_n} shaky` : ''].filter(Boolean).join(' · ')}</p>
           ${archivePicker(c, archiveProgress(c, places), match)}
-          <div class="archive-practice" role="group" aria-label="Chapter practice">${archivePractice(c)}<button type="button" class="ctl plus" data-find="${c.id}">Show in orrery</button></div></div>
+          <div class="archive-practice" role="group" aria-label="Chapter practice">${archivePractice(c)}<button type="button" class="ctl plus" data-find="${c.id}"><span class="study-name"><span>Locate chapter</span> <span>Show in orrery</span></span></button></div></div>
       </details>`;
     function paintIndex() {
       $('shakyCardsLink').hidden = show !== 'shaky';

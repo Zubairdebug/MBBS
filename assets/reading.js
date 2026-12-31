@@ -73,6 +73,23 @@
   document.body.append(dialog);
   const mast=document.querySelector('header.top,header.mast');
   mast?.classList.add('read-mast');
+  // Older readers float the outline over the bottom of diagrams and answers.
+  // Reuse the actual button so its live progress and dialog handlers survive.
+  const outline=document.querySelector('body > #b-out:has(#out-t)');
+  const outlineDock=mast?.querySelector(':scope > .tools');
+  const hero=document.querySelector('.wrap > .hero');
+  if(outline && outlineDock && hero){
+    const narrow=matchMedia(outlineDock.querySelector('#b-forms')?'(max-width: 414px)':'(max-width: 369px)');
+    outline.setAttribute('aria-label','Chapter outline');
+    outline.setAttribute('aria-describedby','out-t');
+    outline.title='Chapter outline';
+    const placeOutline=()=>{
+      if(narrow.matches) hero.after(outline);
+      else outlineDock.prepend(outline);
+    };
+    placeOutline();
+    narrow.addEventListener('change',placeOutline);
+  }
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   function showNav(){root.removeAttribute('data-nav-away');}
   function apply(save=false){

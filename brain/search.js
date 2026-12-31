@@ -120,7 +120,9 @@
       'Check Activity for streaks, Memory for difficult cards and Forecast for upcoming reviews. Use Compare to see two periods or decks side by side.','index.html#analytics']
   ]);
   group('Read and explore',[
-    ['archive','Sietch Library','sietch|archive|library index|all subjects|browse lessons|find a module|case archive',
+    ['browse','Browse · Orrery','browse|orrery|known universe|browse subjects|chapter details|mentat dossier',
+      'Select a subject to browse chapters and modules. Open Chapter details to see progress, practice and references.','index.html#slide-tray'],
+    ['archive','Chapter list · Sietch Library','chapter list|chapter library|library|sietch|sietch library|archive|library index|all subjects|browse lessons|find a module|case archive',
       'Search by chapter or lesson, or filter by progress. Open a chapter to resume reading or practise a particular module.','index.html#archive'],
     ['resume','Resume reading','continue studying|last opened|resume chapter|return to my place|remember where i left off',
       'Follow the home screen’s Resume link to your saved reading position. On a new profile, it opens the suggested starting chapter.','index.html','#cue'],
@@ -134,16 +136,16 @@
       'Search for a topic or drug, expand a table result, then choose Open passage to read the comparison in context.'],
     ['notebook','My notebook','notes|notebook|my notes|highlights|personal notes|make flashcards|highlight text|export notes|print notes|notes pdf',
       'Select lesson text to highlight it, add a note or write a flashcard prompt. In My notebook, filter saved passages and jump back to the source.','index.html','[data-notebook]'],
-    ['bridges','Mentat Links','mentat|clinical bridges|evidence board|evidence|riddles|blind review',
+    ['bridges','Clinical links · Mentat Links','links|clinical links|mentat|mentat links|memtat|clinical bridges|evidence board|evidence|riddles|blind review',
       'Follow clinical links between chapters, group them by type or solve a riddle.','index.html#evidence'],
-    ['map','Guild Atlas · Concepts','maps|concept map|guild atlas|evidence map|study map|brain map|connections|map|path finder|related terms',
+    ['map','Guild Atlas · Concepts','maps|concept map|guild atlas|evidence map|study map|study maps|brain map|connections|map|path finder|related terms|prescience|trace links',
       'Follow links between medical terms and open their teaching passages. Switch to QBank for question coverage and accuracy.','brain/index.html#map'],
     ['leads','Weak concepts','mentat review|active leads|weak spots|unfinished modules|weak chapters',
       'Find unfinished modules and shaky items in the Guild Atlas, then select a lesson to revisit it.','brain/index.html#weak'],
     ['quiz','Fill the gap','quiz|map self-test|test yourself|map quiz|evidence map quiz',
       'Fill in a missing term from a chapter sentence, then reveal the answer and rate your recall.','brain/index.html#test'],
     ['unresolved','Unresolved','unresolved cases|flagged chapters|shaky chapters',
-      'Open the Sietch Library with the unresolved filter applied. Choose a chapter or jump to shaky cards and last-night revision.','index.html','#to-shaky']
+      'Open the chapter list with the unresolved filter applied. Choose a chapter or jump to shaky cards and last-night revision.','index.html','#to-shaky']
   ]);
   group('Cases and exam skills',[
     ['practice','Chapter practice','practice menu|practise a module|module practice|whole chapter|oral exam|chapter tools',
@@ -204,6 +206,7 @@
   function targetQuery(text){
     const raw=text.trim();
     if(raw.startsWith('>'))return {kind:'Study tools',text:raw.slice(1).trim()};
+    if(/^(?:open\s+)?chapter\s+(?:list|library|details)$/i.test(raw))return {text:raw};
     const match=/^(?:open\s+)?(diagrams?|animations?|figures?|flashcards?|notes?|chapters?)(?:\s*:\s*|\s+)(.+)$/i.exec(raw);
     if(!match)return {text:raw};
     const key=match[1].toLowerCase().replace(/s$/,'');
@@ -720,7 +723,7 @@
       if(r.kind==='AnKing'){
         p.append(btn('Preview card',()=>{dialog.close();window.ankingSearch.preview(r.card);}));
       }else if(r.dest?.card){
-        p.append(btn('Show in Sietch Library',()=>{dialog.close();window.searchDestinations.goToCard(r.dest.card);}));
+        p.append(btn('Show in chapter list',()=>{dialog.close();window.searchDestinations.goToCard(r.dest.card);}));
       }else if(r.dest?.href)p.append(link('Open',r.dest.href));
       else if(r.kind==='Map')p.append(link('Show on map',file('index.html')+'#n='+encodeURIComponent(r.title)));
       else if(r.c){

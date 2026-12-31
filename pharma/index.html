@@ -572,6 +572,7 @@
   <meta name="apple-mobile-web-app-title" content="MED RESURRECTION" />
   <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png" />
   <script src="../assets/spice.js" defer></script>
+  <script src="../assets/study-labels.js" defer></script>
   <link rel="stylesheet" href="../assets/study.css">
   <link rel="stylesheet" href="../assets/subjects.css">
   <script src="../assets/subjects.js" defer></script>
@@ -605,7 +606,7 @@
       <span class="mast-context">Pharmacology</span>
       <nav class="mast-actions" aria-label="Pharmacology">
         <button type="button" data-nav="plates">Volumes</button>
-        <button type="button" class="wide-only" data-nav="index">Sietch Library</button>
+        <button type="button" class="wide-only" data-nav="index"><span class="study-name"><span>Chapter list</span> <span>Sietch Library</span></span></button>
         <button type="button" class="wide-only" data-sources aria-haspopup="dialog">Sources</button>
         <button type="button" id="btn-menu" aria-expanded="false" aria-controls="menu">Menu</button>
         <button type="button" id="btn-add" aria-haspopup="dialog">Add<span> (<span id="add-no">01</span>)</span></button>
@@ -628,7 +629,7 @@
       <p class="drawer-status mono soft">Browse by system</p>
       <div class="chips" id="menu-systems"></div>
       <button type="button" class="bar-link menu-row" data-nav="plates">Volumes</button>
-      <button type="button" class="bar-link menu-row" data-nav="index">Sietch Library</button>
+      <button type="button" class="bar-link menu-row" data-nav="index"><span class="study-name"><span>Chapter list</span> <span>Sietch Library</span></span></button>
       <button type="button" class="bar-link menu-row" id="menu-add" aria-haspopup="dialog">Add volume</button>
       <button type="button" class="bar-link menu-row" data-sources aria-haspopup="dialog">Sources</button>
     </div>
@@ -663,7 +664,7 @@
         <h2 id="collection-title" class="serif">Volumes</h2>
         <div class="segmented paper" role="group" aria-label="Collection view">
           <button type="button" class="pill micro" data-view="plates">Plates</button>
-          <button type="button" class="pill micro" data-view="index">Sietch Library</button>
+          <button type="button" class="pill micro" data-view="index"><span class="study-name"><span>Chapter list</span> <span>Sietch Library</span></span></button>
         </div>
       </div>
       <div id="filters" class="filters" role="group" aria-label="Filter by organ system"></div>

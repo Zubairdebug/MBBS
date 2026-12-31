@@ -47,6 +47,8 @@ for(const [input,id] of [['wrong answers','mistakes'],['Open Mistake Review','mi
   ['TB','tuberculosis'],['one disease','tuberculosis'],['pulmonary tuberculosis','tuberculosis'],
   ['rx','prescription'],['prescribing','prescription'],
   ['Sietch Library','archive'],['Case Archive','archive'],['Mentat Links','bridges'],['Evidence Board','bridges'],
+  ['Chapter list','archive'],['Library','archive'],['Clinical links','bridges'],['Links','bridges'],
+  ['Browse','browse'],['Orrery','browse'],['Chapter details','browse'],['Mentat dossier','browse'],
   ['Guild Atlas','map'],['Evidence Map','map'],['QBank map','qbmap'],['Active Leads','leads'],
   ['Progress map','qbmap'],['Weak concepts','leads'],['Mentat Review','leads'],
   ['Fill the gap','quiz'],['Quiz','quiz'],['AnKing daily review','daily'],['Tutor','modes'],
@@ -55,6 +57,8 @@ for(const [input,id] of [['wrong answers','mistakes'],['Open Mistake Review','mi
   assert.equal(findTools(input)[0]?.id,id,input);
 }
 assert.deepEqual(findTools('MI'),[]);
+assert.equal(targetQuery('chapter list').text,'chapter list');
+assert.equal(targetQuery('Open chapter details').kind,undefined);
 assert.equal(findTools('Concept map')[0].page,'brain/index.html#map');
 assert.equal(findTools('QBank map')[0].page,'brain/index.html#qbank');
 assert.deepEqual(findTools('> https://example.org'),[]);

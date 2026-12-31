@@ -210,7 +210,7 @@
     let hover, pointer, gesture, pinch, wheelTimer;
     const tooltip = document.getElementById('dune-hover');
     let pointedBody, named, tipWidth, tipHeight;
-    const fingers = new Map(), hits = [];
+    const fingers = new Map(), hits = [], obstacles = [];
     let route = [galaxy, system, planet, moon];
     const tracking = () => flight?.from || route;
     const depth = () => Math.round(target);
@@ -312,8 +312,9 @@
       request();
     }
     function step(by) {
-      const at = depth(), group = at === 0 || system.dim ? systems : system.children;
-      const current = group === systems ? system : planet;
+      const at = depth();
+      const current = at === 0 || system.dim ? system : at === 1 ? planet : moon;
+      const group = current === system ? systems : current.parent.children;
       fly(group[wrap(current.index + by, group.length)]);
     }
     function update(records) {
@@ -407,6 +408,7 @@
     function drawStone(node, alpha) {
       const x = sx(node), y = sy(node), r = radius(node);
       if (alpha <= 0 || x < -2*r || y < -2*r || x > width + 2*r || y > height + 2*r) return;
+      if (alpha > .4 && node.depth !== depth() + 1 && r > 1.5) obstacles.push({node,x,y,r});
       checkPointer(node, x, y, r, alpha);
       const isMoon = node.depth === 3, focus = node === tracking()[node.depth];
       const clean = node.pct === 1 && !node.missed, kind = clean ? 2 : node.pct ? 1 : 0;
@@ -523,6 +525,7 @@
       const rows = [y];
       if (star || b.central) rows.push(y + tall * 2 + 2);
       if (b.node.dim) rows.push(y + tall * 4 + 2);
+      if (star || !extended) rows.push(b.y - b.r - tall - 5);
       // A chapter or module can pass directly above another. Try its lower
       // corners and a second baseline before hiding the compact number.
       if (!star && !extended && !b.central) {
@@ -531,12 +534,12 @@
         rows.push(y + tall * 1.5);
       }
       for (const cy of rows) for (const x of columns) {
-        if (cy + tall > height * .96) continue;
+        if (cy - tall < 4 || cy + tall > height * .96) continue;
         if (occupied.some(o => Math.abs(o.x - x) < o.w + half && Math.abs(o.y - cy) < o.h + tall)) continue;
         if (extended && !b.central && Math.abs(sx(system) - x) < radius(system) + half &&
           Math.abs(sy(system) - cy) < radius(system) + tall) continue;
-        if (hits.some(o => {
-          if (o === b) return false;
+        if (obstacles.some(o => {
+          if (o.node === b.node) return false;
           const dx = Math.max(0, Math.abs(o.x - x) - half), dy = Math.max(0, Math.abs(o.y - cy) - tall);
           return dx * dx + dy * dy < (o.r + 1) ** 2;
         })) continue;
@@ -549,6 +552,7 @@
       if (!opacity) return;
       const phone = width < 620;
       const occupied = [];
+      obstacles.push(...hits);
       g.textAlign = 'center';
       g.textBaseline = 'middle';
       const priority = b => b.node.dim ? 3 : b.node === hover ? 0 : b.node === planet ? 1 : 2;
@@ -557,16 +561,18 @@
       // This caption doesn't add a zoom target or intercept a tap on an orbit.
       if (at === 1 || at === 2) {
         const node = at === 1 ? system : planet;
-        bodies.push({node, x: sx(node), y: sy(node), r: radius(node), central: true});
+        const center = {node, x: sx(node), y: sy(node), r: radius(node), central: true};
+        bodies.push(center);
+        if (at === 1) obstacles.push(center);
       }
       for (const b of bodies) {
         const n = b.node, pointed = n === hover;
         const star = n.depth === 1, major = star && !n.dim && !b.central;
         if (pointed && at !== 3) arc(b.x, b.y, b.r + 5, '#F9DAA8', opacity * .8);
         if (at === 3 && n !== moon) continue;
-        const size = major ? (phone ? 12 : 14) : phone ? 10 : 11;
-        g.font = star ? (major ? '600 ' : '500 ') + size + 'px Inter, sans-serif'
-          : '500 ' + size + 'px "Geist Mono", monospace';
+        const size = major ? (phone ? 12.5 : 15) : phone ? 11 : 12;
+        g.font = star ? (major ? '650 ' : '550 ') + size + 'px Inter, sans-serif'
+          : '600 ' + size + 'px "Geist Mono", monospace';
         const tall = size / 2 + 1;
         // A live subject includes its entire cluster of little planets.
         let bottom = b.y + b.r;
@@ -576,6 +582,7 @@
         let name = n.name;
         if (star) name = phone ? n.caption.replace('Medicine', 'Med.').replace('Obstetrics & Gyn.', 'OB/GYN') : n.caption;
         if (at === 3) name = 'Module ' + n.name;
+        if (b.central && at === 2) name = 'Ch. ' + name;
         if (n.short && (b.central || (at === 1 && (!phone || system.children.length < 6)))) {
           b.label = caption(b, name + '  ' + n.short, y, tall, occupied, true);
         }
@@ -600,6 +607,7 @@
       hover = pointer && pick(pointer, 7);
       pointedBody = null;
       hits.length = 0;
+      obstacles.length = 0;
       space();
       const wide = 1 - fade(.06, .67, level);
       rails(galaxy, wide * .64);

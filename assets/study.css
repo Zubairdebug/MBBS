@@ -44,7 +44,7 @@
   html[data-study] button.read-btn {
     display:inline-flex;align-items:center;justify-content:center;gap:9px;
     min-width:44px;min-height:44px;max-width:100%;padding:9px 16px;cursor:pointer;
-    font:500 14px/1.3 var(--rd-sans);letter-spacing:normal;text-transform:none;
+    font:590 14px/1.3 var(--rd-sans);letter-spacing:normal;text-transform:none;
     color:var(--rd-fg);background:var(--rd-glass);border:1px solid var(--rd-line);border-radius:30px;
     box-shadow:none;transition:background var(--rd-silk),transform var(--rd-silk);
   }
@@ -128,11 +128,36 @@
   .read-note {font:400 14px/1.5 var(--rd-sans);color:var(--rd-dim)}
   html[data-study] .read-exit {position:fixed;z-index:120;right:16px;top:calc(12px + env(safe-area-inset-top));box-shadow:var(--rd-shadow)}
   html[data-study=chapter] .read-mast {
-    transition:translate var(--rd-silk),background-color var(--rd-silk);
+    transition:transform var(--rd-silk),background-color var(--rd-silk);
     -webkit-backdrop-filter:var(--rd-blur);backdrop-filter:var(--rd-blur);
     background:var(--rd-glass);box-shadow:var(--rd-shadow);
   }
-  html[data-nav-away] .read-mast:not(:focus-within) {translate:0 calc(-100% - 48px - env(safe-area-inset-top))}
+  /* Leave the chapter's horizontal centring translate intact. */
+  html[data-nav-away] .read-mast:not(:focus-within) {transform:translateY(calc(-100% - 48px - env(safe-area-inset-top)))}
+  html[data-study=chapter] .top .tools > #b-out {
+    position:static;translate:none;flex:none;padding-inline:0;width:44px;
+    background:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;
+  }
+  html[data-study=chapter] .tools #out-t {
+    position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;
+  }
+  @media(max-width:1020px) {
+    html[data-study=chapter] .top:has(.tools > #b-out) .tools {gap:clamp(1px, 5vw - 18px, 4px);min-width:0}
+    html[data-study=chapter] .top:has(.tools > #b-out) .tools .pill:not(#b-forms,#b-out) {padding-inline:0;width:44px}
+    html[data-study=chapter] .top:has(.tools > #b-out) .lbl {display:none}
+    html[data-study=chapter] .wrap > .hero + #b-out {
+      position:sticky;top:74px;left:auto;bottom:auto;translate:none;
+      display:flex;width:fit-content;max-width:100%;margin:16px auto;
+      transition:top var(--rd-silk);box-shadow:var(--rd-shadow);
+    }
+    html[data-study=chapter][data-nav-away] .wrap > .hero + #b-out {top:10px}
+    html[data-study=chapter] .wrap > #b-out + .shell {margin-top:24px}
+    html[data-study=chapter] .wrap > #b-out ~ .shell :is(.mod,h2[id],h3[id],h4[id],.stage[id]) {scroll-margin-top:136px}
+  }
+  @media(min-width:768px) and (max-width:1020px) {
+    html[data-study=chapter] .top .tools > #b-out {width:auto;padding-inline:10px;max-width:min(27vw,100vw - 630px);min-width:44px}
+    html[data-study=chapter] .tools #out-t {position:static;clip-path:none;width:auto;height:auto}
+  }
   html[data-reading-focus] :is(.read-mast,.ak-teach,.ak-module,.ak-count,.ambience-layer,.spice,.shell > aside.rail,.layout > aside,#b-out) {display:none!important}
   html[data-reading-focus] :is(.read-focus,.tracks,#main ~ .rail) {display:none!important}
   html[data-reading-focus] :is(.shell,.layout):has(.mod) {
@@ -147,7 +172,7 @@
   html[data-study=chapter] .mod :is(.ly,.body,.pt,.note,.primer,.mod-head,.mhead) > p:not(.src,.micro,.meta,.mono,.label,.soft,.kicker),
   html[data-study=chapter] .mod > p:not(.src,.micro,.meta,.mono,.label,.soft,.kicker),
   html[data-study=chapter] .mod .why li {
-    font-family:var(--rd-sans);font-size:var(--read-size,17px);font-weight:400;
+    font-family:var(--rd-sans);font-size:var(--read-size,17px);font-weight:var(--type-weight);
     line-height:var(--read-line,1.8);max-width:var(--read-width,64ch);
     letter-spacing:normal;overflow-wrap:anywhere;text-wrap:pretty;
   }
@@ -160,6 +185,9 @@
   html[data-study=chapter] .mod :is(.ly,.body) > p + p:not(.src) {margin-block-start:1em}
   html[data-study=chapter] .mod .src {font-size:13px;line-height:1.65;overflow-wrap:anywhere}
   html[data-study=chapter] .mod .ak-count {color:var(--rd-dim);margin:12px 0}
+  html[data-study=chapter] .layout .mod > .primer.glass {padding:12px clamp(16px,3vw,26px)}
+  html[data-study=chapter] .mod :is(.primer,.why) > summary {gap:14px;line-height:1.42}
+  html[data-study=chapter] .mod :is(.primer,.why) > summary::after {flex-shrink:0}
   html[data-study=chapter] :is(.mod .primer.glass,.mod .why.glass,.mod figure.stage) {
     border-radius:var(--r-lg);box-shadow:var(--rd-shadow);
     background-color:var(--rd-glass);
@@ -216,6 +244,15 @@
   html[data-study=desk] .segments {border-radius:var(--r-md)}
   html[data-study=desk] .segments input:checked + span {background:var(--ink-primary);color:var(--paper)}
   html[data-study=desk] #setup .start {padding-top:22px}
+  html[data-study=desk] #setup :is(#packStatus,#description,#akPlan) {
+    font:465 clamp(16px,1.24vw,18px)/1.6 var(--type-story);
+    max-width:68ch;text-wrap:pretty;
+  }
+  html[data-study=desk] #setup .segments span {font-weight:590}
+  html[data-study=desk] #setup .bank-nav {align-items:stretch;flex-wrap:wrap}
+  html[data-study=desk] #setup .bank-nav > * {border-radius:0}
+  html[data-study=desk] #setup .bank-nav [aria-current] {font-weight:670}
+  html[data-study=desk] #revision #cardCount {line-height:1.65;white-space:normal;text-wrap:pretty}
   html[data-study=desk] #workspace {align-items:start}
   html[data-study=desk] #number {font-family:var(--rd-serif);letter-spacing:-.02em}
   html[data-study=desk] #stem {font:450 clamp(19px,1.65vw,23px)/1.65 var(--serif);margin:24px 0 28px;text-wrap:pretty}
@@ -283,6 +320,14 @@
     html[data-study=desk] #controls :is(#next,#prev) {width:100%;min-width:0}
   }
   @media(prefers-reduced-motion:no-preference) {
+    html[data-study=desk] :is(.bank-nav > *, .segments span, #choices .strike, #choices .choice) {
+      transition:background-color 200ms var(--ease),color 180ms ease,box-shadow 200ms ease;
+    }
+    html[data-study=desk] :is(#cardBack,#cardFront,#mixPanel,#advanced[open] > :not(summary)):not([hidden]),
+    html[data-study=chapter] .mod :is(.primer,.why)[open] > :not(summary) {
+      animation:study-reveal 260ms cubic-bezier(.22,1,.36,1);
+    }
+    @keyframes study-reveal {from{opacity:0;translate:0 5px}}
     #block-meter::-webkit-progress-value {transition:width var(--rd-silk)}
     html[data-study] :is(.read-btn,.choice,.primary,.pill,.ctl,.ak button):enabled:active {scale:.98}
     html[data-study] dialog.read-panel[open],
@@ -297,7 +342,8 @@
     html[data-study=desk] #setup {animation:study-enter 180ms ease-out}
   }
   @media(prefers-reduced-motion:reduce) {
-    html[data-study] :is(.read-mast,.read-btn,.fc-in,#choices .answer) {transition:none}
+    html[data-study] :is(.read-mast,.read-btn,.fc-in,#choices .answer),
+    html[data-study=chapter] .wrap > .hero + #b-out {transition:none}
     #block-meter::-webkit-progress-value {transition:none}
   }
 }
@@ -364,13 +410,19 @@ html[data-study=desk] #question :is(button,textarea,summary) {scroll-margin-bott
   @media (min-width:375px) and (max-width:480px) {
     html[data-study=chapter] .mast .mast-actions {column-gap:4px}
   }
-  @media (max-width:350px) {
+  @media (max-width:440px) {
     html[data-study=chapter] .top:has(> .crumbs) {
-      width:calc(100% - 4px);padding-inline:2px;column-gap:0;
+      width:calc(100% - 8px);padding-inline:4px;column-gap:2px;
     }
-    html[data-study=chapter] .top .crumbs {padding-left:0;letter-spacing:0}
+    html[data-study=chapter] .top .crumbs {padding-left:0;letter-spacing:0;font-size:10.5px}
     html[data-study=chapter] .top .crumbs a {padding-inline:0}
     html[data-study=chapter] .top .crumbs .hub svg {display:none}
+    html[data-study=chapter] .top:has(> .crumbs) .tools {gap:1px}
+  }
+  @media (max-width:355px) {
+    html[data-study=chapter] .top:has(> .crumbs) {width:100%;padding-inline:1px;column-gap:0}
+    html[data-study=chapter] .top:has(> .crumbs) .tools {gap:0}
+    html[data-study=chapter] .top .crumbs {font-size:10px}
   }
 }
 @media print { .read-bar,.read-cue,.read-visual,.read-panel,.read-exit {display:none!important} }

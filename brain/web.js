@@ -81,18 +81,18 @@
       hubs.push(hub);
       g.spots.forEach(([n, x, y]) => { dots[n.i] = { n, x: b.x + x, y: b.y + y, hx: b.x + x, hy: b.y + y, hub, size: 2.6 + Math.min(4.4, Math.sqrt(n.n) * 0.34) }; });
     }));
-    const reachX = Math.max(...books.map((b) => Math.abs(b.x) + b.r)), reachY = Math.max(...books.map((b) => Math.abs(b.y) + b.r));
-    return { books, dots, hubs, reachX, reachY, ringX: R * shape, ringY: R };
+    return { books, dots, hubs, ringX: R * shape, ringY: R };
   }
 
   window.brainWeb = (host, ctx) => {
     const { names, vols, chs, mods, ties, bridges, texts, byName, progress, esc, to, hrefOf, quote } = ctx;
-    // Wide screens get a wide ring, phones a tall one.
-    const box = host.getBoundingClientRect(), side = box.width >= 860 ? 290 : 0;
-    const shape = box.width - side > 900 ? 1.75 : box.width - side > 560 ? 1.3 : 0.72;
-    if (!built.has(shape)) built.set(shape, layout(ctx, shape));
-    if (keep.shape !== shape) { keep.shape = shape; keep.view = null; }
-    const { books, dots, hubs, reachX, reachY, ringX, ringY } = built.get(shape);
+    // The list and the controls take different amounts of room in expanded
+    // and embedded views. Choose a cached layout from the actual drawing area.
+    const geometry = shape => {
+      if (!built.has(shape)) built.set(shape, layout(ctx, shape));
+      return built.get(shape);
+    };
+    let { books, dots, hubs, ringX, ringY } = geometry(keep.shape || .5);
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
     let calm = motion.matches;
     let { done, shaky } = ctx;
@@ -132,8 +132,8 @@
         <p class="mentat-note mono" hidden></p>
         <div class="map-coords mono" aria-hidden="true">ARRAKIS · DUNE SEA</div>
         <form class="route" hidden>
-          <label class="vh" for="web-from">Path from</label><input id="web-from" list="web-names" placeholder="From, e.g. NSAID" autocomplete="off" />
-          <label class="vh" for="web-to">Path to</label><input id="web-to" list="web-names" placeholder="To, e.g. Hyperkalaemia" autocomplete="off" />
+          <label class="vh" for="web-from">Path from</label><input id="web-from" list="web-names" placeholder="From" autocomplete="off" />
+          <label class="vh" for="web-to">Path to</label><input id="web-to" list="web-names" placeholder="To" autocomplete="off" />
           <button type="submit" class="ctl solid">Find path</button>
           <p class="mono" role="status"></p>
         </form>
@@ -144,7 +144,7 @@
           <label><input type="checkbox" data-flag="only"${keep.only ? ' checked' : ''} />Drugs only</label>
         </div>
         <section class="prescience" id="prescience" aria-labelledby="prescience-title" hidden>
-          <h2 id="prescience-title">Prescience</h2>
+          <h2 id="prescience-title"><span class="study-name"><span>Review next</span> <span>Prescience</span></span></h2>
           <p class="mono" role="status"></p>
           <ol></ol>
         </section>
@@ -155,8 +155,8 @@
           <button type="button" class="ctl" data-act="fit">Fit</button>
           <button type="button" class="ctl" data-act="sift" aria-expanded="false">Links</button>
           <button type="button" class="ctl" data-act="route" aria-expanded="false">Path</button>
-          <button type="button" class="ctl" data-act="mentat" aria-pressed="${keep.mentat}" title="Trace up to three explained links">Mentat</button>
-          <button type="button" class="ctl" data-act="prescience" aria-expanded="false" aria-controls="prescience">Prescience</button>
+          <button type="button" class="ctl" data-act="mentat" aria-pressed="${keep.mentat}" title="Trace up to three explained links"><span class="study-name"><span>Trace</span> <span>Mentat</span></span></button>
+          <button type="button" class="ctl" data-act="prescience" aria-expanded="false" aria-controls="prescience"><span class="study-name"><span>Review</span> <span>Prescience</span></span></button>
           <button type="button" class="ctl" data-act="full" aria-pressed="false">Expand</button>
         </div>
         <aside class="peek" aria-live="polite" hidden></aside>
@@ -168,6 +168,7 @@
     const g = canvas.getContext('2d'), o = $('.over').getContext('2d'), bg = $('.back').getContext('2d');
     let w = 0, h = 0, frame = 0, glide = 0, loop = 0, moving = 0, intro = false, hover = null, hoverMod = null, hoverBridge = null, focusNow = null, grab = null, preview = null, pointer = null, tint = '', colour = {};
     const view = keep.view || { x: 0, y: 0, k: 0.3 };
+    let plotTop = 24, plotBottom = 0, gutter = 0, hoverBook = null, zoomGoal = null;
 
     // A missed name or shaky module overrides completion. Use the chapter
     // for legacy IDs and review modules that have no names on the map.
@@ -213,7 +214,7 @@
         }).filter(Boolean);
         if (term && !hits.length) return '';
         const open = term ? true : opened.has(b.i), marks = shaky.filter((x) => b.v.parts.includes(x.c)).reduce((sum, x) => sum + x.n, 0);
-        const kin = books.filter((x) => x.v.subject === b.v.subject), title = b.v.subject === lastSubject ? '' : `<p class="shelf-name" style="--tone:${b.tone}">${esc(b.v.subject)}<small>${kin.length} books</small></p>`;
+        const kin = books.filter((x) => x.v.subject === b.v.subject), title = b.v.subject === lastSubject ? '' : `<p class="shelf-name" style="--tone:${b.tone}">${esc(b.v.subject)}<small>${kin.length} ${kin.length === 1 ? 'book' : 'books'}</small></p>`;
         lastSubject = b.v.subject;
         return `${title}<div class="leaf${open ? ' on' : ''}" style="--tone:${b.tone};--cloth:${b.v.cloth}"><button type="button" class="bk" data-vol="${b.i}" aria-expanded="${open}"><i class="mini" aria-hidden="true">${esc(b.v.code)}</i><span>${esc(b.v.title)}<i class="bar" style="--p:${b.done}" aria-hidden="true"></i></span><small>${marks ? `<i class="dotty" aria-hidden="true"></i>${marks} shaky · ` : ''}${term ? hits.length : b.v.names}</small></button>
           <ol${open ? '' : ' hidden'}>${hits.map(([x, found]) => `<li><button type="button" data-mod="${x.mod.i}"><small>${b.v.parts.length > 1 ? `${esc(chs[x.mod.c].code)} · ` : ''}${x.mod.m}</small><span>${esc(x.mod.title)}${found ? `<em>${esc(found)}</em>` : ''}</span><small class="marks">${unsure.has(x.mod.i) ? '<i class="dotty" aria-label="shaky"></i>' : ''}${done.has(x.mod.i) ? '<b aria-label="finished">✓</b>' : ''}${x.list.length}</small></button></li>`).join('')}</ol></div>`;
@@ -247,7 +248,9 @@
     }
     const sx = (x) => (x - view.x) * view.k + w / 2, sy = (y) => (y - view.y) * view.k + h / 2;
     const sized = () => Math.max(0.55, Math.min(2.4, view.k * 1.3));
-    const hubSize = () => Math.max(2, Math.min(10.5, 6 * sized())), bookSize = () => Math.max(9, 27 * view.k);
+    const hubSize = () => Math.max(2, Math.min(10.5, 6 * sized())), bookSize = () => Math.max(w < 500 ? 10 : 12, 27 * view.k);
+    const overview = () => !keep.mentat && !keep.sel && view.k <= fitted() * 1.18;
+    const detail = () => Math.max(0, Math.min(1, (view.k / fitted() - 1.18) / 1.25));
     const redraw = () => { if (!frame) frame = requestAnimationFrame(draw); };
     const shown = (d) => d && (!keep.only || d.n.drug || (keep.sel?.jump && keep.sel.name === d.n.i));
     // A link bows towards the middle of the map, more for a long one.
@@ -319,13 +322,15 @@
     function draw() {
       frame = 0;
       if (!w) return;
-      const chosen = keep.sel?.path ? keep.sel : hover !== null ? { name: hover } : preview || keep.sel;
+      pane.classList.toggle('overview', overview());
+      const chosen = keep.sel?.path ? keep.sel : hover !== null ? { name: hover } :
+        hoverBook !== null ? { vol: hoverBook } : preview || keep.sel;
       const focus = focusNow = lit(chosen), k = view.k, scale = sized();
       spacePins(focus);
       note.hidden = !focus?.lens || !!keep.sel;
       if (!note.hidden) {
         const hint = focus.centre ? focus.centre.name + ' · ' + focus.edges.size + ' explained links'
-          : focus.set.size ? 'Mentat · Pick a name to trace up to three steps.' : 'No explained links match. Change the Links filters.';
+          : focus.set.size ? 'Pick a name to trace up to three links.' : 'No explained links match. Change the Links filters.';
         if (note.textContent !== hint) note.textContent = hint;
       }
       // Zoomed in, the page takes a little of the nearest book's colour.
@@ -335,7 +340,7 @@
       g.lineCap = 'round';
       const mine = (u) => chosen && (chosen.vol === u.book.i || (u.mod && chosen.mod === u.mod.i));
       if (!focus?.lens) scaffolding(chosen, focus, k, mine);
-      drawNames(focus, k, scale);
+      if (!overview()) drawNames(focus, k, scale);
       if (!focus?.lens) drawHubs(chosen, focus, mine);
       labels(focus, scale);
       g.globalAlpha = 1;
@@ -358,7 +363,7 @@
       for (let x = drift(view.x); x < w; x += gap) for (let y = drift(view.y); y < h; y += gap) g.fillRect(x, y, 1.5, 1.5);
 
       // Each module's slice is a petal in its book's shade, inside two fine rings.
-      hubs.forEach((u) => {
+      if (!overview()) hubs.forEach((u) => {
         const b = u.book, x = sx(b.x), y = sy(b.y), open = Math.hypot(u.x - b.x, u.y - b.y) / MOD_R, inner = (MOD_R + 14) * k * open, rim = u.slice.rim * k * open;
         if (rim <= inner || x + rim < 0 || y + rim < 0 || x - rim > w || y - rim > h) return;
         const picked = chosen && (chosen.vol === b.i || (u.mod && chosen.mod === u.mod.i));
@@ -370,7 +375,7 @@
         g.globalAlpha = picked ? 0.9 : focus ? 0.12 : 0.5; g.strokeStyle = picked && colour.edge ? colour.hot : b.tone; g.lineWidth = picked ? 2 : 1.1;
         g.beginPath(); g.arc(x, y, rim, u.slice.from, u.slice.till); g.stroke();
       });
-      books.forEach((b) => {
+      if (!overview()) books.forEach((b) => {
         const x = sx(b.x), y = sy(b.y);
         g.strokeStyle = b.tone; g.lineWidth = 1; g.globalAlpha = focus ? 0.12 : 0.45;
         g.beginPath(); g.arc(x, y, (MOD_R + 14) * k, 0, TAU); g.stroke();
@@ -383,8 +388,8 @@
       ties.forEach((t) => {
         if (!t.main) return;
         const mine = chosen && (chosen.vol === t.a || chosen.vol === t.b);
-        g.globalAlpha = mine ? 0.8 : focus ? 0.06 : 0.3;
-        g.lineWidth = 1 + 5 * (t.n / most) ** 1.6;
+        g.globalAlpha = mine ? 0.65 : focus ? 0.06 : 0.18;
+        g.lineWidth = .7 + 2 * (t.n / most) ** 1.6;
         if (colour.edge) g.strokeStyle = mine ? colour.hot : colour.edge;
         else {
           const [p, q] = [books[t.a], books[t.b]], blend = g.createLinearGradient(sx(p.x), sy(p.y), sx(q.x), sy(q.y));
@@ -402,6 +407,7 @@
         g.stroke();
       }
 
+      if (overview()) return;
       // The skeleton: book to module, module to its names. The chosen book or module keeps its own.
       g.lineWidth = Math.min(1.2, 0.35 + k * 0.6);
       hubs.forEach((u) => {
@@ -419,13 +425,14 @@
       }
     }
     function drawNames(focus, k, scale) {
+      const alpha = .18 + .82 * detail();
       dots.forEach((dot, i) => {
         if (!shown(dot) || (focus?.lens && !focus.set.has(i))) return;
         const d = pin(i);
         const x = sx(d.x), y = sy(d.y);
         if (x < -20 || y < -20 || x > w + 20 || y > h + 20) return;
         const on = !focus || focus.set.has(d.n.i), r = focus?.lens ? Math.max(4, d.size * scale) : d.size * scale * 0.82 * (focus?.ends && on ? 1.5 : 1);
-        g.globalAlpha = on ? 1 : 0.15;
+        g.globalAlpha = on ? focus ? 1 : alpha : 0.12;
         const mastered = learned.has(d.n.i);
         const ink = mastered && colour.mastery ? colour.mastery : d.n.drug ? d.hub.book.tone : colour.term;
         // A translucent halo avoids a separate blur for each of the thousands of names.
@@ -442,10 +449,10 @@
       // A still glow for completed modules and volume rings, confined to these strokes.
       if (colour.mastery) g.shadowColor = colour.mastery + '78';
       // Numbered module hubs: filled once finished, ringed if marked shaky.
-      const r = hubSize();
-      hubs.forEach((u) => {
+      const r = hubSize(), opacity = detail();
+      if (!overview()) hubs.forEach((u) => {
         const x = sx(u.x), y = sy(u.y), finished = u.mod && done.has(u.mod.i);
-        g.globalAlpha = focus?.path ? 0.15 : !focus || mine(u) ? 1 : 0.35;
+        g.globalAlpha = focus?.path ? 0.15 : !focus ? opacity : mine(u) ? 1 : 0.35;
         const tone = finished && colour.mastery ? colour.mastery : u.book.tone;
         g.fillStyle = finished && r >= 8 ? tone : colour.bg;
         g.strokeStyle = colour.edge && u.mod && chosen?.mod === u.mod.i ? colour.hot : tone;
@@ -459,21 +466,24 @@
       });
       // Book hubs, each with a ring that fills as its modules are finished.
       const alpha = focus?.path ? 0.15 : 1;
+      const compact = overview() && w < 500 && plotBottom - plotTop < 396;
       books.forEach((b) => {
         const x = sx(b.x), y = sy(b.y), size = bookSize();
-        const active = colour.edge && chosen?.vol === b.i;
+        const active = chosen?.vol === b.i;
         g.globalAlpha = alpha;
         g.fillStyle = active ? colour.hot : b.done === 1 && colour.mastery ? colour.mastery : b.tone;
         g.beginPath(); g.arc(x, y, size, 0, TAU); g.fill();
         g.strokeStyle = colour.bg; g.lineWidth = Math.max(0.8, size * 0.045); g.globalAlpha = alpha * 0.9;
         g.beginPath(); g.arc(x, y, size * 0.84, 0, TAU); g.stroke();
         g.fillStyle = colour.bg; g.globalAlpha = alpha; g.font = `600 ${Math.round(size * 0.98)}px 'JetBrains Mono', monospace`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(b.v.code, x, y + size * 0.05);
-        g.strokeStyle = b.tone; g.lineWidth = 1.2; g.globalAlpha = alpha * 0.6;
-        g.beginPath(); g.arc(x, y, size + 3.5, 0, TAU); g.stroke();
+        if (!compact) {
+          g.strokeStyle = b.tone; g.lineWidth = 1.2; g.globalAlpha = alpha * 0.6;
+          g.beginPath(); g.arc(x, y, size + 3.5, 0, TAU); g.stroke();
+        }
         if (b.done) {
           g.globalAlpha = alpha; g.lineWidth = 2.5; g.strokeStyle = colour.mastery || b.tone;
           if (colour.mastery) g.shadowBlur = 7;
-          g.beginPath(); g.arc(x, y, size + 3.5, -Math.PI / 2, -Math.PI / 2 + TAU * b.done); g.stroke();
+          g.beginPath(); g.arc(x, y, size + (compact ? 1 : 3.5), -Math.PI / 2, -Math.PI / 2 + TAU * b.done); g.stroke();
           if (colour.mastery) g.shadowBlur = 0;
         }
       });
@@ -482,40 +492,86 @@
 
     // Words, most important first. One that would sit on another waits until you zoom in.
     const labelRects = [];
+    let labelRoom;
+    // Keep the two sides in ring order. Label centres may move vertically,
+    // but their leaders never have to cross to reach another book.
+    function bookLabels() {
+      const small = w < 500, font = small ? 11.5 : w < 760 ? 13 : 14;
+      g.font = '580 ' + font + 'px Inter, system-ui, sans-serif';
+      g.textBaseline = 'middle';
+      for (const side of [-1, 1]) {
+        const column = books.filter(b => (b.x < 0 ? -1 : 1) === side).sort((a,b) => a.y - b.y);
+        const step = Math.min(small ? 46 : 58, (plotBottom - plotTop - 20) / Math.max(1, column.length));
+        let last = plotTop + 10 - step / 2;
+        column.forEach((b, i) => {
+          const x = sx(b.x), y = sy(b.y);
+          const edge = Math.min(w / 2 - 8, ringX * view.k + (small ? 22 : 29));
+          const anchor = sx(0) + side * edge;
+          const room = (side < 0 ? anchor : w - anchor) - 10;
+          const cy = Math.min(plotBottom - 10 - step * (column.length - i - .5), Math.max(last + step, y));
+          last = cy;
+          if (room < 24 || y < 0 || y > plotBottom || x < 0 || x > w) return;
+          const active = b.i === (hoverBook ?? preview?.vol);
+          const text = b.v.short.replace(/ Pharmacology$/, '').replace('Gastrointestinal', 'GI')
+            .replace('Central Nervous System','CNS');
+          const lines = [''];
+          for (const word of text.split(' ')) {
+            const next = (lines.at(-1) + ' ' + word).trim();
+            if (lines.length < 2 && lines[0] && g.measureText(next).width > room) lines.push(word);
+            else lines[lines.length - 1] = next;
+          }
+          const line = font + 3, half = Math.min(step / 2, Math.max(14, line * lines.length / 2 + 4));
+          const width = Math.min(room, Math.max(...lines.map(s => g.measureText(s).width)));
+          const left = side < 0 ? anchor - width : anchor;
+          labelRects.push([left - 4, cy - half, left + width + 4, cy + half, { vol:b.i }]);
+          g.globalAlpha = active ? 1 : .52;
+          g.strokeStyle = b.tone; g.lineWidth = active ? 1.6 : 1;
+          g.beginPath(); g.moveTo(x + side * (bookSize() + 5), y);
+          g.lineTo(anchor - side * 5, cy); g.stroke();
+          g.globalAlpha = 1; g.fillStyle = active ? b.tone : colour.ink;
+          g.textAlign = side < 0 ? 'right' : 'left';
+          lines.forEach((s,j) => g.fillText(s, anchor, cy + line * (j - (lines.length - 1) / 2), room));
+        });
+      }
+    }
     function labels(focus, scale) {
       labelRects.length = 0;
+      if (overview()) { bookLabels(); return; }
       const k = view.k;
+      const right = labelRoom?.width ?? w, top = labelRoom?.top ?? 0;
+      const bottom = labelRoom ? Math.min(plotBottom, top + labelRoom.height) : plotBottom;
       g.lineJoin = 'round'; g.strokeStyle = colour.bg;
-      const write = (text, x, y, font, fill, align = 'center', force = false) => {
+      const write = (text, x, y, font, fill, align = 'center', force = false, target = null) => {
         g.font = font; g.textAlign = align; g.textBaseline = 'middle';
         let wide = g.measureText(text).width;
         const size = parseFloat(/(\d+(\.\d+)?)px/.exec(font)[1]);
-        if (force && wide > w - 12) {
-          while (text.length > 1 && g.measureText(text + '…').width > w - 12) text = text.slice(0, -1);
+        if (force && wide > right - 12) {
+          while (text.length > 1 && g.measureText(text + '…').width > right - 12) text = text.slice(0, -1);
           text += '…';
           wide = g.measureText(text).width;
         }
-        if (force && align === 'center' && x >= 0 && x <= w) {
-          const pad = Math.min(w / 2, wide / 2 + 6);
-          x = Math.max(pad, Math.min(w - pad, x));
+        if (force && align === 'center' && x >= 0 && x <= right) {
+          const pad = Math.min(right / 2, wide / 2 + 6);
+          x = Math.max(pad, Math.min(right - pad, x));
         }
         const left = align === 'center' ? x - wide / 2 : align === 'right' ? x - wide : x;
         const space = [left - 3, y - size * 0.62, left + wide + 3, y + size * 0.62];
-        if (space[2] < 0 || space[0] > w || space[3] < 0 || space[1] > h) return false;
-        if (!force && labelRects.some((t) => space[0] < t[2] && space[2] > t[0] && space[1] < t[3] && space[3] > t[1])) return false;
-        labelRects.push(space);
+        if (space[0] < 0 || space[2] > right || space[1] < top || space[3] > bottom) return false;
+        if (labelRects.some((t) => space[0] < t[2] && space[2] > t[0] && space[1] < t[3] && space[3] > t[1])) return false;
+        if (!force && !focus?.lens && books.some(b => sx(b.x) > space[0]-bookSize()-4 && sx(b.x) < space[2]+bookSize()+4 && Math.abs(sy(b.y)-y) < bookSize()+size)) return false;
+        labelRects.push([...space, target]);
         g.globalAlpha = 1; g.lineWidth = 4.5; g.strokeText(text, x, y); g.fillStyle = fill; g.fillText(text, x, y);
         return true;
       };
       const centre = focus?.centre;
-      if (centre && shown(dots[centre.i])) write(centre.name, sx(pin(centre.i).x), sy(pin(centre.i).y) - 18, "600 14px Inter, system-ui, sans-serif", colour.hot, 'center', true);
+      if (centre && shown(dots[centre.i])) write(centre.name, sx(pin(centre.i).x), sy(pin(centre.i).y) - 18, "600 14px Inter, system-ui, sans-serif", colour.hot, 'center', true, {name:centre.i});
       if (focus?.lens || focus?.path) {
         // On long routes adjacent landmarks can be close together. Try both
         // sides of each dot and keep the complete sequence in the dossier.
         const font = "600 13px Inter, system-ui, sans-serif";
         g.font = font;
-        const right = keep.sel && w >= 850 ? w - 380 : w;
-        const landmarks = [...pins.values()];
+        // Before a term is selected, Trace draws the original dots without pins.
+        const landmarks = [...focus.set].map(pin);
         if (!intro) focus.set.forEach(i => {
           const d = pin(i), x = sx(d.x), y = sy(d.y);
           if (d.n === centre || x < 0 || x > right || y < 0 || y > h) return;
@@ -524,45 +580,33 @@
           for (const [cx, cy] of [[left, y - 17], [left, y + 17], [x - pad - 6, y], [x + pad + 6, y]]) {
             if (cx < pad || cx + pad > right || cy < 9 || cy > h - 9) continue;
             if (landmarks.some(p => Math.abs(sx(p.x) - cx) < pad && Math.abs(sy(p.y) - cy) < 14)) continue;
-            if (write(d.n.name, cx, cy, font, colour.ink)) break;
+            if (write(d.n.name, cx, cy, font, colour.ink, 'center', false, {name:i})) break;
           }
         });
         return;
       }
-      if (focus?.ends && !intro) focus.set.forEach((i) => { const d = dots[i]; write(d.n.name, sx(d.x), sy(d.y) - d.size * scale * 1.3 - 11, "600 13.5px Inter, system-ui, sans-serif", colour.ink, 'center', true); });
+      if (focus?.ends && !intro) focus.set.forEach((i) => { const d = dots[i]; write(d.n.name, sx(d.x), sy(d.y) - d.size * scale * 1.3 - 11, "600 13.5px Inter, system-ui, sans-serif", colour.ink, 'center', true, {name:i}); });
 
-      // Book titles sit just outside their cluster.
+      // Keep book names clear of the cluster as you move in from the overview.
       books.forEach((b) => {
         const c = Math.cos(b.angle), s = Math.sin(b.angle), out = b.r * k + 14;
         let x = sx(b.x) + c * out, y = sy(b.y) + s * out;
         let align = c > 0.35 ? 'left' : c < -0.35 ? 'right' : 'center';
-        g.font = `${w < 620 ? 15 : 19}px 'Instrument Serif', Georgia, serif`;
-        const wide = g.measureText(b.v.short).width;
-        // At fit, try the space above and below an edge cluster before using its inner side.
-        if (k < fitted() * 1.15) {
-          if ((align === 'right' && x < wide + 6) || (align === 'left' && x + wide > w - 6)) {
-            x = Math.max(wide / 2 + 6, Math.min(w - wide / 2 - 6, x));
-            for (const dy of s < 0 ? [-out, out] : [out, -out]) {
-              const top = sy(b.y) + dy;
-              const overlaps = books.some(other => other !== b &&
-                Math.hypot(Math.max(0, Math.abs(sx(other.x) - x) - wide / 2), top - sy(other.y)) < other.r * k + 10);
-              if (!overlaps && write(b.v.short, x, top, g.font, colour.ink)) return;
-            }
-            align = c > 0 ? 'right' : 'left';
-            x = sx(b.x) + (c > 0 ? -out : out);
-            y = sy(b.y);
-          }
-          if (align === 'center') x = Math.max(wide / 2 + 6, Math.min(w - wide / 2 - 6, x));
+        g.font = `580 ${w < 620 ? 13 : 15}px Inter, system-ui, sans-serif`;
+        const title = b.v.short.replace(/ Pharmacology$/, '').replace('Gastrointestinal', 'GI');
+        if (write(title, x, y, g.font, colour.ink, align, false, {vol:b.i})) return;
+        if (k < fitted() * 2.5) {
+          const dx = c > 0 ? out : -out;
+          write(title, sx(b.x) + dx, sy(b.y), g.font, colour.ink, c > 0 ? 'left' : 'right', false, {vol:b.i});
         }
-        write(b.v.short, x, y, g.font, colour.ink, align);
       });
       if (intro || focus?.ends) return;
       if (centre) {
-        focus.set.forEach(i => { const d = dots[i]; if (d.n !== centre && shown(d)) write(d.n.name, sx(d.x), sy(d.y) + 11, "400 12px Inter, system-ui, sans-serif", colour.ink); });
+        focus.set.forEach(i => { const d = dots[i]; if (d.n !== centre && shown(d)) write(d.n.name, sx(d.x), sy(d.y) + 11, "530 12px Inter, system-ui, sans-serif", colour.ink, 'center', false, {name:i}); });
         return;
       }
       const named = hubs.find((u) => u.mod && u.mod.i === (hoverMod ?? preview?.mod ?? keep.sel?.mod));
-      if (named) write(`${named.mod.m}. ${named.mod.title.length > 56 ? `${named.mod.title.slice(0, 54)}…` : named.mod.title}`, sx(named.x), sy(named.y) - 22, "600 13.5px Inter, system-ui, sans-serif", colour.ink, 'center', true);
+      if (named) write(`${named.mod.m}. ${named.mod.title.length > 56 ? `${named.mod.title.slice(0, 54)}…` : named.mod.title}`, sx(named.x), sy(named.y) - 22, "600 13.5px Inter, system-ui, sans-serif", colour.ink, 'center', true, {mod:named.mod.i});
       // A whole book lit up from afar: its main names stand round the outside, each on a fine leader.
       const vol = preview?.vol ?? keep.sel?.vol ?? (preview?.mod !== undefined ? vols.findIndex((v) => v.parts.includes(mods[preview.mod].c)) : undefined);
       if (focus && k <= 0.6 && vol !== undefined) {
@@ -572,7 +616,7 @@
         for (const d of main) {
           if (put >= (small ? 6 : 10)) break;
           const a = Math.atan2(d.y - b.y, d.x - b.x), c = Math.cos(a), n = Math.sin(a), x = cx + c * (rim + 12), y = cy + n * (rim + 12);
-          if (!write(d.n.name, x + (c < 0 ? -4 : 4), y, `${d.n.drug ? 500 : 400} ${small ? 11 : 12}px Inter, system-ui, sans-serif`, d.n.drug ? b.tone : colour.soft, c < 0 ? 'right' : 'left')) continue;
+          if (!write(d.n.name, x + (c < 0 ? -4 : 4), y, `${d.n.drug ? 600 : 520} ${small ? 11 : 12}px Inter, system-ui, sans-serif`, d.n.drug ? b.tone : colour.soft, c < 0 ? 'right' : 'left', false, {name:d.n.i})) continue;
           g.strokeStyle = b.tone; g.lineWidth = 0.8; g.globalAlpha = 0.35;
           g.beginPath(); g.moveTo(sx(d.x), sy(d.y)); g.lineTo(x, y); g.stroke();
           g.strokeStyle = colour.bg; put++;
@@ -583,7 +627,7 @@
         const pool = dots.filter((d) => shown(d) && (!focus || focus.set.has(d.n.i))).filter((d) => { const x = sx(d.x), y = sy(d.y); return x > 0 && x < w && y > 0 && y < h; });
         pool.sort((a, b) => b.n.links.length - a.n.links.length || b.n.n - a.n.n);
         let written = 0;
-        for (const d of pool) { if (written > 140) break; if (write(d.n.name, sx(d.x), sy(d.y) + d.size * scale + 7, `${d.n.drug ? 600 : 400} 12.5px Inter, system-ui, sans-serif`, d.n.drug ? colour.ink : colour.soft)) written++; }
+        for (const d of pool) { if (written > 140) break; if (write(d.n.name, sx(d.x), sy(d.y) + d.size * scale + 7, `${d.n.drug ? 600 : 520} 12.5px Inter, system-ui, sans-serif`, d.n.drug ? colour.ink : colour.soft, 'center', false, {name:d.n.i})) written++; }
       }
     }
 
@@ -628,7 +672,7 @@
         wash(w * (0.84 + 0.07 * s(4)), h * (0.26 + 0.12 * s(1)), far * 0.46, colour.shade, 0.055);
         wash(w * (0.55 + 0.1 * s(3)), h * (0.95 + 0.06 * s(5)), far * 0.5, colour.wash, 0.045);
       }
-      const picked = hover === null ? preview || keep.sel : null;
+      const picked = hoverBook !== null ? {vol:hoverBook} : hover === null ? preview || keep.sel : null;
       const light = (x, y, r, tone, alpha) => {
         if (x < -r || y < -r || x > w + r || y > h + r) return;
         const glow = bg.createRadialGradient(x, y, 0, x, y, r);
@@ -653,16 +697,25 @@
           flowing(colour.term); o.lineWidth = 1.25; o.globalAlpha = focus.set.size > 30 ? 0.45 : 0.82;
           focus.centre.links.forEach((l) => { const d = dots[other(l, focus.centre).i]; if (shown(d) && !between(c.n.i, d.n.i)) trace(o, c, d); });
         }
+        const wide = overview();
+        const drawn = new Set();
         bridges.forEach((b, i) => {
           if (!visible(b) || (focus?.lens && !focus.edges.has(b))) return;
-          const a = pin(b.a.i), z = pin(b.b.i), chosen = !path && ((hover === null && keep.sel?.bridge === i) || hoverBridge === i);
-          const near = focus?.centre && (focus.centre.i === b.a.i || focus.centre.i === b.b.i);
-          o.globalAlpha = chosen || near || focus?.lens ? 1 : focus ? 0.15 : 0.62;
+          const a = wide ? books[b.a.vol] : pin(b.a.i), z = wide ? books[b.b.vol] : pin(b.b.i);
+          if (wide) {
+            const key = Math.min(a.i,z.i) + '/' + Math.max(a.i,z.i) + b.type;
+            if (a === z || drawn.has(key)) return;
+            drawn.add(key);
+          }
+          const chosen = !path && ((hover === null && keep.sel?.bridge === i) || hoverBridge === i);
+          const near = wide ? picked?.vol === a.i || picked?.vol === z.i :
+            focus?.centre && (focus.centre.i === b.a.i || focus.centre.i === b.b.i);
+          o.globalAlpha = chosen || near || focus?.lens ? 1 : focus ? 0.12 : wide ? .35 : .52;
           o.strokeStyle = o.fillStyle = colour[b.type];
-          o.lineWidth = chosen ? 3.2 : near ? 2.2 : 1.5;
+          o.lineWidth = chosen ? 3.2 : near ? 2 : wide ? 1 : 1.35;
           o.setLineDash(TYPES[b.type].dash); o.lineDashOffset = 0;
           trace(o, a, z);
-          if (!calm && (chosen || near || !focus)) {   // a bead runs along the link
+          if (!calm && (chosen || near)) {
             const [x, y] = along(a, z, (t * 0.2 + i * 0.137) % 1);
             o.setLineDash([]); o.beginPath(); o.arc(x, y, chosen ? 4.2 : 2.6, 0, TAU); o.fill();
           }
@@ -685,14 +738,14 @@
         if (!calm && !path && !focus?.lens) {   // shaky modules and their books pulse in crimson
           const beat = (t % 1.9) / 1.9;
           o.strokeStyle = colour.hot; o.lineWidth = 2;
-          hubs.forEach((u) => { if (u.mod && unsure.has(u.mod.i)) ring(u.x, u.y, hubSize() + 3 + beat * 13, 1 - beat); });
+          if (!wide) hubs.forEach((u) => { if (u.mod && unsure.has(u.mod.i)) ring(u.x, u.y, hubSize() + 3 + beat * 13, 1 - beat); });
           books.forEach((b) => { if (b.shaky) ring(b.x, b.y, bookSize() + 4 + beat * 18, (1 - beat) * 0.8); });
         }
         const c = focus?.centre && pin(focus.centre.i);
         if (c && shown(c)) { o.strokeStyle = colour.hot; o.lineWidth = 1.5; ring(c.x, c.y, c.size * sized() * 0.82 + 5 + (calm ? 0 : Math.sin(t * 3) * 1.6), 0.85); }
       }
       o.globalAlpha = 1;
-      if (!calm && !document.hidden) loop = requestAnimationFrame(paint);
+      if (!calm && !document.hidden && (!overview() || picked || hoverBridge !== null || unsure.size)) loop = requestAnimationFrame(paint);
     }
     const wake = () => { if (!loop && !document.hidden) loop = requestAnimationFrame(paint); };
     document.addEventListener('visibilitychange', wake);
@@ -721,30 +774,35 @@
 
     // ── Moving about ──
     // Everything in view, leaving room round the edge for the book titles.
-    const fitted = () => Math.max(0.05, Math.min((w - (w < 620 ? 40 : 250)) / (reachX * 2), (h - (w < 620 ? 190 : 110)) / (reachY * 2)));
+    const fitted = () => Math.max(.01, Math.min((w / 2 - gutter) / ringX, (plotBottom - plotTop - 52) / (ringY * 2)));
     // Measure once on selection. The dossier docks below the graph or to its right.
     function freeSpace() {
-      const below = peek.offsetLeft < 20;
+      const docked = peek.offsetWidth > 0, below = docked && peek.offsetLeft < 20;
       const top = routeBox.hidden ? 0 : routeBox.offsetTop + routeBox.offsetHeight;
-      return { top, width: below ? w : peek.offsetLeft, height: (below ? peek.offsetTop : $('.tools').offsetTop) - top };
+      return { top, width: !docked || below ? w : peek.offsetLeft, height: (below ? peek.offsetTop : $('.tools').offsetTop) - top };
     }
-    function flyTo(x, y, k, space = keep.sel && freeSpace()) {
+    function stopGlide() {
       cancelAnimationFrame(glide);
+      glide = 0; zoomGoal = null;
+    }
+    function flyTo(x, y, k, space = keep.sel && freeSpace(), duration = 420) {
+      stopGlide();
       if (space) {
         x += (w - space.width) / (2 * k);
         y += (h - space.height - 2 * space.top) / (2 * k);
       }
       const from = { ...view }, start = performance.now();
       const tick = (now) => {
-        const t = calm ? 1 : Math.min(1, (now - start) / 460), e = ease(t);
+        const t = calm ? 1 : Math.max(0, Math.min(1, (now - start) / duration)), e = ease(t);
         view.x = from.x + (x - from.x) * e; view.y = from.y + (y - from.y) * e; view.k = from.k * (k / from.k) ** e;
         redraw();
         if (t < 1) glide = requestAnimationFrame(tick);
+        else { glide = 0; zoomGoal = null; }
       };
       glide = requestAnimationFrame(tick);
     }
     // Sits a little high, clear of the buttons along the bottom.
-    const home = () => (w < 620 ? 40 : 18) / fitted();
+    const home = () => (h - plotBottom - plotTop) / (2 * fitted());
     const fit = () => flyTo(0, home(), fitted());
     /** Brings a set of points into view. */
     function show(points, most = 2) {
@@ -753,12 +811,24 @@
       const k = Math.min(most, (space.width - 90) / (x1 - x0 || 1), (space.height - 82) / (y1 - y0 || 1));
       flyTo((x0 + x1) / 2, (y0 + y1) / 2, Math.max(0.01, k), space);
     }
-    function zoom(by, x = w / 2, y = h / 2) {
-      cancelAnimationFrame(glide);
-      const k = Math.min(3.2, Math.max(fitted() * 0.7, view.k * by));
-      view.x += (x - w / 2) * (1 / view.k - 1 / k);
-      view.y += (y - h / 2) * (1 / view.k - 1 / k);
-      view.k = k; redraw();
+    function zoom(by, x, y) {
+      const button = x === undefined;
+      const floor = w < 500 && !keep.sel && !keep.mentat ? 1 : .7;
+      const k = Math.min(3.2, Math.max(fitted() * floor, (button && zoomGoal || view.k) * by));
+      if (button) {
+        const space = keep.sel && freeSpace();
+        x = space ? space.width / 2 : w / 2;
+        y = space ? space.top + space.height / 2 : (plotBottom + plotTop) / 2;
+      }
+      const cx = view.x + (x - w / 2) * (1 / view.k - 1 / k);
+      const cy = view.y + (y - h / 2) * (1 / view.k - 1 / k);
+      if (button && !calm) {
+        flyTo(cx, cy, k, null, 260);
+        zoomGoal = k;
+      } else {
+        stopGlide();
+        view.x = cx; view.y = cy; view.k = k; redraw();
+      }
     }
 
     // ── Finding a path between two names ──
@@ -825,12 +895,12 @@
         const actions = `<div class="acts"><a class="ctl solid" href="${to(n)}">Read sentences</a><button type="button" class="ctl line" data-act="from" data-from="${n.i}">Path from here</button><button type="button" class="ctl line" data-anki-name="${esc(n.name)}" hidden></button>${close}</div>`;
         if (keep.mentat) {
           const { trails } = mentat(sel);
-          return `<p class="mono">Mentat · Up to 3 steps</p><h2>${esc(n.name)}</h2>
+          return `<p class="mono">Trace · Up to 3 steps</p><h2>${esc(n.name)}</h2>
             ${trails.length ? `<p class="mono">Choose a link to test the connection.</p>
             <ol class="mentat-list">${trails.map(trail => `<li>${esc(n.name)}${trail.slice(1).map((id, i) => {
               const link = between(trail[i], id);
               return `<button type="button" data-bridge="${link.i}" class="ty-${link.type}" aria-label="${esc(link.q)}"><i class="ln" aria-hidden="true"></i>${esc(names[id].name)}</button>`;
-            }).join('')}</li>`).join('')}</ol>` : '<p class="def">No explained links here with the current filters. Check Links or turn off Mentat to see shared passages.</p>'}${actions}`;
+            }).join('')}</li>`).join('')}</ol>` : '<p class="def">No explained links here with the current filters. Check Links or turn off Trace (Mentat) to see shared passages.</p>'}${actions}`;
         }
         const why = explained.get(n.i) || [], linked = n.links.slice(0, 10).map((l) => other(l, n)).filter((x) => !between(n.i, x.i));
         return `<p class="mono">${n.drug ? 'Drug' : 'Term'} · ${esc(vols[n.vol].short)}${d.hub.mod ? `, module ${d.hub.mod.m}` : ''}</p><h2>${esc(n.name)}</h2>${n.def ? `<p class="def">${esc(n.def)}</p>` : ''}
@@ -850,23 +920,28 @@
     }
     function select(sel, move = true) {
       if (intro) settle();
-      keep.sel = sel; hover = hoverMod = hoverBridge = null;
+      keep.sel = sel; hover = hoverMod = hoverBridge = hoverBook = null;
       preview = null;
       pathButton.classList.toggle('active', !!sel?.path);
       peek.classList.toggle('golden', !!sel?.path);
       markTree();
-      if (!sel) { peek.hidden = true; redraw(); return; }
-      peek.innerHTML = card(sel);
+      if (!sel) { peek.hidden = true; labelRoom = null; redraw(); return; }
+      const heading = sel.path ? '' : '<div class="peek-heading"><span class="study-name"><span>MAP DETAILS</span> <span>MENTAT DOSSIER</span></span></div>';
+      peek.innerHTML = heading + card(sel);
       peek.hidden = false;
       peek.classList.remove('in'); void peek.offsetWidth; peek.classList.add('in');
       peek.scrollTop = 0;
+      labelRoom = freeSpace();
       if (move) {
         if (sel.bridge !== undefined) show([dots[bridges[sel.bridge].a.i], dots[bridges[sel.bridge].b.i]], 1.3);
         else if (sel.path) show(sel.path.map((i) => dots[i]), 1.3);
         else if (sel.name !== undefined && keep.mentat) show([...mentat(sel).set].map(i => dots[i]), 1.3);
         else if (sel.name !== undefined) flyTo(dots[sel.name].x, dots[sel.name].y, Math.max(sel.jump ? 0 : view.k, w < 620 ? 0.7 : 0.9));
         else if (sel.mod !== undefined) { const u = hubs.find((x) => x.mod && x.mod.i === sel.mod); if (u) show([u.book, u, ...u.list.map((n) => dots[n.i])]); }
-        else flyTo(books[sel.vol].x, books[sel.vol].y, Math.min(2, Math.min(w, h) / (books[sel.vol].r * 2.3)));
+        else {
+          const space = labelRoom, b = books[sel.vol];
+          flyTo(b.x, b.y, Math.min(2, Math.max(100, Math.min(space.width, space.height)) / (b.r * 2.3)), space);
+        }
       }
       redraw();
     }
@@ -969,16 +1044,32 @@
     const at = (e) => { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
     /** The book, dot, module or explained link under the finger. */
     function pickAt(x, y, slack) {
+      const label = labelRects.find(([l,t,r,b]) => x >= l && x <= r && y >= t && y <= b);
+      if (label) return label[4];
       let best = null, near = slack;
       const test = (px, py, what) => { const d = Math.hypot(sx(px) - x, sy(py) - y); if (d < near) { near = d; best = what; } };
       const lens = focusNow?.lens ? focusNow : null;
-      const book = !lens && books.find((b) => Math.hypot(sx(b.x) - x, sy(b.y) - y) < Math.max(22, bookSize()));
-      if (book) return { vol: book.i };
-      dots.forEach((d, i) => { if (shown(d) && (!lens || lens.set.has(i))) test(pin(i).x, pin(i).y, { name: i }); });
-      if (!lens) hubs.forEach((u) => { if (u.mod) test(u.x, u.y, { mod: u.mod.i }); });
+      const wide = overview();
+      if (!lens) {
+        near = Math.max(slack, bookSize() + 4);
+        books.forEach(b => test(b.x,b.y,{vol:b.i}));
+        if (best && (wide || near < bookSize())) return best;
+      }
+      if (!wide) {
+        dots.forEach((d, i) => { if (shown(d) && (!lens || lens.set.has(i))) test(pin(i).x, pin(i).y, { name: i }); });
+        if (!lens) hubs.forEach((u) => { if (u.mod) test(u.x, u.y, { mod: u.mod.i }); });
+      }
       if (best) return best;
       near = Math.max(7, slack * 0.6);
-      bridges.forEach((b, i) => { if (visible(b) && (!lens || lens.edges.has(b))) for (let u = 0.04; u < 1; u += 0.04) { const [px, py] = along(pin(b.a.i), pin(b.b.i), u), d = Math.hypot(px - x, py - y); if (d < near) { near = d; best = { bridge: i }; } } });
+      bridges.forEach((b, i) => {
+        if (!visible(b) || (lens && !lens.edges.has(b))) return;
+        const a = wide ? books[b.a.vol] : pin(b.a.i), z = wide ? books[b.b.vol] : pin(b.b.i);
+        if (a === z) return;
+        for (let u = .04; u < 1; u += .04) {
+          const [px, py] = along(a, z, u), d = Math.hypot(px - x, py - y);
+          if (d < near) { near = d; best = { bridge:i }; }
+        }
+      });
       if (best) return best;
       // Zoomed far out, a tap anywhere on a cluster means that book.
       if (!lens && view.k < fitted() * 1.6) { const b = books.find((c) => Math.hypot(sx(c.x) - x, sy(c.y) - y) < c.r * view.k + 4); if (b) return { vol: b.i }; }
@@ -989,7 +1080,7 @@
     let travelled = 0;
     canvas.addEventListener('pointerdown', (e) => {
       canvas.setPointerCapture(e.pointerId);
-      cancelAnimationFrame(glide);
+      stopGlide();
       const p = at(e), got = fingers.size || e.pointerType === 'touch' || intro ? null : pickAt(...p, 9);
       // With a mouse or pen, a dot can be pulled aside to see what is tied to it. It goes home when let go.
       grab = got && got.name !== undefined && view.k > fitted() * 1.6 ? dots[got.name] : null;
@@ -1004,7 +1095,10 @@
         pointer = p;
         const got = pickAt(...p, 10), name = got?.name ?? null, module = got?.mod ?? null, link = got?.bridge ?? null;
         canvas.style.cursor = got ? 'pointer' : 'grab';
-        if (name !== hover || module !== hoverMod || link !== hoverBridge) { hover = name; hoverMod = module; hoverBridge = link; redraw(); }
+        const book = got?.vol ?? null;
+        if (name !== hover || module !== hoverMod || link !== hoverBridge || book !== hoverBook) {
+          hover = name; hoverMod = module; hoverBridge = link; hoverBook = book; redraw();
+        }
         return;
       }
       if (fingers.size === 2) {
@@ -1037,6 +1131,12 @@
       if (e.type !== 'pointerup' || fingers.size || travelled > 8 || intro) return;
       const got = pickAt(...at(e), e.pointerType === 'mouse' ? 12 : 22);
       if (!routeBox.hidden) {
+        // A book on the overview opens its terms without losing a path endpoint.
+        if (got?.vol !== undefined) {
+          const b = books[got.vol], space = freeSpace();
+          flyTo(b.x, b.y, Math.max(fitted() * 3, Math.min(2, Math.min(space.width, space.height) / (b.r * 2))), space);
+          return;
+        }
         if (got?.name === undefined) { panel('', false); return; }
         const from = $('#web-from'), to = $('#web-to');
         if (!from.value || to.value) {
@@ -1053,11 +1153,11 @@
     };
     canvas.addEventListener('pointerup', lift);
     canvas.addEventListener('pointercancel', lift);
-    canvas.addEventListener('pointerleave', () => { pointer = null; if (hover !== null || hoverMod !== null || hoverBridge !== null) { hover = hoverMod = hoverBridge = null; redraw(); } });
+    canvas.addEventListener('pointerleave', () => { pointer = null; if (hover !== null || hoverMod !== null || hoverBridge !== null || hoverBook !== null) { hover = hoverMod = hoverBridge = hoverBook = null; redraw(); } });
     canvas.addEventListener('wheel', (e) => { e.preventDefault(); zoom(Math.exp(-e.deltaY * 0.0016), ...at(e)); }, { passive: false });
     canvas.addEventListener('keydown', (e) => {
       const step = 80 / view.k, move = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[e.key];
-      if (move) { e.preventDefault(); view.x += move[0]; view.y += move[1]; redraw(); }
+      if (move) { e.preventDefault(); stopGlide(); view.x += move[0]; view.y += move[1]; redraw(); }
       else if (e.key === '+' || e.key === '=') zoom(1.3);
       else if (e.key === '-') zoom(1 / 1.3);
       else if (e.key === '0') { select(null); fit(); }
@@ -1075,22 +1175,57 @@
     theme.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     let first = true;
     const size = new ResizeObserver(() => {
+      if (!pane.clientWidth || !pane.clientHeight) return;
+      const refit = !keep.view || (!keep.sel && (first || overview()));
       w = pane.clientWidth; h = pane.clientHeight;
-      if (!w || !h) return;
+      plotBottom = $('.tools').offsetTop - 6;
+      gutter = Math.min(w * .36, w < 500 ? 132 : 194);
+      const ratioOfAxes = (w - 2 * gutter) / Math.max(1, plotBottom - plotTop - 52);
+      const shape = Math.max(.3, Math.min(2.6, Math.round(ratioOfAxes * 10) / 10));
+      if ((first || refit || keep.sel) && shape !== keep.shape) {
+        if (intro) settle();
+        keep.shape = shape;
+        ({ books, dots, hubs, ringX, ringY } = geometry(shape));
+        readMarks({done,shaky}); colours();
+      }
+      if (refit) {
+        stopGlide();
+        view.x = 0; view.k = fitted(); view.y = home();
+      }
       const ratio = Math.min(2, devicePixelRatio || 1);
       [[canvas, ratio], [$('.over'), ratio], [$('.back'), 0.2]].forEach(([c, r]) => { c.width = Math.ceil(w * r); c.height = Math.ceil(h * r); c.getContext('2d').setTransform(r, 0, 0, r, 0, 0); });
       if (first) {
         first = false;
-        if (!keep.view) { view.x = 0; view.k = fitted(); view.y = home(); }
         keep.view = view;
         if (keep.sel) { if (keep.sel.vol !== undefined) openBook(keep.sel.vol, true); select(keep.sel, false); }
-        if (!keep.intro && !calm) bloom();
-      } else if (keep.sel && (keep.sel.path || keep.mentat || keep.sel.name !== undefined)) select(keep.sel);
+        if (!keep.intro && !calm) {
+          if (overview()) {
+            keep.intro = true;
+            pane.animate([{opacity:.35}, {opacity:1}], {duration:360, easing:'ease-out'});
+          } else bloom();
+        }
+      } else if (keep.sel) select(keep.sel);
       draw();
     });
     colours();
     leaves();
     size.observe(pane);
+    // A revealed answer or a route can change the room available for names.
+    const panelsSize = new ResizeObserver(() => {
+      labelRoom = peek.hidden && routeBox.hidden ? null : freeSpace();
+      const top = labelRoom?.top || 24;
+      if (top !== plotTop) {
+        const atHome = overview();
+        plotTop = top;
+        if (atHome) {
+          stopGlide();
+          view.x = 0; view.k = fitted(); view.y = home();
+        }
+      }
+      redraw();
+    });
+    panelsSize.observe(peek);
+    panelsSize.observe(routeBox);
     document.fonts?.ready.then(redraw);
 
     return {
@@ -1098,7 +1233,7 @@
       destroy() {
         cancelAnimationFrame(frame); cancelAnimationFrame(glide); cancelAnimationFrame(loop);
         settle();
-        size.disconnect(); theme.disconnect();
+        size.disconnect(); panelsSize.disconnect(); theme.disconnect();
         motion.removeEventListener('change', motionChanged);
         document.removeEventListener('keydown', escape);
         document.removeEventListener('visibilitychange', wake);

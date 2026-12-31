@@ -10,15 +10,15 @@
 @media screen {
   :root {
     --type-display:"Instrument Serif",Georgia,serif;
-    --type-action:400 clamp(18px,1.62vw,24px)/1.12 var(--type-display);
+    --type-action:590 clamp(14px,1.18vw,17px)/1.3 var(--type-copy);
     --type-arrakis:"Dune Rise",Inter,system-ui,sans-serif;
     --type-story:Newsreader,"Source Serif 4",Georgia,serif;
     --type-copy:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
     --type-data:"JetBrains Mono",ui-monospace,Consolas,monospace;
-    --type-weight:400;
-    --type-strong:640;
+    --type-weight:435;
+    --type-strong:665;
   }
-  html[data-theme=dark],html[data-theme=arrakis] {--type-weight:430;--type-strong:660}
+  html[data-theme=dark],html[data-theme=arrakis] {--type-weight:460;--type-strong:685}
   html[data-study] {
     --mono:var(--type-data);
     --sans:var(--type-copy);
@@ -51,11 +51,11 @@
     font:italic 400 1em/1.015 var(--type-display);letter-spacing:inherit;
   }
   html[data-study=chapter] body .hero h1 + p:not(.micro,.mono,.src) {
-    font:400 clamp(23px,calc(18px + .8vw),30px)/1.24 var(--type-display);
+    font:475 clamp(20px,calc(18px + .62vw),26px)/1.45 var(--type-story);
     max-width:44ch;text-wrap:pretty;letter-spacing:.005em;overflow-wrap:anywhere;
   }
   html[data-study=chapter] .hero :is(.chapter-no,.eyebrow,.kicker,.micro) {
-    font:500 clamp(11px,1vw,13px)/1.6 var(--type-data);letter-spacing:.095em;
+    font:600 clamp(11px,1vw,13px)/1.6 var(--type-data);letter-spacing:.095em;
     text-transform:uppercase;overflow-wrap:anywhere;
   }
 
@@ -74,7 +74,7 @@
     text-wrap:balance;letter-spacing:-.01em;max-width:min(100%,36ch);overflow-wrap:anywhere;
   }
   html[data-study=chapter] .mod :is(.ly > h4,.drug-h h4,.st-h h4,.stage h3,.stage h4,.figure-title) {
-    font:500 clamp(21px,calc(17px + .72vw),27px)/1.28 var(--type-story);
+    font:570 clamp(21px,calc(17px + .72vw),27px)/1.28 var(--type-story);
     letter-spacing:-.009em;text-wrap:pretty;
   }
   html[data-study=chapter] body .mod :is(.body,.ly,.pt,.note,.primer,.mod-head,.mhead,.drug,.why,.ans) > p:not(.src,.micro,.mono,.label,.soft,.kicker,.meta,.ly-n,.stem,.qs,.q),
@@ -90,9 +90,9 @@
   html[data-study=chapter] body .mod :is(.mod-head,.mhead) > p:not(.micro,.mono,.src,.meta),
   html[data-study=chapter] body .mod > p:is(.case,.lead,.lede,.intro),
   html[data-study=chapter] body .mod .case > p:not(.src,.micro,.mono) {
-    font-family:var(--type-display);font-size:calc(var(--read-size,17px) * 1.36);
-    line-height:calc(var(--read-line,1.8) * .78);max-width:min(100%,var(--read-width,64ch),58ch);
-    font-weight:400;letter-spacing:.005em;text-wrap:pretty;
+    font-family:var(--type-story);font-size:calc(var(--read-size,17px) * 1.2);
+    line-height:calc(var(--read-line,1.8) * .86);max-width:min(100%,var(--read-width,64ch),58ch);
+    font-weight:490;letter-spacing:.005em;text-wrap:pretty;
   }
   html[data-study=chapter] .mod :is(p,li,dd,td) :is(strong,b,dfn):not(.mono,.term-key) {
     font-weight:var(--type-strong);
@@ -104,7 +104,7 @@
   }
   html[data-study=chapter] body .mod .src {
     /* Legacy chapters set the entire source font with !important. */
-    font:var(--type-weight) 13px/1.6 var(--type-data) !important;
+    font:510 13px/1.6 var(--type-data) !important;
     font-variant-numeric:tabular-nums;letter-spacing:0;text-transform:none;
     color:var(--rd-dim,var(--ink-secondary));overflow-wrap:anywhere;
   }
@@ -152,12 +152,18 @@
   html[data-study=prescription] :is(.intro > p,#prompt),
   html[data-study=disease] :is(.case p:not(.label),.question),
   html[data-study=revision] main :is(h2,.cue) {
-    font-family:var(--type-display);font-weight:400;line-height:1.24;letter-spacing:.005em;text-wrap:pretty;
+    font-family:var(--type-story);font-weight:490;line-height:1.48;letter-spacing:.005em;text-wrap:pretty;
   }
   html[data-study=desk] #setup .bank-nav > *,
   html[data-study=desk] :is(nav.views,nav.row) > :is(button,a),
   html[data-study] nav.atlas-switch > :is(button,a) {
-    font:var(--type-action);letter-spacing:.005em;
+    font:var(--type-action);letter-spacing:.005em;text-transform:none;
+  }
+  html[data-study] nav.atlas-switch > a {font-size:clamp(13px,1.15vw,16px)}
+  html[data-study=desk] nav.views > a {font-size:clamp(12px,1vw,14px)}
+  @media(max-width:520px) {
+    html[data-study=desk] #setup .bank-nav > * {font-size:clamp(12px,3.55vw,15px)}
+    html[data-study=desk] nav.views > a {white-space:normal;text-align:center;line-height:1.18}
   }
   html[data-study=desk] #setup :is(#description,#akPlan,#packStatus),
   html[data-study=disease] article > p:not(.source,.label),
@@ -169,7 +175,7 @@
   html[data-study=chapter] :is(#exam,#practiceBody,#studyroom) :is(.q,.qs,.face:not(.back),.fc-s .big,.vq,.ask),
   html[data-study=chapter] #practiceBody .cardface .turner > span:first-child,
   html body .ak .ak-deck,html body .ak .ak-deck p {
-    font-family:var(--type-story);font-weight:450;
+    font-family:var(--type-story);font-weight:510;
     font-size:clamp(21px,calc(18px + .55vw),26px);line-height:1.53;
     text-wrap:pretty;letter-spacing:.005em;overflow-wrap:anywhere;max-width:62ch;
   }
@@ -190,7 +196,7 @@
   /* Distinguish actions from counts and keyboard shortcuts. */
   html body :is(.mast .tools .ctl,.desk-bar .ctl,#tabs button,.dk-row .ctl,
                 footer .ctl,.dune-links,.dune-choose,.read-bar .read-btn) {
-    font-family:var(--type-copy);font-weight:560;
+    font-family:var(--type-copy);font-weight:600;
   }
   html body :is(.mast .session-count,#shaky-n,#desk-tabs small,#dune-meta,.nav-ix) {
     font-family:var(--type-data);font-variant-numeric:tabular-nums;
@@ -276,6 +282,21 @@
   }
   html body :is(.ak .ak-meta,.us-find .us-meta,.nb-dialog .nb-meta,#term-dictionary p.td-source) {
     font-family:var(--type-data);font-variant-numeric:tabular-nums;
+  }
+  /* Keep the space for the wider name. Both names stay in the accessible
+     label while the visible one changes, without a live announcement. */
+  .study-name {
+    display:inline-grid;grid-template-columns:minmax(0,auto);max-width:100%;
+    align-items:center;vertical-align:middle;pointer-events:none;
+  }
+  .study-name > span {grid-area:1 / 1}
+  .study-name > span:last-child {opacity:0}
+  @media (prefers-reduced-motion:no-preference) {
+    .study-name > span {transition:opacity 180ms ease-out}
+    html[data-dune-names] .study-name > span:first-child {opacity:0}
+    html[data-dune-names] .study-name > span:last-child {opacity:1}
+    html[data-dune-names] :is(a,button):is(:active,:focus-visible) .study-name > span:first-child {opacity:1}
+    html[data-dune-names] :is(a,button):is(:active,:focus-visible) .study-name > span:last-child {opacity:0}
   }
   @media(max-width:600px) {
     html[data-study=chapter] .mod .ly-h {flex-wrap:wrap}
