@@ -58,7 +58,7 @@
     }
     return nodes;
   }
-  window.qbCanvas=function(canvas,select,index) {
+  window.qbCanvas=function(canvas,select,index,navigation) {
     const base=canvas.getContext('2d'),tip=document.getElementById('tooltip'),scale=document.getElementById('scale');
     const overlay=document.createElement('canvas');
     overlay.className='spotlight';
@@ -146,6 +146,7 @@
       else settle=setTimeout(finishTransform,115);
     }
     function zoomAt(factor,x=w/2,y=h/2,continuous=false){
+      navigation.visit(null);
       stopGlide();
       const next=clamp(zoom*factor,.45,9);
       tx=x-(x-tx)*next/zoom;ty=y-(y-ty)*next/zoom;
@@ -159,6 +160,7 @@
       if(!bounds)return;
       const x=bounds.x+bounds.w/2,y=bounds.y+bounds.h/2;
       if(calm.matches)return zoomAt(factor,x,y);
+      navigation.visit(null);
       const next=clamp((goal??zoom)*factor,.45,9);
       stopGlide();clearHover();finishTransform();
       const start=performance.now(),from=zoom;
@@ -579,6 +581,7 @@
       if(!gesture)return;
       if(Math.hypot(p.x-gesture.x,p.y-gesture.y)>(e.pointerType==='touch'?8:4))gesture.moved=true;
       if(!gesture.moved)return;
+      navigation.visit(null);
       canvas.style.cursor='grabbing';
       const dx=p.x-prev.x,dy=p.y-prev.y;
       if(gesture.node){gesture.node.x+=dx/zoom;gesture.node.y+=dy/zoom;}
@@ -596,7 +599,8 @@
       if(tap)select(tap);
     };
     canvas.onpointerleave=clearHover;
-    canvas.ondblclick=reset;
+    function fit(){navigation.reset();reset();}
+    canvas.ondblclick=fit;
     viewport.addEventListener('wheel',e=>{
       if(e.target.closest('button,select,input,#display,#moves'))return;
       e.preventDefault();const {x,y}=point(e);
@@ -604,10 +608,11 @@
     },{passive:false});
     canvas.onkeydown=e=>{
       if(e.metaKey||e.ctrlKey||e.altKey)return;
-      if(e.key==='0')reset();
+      if(e.key==='0')fit();
       else if(['+','=','-'].includes(e.key))zoomBy(e.key==='-'?.8:1.25);
       else if(e.key==='Enter')index();
       else if(e.key.startsWith('Arrow')){
+        navigation.visit(null);
         stopGlide();tx+=({ArrowLeft:48,ArrowRight:-48}[e.key]||0);ty+=({ArrowUp:48,ArrowDown:-48}[e.key]||0);request();
       }else return;
       e.preventDefault();
@@ -627,6 +632,6 @@
       ty=h/2-(n.y+child.dy)*zoom;
       clearHover();request();
     }
-    return {set,reset,locate,zoom:zoomBy,highlight(id){selected=id;request();}};
+    return {set,reset:fit,locate,zoom:zoomBy,highlight(id){selected=id;request();}};
   };
 })();

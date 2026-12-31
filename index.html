@@ -1816,6 +1816,7 @@
     <input type="file" id="bk-file" accept="application/json,.json" aria-label="Backup file" tabindex="-1" hidden />
   </dialog>
 
+  <script src="./assets/object-history.js"></script>
   <script src="./assets/dune-orrery.js?v=6"></script>
   <script src="./brain/mistakes.js"></script>
   <script src="./brain/review-panels.js" defer></script>
@@ -2685,6 +2686,31 @@
     // The orrery uses chapters (including individual parts) and the library's
     // existing module index. No reading or review state is written by browsing.
     const duneCanvas = $('dune-orrery'), dunePick = $('dune-pick');
+    const galaxyHistory = window.mbbsObjectHistory('mbbsGalaxy', {
+      restore: restoreGalaxy,
+      dismiss() {
+        if (view !== 'tray' || $('tabs').hidden) return false;
+        showSubjects(false);
+        return true;
+      }
+    });
+    function rememberGalaxy({depth, system, planet, moon}, previous) {
+      if (!previous || view !== 'tray') return;
+      // Progress and title refreshes repaint the same selection.
+      if (depth === previous.depth && system === previous.system &&
+          (depth < 2 || planet === previous.planet) && (depth < 3 || moon === previous.moon)) return;
+      if (!depth) return galaxyHistory.reset();
+      galaxyHistory.visit({depth, subject: system.subject, chapter: planet.id, module: moon.m});
+    }
+    function restoreGalaxy(place) {
+      if (!orrery || !duneFocus) return;
+      const system = place && duneFocus.systems.find(s => s.subject === place.subject);
+      if (!system) { orrery.goTo(0); return; }
+      const planet = system.children.find(p => p.id === place.chapter);
+      const moon = planet?.children.find(m => m.m === place.module);
+      const node = moon || planet || system;
+      orrery.fly(node, Math.min(node.depth, place.depth));
+    }
     function refreshOrrery() {
       if (!orrery) return;
       const places = readingPlaces();
@@ -2704,6 +2730,7 @@
     function paintOrrery(focus) {
       const previous = duneFocus;
       duneFocus = focus;
+      rememberGalaxy(focus, previous);
       const { depth, system, planet, moon, systems } = focus;
       const uncharted = depth > 0 && system.dim;
       const c = state.find(c => c.id === planet.id);
@@ -2788,7 +2815,8 @@
 
     function syncStage() {
       const tray = view === 'tray';
-      if (tray && !orrery) {
+      const first = tray && !orrery;
+      if (first) {
         orrery = window.createDuneOrrery(duneCanvas, {
           subjects: FIELDS, chapters: state, selected: picked, onFocus: paintOrrery
         });
@@ -2796,6 +2824,7 @@
       }
       orrery?.setActive(tray);
       if (tray) refreshOrrery();
+      if (first && galaxyHistory.current) restoreGalaxy(galaxyHistory.current);
     }
     matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', paintTurning);
     window.addEventListener('mistakes:changed', render);

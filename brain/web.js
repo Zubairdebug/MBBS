@@ -812,6 +812,7 @@
       flyTo((x0 + x1) / 2, (y0 + y1) / 2, Math.max(0.01, k), space);
     }
     function zoom(by, x, y) {
+      navigation.visit(null);
       const button = x === undefined;
       const floor = w < 500 && !keep.sel && !keep.mentat ? 1 : .7;
       const k = Math.min(3.2, Math.max(fitted() * floor, (button && zoomGoal || view.k) * by));
@@ -920,6 +921,7 @@
     }
     function select(sel, move = true) {
       if (intro) settle();
+      if (sel && move) navigation.visit({sel, mentat: keep.mentat});
       keep.sel = sel; hover = hoverMod = hoverBridge = hoverBook = null;
       preview = null;
       pathButton.classList.toggle('active', !!sel?.path);
@@ -994,6 +996,35 @@
       keep.mentat = on;
       $('[data-act="mentat"]').setAttribute('aria-pressed', on);
     }
+    function closeTools() {
+      const open = Object.keys(panels).find(isOpen);
+      if (!open) return false;
+      panel('', false);
+      $(`[data-act="${open}"]`).focus({preventScroll:true});
+      return true;
+    }
+    function restoreSelection(place) {
+      panel('', false);
+      let sel = place?.sel;
+      // A restored tab may have been opened against an older graph.
+      if (sel && !(books[sel.vol] || mods[sel.mod] || names[sel.name] ||
+          bridges[sel.bridge] || sel.path?.every(i => names[i]))) sel = null;
+      setMentat(!!sel && !!place.mentat);
+      if (sel?.vol !== undefined) openBook(sel.vol, true);
+      if (sel?.mod !== undefined) openBook(vols.findIndex(v => v.parts.includes(mods[sel.mod].c)), true);
+      select(sel || null);
+      if (!sel) fit();
+    }
+    const navigation = window.mbbsObjectHistory('mbbsConceptMap', {
+      active: () => !location.hash || location.hash === '#map',
+      same: (a, b) => a.sel.name !== undefined ? a.sel.name === b.sel.name : JSON.stringify(a.sel) === JSON.stringify(b.sel),
+      restore: restoreSelection,
+      dismiss: closeTools
+    });
+    function resetMap() {
+      navigation.reset();
+      restoreSelection(null);
+    }
     pane.addEventListener('click', (e) => {
       const b = e.target.closest('button');
       if (!b || b.type === 'submit') return;
@@ -1002,14 +1033,17 @@
       else if (b.dataset.name) select({ name: Number(b.dataset.name) });
       else if (act === 'in') zoom(1.4);
       else if (act === 'out') zoom(1 / 1.4);
-      else if (act === 'fit') { select(null); fit(); }
+      else if (act === 'fit') resetMap();
       else if (act === 'full') full(!web.classList.contains('full'));
       else if (act === 'mentat') {
         panel('', false);
         setMentat(!keep.mentat);
         const sel = keep.sel?.path ? { name: keep.sel.path[0] } : keep.sel;
         select(sel);
-        if (!sel) fit();
+        if (!sel) {
+          if (keep.mentat) navigation.visit(null); else navigation.reset();
+          fit();
+        }
       }
       else if (b.dataset.jump !== undefined) {
         panel('', false);
@@ -1022,7 +1056,7 @@
       else if (act === 'clear-path') {
         routeBox.reset();
         routeBox.querySelector('p').textContent = '';
-        panel('', false); select(null); fit();
+        resetMap();
         pathButton.focus({ preventScroll: true });
       }
       else if (Object.hasOwn(panels, act)) {
@@ -1109,6 +1143,7 @@
         return;
       }
       travelled += Math.hypot(p[0] - was[0], p[1] - was[1]);
+      if (travelled > 8) navigation.visit(null);
       const dx = (p[0] - was[0]) / view.k, dy = (p[1] - was[1]) / view.k;
       if (grab) { grab.x += dx; grab.y += dy; } else { view.x -= dx; view.y -= dy; }
       fingers.set(e.pointerId, p); redraw();
@@ -1157,16 +1192,15 @@
     canvas.addEventListener('wheel', (e) => { e.preventDefault(); zoom(Math.exp(-e.deltaY * 0.0016), ...at(e)); }, { passive: false });
     canvas.addEventListener('keydown', (e) => {
       const step = 80 / view.k, move = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[e.key];
-      if (move) { e.preventDefault(); stopGlide(); view.x += move[0]; view.y += move[1]; redraw(); }
+      if (move) { e.preventDefault(); navigation.visit(null); stopGlide(); view.x += move[0]; view.y += move[1]; redraw(); }
       else if (e.key === '+' || e.key === '=') zoom(1.3);
       else if (e.key === '-') zoom(1 / 1.3);
-      else if (e.key === '0') { select(null); fit(); }
+      else if (e.key === '0') resetMap();
     });
     const escape = (e) => {
       if (e.key !== 'Escape' || e.target.closest?.('#q')) return;
-      const open = Object.keys(panels).find(isOpen);
-      if (open) { panel('', false); $(`[data-act="${open}"]`).focus({ preventScroll: true }); }
-      else if (keep.sel) select(null);
+      if (closeTools()) return;
+      if (keep.sel) select(null);
       else if (web.classList.contains('full')) full(false);
     };
     document.addEventListener('keydown', escape);
@@ -1197,7 +1231,8 @@
       if (first) {
         first = false;
         keep.view = view;
-        if (keep.sel) { if (keep.sel.vol !== undefined) openBook(keep.sel.vol, true); select(keep.sel, false); }
+        if (navigation.current) restoreSelection(navigation.current);
+        else if (keep.sel) { if (keep.sel.vol !== undefined) openBook(keep.sel.vol, true); select(keep.sel, false); }
         if (!keep.intro && !calm) {
           if (overview()) {
             keep.intro = true;
@@ -1231,6 +1266,7 @@
     return {
       refresh,
       destroy() {
+        navigation.destroy();
         cancelAnimationFrame(frame); cancelAnimationFrame(glide); cancelAnimationFrame(loop);
         settle();
         size.disconnect(); panelsSize.disconnect(); theme.disconnect();

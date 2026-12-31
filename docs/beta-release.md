@@ -75,6 +75,8 @@ Load `scripts/check_touch_targets.js` in the browser test harness and run `await
 * Open both ANS question navigators. Tap adjacent numbers and check that the intended question opens. Repeat with longer numbers and a flagged question.
 * In a fresh QBank block, tap the space between an answer and its strike-out button. Neither state should change. Tap each control and check the response separately. Verify keyboard selection and the navigator too.
 * Tap a QBank map label near its edge, then tap a neighbouring node. Test a short finger movement, a deliberate drag and pinch zoom. Verify that dragging or zooming does not open a chapter.
+* On a phone, open a subject and chapter in Browse (Orrery). Select a module and swipe through several more. Press the phone’s Back button once to return to the previous object and again to see the full galaxy. Check that Back dismisses open chapter details first. At the full galaxy, another Back should leave the desk normally.
+* Repeat on both Guild Atlas maps and on the standalone QBank map. Visit three objects, pan or zoom, then press Back twice. Check that the second object reopens, then the map fits the screen with details closed. An open search or filter panel should dismiss first. Verify that the chosen exam and replay position survive.
 
 ### Offline reading and practice
 

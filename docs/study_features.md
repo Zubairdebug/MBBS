@@ -16,6 +16,8 @@ Students can read, practise and revise in this app without another study app or 
 | Guild Atlas · Progress | See tested questions and accuracy, find gaps, practise linked topics and replay a submitted block. The atlas loads this view on demand and keeps it open across switches. Direct QBank map links still work. | `brain/index.html#qbank`, `qbmap.html`, `brain/qbmap*.js` |
 | Review | Revisit shaky cards, retry mistakes, work through a daily queue or open a custom deck. | `brain/card-review.js`, `brain/mistakedeck.js`, `brain/daily.js`, `brain/decks.js` |
 
+On phones, Browse and both Guild Atlas maps use `assets/object-history.js`. Back returns to the previous object, then to the full view. If only one object has been visited, Back goes straight to the full view. Panning and zooming do not add steps between objects. These locations live in the browser’s session history.
+
 ## AnKing and revision
 
 ### Last-night revision

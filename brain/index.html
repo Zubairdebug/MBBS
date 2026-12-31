@@ -669,8 +669,9 @@
     // Retire the original drill or replay parameters when the student picks
     // another exam, including when this page is opened from disk.
     addEventListener('message', event => {
+      const localFile = location.protocol === 'file:' && event.origin === 'null';
       if (!panel.firstElementChild || event.source !== panel.firstElementChild.contentWindow ||
-          event.origin !== location.origin || event.data?.type !== 'atlas:exam') return;
+          (!localFile && event.origin !== location.origin) || event.data?.type !== 'atlas:exam') return;
       const {track} = event.data;
       if (['all', 'mbbs', 'us'].includes(track)) {
         history.replaceState(history.state, '', '?track=' + track + location.hash);
@@ -694,6 +695,7 @@
   <script src="./mistakes.js"></script>
   <script src="./sentences.js"></script>
   <script src="./bridges.js"></script>
+  <script src="../assets/object-history.js"></script>
   <script src="./web.js"></script>
   <script src="./anki.js" defer></script>
   <script>

@@ -36,7 +36,18 @@
   const items=MBBS_QBANK.items.concat(MBBS_PRACTICE.prof);
   data=api.catalogue(items,BRAIN);
   clinical=api.clinicalIndex(data,BRAIN_BRIDGES,window.BRAIN_HOME);
-  chart=window.qbCanvas($('plot'),item=>inspect(item),()=>browse());
+  // The embedded atlas and its two tabs share the phone's Back stack.
+  // A local file may have an opaque origin and needs its own frame history.
+  let owner=window;
+  if(embedded){
+    try{if(parent.location.origin===location.origin)owner=parent;}catch{}
+  }
+  const navigation=window.mbbsObjectHistory('mbbsProgressMap',{
+    owner,active:()=>owner===window||owner.location.hash==='#qbank',
+    same:(a,b)=>a.id===b.id&&a.term===b.term,
+    restore:restoreProgress,dismiss:dismissTools
+  });
+  chart=window.qbCanvas($('plot'),item=>inspect(item),()=>browse(),navigation);
   const browser=window.qbCardBrowser({esc,num,panel,details:$('details'),model:()=>model,current:()=>current});
   const rated=new Set();
   let deferred=false,dueTimer;
@@ -69,7 +80,8 @@
     rebuild(first?params.get('replay'):run);
     if(first){
       first=false;
-      if(params.has('replay')){
+      if(navigation.current)restoreProgress(navigation.current);
+      else if(params.has('replay')){
         if(model.end && history[model.end-1].block.run===params.get('replay'))replay();
         else warn('This block has no saved answers matching the current bank and exam filter.');
       }else if(params.get('item')&&registry.has(params.get('item')))inspect(registry.get(params.get('item')));
@@ -100,7 +112,7 @@
     if(!$('drawer').hidden){
       if(view==='index')indexResults();
       else if(view==='replay'&&end)replay();
-      else if(view==='recall')recall(recallPos);
+      else if(view==='recall')recall(recallPos,false);
       else if(view==='cards'&&model.live){
         if(current){
           const term=current.choice?.name;
@@ -110,7 +122,7 @@
         }
         browser.render(feedback);
       }
-      else if(current&&registry.has(current.id))inspect(registry.get(current.id),current.choice?.name);
+      else if(current&&registry.has(current.id))inspect(registry.get(current.id),current.choice?.name,false);
       else close();
       if(feedback&&view==='inspect'){
         const note=document.createElement('p');
@@ -376,9 +388,10 @@
     return '<ol>'+b.chain.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ol>'+
       '<p class="accent">'+esc(b.pearl)+'</p>'+(b.std?'<div class="mono">Standard teaching</div>':'');
   }
-  function recall(i){
+  function recall(i,remember=true){
     recallPos=(i+bridges.length)%bridges.length;
     const item=bridges[recallPos];
+    if(remember)navigation.visit({id:item.id,recall:true});
     current=item;chart.highlight(null);
     panel('recall','<span class="tag">Blind bridge recall · '+(recallPos+1)+' / '+bridges.length+'</span>'+
       '<h2>'+esc(item.card.q)+'</h2><p>Explain the chain aloud before revealing it.</p>'+
@@ -448,7 +461,7 @@
     }
     return html+questions(item.rows)+errors(item.rows);
   }
-  function inspect(item,term){
+  function inspect(item,term,remember=true){
     if(!item)return;
     if(item.kind==='anki'){
       current=model.modules.get(item.scope);
@@ -460,6 +473,7 @@
       if(choice)item=api.sharedChoice(model,item,choice);
     }
     current=item;
+    if(remember)navigation.visit({id:item.id,term:item.choice?.name});
     const node=['chapter','module'].includes(item.kind);
     const id=node?item.parent||item.id:item.a;
     if(id)setFocus(id);
@@ -535,26 +549,56 @@
       replayTimer=setTimeout(()=>{if(view==='replay')replayFrame(false);},1000);
     }else replayFrame(false);
   }
+  function dismissTools(place){
+    if(!$('display').hidden){display(false);$('displayBtn').focus();return true;}
+    if(['index','cards','replay'].includes(view)){
+      if(place)restoreProgress(place);
+      else close();
+      return true;
+    }
+    return false;
+  }
+  function restoreProgress(place){
+    if(!registry)return;
+    display(false);close();
+    const item=place&&registry.get(place.id);
+    if(item){
+      if(place.recall)recall(bridges.indexOf(item),false);
+      else if(place.focus){setFocus(item.id);chart.highlight(item.id);}
+      else inspect(item,place.term,false);
+      return;
+    }
+    setLens('atlas');
+    $('plot').focus({preventScroll:true});
+  }
   function setLens(value){
     lens=value;
     for(const b of $('lens').children)b.setAttribute('aria-pressed',b.value===value);
     draw(true);
   }
   function jump(n){
+    navigation.reset();
     close();
     snapshot(Math.max(0,Math.min(n,history.length)));
   }
   function display(on){
     $('display').hidden=!on;$('displayBtn').setAttribute('aria-expanded',on);
   }
-  $('lens').onclick=e=>{const b=e.target.closest('button');if(b){close();setLens(b.value);}};
+  function switchLens(value){
+    if(value==='atlas')navigation.reset();else navigation.visit(null);
+    close();setLens(value);
+  }
+  $('lens').onclick=e=>{const b=e.target.closest('button');if(b)switchLens(b.value);};
   function changeExam(value) {
     if(track===value || !api.validFilter(value))return;
     close();track=value;resetFilters();rebuild();
-    const p=new URLSearchParams({track});
-    window.history.replaceState(null,'','?'+p);
-    if(embedded)parent.postMessage({type:'atlas:exam',track},location.protocol==='file:'?'*':location.origin);
-    else $('conceptLink').href='./brain/index.html?'+p+'#map';
+    // Update the overview entry after unwinding any object selections.
+    navigation.reset(()=>{
+      const p=new URLSearchParams({track});
+      window.history.replaceState(window.history.state,'','?'+p);
+      if(embedded)parent.postMessage({type:'atlas:exam',track},location.protocol==='file:'?'*':location.origin);
+      else $('conceptLink').href='./brain/index.html?'+p+'#map';
+    });
   }
   $('track').onchange=()=>{
     api.rememberFilter($('track').value);
@@ -590,7 +634,10 @@
   $('out').onclick=()=>chart.zoom(1/1.4);
   $('reset').onclick=()=>chart.reset();
   $('search').oninput=$('filter').onchange=modules;
-  $('focus').onchange=e=>{close();setFocus(e.target.value);chart.highlight(focus);};
+  $('focus').onchange=e=>{
+    close();setFocus(e.target.value);chart.highlight(focus);
+    navigation.visit({id:focus,focus:true});
+  };
   $('content').addEventListener('click',e=>{
     const button=e.target.closest('button');
     if(!button)return;
@@ -604,7 +651,7 @@
       case 'index':browse();break;
       case 'more':indexLimit+=60;indexResults();break;
       case 'filters':resetFilters();modules();$('search').focus();break;
-      case 'atlas':close();setLens('atlas');break;
+      case 'atlas':switchLens('atlas');break;
       case 'locate':{
         const target=current;
         close();
