@@ -280,7 +280,7 @@
       transform: translateY(-2px) rotate(45deg);
     }
     #tab-tray[aria-selected="true"][aria-expanded="true"]::after { transform: translateY(2px) rotate(225deg); }
-    .study-bar .short, .desk-actions .icon { display: none; }
+    .study-bar .short, #to-shaky .icon { display: none; }
     #shaky-n { font-variant-numeric: tabular-nums; color: var(--ink-muted); letter-spacing: 0; }
     #to-shaky.has-leads #shaky-n { color: var(--gold); font-weight: 700; }
     .tools #cue { grid-area: cue; padding-inline: 14px; gap: 10px; }
@@ -340,8 +340,8 @@
     @media (max-width: 540px) {
       .mast-in.wrap { width: calc(100% - 16px); }
       .tools { gap: 6px; }
-      .mast .session, .desk-actions .short, .desk-actions .action-name { display: none; }
-      .desk-actions .icon { display: block; width: 20px; height: 20px; }
+      .mast .session, #shaky-label { display: none; }
+      #to-shaky .icon { display: block; width: 20px; height: 20px; }
       .study-bar .ctl { padding-inline: 4px; font-size: 11px; letter-spacing: .03em; }
       #desk-tabs { padding-inline: 2px; margin: 0; }
       #shaky-n { font-size: 11px; }
@@ -1397,12 +1397,7 @@
               </button>
             </div>
             <div class="desk-actions">
-              <a class="ctl" href="./qbank.html#anking" aria-label="Study AnKing" title="Study AnKing">
-                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M2 17h20M5 21h14M6 17a6 6 0 0 1 12 0M12 3v4M3.5 7l2.8 2.8M20.5 7l-2.8 2.8"/>
-                </svg>
-                <span class="action-name">AnKing</span>
-              </a>
+              <a class="ctl" href="./qbank.html#anking" aria-label="Study AnKing" title="Study AnKing">AnKing</a>
               <a class="ctl" id="to-shaky" href="#catalogue" title="Unresolved" aria-labelledby="shaky-label shaky-n">
                 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V3m0 1c5-4 9 4 15 0v10c-6 4-10-4-15 0"/></svg>
                 <span class="action-name" id="shaky-label">Unresolved</span><span id="shaky-n">0</span>
@@ -1564,16 +1559,6 @@
       <div class="index" id="index"></div>
       <div class="none" id="ix-none" hidden><p class="serif" id="ix-none-title"></p><p id="ix-none-hint"></p><button type="button" class="ctl br" id="ix-reset">Reset</button></div>
     </section>
-    <section class="wrap dk" id="deck-shelf" aria-labelledby="dk-heading" hidden>
-      <div class="dk-row">
-        <h2 id="dk-heading">AnKing decks</h2>
-        <div class="dk-row">
-          <button type="button" class="ctl solid" id="daily-open" aria-label="AnKing daily review" aria-haspopup="dialog" aria-controls="daily-review" hidden>Daily review →</button>
-          <button type="button" class="ctl br" data-deck-open aria-haspopup="dialog">Deck library →</button>
-          <a class="ctl br" href="#analytics">Analytics →</a></div>
-      </div>
-      <div id="dk-shortcuts"></div>
-    </section>
   </main>
 
   <div class="wrap quote-colophon">
@@ -1637,7 +1622,7 @@
     <input type="file" id="bk-file" accept="application/json,.json" aria-label="Backup file" tabindex="-1" hidden />
   </dialog>
 
-  <script src="./assets/dune-orrery.js?v=2"></script>
+  <script src="./assets/dune-orrery.js?v=2.1"></script>
   <script src="./brain/mistakes.js"></script>
   <script src="./brain/review-panels.js" defer></script>
   <script src="./brain/anki.js" defer></script>

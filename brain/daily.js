@@ -139,7 +139,7 @@
     api.queue = pack => build(pack,api.schedule(),api.read(),api.today());
   }
   const dialog = document.getElementById('daily-review'), opener = document.getElementById('daily-open');
-  if (!dialog || !opener || !api) return;
+  if (!dialog || !api) return;
   const element = (tag,text,cls) => {
     const el = document.createElement(tag);
     if (text != null) el.textContent = text;
@@ -377,8 +377,7 @@
       error(e.message || 'Could not prepare the session. Reload and check browser storage.');
     }
   }
-  opener.hidden = false;
-  opener.onclick = () => {
+  api.openDaily = () => {
     dialog.showModal();
     setView('today');
     day = api.today();
@@ -394,6 +393,10 @@
     } catch { error('Browser storage unavailable.'); }
     refresh();
   };
+  if (opener) {
+    opener.hidden = false;
+    opener.onclick = api.openDaily;
+  }
   $('close').onclick = () => dialog.close();
   $('day').onchange = inspect;
   $('pack').onclick = api.settings;

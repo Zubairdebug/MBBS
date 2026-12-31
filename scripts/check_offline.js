@@ -140,7 +140,7 @@ async function run() {
   }
   for (const file of ['brain/graph.js', 'brain/sentences.js', 'brain/web.js', 'brain/search-data.js', 'brain/practice-data.js', 'brain/qbank.js', 'brain/dictionary.js',
     'brain/search.js', 'brain/search.css', 'brain/encounters.js', 'brain/encounters.css', 'brain/patients.js',
-    'assets/dune-orrery.js?v=2', asset]) {
+    'assets/dune-orrery.js?v=2.1', asset]) {
     assert.equal((await get(file)).status, 200, file);
   }
   console.log('Offline checks passed for', chapters.length, 'chapters and', keys.size, 'cached resources including pages.');

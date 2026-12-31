@@ -200,6 +200,7 @@
     let backdrop;
     const camera = { x: 0, y: 0, scale: 1 };
     let width, height, w, h, unit, ratio;
+    let galaxyTilt, galaxyHeight;
     let time = 0, last = 0, raf = 0, speed = 1, enabled = false, visible = true, paused = false;
     let level = 0, target = 0, flight;
     let planet = planets.get(selected), system = planet.parent, moon = planet.children[0];
@@ -227,21 +228,30 @@
       w = Math.min(width, height * 2.7);
       h = Math.min(height, width * 1.15);
       unit = Math.min(w, h);
+      // A tall phone would otherwise turn the overview into a near-circle.
+      // Incline the galaxy only. Chapter and module views keep their own planes.
+      const phone = width < 620;
+      galaxyTilt = phone ? -Math.PI / 12 : null;
+      galaxyHeight = phone ? Math.min(h, w * .86) : h;
       // Bake the tilted dust lanes at display resolution. Only the stars
       // and the fine foreground grains need to move independently.
       backdrop = surface(canvas.width, canvas.height);
       backdrop.scale(ratio, ratio);
       backdrop.translate(width / 2, height / 2);
-      backdrop.rotate(-.16);
-      backdrop.drawImage(lanes, -w * .56, -h * .42, w * 1.12, h * .84);
+      backdrop.rotate(galaxyTilt ?? -.16);
+      backdrop.drawImage(lanes, -w * .56, -galaxyHeight * .42, w * 1.12, galaxyHeight * .84);
       request();
     }
+    // Share the projection between the drawn orbits and their tappable bodies.
+    const ringY = r => r.ry * (r.parent === galaxy ? galaxyHeight : h);
+    const ringTilt = r => r.parent === galaxy && galaxyTilt !== null
+      ? galaxyTilt : r.tilt * Math.min(1, h * 1.55 / w);
     function locate() {
       for (const node of nodes) {
         const r = node.ring, parent = r.parent, angle = node.phase + time * r.speed;
         const dx = r.rx * w * Math.cos(angle) / parent.zoom;
-        const dy = r.ry * h * Math.sin(angle) / parent.zoom;
-        const tilt = r.tilt * Math.min(1, h * 1.55 / w);
+        const dy = ringY(r) * Math.sin(angle) / parent.zoom;
+        const tilt = ringTilt(r);
         node.x = parent.x + dx * Math.cos(tilt) - dy * Math.sin(tilt);
         node.y = parent.y + dx * Math.sin(tilt) + dy * Math.cos(tilt);
         node.z = parent.z + r.rx * w * Math.sin(angle) / parent.zoom;
@@ -366,8 +376,8 @@
       for (const r of parent.rings) {
         const size = camera.scale / parent.zoom;
         g.beginPath();
-        g.ellipse(sx(parent), sy(parent), r.rx * w * size, r.ry * h * size,
-          r.tilt * Math.min(1, h * 1.55 / w), front ? 0 : Math.PI, front ? Math.PI : tau);
+        g.ellipse(sx(parent), sy(parent), r.rx * w * size, ringY(r) * size,
+          ringTilt(r), front ? 0 : Math.PI, front ? Math.PI : tau);
         g.stroke();
       }
     }

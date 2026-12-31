@@ -13,6 +13,14 @@ for (const file of ['index.html','qbank.html']) {
   const panels=html.indexOf('brain/review-panels.js');
   assert(panels>=0 && panels<html.indexOf('brain/anki.js'),file+' needs shared panels before card setup');
   assert(!html.includes('id="daily-review"'),file+' should use the shared review dialog');
+  if (file==='index.html') {
+    const header=html.slice(html.indexOf('<header'),html.indexOf('</header>'));
+    assert.match(header,/<a\b[^>]*href="\.\/qbank\.html#anking"[^>]*>\s*AnKing\s*<\/a>/);
+    assert(!html.includes('id="deck-shelf"'),'The home page should have only the AnKing shortcut');
+  } else {
+    for(const control of ['id="deck-shelf"','id="daily-open"','data-deck-open','id="dk-shortcuts"'])
+      assert(html.includes(control),'Missing AnKing control '+control);
+  }
 }
 const pack = {
   stamp:'sample-50', total:50,

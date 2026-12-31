@@ -265,6 +265,7 @@
   }
   function shortcuts() {
     const host=$('dk-shortcuts');
+    if (!host) return;
     host.replaceChildren();
     const list=definitions();
     const recent=list.filter(x=>x.recent).sort((a,b)=>b.recent-a.recent).slice(0,3);
@@ -775,12 +776,14 @@
     try { shortcuts(); } catch { /* Opening the library reports unavailable storage. */ }
     if (dialog.open && !editing && !document.querySelector('dialog.ak[open]')) safe(()=>open(selected))();
   }
+  api.openDecks=safe(()=>open());
   for (const opener of document.querySelectorAll('[data-deck-open]')) {
     opener.hidden=false;
-    opener.onclick=safe(()=>open());
+    opener.onclick=api.openDecks;
   }
   window.ankingDeckModel={catalog,matches,states,plan,different,definitions};
-  $('deck-shelf').hidden=false;
+  const shelf=$('deck-shelf');
+  if (shelf) shelf.hidden=false;
   $('dk-close').onclick=()=>leave(()=>dialog.close());
   dialog.oncancel=e=>{e.preventDefault();leave(()=>dialog.close());};
   dialog.onclose=()=>{

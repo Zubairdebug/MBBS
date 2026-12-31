@@ -109,13 +109,13 @@
     ['shaky','Shaky flashcards','shaky cards|review shaky flashcards|shaky only|difficulty reasons|mark a card shaky',
       'Filter cards you marked Shaky by chapter or difficulty. Choose Got it after recall to clear the mark.','qbank.html'],
     ['daily','AnKing daily review','daily review|daily anking review|anking review|due cards|study plan|fsrs|spaced repetition|review schedule|exam countdown|set exam date|learning steps|retention',
-      'Load an AnKing pack, check due cards and set daily limits. Rate each answer from Again to Easy to schedule the next review.','index.html','#daily-open'],
+      'Check due cards and set daily limits. Rate each answer from Again to Easy to schedule the next review.','index.html'],
     ['anking-tab','Study AnKing','study anking|anking tab|study cards|anking cards',
       'Start or resume your daily reviews, study a chapter or custom deck and check your progress.','qbank.html#anking'],
     ['anking','AnKing pack','anking|load anking pack|import anking|load cards|linked cards',
       'Restore your collection with Google Drive or open a local pack before starting new QBank blocks or retries. Previews leave due dates unchanged.','index.html','[data-anki-settings]'],
     ['decks','Deck library','decks|custom decks|anking decks|smart decks|make a deck|create a deck|folders|organize cards',
-      'Select AnKing cards by hand or build a smart deck with topic and tag rules. Preview the selection before saving it.','index.html','[data-deck-open]'],
+      'Select AnKing cards by hand or build a smart deck with topic and tag rules. Preview the selection before saving it.','index.html'],
     ['analytics','Analytics','study analytics|progress analytics|statistics|streaks|activity heatmap|mastery|forecast|leeches|workload|compare decks',
       'Check Activity for streaks, Memory for difficult cards and Forecast for upcoming reviews. Use Compare to see two periods or decks side by side.','index.html#analytics']
   ]);
@@ -387,7 +387,7 @@
     else location.assign(url.href);
   }
   const onPage=tool=>location.pathname.replace(/\/$/,'/index.html')===new URL(file('../'+tool.page)).pathname;
-  const hasPanel=tool=>tool.selector || ['mistakes','cards','shaky'].includes(tool.id);
+  const hasPanel=tool=>tool.selector || ['daily','decks','mistakes','cards','shaky'].includes(tool.id);
   function showControl(control){
     if(!control?.getClientRects().length)return false;
     control.scrollIntoView({block:'center',behavior:'instant'});
@@ -395,6 +395,12 @@
     return true;
   }
   function openPanel(tool){
+    if(tool.id==='daily' || tool.id==='decks'){
+      const open=tool.id==='daily'?window.ankingDaily?.openDaily:window.ankingDaily?.openDecks;
+      if(!open)return false;
+      open();
+      return true;
+    }
     if(tool.id==='mistakes' && window.openMistakeDeck){
       const scope=window.studyPractice?.scope();
       window.openMistakeDeck(scope?.chapter,scope?.module,scope?.subject);
