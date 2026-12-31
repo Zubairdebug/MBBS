@@ -4,7 +4,10 @@
   'use strict';
   const title=document.querySelector('html[data-study=chapter] .hero h1');
   if(title){
-    const words=title.innerText.split(/\s+/);
+    // Keep line breaks between words without forcing layout via innerText.
+    const heading=title.cloneNode(true);
+    heading.querySelectorAll('br').forEach(br=>br.replaceWith(' '));
+    const words=heading.textContent.split(/\s+/);
     if(words.some(w=>w.length>=14))title.classList.add('type-long');
     // Respect authored line breaks and emphasis. In older, plain headings
     // give the last short clause a turn of italic.
@@ -52,8 +55,31 @@
     while(walker.nextNode())nodes.push(walker.currentNode);
     nodes.forEach(styleText);
   }
+  // In older simulators a live output precedes the range inside its label.
+  // The first labelable element then gets the name instead of the slider.
+  // Handle both the initial markup and controls replaced by a new case.
+  let rangeNumber=0;
+  function labelRange(input){
+    const label=input.closest('label');
+    if(!label || label.htmlFor || label.control?.localName!=='output' || input.labels?.length)return;
+    if(!input.id){
+      let id;
+      do {id='study-range-'+(++rangeNumber);} while(document.getElementById(id));
+      input.id=id;
+    }
+    const output=label.control;
+    label.htmlFor=input.id;
+    if(!output.hasAttribute('for'))output.htmlFor.add(input.id);
+    if(!input.hasAttribute('aria-label') && !input.hasAttribute('aria-labelledby')){
+      const name=Array.from(label.childNodes).filter(n=>n!==output && n!==input)
+        .map(n=>n.textContent).join(' ').trim().replace(/\s*·$/, '');
+      if(name)input.setAttribute('aria-label',name);
+    }
+  }
   function scan(root){
     if(root.closest(ignore))return;
+    if(root.matches('input[type=range]'))labelRange(root);
+    else if(root.childElementCount)root.querySelectorAll('label input[type=range]').forEach(labelRange);
     if(root.closest(blocks))decorate(root);
     else root.querySelectorAll(blocks).forEach(decorate);
   }

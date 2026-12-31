@@ -55,15 +55,39 @@
     } catch { return []; }
   }
 
+  // One optional reminder per source question. Store no lesson or question
+  // text. A zero date cancels it, including when a backup is merged later.
+  const tracks = ['all','mbbs','us'];
+  function retest(data,q) {
+    const row = data['t/' + qid(q)];
+    if (!row?.[3] || row[1] !== edition(q) || row[2] !== q.a || !tracks[row[4]]) return null;
+    return {ref:qid(q), stamp:row[0], due:row[3], track:tracks[row[4]]};
+  }
+  function schedule(q,track,on) {
+    const data = read(), name = 't/' + qid(q);
+    if (!tracks.includes(track) || !questions(data,{items:[q]}).length) throw Error('Unavailable mistake');
+    data[name] = [Math.max(Date.now(), (data[name]?.[0] || 0) + 1),edition(q),q.a,
+      on ? today()+1 : 0, tracks.indexOf(track)];
+    write(data);
+  }
   // One immutable event per question per block. Tutor locks immediately,
   // exam answers become final only on submission. Skips are not attempts.
-  function capture(attempts, run = runId()) {
+  function capture(attempts, run = runId(), followUp) {
     const data = read(), history = histories(data);
     let changed = false;
     for (const [q, choice] of attempts) {
       if (!Number.isInteger(choice) || !q.o[choice]) continue;
       const ref = qid(q), name = 'q/' + ref + '/' + run;
       if (data[name]) continue;
+      // A related attempt belongs to its own question. It consumes this
+      // reminder, but can never mark the source question as answered.
+      if (followUp && followUp.ref !== ref && followUp.target === ref) {
+        const plan = data['t/' + followUp.ref];
+        if (plan?.[3] && plan[0] === followUp.stamp) {
+          data['t/' + followUp.ref] = [Math.max(Date.now(),plan[0]+1),plan[1],plan[2],0,plan[4]];
+          changed = true;
+        }
+      }
       const prev = history.get(ref)?.[0];
       if (choice === q.a && (!prev || prev[1] === prev[2])) continue;
       data[name] = [Math.max(Date.now(), (prev?.[0] || 0) + 1), choice, q.a, edition(q)];
@@ -117,6 +141,18 @@
     return [...cards.values()];
   }
 
+  // A card may explain misses from several exams. Filter the visible history
+  // and priority count, but keep the same card ref and latest miss for ratings.
+  function scopedCards(cards, include) {
+    const result = [];
+    for (const card of cards) {
+      const links = card.links.filter(link => include(link.source));
+      if (!links.length) continue;
+      result.push({ ...card, links, count:links.reduce((n,link) => n + link.attempts.length,0) });
+    }
+    return result;
+  }
+
   function progress(data, card, day = today()) {
     const row = data['r/' + card.ref];
     const control = data['s/' + card.ref]?.[1] || 0;
@@ -142,7 +178,7 @@
     data[name] = [Math.max(Date.now(), (data[name]?.[0] || 0) + 1), step, due, card.last];
     write(data);
   }
-  const api = { key, today, intervals, runId, edition, read, histories, unresolved, capture, questions, collect, progress, control, rate };
+  const api = { key, today, intervals, runId, edition, read, histories, unresolved, capture, questions, collect, scopedCards, progress, control, rate, retest, schedule };
   if (typeof module !== 'undefined') module.exports = api;
   else root.mbbsMistakes = api;
 })(globalThis);

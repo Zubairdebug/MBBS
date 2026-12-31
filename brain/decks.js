@@ -214,6 +214,9 @@
   function show(title,...items) {
     error();
     clearTimeout(timer);
+    observer?.disconnect();
+    observer=null;
+    dialog.classList.toggle('dk-long',title.length>24);
     $('dk-title').textContent=title;
     body.replaceChildren(...items);
     dialog.scrollTop=0;
@@ -239,7 +242,23 @@
   }
   const count=n=>n.toLocaleString()+(n===1?' card':' cards');
   const pct=v=>v==null?'—':Math.round(v*100)+'%';
-  const description=d=>[d.folder.split('/').join(' / '),d.exam,d.date?iso(d.date):'',d.smart?'Smart':'Fixed'].filter(Boolean).join(' · ');
+  const folderName=d=>d.folder.split('/').join(' / ');
+  const kind=d=>[d.smart?'Smart':'Fixed',d.exam,d.date?iso(d.date):''].filter(Boolean).join(' · ');
+  const description=d=>[folderName(d),kind(d)].filter(Boolean).join(' · ');
+  function emblem() {
+    const mark=el('span',null,'dk-mark');
+    mark.setAttribute('aria-hidden','true');
+    return mark;
+  }
+  function empty(message,action) {
+    const box=el('div',null,'dk-empty'), sample=el('div',null,'dk-stack dk-sample');
+    const cover=el('div',null,'dk-face');
+    cover.append(emblem());
+    sample.append(cover);
+    box.append(sample,help(message));
+    if(action) box.append(action);
+    return box;
+  }
   function shortcuts() {
     const host=$('dk-shortcuts');
     host.replaceChildren();
@@ -255,13 +274,14 @@
   }
 
   let pack,index,metrics,state,seconds,cached,cachedCards,editing=false,dirty=false,selected='',token=0;
-  let folder='',view='all',search='',timer;
-  function library(note='') {
+  let folder='',view='all',search='',timer,observer,libraryTop=0,previewing=false;
+  function library(note='',returnTo='') {
     dirty=editing=false;
     selected='';
-    const list=definitions();
+    let list=definitions();
     const controls=row(button('New deck',()=>edit(),'solid'),button('Import deck',()=>file.click()),
       button('Manage pack',api.settings));
+    controls.classList.add('dk-controls');
     const file=input('Import a deck','','file');
     file.accept='.json,application/json';
     file.hidden=true;
@@ -276,7 +296,7 @@
       if ([...data.deck.add,...data.deck.remove].some(i=>i>=pack.total)) throw Error('Some selected cards are missing from this pack.');
       edit(null,{...data.deck,star:false,pack:pack.stamp});
     });
-    const nav=el('div',null,'dk-list');
+    const nav=el('div',null,'dk-stacks');
     const query=input('Search decks',search,'search');
     query.placeholder='Find a deck, exam or folder';
     const folders=new Set();
@@ -288,27 +308,71 @@
     const pick=select('Folder',[['','All folders'],...[...folders].sort().map(f=>[f,f.split('/').join(' / ')])],folder);
     const order=select('Show decks',[['all','All decks'],['star','Favourites'],['recent','Recent']],view);
     const reset=()=>{ folder=search='';view='all';library(); };
-    function render() {
+    // A smart deck may match the entire pack. Count each visible stack once
+    // per library visit, without building or advancing any review queues.
+    const totals=new Map();
+    function summarize(face,d) {
+      if (!totals.has(d)) {
+        const ids=matches(d,index,metrics,pack.stamp);
+        let seen=0,due=0;
+        for (const id of ids) {
+          const flags=metrics[id].flags;
+          if (flags.has('seen')) seen++;
+          if (flags.has('due')) due++;
+        }
+        totals.set(d,{size:ids.length,due,seen});
+      }
+      const {size,due,seen}=totals.get(d);
+      const progress=size?seen/size:0;
+      const info=face.querySelector('.dk-counts');
+      info.replaceChildren(el('span',count(size)+' · '+due+' due'));
+      if (size) info.append(el('span',pct(progress)+' seen'));
+      face.style.setProperty('--seen',progress);
+    }
+    const pending=new WeakMap();
+    function render(focusId='',fromStar=false) {
+      observer?.disconnect();
       nav.replaceChildren();
       const found=list.filter(({deck:d,recent})=>(!folder||d.folder===folder||d.folder.startsWith(folder+'/')) &&
         (view==='all'||(view==='star'?d.star:recent)) && normalize(d.name+' '+description(d)).includes(normalize(search)));
       if(view==='recent') found.sort((a,b)=>b.recent-a.recent);
       if (!found.length) {
-        nav.append(help(list.length?'No decks match these filters.':'Start with a topic or group of chapters. Your saved decks will appear here.'));
-        if (list.length) nav.append(button('Reset filters',reset));
+        nav.append(list.length?empty('No decks match these filters.',button('Reset filters',reset)):
+          empty('Choose New deck to collect cards from a topic, chapter or missed question.'));
       }
+      let target;
       for(const item of found) {
         const d=item.deck;
-        const go=button('',()=>detail(item.id),'dk-name');
-        go.append(el('strong',d.name),el('span',description(d),'dk-help'));
+        const stack=el('div',null,'dk-stack');
+        const go=button('',()=>{libraryTop=dialog.scrollTop;detail(item.id);},'dk-face');
+        const tag=el('span',kind(d),'dk-kind');
+        tag.prepend(emblem());
+        const name=el('strong',d.name);
+        go.append(tag,name);
+        if (d.folder) go.append(el('span',folderName(d),'dk-folder'));
+        const mismatch=different(d,pack.stamp);
+        go.append(el('span',mismatch?'Original pack needed':'Counting cards…','dk-counts'));
+        if (!mismatch) {
+          if (observer) {pending.set(go,d);observer.observe(go);}
+          else summarize(go,d);
+        }
         const fav=button(d.star?'★':'☆',()=>{
           save('d/'+item.id,{...d,star:!d.star},item.version);
-          library();
+          list=definitions();
+          totals.clear();
+          render(item.id,true);
         },'dk-star');
         fav.setAttribute('aria-label',(d.star?'Unfavourite ':'Favourite ')+d.name);
         fav.setAttribute('aria-pressed',String(d.star));
-        const line=row(go,fav,button('Open',()=>detail(item.id)));
-        nav.append(line);
+        stack.append(go,fav);
+        nav.append(stack);
+        if (item.id===focusId) target=fromStar?fav:go;
+      }
+      if (focusId) {
+        if (!fromStar) dialog.scrollTop=libraryTop;
+        const control=target||nav.querySelector('button')||controls.firstChild;
+        control.focus({preventScroll:true});
+        control.scrollIntoView({block:'nearest'});
       }
     }
     query.oninput=()=>{search=query.value;render();};
@@ -316,9 +380,19 @@
     order.onchange=()=>{view=order.value;render();};
     const filters=row(query,pick,order);
     filters.classList.add('dk-search');
-    show('Deck library',controls,file,help(note||count(pack.total)+' in this pack · One shared schedule across decks.'),filters,nav);
+    show('Deck library',controls,file,help(note||count(pack.total)+' in pack · One shared schedule'),filters,nav);
+    filters.hidden=!list.length;
+    if ('IntersectionObserver' in window) {
+      observer=new IntersectionObserver(entries=>{
+        for (const {target,isIntersecting} of entries) {
+          if (!isIntersecting || !nav.contains(target) || !nav.isConnected) continue;
+          observer.unobserve(target);
+          summarize(target,pending.get(target));
+        }
+      },{root:dialog,rootMargin:'140px'});
+    }
     if (pack.unavailable) body.prepend(help('QBank matching is unavailable. Reload to include missed questions.'));
-    render();
+    render(returnTo);
   }
 
   function download(d) {
@@ -337,6 +411,59 @@
     return {ids,planData};
   }
   const estimate=n=>n?'~'+Math.max(1,Math.ceil(n*seconds/60))+' min':'0 min';
+  function previewCards(ids) {
+    if (!api.samePack(pack.stamp)) return error('Pack changed. Reopen the library to refresh the cards.');
+    api.previewDeck(ids);
+    previewing=true;
+  }
+  function cardList(ids) {
+    const stamp=pack.stamp, section=el('section',null,'dk-browse');
+    const query=input('Find a card in this deck','','search');
+    query.placeholder='Find a card or topic';
+    const list=el('div',null,'dk-fronts');
+    const heading=el('h3','Cards');
+    const more=button('Show more cards',()=>append(true));
+    let filtered,shown;
+    function render() {
+      const term=normalize(query.value);
+      filtered=term?ids.filter(id=>index.cards[id].search.includes(term)):ids;
+      shown=0;
+      heading.textContent=term?count(filtered.length):'Cards';
+      list.replaceChildren();
+      if (!filtered.length) {
+        more.hidden=true;
+        list.append(help('No cards match your search.'),button('Reset search',()=>{
+          query.value='';render();query.focus();
+        }));
+      } else append(false);
+    }
+    async function append(focus) {
+      const batch=filtered.slice(shown,shown+12);
+      const rows=batch.map(id=>{
+        const m=metrics[id];
+        const status=m.reserved?'Daily review':m.flags.has('due')?'Due':m.fresh?'New':m.flags.has('seen')?'Studied':'Mistake';
+        const front=button('',()=>previewCards([id]),'dk-front');
+        const prompt=el('span','Card #'+id,'dk-prompt');
+        front.append(el('span',(index.cards[id].topic||'Unsorted').replace(/_/g,' '),'dk-topic'),
+          prompt,el('span',status,'dk-status'),el('span','Preview →','dk-open'));
+        list.append(front);
+        return prompt;
+      });
+      shown+=batch.length;
+      more.hidden=shown===filtered.length;
+      if (focus) rows[0].parentNode.focus();
+      try {
+        const prompts=await api.fronts(stamp,batch);
+        rows.forEach((row,i)=>{row.textContent=prompts[i];});
+      } catch {
+        if (rows[0].isConnected) error('Card text unavailable. Reopen the library to refresh the pack.');
+      }
+    }
+    query.oninput=render;
+    section.append(row(heading,query),list,more);
+    render();
+    return section;
+  }
   function detail(id) {
     const item=definitions().find(x=>x.id===id);
     if(!item) return library('This deck is no longer in the library.');
@@ -345,18 +472,27 @@
     const {deck:d,version}=item;
     const mismatch=different(d,pack.stamp);
     const {ids,planData:p}=calculate(d);
-    const back=button('← Library',()=>library());
-    const actions=row(back,button('Edit',()=>edit(item)),button('Duplicate',()=>edit(null,{...d,name:(d.name+' copy').slice(0,100)})),
+    const back=button('← Library',()=>library('',id),'dk-link');
+    const manage=button('Manage deck',()=>{
+      actions.hidden=!actions.hidden;
+      manage.setAttribute('aria-expanded',String(!actions.hidden));
+      if (actions.hidden) confirm.hidden=true;
+    },'dk-link');
+    manage.setAttribute('aria-expanded','false');
+    const nav=row(back,manage);
+    nav.classList.add('dk-nav');
+    const actions=row(button('Edit',()=>edit(item)),button('Duplicate',()=>edit(null,{...d,name:(d.name+' copy').slice(0,100)})),
       button('Export',()=>download(d)),button('Delete',()=>{
         confirm.hidden=false;confirm.querySelector('button').focus();
       }));
     const confirm=row(help('Delete this deck? Cards and review history stay in your pack.'),
       button('Keep deck',()=>{confirm.hidden=true;actions.lastChild.focus();}),
       button('Delete deck',()=>{save('d/'+id,null,version);library('Deck deleted.');},'solid'));
-    confirm.hidden=true;
-    show(d.name,actions,confirm,help(description(d)));
+    actions.hidden=confirm.hidden=true;
+    show(d.name,nav,actions,confirm,help(description(d)));
+    back.focus({preventScroll:true});
     if (mismatch) {
-      actions.children[1].disabled=actions.children[2].disabled=true;
+      actions.children[0].disabled=actions.children[1].disabled=true;
       body.append(help('This selection uses a different pack. Load the original to study or edit these cards.'),button('Manage pack',api.settings));
       return;
     }
@@ -371,14 +507,14 @@
         api.studyDeck(pack.stamp,latest.ids,{...latest,id,name:d.name,date:d.date});
       } finally {run.disabled=false;}
     },'solid');
-    const preview=button('Preview all',()=>api.previewDeck(ids));
+    const preview=button('Preview all',()=>previewCards(ids));
     run.disabled=!p.ids.length;
     preview.disabled=!ids.length;
-    body.append(el('h3',count(ids.length)+' · '+p.due+' due · '+p.fresh+' new'),
-      row(run,preview,label(estimate(p.ids.length))));
-    if (!ids.length) body.append(help('No matching cards. Edit the deck to change the filters or add cards.'));
-    else body.append(help(p.available?'Due cards come first. '+p.available+' available after sibling burying. The session limit is '+d.limit+'.':
-      'No cards ready. You can preview all cards without changing their schedules.'));
+    const start=row(run,preview,label(estimate(p.ids.length)));
+    start.classList.add('dk-start');
+    body.append(el('h3',count(ids.length)+' · '+p.due+' due · '+p.fresh+' new'),start);
+    if (!ids.length) body.append(row(help('No matching cards.'),button('Edit deck',()=>edit(item))));
+    else if (!p.available) body.append(help('No cards ready. Preview cards without changing their schedules.'));
     if(p.reserved) body.append(help(count(p.reserved)+' reserved for your paused Daily review. Resume or end it there to release those cards.'));
     if(Number.isFinite(p.nextAt)) {
       body.append(help('Next learning step at '+new Date(p.nextAt).toLocaleTimeString()+'.'));
@@ -400,7 +536,12 @@
       ['Mean difficulty',p.rated?p.difficulty.toFixed(1)+' / 10':'—']]) {
       stats.append(row(el('span',name),label(String(v))));
     }
-    body.append(stats,help('Recall counts first attempts on previously studied cards in this deck. Estimates use '+count(p.rated)+' with FSRS history. Custom sessions have their own limit and count toward daily activity.'));
+    const report=el('details',null,'dk-report');
+    report.append(el('summary','Progress & schedule'),stats,
+      help('Due cards come first. '+p.available+' available after sibling burying. The session limit is '+d.limit+'.'),
+      help('Recall counts first attempts on previously studied cards in this deck. Estimates use '+count(p.rated)+' with FSRS history. Custom sessions have their own limit and count toward daily activity.'));
+    body.append(report);
+    if (ids.length) body.append(cardList(ids));
   }
   const fields=Object.entries({topic:'Topic or text',subject:'Subject',chapter:'Chapter',module:'Module',tag:'AnKing tag',
     status:'Progress or weakness',question:'Missed question',block:'Mistake block'});
@@ -604,7 +745,7 @@
     if (turn!==token || !dialog.open) return false;
     pack=current;
     if (!current) {
-      show('Deck library',help('Load your AnKing pack on this device to build or study decks. Your definitions stay saved when a pack is removed.'),button('Load AnKing pack',api.settings,'solid'));
+      show('Deck library',empty('Load your AnKing pack on this device to build or study decks. Removing a pack keeps your saved decks.',button('Load AnKing pack',api.settings,'solid')));
       return false;
     }
     const fs=api.scheduler(),values=api.read(),engine=await fs.scheduler(values);
@@ -620,12 +761,13 @@
     return true;
   }
   async function open(id) {
-    if (!dialog.open) dialog.showModal();
+    if (!dialog.open) {libraryTop=0;dialog.showModal();}
     selected=id||'';
     show('Deck library',help('Reading your local pack…'));
     if (await refresh()) id?detail(id):library();
   }
   function changed() {
+    previewing=false;
     try { shortcuts(); } catch { /* Opening the library reports unavailable storage. */ }
     if (dialog.open && !editing && !document.querySelector('dialog.ak[open]')) safe(()=>open(selected))();
   }
@@ -640,11 +782,18 @@
   dialog.onclose=()=>{
     token++;
     clearTimeout(timer);
-    editing=dirty=false;
+    observer?.disconnect();
+    observer=null;
+    editing=dirty=previewing=false;
     pack=index=metrics=state=cached=cachedCards=null;
     body.replaceChildren();
   };
-  addEventListener('anking:pause',()=>{if(dialog.open) changed();});
+  addEventListener('anking:pause',()=>{
+    // A read-only preview leaves the list, search and keyboard focus in place.
+    // A rating, a timed step or changes from another tab still need a refresh.
+    if (previewing && api.samePack(pack.stamp)) {previewing=false;return;}
+    if (dialog.open) changed();
+  });
   addEventListener('anking:ready',()=>{if(dialog.open && !pack) changed();});
   addEventListener('decks:changed',changed);
   addEventListener('hubsync:changed',changed);

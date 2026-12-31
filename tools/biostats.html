@@ -1,69 +1,19 @@
 <!doctype html>
-<html lang="en" data-depth="deep" data-study="desk">
+<html lang="en" data-theme="arrakis" data-depth="deep" data-study="desk">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>Biostatistics | MED RESURRECTION</title>
-  <meta name="theme-color" content="#0C0E10" />
+  <meta name="theme-color" content="#16120F" />
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
   <meta name="apple-mobile-web-app-title" content="MED RESURRECTION">
   <link rel="icon" type="image/svg+xml" href="../icons/mark.svg" />
-  <script>
-    // Inline so the saved theme and browser chrome are ready before the first stylesheet.
-    const deskTheme = (() => {
-      const colors = { dark: '#0C0E10', arrakis: '#16120F' };
-      const valid = value => typeof value === 'string' && Object.hasOwn(colors, value);
-      const root = document.documentElement;
-      let preference;
-      function applyTheme(value) {
-        const mode = valid(value) ? value : 'dark';
-        preference = mode;
-        if (root.dataset.theme !== mode) root.dataset.theme = mode;
-        document.querySelector('meta[name="theme-color"]').content = colors[mode];
-        document.querySelectorAll('.theme-switch button').forEach(button => {
-          button.setAttribute('aria-pressed', button.value === mode);
-        });
-      }
-      function save(value) {
-        try {
-          localStorage.setItem('pharma_theme', value);
-          localStorage.setItem('mbbs_theme', value);
-        } catch { /* The control still works without storage. */ }
-      }
-      function syncTheme(event) {
-        let primary, mirror;
-        try {
-          primary = localStorage.getItem('pharma_theme');
-          mirror = localStorage.getItem('mbbs_theme');
-        } catch { applyTheme(preference); return; }
-        // The primary wins on boot. Also accept a live change from a mirror-only tab.
-        const mirrored = event?.key === 'mbbs_theme' && event.newValue === mirror && valid(mirror);
-        applyTheme(mirrored || !primary ? mirror : primary);
-        // Migrate on load without overriding a live light-mode choice in a classic chapter.
-        if (event && !valid(event.newValue)) return;
-        if (primary !== preference || mirror !== preference) save(preference);
-      }
-      syncTheme();
-      addEventListener('DOMContentLoaded', () => {
-        applyTheme(preference);
-        document.querySelector('.theme-switch').addEventListener('click', event => {
-          const button = event.target.closest('button');
-          if (!button) return;
-          applyTheme(button.value);
-          save(button.value);
-        });
-      });
-      addEventListener('storage', event => {
-        if (event.key === 'pharma_theme' || event.key === 'mbbs_theme' || event.key === null) syncTheme(event);
-      });
-      addEventListener('pageshow', event => { if (event.persisted) syncTheme(); });
-      return { applyTheme, valid };
-    })();
-  </script>
+  <script src="../assets/desk-theme.js"></script>
   <!-- The service worker also preloads the same file under its original v3 URL. -->
+  <style data-page-transition>@media screen and (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } ::view-transition-group(root), ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 160ms; animation-timing-function: ease-out; } }</style>
   <link rel="stylesheet" href="../assets/desk.css?v=6" onerror="this.onerror=null; this.href='../assets/desk.css?v=3'" />
   <style>
     main {touch-action:pan-y pinch-zoom}
@@ -120,10 +70,6 @@
         <span class="desert-mark"><span class="brand-name"><b>MED</b> RESURRECTION</span></span>
       </a>
       <span class="mast-context">Biostatistics</span>
-      <div class="theme-switch" id="theme" role="group" aria-label="Theme">
-        <button type="button" class="switch-nyc" value="dark" aria-label="NYC" title="NYC · Dark">NYC</button>
-        <button type="button" class="switch-arrakis" value="arrakis" aria-label="Arrakis" title="Arrakis · Desert dusk" data-short="ARR"><span>Arrakis</span></button>
-      </div>
     </div>
     <div class="ecg" aria-hidden="true"></div>
   </header>

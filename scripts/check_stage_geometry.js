@@ -11,7 +11,7 @@ async function checkStageGeometry(root = document) {
     }
     return true;
   };
-  for (const svg of root.querySelectorAll('#hero-art, .stage .st-v > svg')) {
+  for (const svg of root.querySelectorAll('#hero-art, .stage :is(.st-v,.scroller,.pan,.screen,.model-window) > svg[viewBox]')) {
     if (!svg.getClientRects().length || !svg.clientWidth || !visible(svg)) continue;
     const hero = svg.id === 'hero-art';
     const name = hero ? svg.id : svg.closest('.stage').dataset.stage || svg.closest('.stage').id;
@@ -48,7 +48,16 @@ async function checkStageGeometry(root = document) {
       labels.push({value, box});
     }
     const targets = [...svg.querySelectorAll('[data-landmark]')].filter(visible);
-    const pins = [...svg.querySelectorAll(':is([data-structure], [data-anat]) .pin')].filter(visible);
+    const pins = [...svg.querySelectorAll(':is([data-structure], [data-anat], [data-pin]) .pin')].filter(visible);
+    const overlays = [...svg.parentElement.querySelectorAll(':scope > .model-pin[data-xy]')].filter(el => el.getClientRects().length);
+    for (const el of overlays) {
+      const box = el.getBoundingClientRect();
+      const [x, y] = el.dataset.xy.split(' ').map(Number);
+      const actual = new DOMPoint(box.left + box.width / 2, box.top + box.height / 2).matrixTransform(toView);
+      if (Math.hypot(x - actual.x, y - actual.y) > 1.5) issue('Selection ring moved off ' + el.dataset.point);
+      if (box.width < 44 || box.height < 44) issue('Small tap target for ' + el.dataset.point);
+      if (!el.getAttribute('aria-label')) issue('Unnamed pin ' + el.dataset.point);
+    }
     for (const pin of pins) {
       const owner = pin.closest('[data-structure], [data-anat]').dataset;
       const id = owner.structure || owner.anat;
@@ -74,7 +83,7 @@ async function checkStageGeometry(root = document) {
       });
       if (!hit) issue(`Pin ${id} misses its marked geometry`);
     }
-    report.diagrams.push({name, labels: labels.length, pins: pins.length});
+    report.diagrams.push({name, labels: labels.length, pins: pins.length + overlays.length});
   }
   if (!report.diagrams.length) report.issues.push('No visible diagrams. Mount the module before checking.');
   return report;

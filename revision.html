@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en" data-theme="arrakis" data-study="revision">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#16120F">
+  <title>Last-night revision | MED RESURRECTION</title>
+  <link rel="icon" type="image/svg+xml" href="./icons/mark.svg">
+  <script src="./assets/desk-theme.js" data-light="#F4F2EC"></script>
+  <style data-page-transition>@media screen and (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } ::view-transition-group(root), ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 160ms; animation-timing-function: ease-out; } }</style>
+  <link rel="stylesheet" href="./assets/typography.css">
+  <link rel="stylesheet" href="./brain/revision.css">
+  <script defer src="./sync.js"></script>
+  <script defer src="./brain/graph.js"></script>
+  <script defer src="./brain/qbank.js"></script>
+  <script defer src="./brain/practice-data.js"></script>
+  <script defer src="./brain/qbmap-model.js"></script>
+  <script defer src="./brain/exams.js"></script>
+  <script defer src="./brain/mistakes.js"></script>
+  <script defer src="./brain/mistake-help.js"></script>
+  <script defer src="./brain/card-review.js"></script>
+  <script defer src="./brain/notebook.js" data-cards-only></script>
+  <script defer src="./brain/revision.js"></script>
+  <script defer src="./brain/search.js"></script>
+</head>
+<body>
+  <nav aria-label="Navigation">
+    <a id="back" href="./index.html">
+      <span aria-hidden="true">←</span>
+      <span class="desert-mark"><span class="brand-name"><b>MED</b> RESURRECTION</span></span>
+    </a>
+    <div class="theme-switch" role="group" aria-label="Theme">
+      <button type="button" value="light">Paper</button>
+      <button type="button" value="arrakis">Arrakis</button>
+    </div>
+  </nav>
+  <main>
+    <header class="intro">
+      <p class="eyebrow">Med Resurrection · Personal sheet</p>
+      <h1>Last-night <em>revision</em></h1>
+      <p id="scope"></p>
+      <p class="guide">Repeat misses come first. Tap a prompt to hide or reveal its answer.</p>
+    </header>
+    <fieldset id="controls" disabled aria-label="Revision settings">
+      <div class="controls">
+        <label>Chapter<select id="chapter"><option value="">All chapters</option></select></label>
+        <label>Exam<select id="track">
+          <option value="all">Both exams</option>
+          <option value="mbbs">MBBS Prof</option>
+          <option value="us">USMLE Step 1</option>
+        </select></label>
+        <button type="button" id="print" disabled>Print / Save PDF</button>
+      </div>
+      <details>
+        <summary>Customize sheet</summary>
+        <label><input type="checkbox" id="short">Only the top prompt from each topic</label>
+        <label><input type="checkbox" id="corrected" checked>Include repeated mistakes I’ve since corrected</label>
+        <label><input type="checkbox" id="personal" autocomplete="off">Include shaky personal highlights and their notes in this sheet and printout</label>
+        <p>Lessons with repeat misses or a miss after a correct answer come first. Next come other misses, shaky items and corrected repeats. Within each group, lessons with more unresolved prompts come first. Changing these settings leaves QBank preferences and scores alone.</p>
+      </details>
+    </fieldset>
+    <p id="loading" role="status">Gathering your revision prompts…</p>
+    <p id="warning" role="alert" hidden></p>
+    <p id="privacy" hidden>Includes personal highlights and notes. Turn them off in Customize sheet before sharing.</p>
+    <div id="actions" hidden>
+      <span id="summary" role="status"></span>
+      <button id="fold" type="button">Hide all answers</button>
+    </div>
+    <section id="empty" hidden aria-live="polite">
+      <h2 id="emptyTitle"></h2>
+      <p id="emptyText"></p>
+      <button id="reset" type="button">Reset filters</button>
+      <a id="practice" href="./qbank.html">Open QBank ↗</a>
+    </section>
+    <div id="topics"></div>
+    <footer>Printing includes answers, even when hidden on screen.</footer>
+  </main>
+</body>
+</html>

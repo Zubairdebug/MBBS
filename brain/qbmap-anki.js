@@ -71,7 +71,7 @@
       const count=Math.min(10,list.filter(c=>c.isDue||!c.reviewed).length);
       const help=row||item?.kind==='confusion'&&scope?'Matched to the question or its answer options.':
         scope&&item?.sides?'Matched by term. Only recall of a cloze target strengthens that end of the link.':
-        scope?'Linked by the chapter matcher. A card can appear in more than one module.':'Includes cards outside the current track and cards without a module.';
+        scope?'Linked by the chapter matcher. A card can appear in more than one module.':'Includes cards outside the current exam filter and cards without a module.';
       let html='<div class="tag">Anki · '+num(cards.length)+(cards.length===1?' card':' cards')+'</div><h2>'+esc(title)+'</h2>'+
         (message?'<p class="good" role="status">'+esc(message)+'</p>':'')+
         '<p class="mono">'+help+'</p>'+
@@ -107,7 +107,7 @@
           '<p data-front="'+selected+'">Loading…</p><div class="actions"><button data-cards="preview">Preview</button>'+
           '<button data-cards="single">'+(selectedCard.reviewed&&!selectedCard.isDue?'Review early':'Review card')+' →</button></div>'+
           (mapped.length?'<div class="actions">'+mapped.map(m=>'<button data-id="'+esc(m.id)+'">'+esc(m.short)+' ↗</button>').join('')+'</div>':
-          '<div class="mono">No linked module on this track.</div>')+'</div>';
+          '<div class="mono">No linked module matches this exam filter.</div>')+'</div>';
       }
       html+='<div class="line cardPages"><button data-cards="prev" '+(!page?'disabled':'')+'>← Prev</button><span class="mono">'+
         num(page*size+1)+'–'+num(page*size+slice.length)+' / '+num(list.length)+'</span><button data-cards="next" '+

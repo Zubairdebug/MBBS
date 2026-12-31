@@ -181,7 +181,7 @@
       }
     }
   }
-  const destination=['passage','studycard','annotation','backread'].some(name=>params.has(name));
+  const destination=['passage','figure','studycard','annotation','backread'].some(name=>params.has(name));
   let ready=false,dirty=false,waiting=false,changed=false,suspended=destination;
   let timer,restoring=false,stopRestore=false,showing=0;
   function settle(){
@@ -215,7 +215,7 @@
   // Search previews and revision dialogs stay in place. Only a real link
   // out of the dialog needs a temporary, tab-local return address.
   document.addEventListener('click',event=>{
-    const a=event.target.closest('.us-preview a[href],.nb-entry a[href],#chapter-preview .cp-open,#term-dictionary a[href]');
+    const a=event.target.closest('.us-preview a[href],a.us-jump[href],.nb-entry a[href],#chapter-preview .cp-open,#term-dictionary a[href]');
     if(!a || event.defaultPrevented || event.button!==0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)return;
     const target=new URL(a.href);
     if(!target.href.startsWith(new URL('../',script.src).href))return;

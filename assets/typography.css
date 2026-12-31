@@ -1,5 +1,6 @@
 /* Shared study typography. Use local, unmodified faces in every layout,
    including legacy chapters with no embedded fonts. Licenses in ../fonts/. */
+@font-face{font-family:"Dune Rise";font-style:normal;font-weight:400;font-display:swap;src:url("../fonts/dune-rise.ttf") format("truetype")}
 @font-face{font-family:"Instrument Serif";font-style:normal;font-weight:400;font-display:swap;src:url("../fonts/instrument-serif-latin-400-normal.woff2") format("woff2")}
 @font-face{font-family:"Instrument Serif";font-style:italic;font-weight:400;font-display:swap;src:url("../fonts/instrument-serif-latin-400-italic.woff2") format("woff2")}
 @font-face{font-family:Newsreader;font-style:normal;font-weight:300 800;font-display:swap;src:url("../fonts/newsreader-latin-wght-normal.woff2") format("woff2")}
@@ -9,6 +10,7 @@
 @media screen {
   :root {
     --type-display:"Instrument Serif",Georgia,serif;
+    --type-arrakis:"Dune Rise",Inter,system-ui,sans-serif;
     --type-story:Newsreader,"Source Serif 4",Georgia,serif;
     --type-copy:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
     --type-data:"JetBrains Mono",ui-monospace,Consolas,monospace;
@@ -26,7 +28,7 @@
   }
   html[data-study] body {font-family:var(--type-copy);font-weight:var(--type-weight)}
   html[data-study=chapter][data-theme=dark] {--ink-muted:#b7bbc0}
-  html[data-study=chapter][data-theme=arrakis] {--ink-muted:#d4bea1}
+  html[data-study=chapter][data-theme=arrakis] {--ink-muted:var(--rd-dim,#C4B094)}
   html[data-study=chapter] :is(.hero,.hero-grid,.hero-copy,.mod,.ly,.drug-h,.ly-h) {min-width:0}
   /* Size titles against the available column, including iPad split view. */
   html[data-study=chapter] .hero div:has(> h1) {container-type:inline-size;min-width:0}
@@ -67,8 +69,8 @@
   html[data-study=chapter] body .mod > h3,
   html[data-study=chapter] body .mod .ly > h3,
   html[data-study=chapter] body .mod > .body > h3 {
-    font:400 clamp(29px,calc(21px + 1.8vw),44px)/1.13 var(--type-display);
-    text-wrap:balance;letter-spacing:-.012em;max-width:34ch;overflow-wrap:anywhere;
+    font:500 clamp(26px,calc(21px + 1.45vw),38px)/1.22 var(--type-story);
+    text-wrap:balance;letter-spacing:-.012em;max-width:min(100%,36ch);overflow-wrap:anywhere;
   }
   html[data-study=chapter] .mod :is(.ly > h4,.drug-h h4,.st-h h4,.stage h3,.stage h4,.figure-title) {
     font:500 clamp(21px,calc(17px + .72vw),27px)/1.28 var(--type-story);
@@ -160,11 +162,97 @@
   html[data-study=desk] :is(#choices .choice,#explanation,#cardBack,.reason,.card p,.exam p) {
     font-family:var(--type-copy);font-weight:var(--type-weight);
   }
+  html[data-study=desk] #choices .choice {
+    font-size:var(--read-size,17px);line-height:1.6;text-align:start;
+  }
+  html[data-study=desk] :is(#explanation,#cardBack) p {
+    font-size:var(--read-size,17px);line-height:var(--read-line,1.8);
+    max-width:min(100%,var(--read-width,64ch));text-wrap:pretty;
+  }
   html[data-study] :is(#clock,#cardCount,#exam-time,#block-status,.mono,.counts,.timer) {
     font-family:var(--type-data);font-variant-numeric:tabular-nums;
   }
   html[data-study=qbmap] {--display:var(--type-display)}
-  /* On the bookshelf these selectors are confined to already-open tools. */
+  /* Distinguish actions from counts and keyboard shortcuts. */
+  html body :is(.mast .tools .ctl,.desk-bar .ctl,#tabs button,.dk-row .ctl,
+                footer .ctl,.dune-links,.dune-choose,.read-bar .read-btn) {
+    font-family:var(--type-copy);font-weight:560;
+  }
+  html body :is(.mast .session-count,#shaky-n,#desk-tabs small,#dune-meta,.nav-ix) {
+    font-family:var(--type-data);font-variant-numeric:tabular-nums;
+  }
+  html body #dk-shortcuts > p {
+    font:var(--type-weight) clamp(16px,1.4vw,18px)/1.7 var(--type-copy);
+    max-width:60ch;text-wrap:pretty;
+  }
+  /* Keep the wordmark as readable text for speech, selection and forced colours. */
+  .brand-name::after {
+    content:"";display:inline-block;width:.95em;height:.7em;margin-left:.17em;
+    background:currentColor;clip-path:polygon(0 0,50% 50%,50% 0,100% 50%,50% 100%,50% 50%,0 100%);
+  }
+  html[data-theme=arrakis] .desert-mark {
+    display:block;container-type:inline-size;min-width:0;max-width:100%;
+    width:var(--wordmark-width,clamp(206px,18vw,264px));
+  }
+  html[data-theme=arrakis] .desert-mark .brand-name {
+    display:block;white-space:nowrap;color:var(--gold,#F0C46B);
+    font:400 5.9cqi/1.2 var(--type-arrakis);letter-spacing:.015em;word-spacing:.12em;
+  }
+  @container (max-width:150px) {
+    html[data-theme=arrakis] .desert-mark .brand-name {font-size:7.85cqi}
+    .desert-mark .brand-name b {display:block}
+  }
+  @supports (mask-image:linear-gradient(black,black)) or (-webkit-mask-image:linear-gradient(black,black)) {
+    @media not (forced-colors:active) {
+      html[data-theme=arrakis] body .brand-name b {
+        --med: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 130 32'%3E%3Cpath fill='none' stroke='black' stroke-width='4' d='M2 31V13a11 11 0 0 1 22 0v18M24 13a11 11 0 0 1 22 0v18M88 2h-14a14 14 0 0 0 0 28h14M100 2h14a14 14 0 0 1 0 28h-14'/%3E%3Ccircle cx='85' cy='16' r='2.5'/%3E%3Ccircle cx='103' cy='16' r='2.5'/%3E%3C/svg%3E");
+        display:inline-block;width:3.55em;height:.88em;overflow:hidden;
+        vertical-align:-.07em;vertical-align:calc(.5cap - .44em);
+        font:inherit;color:transparent;background:var(--brand-red,#E88932);
+        -webkit-mask:var(--med) center / contain no-repeat;
+        mask:var(--med) center / contain no-repeat;
+      }
+      @container (max-width:150px) {
+        html[data-theme=arrakis] .desert-mark .brand-name b {display:block;margin-bottom:.22em;font-size:1.24em}
+      }
+    }
+  }
+  /* Reserve the wide Arrakis face for navigation landmarks. Clinical headings,
+     graph labels, questions and quoted passages retain their reading faces. */
+  html[data-theme=arrakis] body :is(#dune-title,#dk-heading,#ties-title,#cat-title,#an-title,#dk-title,#dr-title),
+  html[data-theme=arrakis] body #setup .intro h1,
+  html[data-theme=arrakis] body :is(.hero h1:not(.vh),.hero-copy > h2.serif,.title h1),
+  html[data-theme=arrakis][data-study] main h1:not(.vh,.micro,.mono,.label) {
+    font:400 var(--arrakis-size,clamp(18px,5.8vw,40px))/1.36 var(--type-arrakis);
+    text-transform:uppercase;letter-spacing:.028em;text-wrap:balance;
+    max-width:100%;overflow-wrap:anywhere;
+  }
+  html[data-theme=arrakis] body :is(.hero h1,.title h1,main h1) :is(i,em,.type-turn) {
+    font:inherit;letter-spacing:inherit;
+  }
+  html[data-theme=arrakis] body #dune-title {
+    --arrakis-size:clamp(15px,4.6vw,30px);margin-block:9px;line-height:1.45;
+  }
+  html[data-theme=arrakis] body :is(#dk-heading,#ties-title,#cat-title,#an-title,#dk-title,#dr-title) {
+    --arrakis-size:clamp(18px,5.45vw,32px);
+  }
+  html[data-theme=arrakis] body .title h1 {--arrakis-size:clamp(16px,4.4vw,28px)}
+  html[data-theme=arrakis] body #setup .intro h1 {--arrakis-size:clamp(30px,6vw,48px)}
+  /* Size against the actual title column, including two-column tablet heroes. */
+  html[data-theme=arrakis][data-study=desk] .slide .hero-copy,
+  html[data-theme=arrakis][data-study=disease] .cover > div:has(> h1) {container-type:inline-size;min-width:0}
+  html[data-theme=arrakis][data-study=disease] .cover h1,
+  html[data-theme=arrakis][data-study=chapter] body .hero h1 {
+    --arrakis-size:min(40px,7.6cqi);
+  }
+  html[data-theme=arrakis][data-study=desk] .slide .hero-copy > h2.serif,
+  html[data-theme=arrakis][data-study=chapter] body .hero h1.type-long {
+    --arrakis-size:min(38px,6.15cqi);
+  }
+  html[data-theme=arrakis][data-study=desk] .slide .hero-rest {
+    font:var(--type-weight) clamp(21px,2.2vw,30px)/1.32 var(--type-story);
+    letter-spacing:normal;text-transform:none;
+  }
   html body :is(dialog.ak .ak-title,.nb-dialog .nb-head h2,.us-find .us-top h3,#read-title,#practice-title),
   html body #term-dictionary #td-term,html body #say-term #say-title {
     font-family:var(--type-display);font-weight:400;letter-spacing:-.012em;text-wrap:balance;

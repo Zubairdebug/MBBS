@@ -626,6 +626,13 @@ const BRIDGES = [
       why: 'Its sulfhydryl group breaks mucin disulfide bonds in airways and replenishes hepatic glutathione to neutralize NAPQI.' },
     q: 'How does the same molecule liquefy thick airway mucus and rescue an acetaminophen overdose?',
     chain: ['In airways, the free sulfhydryl (–SH) group cleaves mucin disulfide (–S–S–) cross-links.', 'In the liver, donated cysteine regenerates glutathione stores.', 'Glutathione neutralizes the toxic NAPQI metabolite before hepatocyte necrosis.'],
-    pearl: 'Pre-treat asthmatics with a bronchodilator if giving N-acetylcysteine by nebulizer.' }
+    pearl: 'Pre-treat asthmatics with a bronchodilator if giving N-acetylcysteine by nebulizer.' },
+  { a: 'Baroreceptor', b: 'Resistance', type: 'phys',
+    home: { from: 'physio_ch01#m15', to: 'cvs_part1#m7', type: 'mechanism',
+      puzzle: 'Why can pressure recover after standing before each beat delivers its usual volume?',
+      why: 'Lower stretch reduces baroreceptor firing. Faster beats and greater arteriolar resistance help restore pressure.' },
+    q: 'How can an artery report a pressure fall to the brain?',
+    chain: ['The arterial wall stretches less.', 'A baroreceptor sends fewer impulses.', 'Sympathetic output rises and arterioles narrow.', 'Greater resistance helps restore the pressure difference.'],
+    pearl: 'The sensory signal falls as the compensating response grows.' }
 ];
 if (typeof module !== 'undefined') module.exports = BRIDGES; else window.BRAIN_BRIDGES = BRIDGES;

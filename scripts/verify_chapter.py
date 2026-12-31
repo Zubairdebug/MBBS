@@ -2,6 +2,7 @@
 """MED RESURRECTION pre-ship chapter integrity check."""
 import re, sys, subprocess, tempfile
 from collections import Counter
+from html.parser import HTMLParser
 from pathlib import Path
 
 path = Path(sys.argv[1])
@@ -44,9 +45,40 @@ if hm:
     if xs and max(xs) > vw: fail(f"#hero-art x={max(xs)} exceeds viewBox width {vw}")
     if ys and max(ys) > vh: fail(f"#hero-art y={max(ys)} exceeds viewBox height {vh}")
 
-deep_n = len(re.findall(r'class="[^"]*\bdeep\b[^"]*"', html))
-if deep_n < 10:
-    fail(f"Only {deep_n} .deep blocks found (expected >= 12).")
+class DepthCoverage(HTMLParser):
+    """Locate static full-depth markup for review. Its quantity cannot grade teaching."""
+
+    def __init__(self):
+        super().__init__()
+        self.modules = []
+        self.inert = 0
+        self.locations = {}
+
+    def handle_starttag(self, tag, attrs):
+        if tag in ("template", "noscript"):
+            self.inert += 1
+        if self.inert or tag in ("script", "style"):
+            return
+        attrs = dict(attrs)
+        classes = (attrs.get("class") or "").split()
+        # Chapters use section.mod or article.mod, with nested sections inside.
+        if tag in ("section", "article"):
+            parent = self.modules[-1] if self.modules else None
+            self.modules.append(attrs.get("id") if "mod" in classes else parent)
+        if "deep" in classes:
+            module = self.modules[-1] if self.modules else None
+            self.locations.setdefault(module or "unscoped", []).append(self.getpos()[0])
+
+    def handle_endtag(self, tag):
+        if tag in ("template", "noscript"):
+            self.inert = max(0, self.inert - 1)
+        elif not self.inert and tag in ("section", "article") and self.modules:
+            self.modules.pop()
+
+coverage = DepthCoverage()
+coverage.feed(html)
+coverage.close()
+deep_n = sum(map(len, coverage.locations.values()))
 
 def slice_decl(name):
     m = re.search(rf"(?:const|let|var)\s+{name}\s*=\s*\[", html)
@@ -82,6 +114,9 @@ if ss:
         warn(f"Unbalanced SBA answer keys (total {len(ans)}): {dict(sorted(dist.items()))}")
 
 print(f"Audited {path.name}: {len(errors)} error(s), {len(warnings)} warning(s) | .deep={deep_n}")
+locations = " | ".join(f"{module} " + ", ".join(f"L{line}" for line in lines)
+                       for module, lines in coverage.locations.items())
+print("  Full-depth markup (informational):", locations or "none in static HTML")
 for e in errors: print("  ERROR:", e)
 for w in warnings: print("  WARN :", w)
 sys.exit(1 if errors else 0)

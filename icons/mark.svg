@@ -1,9 +1,59 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Resurrection Medicine">
-  <rect width="128" height="128" rx="24" fill="#0C0E10"/>
-  <g transform="translate(14 24) scale(.82)">
-    <g fill="#F0444F">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 128 128" role="img" aria-label="MED RESURRECTION">
+  <style>
+    /* Simplify the grain and cut edges at browser-tab sizes. */
+    @media (max-width: 48px) {
+      .detail { display: none }
+      #inlay { fill: #ffcf76 }
+    }
+  </style>
+  <defs>
+    <clipPath id="tile"><rect width="128" height="128" rx="24"/></clipPath>
+    <radialGradient id="stone" cx=".18" cy="0" r="1.02">
+      <stop stop-color="#7b4525"/><stop offset=".36" stop-color="#492917"/>
+      <stop offset=".78" stop-color="#27170f"/><stop offset="1" stop-color="#1c110c"/>
+    </radialGradient>
+    <linearGradient id="ridge" x1=".2" y1="1" x2=".87" y2="0">
+      <stop stop-color="#20110c"/><stop offset=".63" stop-color="#663519"/><stop offset="1" stop-color="#bb7638"/>
+    </linearGradient>
+    <linearGradient id="gold" gradientUnits="userSpaceOnUse" x1="17" y1="-6" x2="88" y2="98">
+      <stop stop-color="#e4a950"/><stop offset=".18" stop-color="#ffe5a2"/>
+      <stop offset=".46" stop-color="#d99b40"/><stop offset=".58" stop-color="#e5ad55"/>
+      <stop offset=".78" stop-color="#ffe5a2"/><stop offset="1" stop-color="#d59239"/>
+    </linearGradient>
+    <filter id="sand" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="3" seed="26"/>
+      <feColorMatrix values="1.5 0 0 0 -.25  1.5 0 0 0 -.25  1.5 0 0 0 -.25  0 0 0 0 1"/>
+    </filter>
+    <filter id="strata" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".031 .28" numOctaves="4" seed="7"/>
+      <feColorMatrix values="1.5 0 0 0 -.25  1.5 0 0 0 -.25  1.5 0 0 0 -.25  0 0 0 0 1"/>
+    </filter>
+    <!-- Same silhouette as the in-app Rx and double arrows. -->
+    <g id="rx">
       <path fill-rule="evenodd" d="M0 72V0H42C63 0 74 8 74 24C74 36 67 44 53 47L96 98H76L33 48H20V72ZM20 16V32H42Q54 32 54 24T42 16Z"/><path d="M77 53H97L56 98H36Z"/>
+      <path d="M82 0 102 14 82 28ZM102 0 122 14 102 28Z"/>
     </g>
-    <path fill="#E2AC46" d="M82 0 102 14 82 28ZM102 0 122 14 102 28Z"/>
+  </defs>
+  <g clip-path="url(#tile)">
+    <rect width="128" height="128" fill="url(#stone)"/>
+    <g class="detail">
+      <path fill="#220f09" opacity=".22" d="M0 5Q38 16 75 6T128 2V0H0Z"/>
+      <path fill="#331b0e" d="M0 80C48 116 81 92 128 62V128H0Z"/>
+      <path fill="url(#ridge)" d="M0 102C68 88 72 117 128 68V128H0Z"/>
+      <path fill="#24130c" d="M0 100C41 96 75 124 128 68V128H0Z"/>
+      <path fill="url(#ridge)" d="M0 122C59 102 90 126 128 93V128H0Z"/>
+      <path fill="#180e09" d="M0 123C66 106 92 126 128 99V128H0Z"/>
+      <rect x="-25" y="-25" width="178" height="178" transform="rotate(-18 64 64)" filter="url(#strata)" opacity=".32" style="mix-blend-mode:overlay"/>
+    </g>
+    <g id="emblem" transform="translate(64 64) scale(.82) translate(-61 -49)" stroke-linejoin="round">
+      <g class="detail">
+        <use xlink:href="#rx" y="1.1" stroke="#ce9351" stroke-width="3.8" opacity=".57"/>
+        <use xlink:href="#rx" stroke="#140a06" stroke-width="4.2"/>
+        <use xlink:href="#rx" y="-.65" stroke="#663612" stroke-width="2"/>
+        <use xlink:href="#rx" y=".45" stroke="#ffedb6" stroke-width=".65"/>
+      </g>
+      <use id="inlay" xlink:href="#rx" fill="url(#gold)"/>
+    </g>
+    <rect class="detail" width="128" height="128" filter="url(#sand)" opacity=".26" style="mix-blend-mode:overlay"/>
   </g>
 </svg>

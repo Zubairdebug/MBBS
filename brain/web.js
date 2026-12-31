@@ -22,34 +22,6 @@
   const keep = { view: null, sel: null, only: false, all: false, mentat: false, shape: 0, intro: false, off: new Set() };   // survives leaving and coming back
   const ease = (t) => 1 - (1 - t) ** 3;
 
-  // The paper stays still as the graph moves. The street grids only fill land.
-  const geography = `
-    <svg class="map-geo nyc" viewBox="0 0 1200 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
-      <defs>
-        <pattern id="nyc-streets" patternUnits="userSpaceOnUse" width="24" height="32">
-          <path d="M0 32V0H24" stroke-width="1.5" opacity=".85"/>
-          <path d="M0 8H24M0 16H24M0 24H24" stroke-width="1" opacity=".52"/>
-        </pattern>
-        <pattern id="outer-streets" patternUnits="userSpaceOnUse" width="39" height="60" patternTransform="rotate(-18)">
-          <path d="M0 60V0H39M0 15H39M0 30H39M0 45H39" stroke-width="1" opacity=".52"/>
-        </pattern>
-      </defs>
-      <g transform="rotate(28 600 450)">
-        <!-- Hudson shore, piers, Manhattan and the gap in the grid at Central Park -->
-        <path fill="url(#outer-streets)" d="M-220 -320H367L399 -103 392 29 410 96 386 196 397 299 381 392 392 441 373 513 369 562 381 618 371 646 342 691 344 747 320 804 320 855 283 911 274 972 251 990 240 1240H-220Z"/>
-        <path fill="url(#nyc-streets)" fill-rule="evenodd" d="M537 -153L568 -131 583 -97 579 -58 599 -25 594 24 611 61 650 91 665 125 653 167 661 203 685 253 680 313 696 367 690 404 699 447 685 502 688 543 702 586 721 619 720 651 708 678 688 695 638 722 623 749 616 782 596 828 574 848 549 830 537 794 535 728 521 690 517 643 502 601 505 537 498 504 501 444 495 416 497 380 490 346 491 278 503 208 499 151 508 123 511 48 501 9 515 -42 513 -101Z M552 160H624V352H552Z"/>
-        <path d="M493 370h-13m14 11h-17m17 12h-16m18 11h-12m16 53h-11m11 17h-10m12 48h-15m16 14h-12m13 16h-16m17 15h-11m13 15h-12m24 76h-10m14 11h-13m22 52h-14m17 11h-14m16 15h-15"/>
-        <path d="M575 837L587 770 598 716 587 647 598 592 578 533 576 489 546 418 528 379 531 259 525 161 538 92 544 16 527 -29M583 778L632 700 705 642M544 733L610 698 709 668M516 641L643 601 719 625M506 570H691M500 448H698M494 384H692"/>
-        <!-- Harlem and East River, Randall's and Roosevelt islands -->
-        <path fill="url(#outer-streets)" d="M550 -300L606 -128 615 -38 626 0 634 47 681 79 728 88 765 70 799 90 871 79 899 108 991 91 1023 103 1065 82 1450 90V-300Z"/>
-        <path d="M699 125L734 109 758 123 771 169 735 195 702 185 684 158Z M711 301Q720 294 721 313L731 423 727 455Q722 461 720 436L713 374Z"/>
-        <!-- Queens and Brooklyn -->
-        <path fill="url(#outer-streets)" d="M1450 130L1062 129 1014 154 959 148 906 190 857 183 802 209 791 254 752 302 763 352 746 390 760 456 744 479 733 503 763 527 817 509 863 540 813 519 776 547 782 588 767 625 767 666 737 699 703 713 664 736 647 783 662 813 653 862 677 893 669 968 646 1005 640 1240H1450Z"/>
-        <path d="M496 38L403 49 345 40M655 163L749 159 795 217M672 375L723 367 808 352M692 607L804 608M629 692L777 730M605 729L727 768" stroke-width="2.4"/>
-        <path d="M597 906L624 915 630 954 614 977 593 948 583 923Z M421 889L446 899 436 931 416 918Z"/>
-      </g>
-    </svg>`;
-
   function layout(ctx, shape) {
     const { names, vols, chs, mods } = ctx;
     const books = vols.map((v, i) => {
@@ -154,12 +126,11 @@
     host.innerHTML = `<div class="web">
       <nav class="tree" aria-label="Books and modules"><label class="vh" for="web-filter">Filter books and modules</label><input id="web-filter" type="search" placeholder="Filter: a module or a drug" autocomplete="off" spellcheck="false" /><div class="leaves"></div></nav>
       <div class="pane">
-        ${geography}
         <canvas class="back" aria-hidden="true"></canvas>
         <canvas class="base" tabindex="0" role="application" aria-label="Evidence Map. Arrow keys move, plus and minus zoom, 0 shows everything. Use the list of books, the search box or the path finder to reach any name."></canvas>
         <canvas class="over" aria-hidden="true"></canvas>
         <p class="mentat-note mono" hidden></p>
-        <div class="map-coords mono" aria-hidden="true"><span class="nyc">NYC · 40°42'N 74°00'W</span><span class="arrakis">ARRAKIS · DUNE SEA</span></div>
+        <div class="map-coords mono" aria-hidden="true">ARRAKIS · DUNE SEA</div>
         <form class="route" hidden>
           <label class="vh" for="web-from">Path from</label><input id="web-from" list="web-names" placeholder="From, e.g. NSAID" autocomplete="off" />
           <label class="vh" for="web-to">Path to</label><input id="web-to" list="web-names" placeholder="To, e.g. Hyperkalaemia" autocomplete="off" />

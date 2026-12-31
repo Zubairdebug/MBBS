@@ -9,7 +9,7 @@ function device(role) {
     setItem:{value:(k,v)=>store[k]=v}
   });
   const window={};
-  const sandbox={window,localStorage:store,navigator:{},Event,
+  const sandbox={window,localStorage:store,navigator:{},Event,CustomEvent,
     document:{currentScript:{dataset:{role}},addEventListener(){}},
     dispatchEvent(){},addEventListener(){},setInterval(){},
     fetch:async (url,opts)=>{
@@ -72,4 +72,23 @@ function device(role) {
   assert.equal(JSON.parse(chapter.store[places]).path_ch01.m,5);
   assert(!JSON.parse(a.store.hubsync_base).state[places]);
   console.log('Reading sync passed. Independent chapters, newest position, depth, disclosures and offline reset.');
+  const review=require('../brain/card-review.js');
+  const prefix='physio_ch01_shaky_',viva={id:'phy-v07',tag:'viva'},step={id:'phy-u07',tag:'us'};
+  a.store.hubsync_prefixes=chapter.store.hubsync_prefixes='["mbbs","physio"]';
+  const firstDevice=review.store(a.store),secondDevice=review.store(chapter.store);
+  firstDevice.rate(prefix,viva,true,'recall');
+  secondDevice.rate(prefix,step,true,'apply');
+  await a.api.run();await chapter.api.run();await a.api.run();
+  assert.deepEqual(firstDevice.flags(prefix),new Set([step.id,viva.id]));
+  assert.deepEqual(firstDevice.allReasons(),secondDevice.allReasons());
+  assert.equal(secondDevice.reason(prefix,viva.id),'recall');
+  assert.equal(firstDevice.reason(prefix,step.id),'apply');
+  firstDevice.rate(prefix,viva,false);
+  secondDevice.explain(prefix,step.id,'concept');
+  await a.api.run();await chapter.api.run();await a.api.run();
+  assert.deepEqual(secondDevice.flags(prefix),new Set([step.id]));
+  assert.deepEqual(firstDevice.allReasons(),secondDevice.allReasons());
+  assert.equal(secondDevice.reason(prefix,viva.id),'');
+  assert.equal(firstDevice.reason(prefix,step.id),'concept');
+  console.log('Flashcard sync passed. Concurrent ratings, changed reasons and removals in an open chapter.');
 })().catch(e=>{console.error(e);process.exitCode=1;});

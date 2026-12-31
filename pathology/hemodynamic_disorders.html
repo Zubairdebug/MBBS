@@ -1,28 +1,17 @@
 <!doctype html>
-<html lang="en" data-depth="deep">
+<html lang="en" data-theme="arrakis" data-depth="deep">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0C0E10">
+<meta name="theme-color" content="#16120F">
 <title>Hemodynamic Disorders, Thromboembolism &amp; Shock · Pathology 03</title>
-<script>
-const deskTheme=(()=>{
- const root=document.documentElement, colors={dark:'#0C0E10',light:'#F1F0EC',arrakis:'#16120F'},mq=matchMedia('(prefers-color-scheme:dark)');
- function apply(mode,save=false){
-   if(mode==='miami'||mode==='paper')mode='light';
-   if(!Object.hasOwn(colors,mode))mode=mq.matches?'dark':'light';
-   root.dataset.theme=mode;
-   document.querySelector('meta[name="theme-color"]').content=colors[mode];
-   const picker=document.getElementById('b-theme');if(picker)picker.value=mode;
-   if(save)try{for(const k of ['pharma_theme','mbbs_theme'])localStorage.setItem(k,mode)}catch{}
- }
- function sync(){let v;try{v=localStorage.getItem('pharma_theme')||localStorage.getItem('mbbs_theme')}catch{}apply(v,!!v)}
- function opened(){try{localStorage.setItem('pharma_hub_last_opened','path_ch03')}catch{}}
- sync();opened();addEventListener('pageshow',()=>{sync();opened()});
- addEventListener('storage',e=>{if(!e.key||e.key==='pharma_theme')sync()});mq.addEventListener('change',sync);
- return {apply,sync}
-})();
-</script>
+<script src="../assets/desk-theme.js" data-light="#F1F0EC"></script>
+  <script>
+    function opened(){try{localStorage.setItem('pharma_hub_last_opened','path_ch03')}catch{}}
+    opened();
+    addEventListener('pageshow', opened);
+  </script>
+<style data-page-transition>@media screen and (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } ::view-transition-group(root), ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 160ms; animation-timing-function: ease-out; } }</style>
 <link rel="stylesheet" href="../assets/desk.css?v=6">
 <link rel="manifest" href="../manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -439,25 +428,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   --wash: color-mix(in srgb, var(--teal-glass) 8%, var(--paper));
   --mast-height: 78px;
 }
-html[data-theme="dark"] {
-  color-scheme: dark;
-  --canvas-bg: #0C0E10;
-  --paper: #12161A;
-  --ink-primary: #F2EFE9;
-  --ink-secondary: #B8B5AD;
-  --ink-muted: #959EA7;
-  --hairline: #1F2429;
-  --crimson: #C81E2B;
-  --brand-red: #F0444F;
-  --teal-glass: #0F766E;
-  --cta-bg: var(--crimson);
-  --cta-ink: #F7F5F0;
-  --scrim: rgba(0, 0, 0, 0.6);
-  --gold: #E2AC46;
-  --positive: #68C4B8;
-  --negative: #FF747C;
-  --wash: color-mix(in srgb, var(--teal-glass) 16%, var(--paper));
-}
 html[data-theme="arrakis"] {
   color-scheme: dark;
   --canvas-bg: #16120F;
@@ -515,7 +485,7 @@ table { border-radius: var(--r-md); }
 
 :root{--sys:#9f1239;--flow:#066d68;--other:#5348a3;--he:#60426f;--eo:#ed9da6;--tis:#f8d4d5;--ink-muted:var(--ink-secondary);--mono:"JetBrains Mono",monospace;--serif:Newsreader,Georgia,serif;--glass:color-mix(in srgb,var(--paper) 90%,transparent);--rule:color-mix(in srgb,var(--ink-primary) 17%,transparent)}
 html[data-theme=light]{color-scheme:light;--canvas-bg:#f1f0ec;--paper:#fffefa;--ink-primary:#211c1b;--ink-secondary:#554e4a;--positive:#075f53;--negative:#901432}
-html:is([data-theme=dark],[data-theme=arrakis]){--sys:#ff8fa5;--flow:#7be0d0;--other:#c5b6ff}
+html[data-theme=arrakis]{--sys:#ff8fa5;--flow:#7be0d0;--other:#c5b6ff}
 html[data-theme=arrakis]{--sys:#ffabb3;--flow:#91decd;--other:#f6c37c}
 body{line-height:1.75;overflow-wrap:anywhere}
 a{color:inherit;text-underline-offset:.25em}
@@ -692,6 +662,7 @@ html[data-theme=arrakis] .ambience-layer{opacity:.78}
  #cheat tbody th{white-space:nowrap;min-width:13mm}
 }
 </style>
+<script src="../brain/card-review.js" defer></script>
 <script src="../brain/anki.js" data-chapter="path_ch03" defer></script>
 <script src="../assets/spice.js" defer></script>
 <script src="../sync.js" defer></script>
@@ -705,7 +676,7 @@ html[data-theme=arrakis] .ambience-layer{opacity:.78}
 <div id="tools">
 <button id="b-depth">Full depth</button><button id="b-recall" aria-pressed="false">Recall</button><button id="b-forms" aria-pressed="false">Full Forms</button>
 <button id="b-find" aria-label="Search chapter and glossary"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg></button>
-<select id="b-theme" aria-label="Theme"><option value="dark">NYC</option><option value="light" title="Miami · Paper">Miami</option><option value="arrakis">Arrakis</option></select>
+<select id="b-theme" aria-label="Theme"><option value="light" title="Miami · Paper">Miami</option><option value="arrakis">Arrakis</option></select>
 <button id="b-help" aria-label="Keyboard shortcuts">?</button><button id="b-out" aria-label="Module outline and study tools">☰</button>
 </div></header>
 <main class="wrap">
@@ -9707,9 +9678,13 @@ function mountStage(fig){
  function play(){if(playing){stop();return}
  if(frame>=1){frame=0;draw()}
  playing=true;$('[data-a=play]',dock).textContent='Pause';
- let time=performance.now()-frame*4400,prev=0;
+ let prev=performance.now();
  function tick(now){if(!playing)return;
- if(now-prev>(reduce.matches?800:45)){prev=now;frame=Math.max(0,Math.min(1,(now-time)/4400));draw()}
+ if(document.hidden||!fig.offsetParent)return stop();
+ const elapsed=now-prev;
+ if(elapsed>=(reduce.matches?800:1000/60-1)){
+  prev=now;frame=Math.min(1,frame+(reduce.matches?0.2:Math.min(elapsed,64)/4400));draw()
+ }
  if(frame>=1)stop();else raf=requestAnimationFrame(tick)}
  raf=requestAnimationFrame(tick)}
  fig.addEventListener('input',ev=>{
@@ -9730,7 +9705,13 @@ function mountStage(fig){
  const b=ev.target.closest('[data-a]');if(!b)return;const {a,key,v}=b.dataset;
  if(a==='zoom'){const screen=$('.screen',fig);b.textContent=screen.classList.toggle('expanded')?'Fit width':'Enlarge';screen.scrollLeft=(screen.scrollWidth-screen.clientWidth)/2}
  if(a==='play')play();
- if(a==='step'){stop();frame=frame>=1?0:Math.min(1,Math.round((frame+.2)*5)/5);draw()}
+ if(a==='step'){
+  stop();
+  // At baseline the fluid markers loop. The end and start coincide, so
+  // advance to the next distinct frame on the first tap after Reset.
+  frame=frame>=1?(k==='fluid'&&s.v[2]===0 ? 0.2 : 0):Math.min(1,Math.round((frame+.2)*5)/5);
+  draw();
+ }
  if(a==='reset')reset();
  if(a==='pin'){stop();choose(b.dataset.k);panel.scrollIntoView({block:'nearest'})}
  if(a==='unpin')choose('');
@@ -9928,6 +9909,7 @@ function cardsUI(){
  <div id="studycard"></div><div class="row">${button('csv','Anki CSV · All')}${button('csv-shaky','Anki CSV · Shaky')}</div>`;
  let i=0,deck=[],turned=false;
  const box=$('#studycard'),only=$('#cardflags'),filter=$('#deck');
+ window.mbbsChapterCards={key:K.cards,refresh:draw};
  function seen(){$('#seen').textContent=CARDS.filter(c=>loadOnce.has(c.id)).length+' / '+CARDS.length+' seen'}
  let loadOnce=new Set(load(K.seen));
  function draw(){
@@ -10094,7 +10076,7 @@ $('#compare').onchange=e=>$$('.pair').forEach((p,i)=>p.hidden=e.target.value!=='
 $('#cover').onchange=e=>$('#pairs').dataset.cover=e.target.value;
 $('#print').onclick=()=>window.print();
 $('#outline').onclick=$('#b-out').onclick=outline;
-$('#b-theme').onchange=e=>deskTheme.apply(e.target.value,true);
+$('#b-theme').onchange=e=>deskTheme.applyTheme(e.target.value,true);
 $('#b-find').onclick=search;$('#b-help').onclick=help;$('#b-recall').onclick=recall;
 $('#b-depth').onclick=e=>{root.dataset.depth=root.dataset.depth==='deep'?'core':'deep';$('#b-depth').textContent=root.dataset.depth==='deep'?'Full depth':'Core review';hair()};
 $('#b-forms').onclick=()=>{forms=!forms;save(K.forms,forms?['on']:[]);paintForms()};
@@ -10107,7 +10089,7 @@ document.addEventListener('click',ev=>{
  if(done){const arr=new Set(load(K.mods).map(Number));if(arr.has(+done))arr.delete(+done);else arr.add(+done);save(K.mods,[...arr]);progress()}
  if(a==='tool'){if(k==='help')help();else{$('#b-'+k).click();outline()}}
  if(a==='model'){const [,,,,,,stage,n]=ANAT[k];opener=null;close();const hash='#m'+n;if(location.hash!==hash)history.pushState(null,'',hash);go(hash,false);live.get(stage).focus(k)}
- if(a==='flag'){b.textContent=toggleKey(K[list],id)?'Shaky ✓':'Flag shaky';if(list==='cards')cardKey('refresh')}
+ if(a==='flag'){b.textContent=toggleKey(K[list],id)?'Shaky ✓':'Flag shaky';if(list==='cards'){window.mbbsCardReview?.changed(K.cards,id);cardKey('refresh')}}
  if(a==='miss'){save(K.mis,[...load(K.mis).filter(x=>x.split('|')[0]!==log.split('|')[0]),log]);toast('Saved to the mistake notebook');notebook()}
  if(a==='clear'){save(K.mis,load(K.mis).filter(x=>x.split('|')[0]!==id));notebook()}
  if(a==='clearfilter'){$('#p-mis select').value='';notebook()}

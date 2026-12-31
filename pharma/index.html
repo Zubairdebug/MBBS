@@ -1,65 +1,15 @@
 <!DOCTYPE html>
-<html lang="en" data-study="desk">
+<html lang="en" data-theme="arrakis" data-study="desk">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Pharmacology | MED RESURRECTION</title>
   <meta name="description" content="Interactive pharmacology volumes for MBBS 2nd Prof (Bangladesh) and USMLE Step 1." />
-  <meta name="theme-color" content="#0C0E10" />
+  <meta name="theme-color" content="#16120F" />
   <link rel="icon" type="image/svg+xml" href="../icons/mark.svg" />
-  <script>
-    // Inline so the saved theme and browser chrome are ready before the first stylesheet.
-    const deskTheme = (() => {
-      const colors = { dark: '#0C0E10', arrakis: '#16120F' };
-      const valid = value => typeof value === 'string' && Object.hasOwn(colors, value);
-      const root = document.documentElement;
-      let preference;
-      function applyTheme(value) {
-        const mode = valid(value) ? value : 'dark';
-        preference = mode;
-        if (root.dataset.theme !== mode) root.dataset.theme = mode;
-        document.querySelector('meta[name="theme-color"]').content = colors[mode];
-        document.querySelectorAll('.theme-switch button').forEach(button => {
-          button.setAttribute('aria-pressed', button.value === mode);
-        });
-      }
-      function save(value) {
-        try {
-          localStorage.setItem('pharma_theme', value);
-          localStorage.setItem('mbbs_theme', value);
-        } catch { if (document.readyState !== 'loading') showToast('Theme changed, but this browser would not save it.'); }
-      }
-      function syncTheme(event) {
-        let primary, mirror;
-        try {
-          primary = localStorage.getItem('pharma_theme');
-          mirror = localStorage.getItem('mbbs_theme');
-        } catch { applyTheme(preference); return; }
-        // The primary wins on boot. Also accept a live change from a mirror-only tab.
-        const mirrored = event?.key === 'mbbs_theme' && event.newValue === mirror && valid(mirror);
-        applyTheme(mirrored || !primary ? mirror : primary);
-        // Migrate on load without overriding a live light-mode choice in a classic chapter.
-        if (event && !valid(event.newValue)) return;
-        if (primary !== preference || mirror !== preference) save(preference);
-      }
-      syncTheme();
-      addEventListener('DOMContentLoaded', () => {
-        applyTheme(preference);
-        document.querySelector('.theme-switch').addEventListener('click', event => {
-          const button = event.target.closest('button');
-          if (!button) return;
-          applyTheme(button.value);
-          save(button.value);
-        });
-      });
-      addEventListener('storage', event => {
-        if (event.key === 'pharma_theme' || event.key === 'mbbs_theme' || event.key === null) syncTheme(event);
-      });
-      addEventListener('pageshow', event => { if (event.persisted) syncTheme(); });
-      return { applyTheme, valid };
-    })();
-  </script>
+  <script src="../assets/desk-theme.js"></script>
   <!-- The service worker also preloads the same file under its original v3 URL. -->
+  <style data-page-transition>@media screen and (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } ::view-transition-group(root), ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 160ms; animation-timing-function: ease-out; } }</style>
   <link rel="stylesheet" href="../assets/desk.css?v=6" onerror="this.onerror=null; this.href='../assets/desk.css?v=3'" />
   <style>
     :root {
@@ -622,6 +572,8 @@
   <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png" />
   <script src="../assets/spice.js" defer></script>
   <link rel="stylesheet" href="../assets/study.css">
+  <link rel="stylesheet" href="../assets/subjects.css">
+  <script src="../assets/subjects.js" defer></script>
   <script src="../brain/anki.js" defer></script>
   <script src="../brain/search.js" data-subject="Pharmacology" defer></script>
 </head>
@@ -658,10 +610,6 @@
         <button type="button" id="btn-add" aria-haspopup="dialog">Add<span> (<span id="add-no">01</span>)</span></button>
         <button type="button" id="btn-search" aria-label="Search" aria-expanded="false" aria-controls="drawer"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><span>Find</span></button>
       </nav>
-      <div class="theme-switch" id="btn-theme" role="group" aria-label="Theme">
-        <button type="button" class="switch-nyc" value="dark" aria-label="NYC" title="NYC · Dark">NYC</button>
-        <button type="button" class="switch-arrakis" value="arrakis" aria-label="Arrakis" title="Arrakis · Desert dusk" data-short="ARR"><span>Arrakis</span></button>
-      </div>
     </div>
     <div class="ecg" aria-hidden="true"></div>
     <div id="drawer" class="drawer" role="search" hidden>
@@ -685,8 +633,22 @@
     </div>
   </header>
 
-  <main class="wrap">
-    <h1 class="vh">Pharmacology</h1>
+  <main class="wrap subject pharmacology">
+    <div class="subject-heading">
+      <p>Phase 2 <span>Drugs &amp; therapeutics</span></p>
+      <a href="#collection-title">Volumes <span aria-hidden="true">↓</span></a>
+      <div class="subject-title">
+        <h1>Pharmacology</h1>
+        <details class="subject-switch">
+          <summary aria-label="Switch subject"></summary>
+          <nav aria-label="Subjects">
+            <span aria-current="page">Pharmacology</span>
+            <a href="../pathology/index.html">Pathology</a>
+            <a href="../physiology/index.html">Physiology</a>
+          </nav>
+        </details>
+      </div>
+    </div>
     <section id="stage" class="stage" aria-roledescription="carousel" aria-label="Featured volumes"></section>
     <dl id="ledger" class="ledger" aria-label="Library totals"></dl>
     <div class="backup" role="group" aria-label="Move progress between devices">
@@ -838,7 +800,7 @@
         storageKey: 'pharma_ch01_gen_v1',
         shakyKeys: ['pharma_ch01_gen_shaky_sbas', 'pharma_ch01_gen_shaky_cards', 'pharma_ch01_gen_shaky_viva'],
         desc: 'The foundation chapter. Drug names, dosage forms, routes and ion trapping, then absorption, distribution, metabolism, clearance and the dosing formulas derived from zero, receptor physiology, the agonist spectrum, allostery and receptor regulation, dose-response curves, adverse reactions, special patients, clinical trials and prescription writing. Five live simulators: ion trapping, CYP450 and genes, steady state, dose calculation in organ failure, and antagonist curves. Includes a dose arithmetic trainer, a Naranjo calculator, OSPE prescription and error-spotting cards, a comparator, a viva examiner, a ward decision lab, a printable cheat sheet and an Anki export.',
-        tags: ['21 Modules', '5 Simulators', '15 Interactive Diagrams', '144 SBAs', '138 Flashcards', '106 Prof Viva Cards', '219 Glossary Terms']
+        tags: ['21 Modules', '5 Simulators', '15 Interactive Diagrams', '144 SBAs', '142 Flashcards', '110 Prof Viva Cards', '219 Glossary Terms']
       },
       {
         id: 'grp_ans',
@@ -987,8 +949,8 @@
             totalModules: 14,
             storageKey: 'thyroid_adrenal_ch08_v1',
             shakyKeys: ['thyroid_adrenal_ch08_shaky_sbas', 'thyroid_adrenal_ch08_shaky_cards', 'thyroid_adrenal_ch08_shaky_viva'],
-            desc: 'Explore pituitary signals, thyroid emergencies and adrenal steroids in 14 modules and 5 simulators. Review 120 vignette SBAs, 120 flashcards, 11 ward cases and 183 glossary terms.',
-            tags: ['14 Modules', '5 Simulators', '120 SBAs', '120 Flashcards', '14 Viva Chains', '11 Ward Cases', '183 Glossary Terms']
+            desc: 'Explore pituitary signals, thyroid emergencies and adrenal steroids in 14 modules and 5 simulators. Review 130 vignette SBAs, 120 flashcards, 11 ward cases and 183 glossary terms.',
+            tags: ['14 Modules', '5 Simulators', '130 SBAs', '120 Flashcards', '14 Viva Chains', '11 Ward Cases', '183 Glossary Terms']
           },
           {
             id: 'endo_ch08c',
@@ -1002,8 +964,8 @@
             totalModules: 14,
             storageKey: 'endo_ch08c_v1',
             shakyKeys: ['endo_ch08c_shaky_sbas', 'endo_ch08c_shaky_cards', 'endo_ch08c_shaky_viva'],
-            desc: 'Practice contraceptive selection, labor emergencies, androgen therapy and bone or calcium disorders with timed blocks, OSPE prescriptions and a ward decision lab.',
-            tags: ['14 Modules', '5 Simulators', '125 SBAs', '120 Flashcards', '19 Viva Chains', '10 Ward Cases', '8 OSPE Cards', '195 Glossary Terms']
+            desc: 'Work through missed pills, postpartum bleeding, androgen therapy, fracture risk and calcium emergencies with clinical cases, OSPE prescriptions and a ward decision lab.',
+            tags: ['14 Modules', '5 Simulators', '135 SBAs', '120 Flashcards', '19 Viva Chains', '10 Ward Cases', '8 OSPE Cards', '207 Glossary Terms']
           }
         ]
       },
@@ -1518,15 +1480,15 @@
           <div class="slide ${i === current ? 'is-on' : ''}" data-tone="${c.tone}" role="group" aria-roledescription="slide" aria-label="${i + 1} of ${slides.length}" ${i === current ? '' : 'inert'}>
             ${artHtml(c)}
             <div class="hero-copy">
-              <p class="hero-eyebrow micro"><span class="dot" aria-hidden="true"></span>${c.id === spot.chapter.id ? spot.label : esc(c.systemLabel)}</p>
+              <p class="hero-eyebrow micro">${codeHtml(c)}<span>${c.id === spot.chapter.id ? spot.label : esc(c.systemLabel)}</span></p>
               <h2 class="serif ${c.lead.length > 14 ? 'is-long' : ''}">${esc(c.lead)}${c.rest ? `<span class="vh">: </span><span class="hero-rest">${restHtml(c)}</span>` : ''}</h2>
               <div class="hero-actions">
                 <a class="pill pill-ink" href="${esc(c.href)}" data-open="${esc(c.id)}">${p.done ? 'Resume' : 'Open chapter'}<svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a>
                 <button type="button" class="pill pill-paper" data-look="${esc(c.id)}" aria-haspopup="dialog">Quick look</button>
               </div>
             </div>
-            <aside class="spec paper" aria-label="Chapter progress">
-              <p class="spec-top mono"><span>NO. ${c.no}</span><span>${esc(c.code)}</span></p>
+            <aside class="spec" aria-label="Chapter progress">
+              <p class="spec-top mono">Vol. ${c.no} · Progress</p>
               <p class="spec-pct serif">${p.total ? `<span data-pct="${p.pct}">${p.pct}</span><small>%</small>` : '—'}<span class="vh"> mastery</span></p>
               ${railHtml(p.pct)}
               <dl class="facts mono">
@@ -2210,7 +2172,11 @@
       { id: 'path_ch03', title: 'Hemodynamic Disorders, Thromboembolism & Shock', totalModules: 14 },
       { id: 'path_ch04', title: 'Immunopathology & Amyloidosis', totalModules: 14 }
     ].map((c) => ({ ...c, subject: 'Pathology', storageKey: c.id + '_v1', shakyKeys: ['sbas', 'cards', 'viva'].map((k) => `${c.id}_shaky_${k}`) }));
-    const trackedChapters = () => [...REGISTRY, ...PATHOLOGY].filter((c) => c.storageKey).map((c) => ({
+    const PHYSIOLOGY = [{
+      id: 'physio_ch01', subject: 'Physiology', title: 'Human Physiology', totalModules: 57,
+      storageKey: 'physio_ch01_v1', shakyKeys: ['sbas','cards','viva'].map(kind => 'physio_ch01_shaky_' + kind)
+    }];
+    const trackedChapters = () => [...REGISTRY, ...PATHOLOGY, ...PHYSIOLOGY].filter((c) => c.storageKey).map((c) => ({
       chapter: c,
       keys: [c.storageKey, ...(c.shakyKeys || []), ...(CHAPTER_EXTRAS[c.id]?.lists || [])],
       answers: (CHAPTER_EXTRAS[c.id] || {}).answers,

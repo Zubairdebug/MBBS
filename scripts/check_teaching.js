@@ -1,13 +1,20 @@
 'use strict';
 const assert = require('node:assert/strict');
 const matcher = require('../brain/ankimatch.js');
-const {rank,correct,combine,stats,queue} = require('../brain/teaching.js');
+const {rank,moduleMatches,correct,combine,stats,queue} = require('../brain/teaching.js');
 const {index,add} = matcher();
 ['{{c1::Atropine}} and acetylcholine', 'Atropine and {{c1::blood}}', '{{c1::acetylcholine}}',
   '{{c1::atropine}} and {{c1::acetylcholine}}'].forEach((Text,id)=>add({id,fields:{Text},cloze:1}));
 const find=matcher.passage(index.terms);
 const match=text=>rank(text,find,index.terms,new Set([0,1]));
 assert.equal(match('Blood, pressure and pain').length,0);
+// A module preview uses exact topic terms, even if the prose has no hits.
+const vascular = matcher();
+['Poiseuille and laminar flow', 'Laminar flow', 'Pressure'].forEach((Text,id)=>
+  vascular.add({id,fields:{Text},cloze:1}));
+const fallback = moduleMatches(matcher.topics.physio_ch01[13],vascular.index.terms,new Set([0,2]));
+assert.deepEqual(fallback.map(row=>row.id),[0]);
+assert.deepEqual(fallback[0].hits.map(hit=>hit.term),['laminar flow','poiseuille']);
 const p={matches:match('Atropine and acetylcholine')};
 const table={matches:match('Atropine')};
 correct(p);

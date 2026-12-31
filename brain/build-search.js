@@ -3,7 +3,7 @@
 'use strict';
 const {literal}=require('./literal.js');
 module.exports=function buildSearch(books,graph,decode) {
-  const chapters=[], rows=[], seen=new Set();
+  const chapters=[], rows=[], seen=new Set(), diagrams={}, figures=[];
   const local=/\[BD Practice\]|Divergent from USMLE/i;
   function clean(text) {
     return decode(String(text).replace(/<[^>]+>/g,' ')).replace(/\s+/g,' ').trim();
@@ -16,24 +16,56 @@ module.exports=function buildSearch(books,graph,decode) {
     return Object.entries(x).filter(([k])=>!['id','g','tag','src','k'].includes(k))
       .map(([,v])=>prose(v)).filter(Boolean).join(' ');
   }
+  const dictionary=require('./build-dictionary.js')(books,graph,decode);
   for(const {c,source,sentences,modules} of books){
     const topics=Object.fromEntries(modules.map(m=>[m.m,m.title]));
     const i=chapters.push({id:c.id,title:c.title,subject:c.subject,path:c.path,short:c.short,code:c.code,topics})-1;
-    const add=(kind,m,anchor,title,body='',track='Both')=>{
+    const add=(kind,m,anchor,title,body='',track='Both',diagram)=>{
       if(!topics[m]) m=0;
       if(!title || title.length<2) return;
       if(local.test([topics[m],title,body].join(' '))) track='BD Practice';
       const key=[i,m,kind,title,body].join('|');
       if(seen.has(key))return;
       seen.add(key);
+      if(diagram && track==='Both')diagrams[rows.length]=diagram;
       rows.push([i,m,kind,anchor||'',title,body,track]);
     };
     for(const m of modules) add('Modules',m.m,m.anchor,m.title);
+    // Chapter scripts use both literal registries and individual STAGES.x
+    // assignments. Read only the authored title, never the drawing code.
+    const stages=literal(source,'STAGES') || {};
+    const titles=new Map();
+    for(const hit of source.matchAll(/(?:STAGES\.(\w+)\s*=\s*|\b(\w+)\s*:\s*)\{\s*(?:src\s*:\s*['"][^\n]*?['"]\s*,\s*)?(?:t|title|name)\s*:\s*(['"])((?:\\.|(?!\3)[^\\\n])*)\3/g)){
+      const key=hit[1]||hit[2];
+      if(hit[1]||c.id==='physio_ch01') titles.set(key,hit[4].replace(/\\(['"])/g,'$1'));
+    }
+    for(const [,key,title] of source.matchAll(/^studio\('([\w-]+)',\s*'((?:\\.|[^'\\])*)'/gm)){
+      titles.set(key,title.replace(/\\'/g,"'"));
+    }
+    for(const m of modules){
+      // A visual lab can share a module with the exam room. Its figures
+      // are direct links even though revision prose is left out of the map.
+      for(const {model,anchor,caption} of m.figures||[]){
+        const spec=stages[model];
+        const title=clean(caption || spec?.title || spec?.t ||
+          (Array.isArray(spec) && (typeof spec[0]==='string'?spec[0]:spec[1])) ||
+          titles.get(model) || m.title);
+        const localContext=dictionary.excluded[i].includes(anchor) ||
+          local.test(title+' '+m.title) || /\b(?:BD Practice|Bangladesh|DGHS|BDNF|BADAS|NTP|icddr,b|DGDA)\b/i.test(m.title);
+        figures.push([i,m.m,model,title,anchor,localContext?'BD Practice':'Both']);
+      }
+    }
     for(const s of sentences){
       if(s.outside || !s.text || /^\W*\d+\W*$/.test(s.text)) continue;
-      add(s.row?'Tables':'Textbook',s.module.m,s.anchor,s.text);
+      add(s.row?'Tables':'Textbook',s.module.m,s.anchor,s.text,'','Both',s.diagram);
     }
     const cards=new Map((literal(source,'CARDS')||literal(source,'cards')||[]).map(r=>[r.id,r]));
+    // Physiology uses the same card for oral practice and flashcard review.
+    if(c.id==='physio_ch01'){
+      for(const card of cards.values()){
+        if(card.tag==='viva') add('Viva',card.m,'',clean(card.f),clean(card.b),'MBBS');
+      }
+    }
     const banks={VIVA:'Viva',VIVA2:'Viva',ORAL:'Viva',WRITE:'Written',writePrompts:'Written',SAQ:'Written',
       RXC:'OSPE',RX:'OSPE',SPOT:'OSPE'};
     for (const [name,kind] of Object.entries(banks)){
@@ -69,6 +101,11 @@ module.exports=function buildSearch(books,graph,decode) {
     }
   }
   const terms=graph.names.map(([name,,def,,,,also])=>[name,also,def]);
-  const dictionary=require('./build-dictionary.js')(books,graph,decode);
-  return {chapters,rows,terms,dictionary};
+  dictionary.diagrams={};
+  for(const [index,name] of Object.entries(diagrams)){
+    const [i,m,,anchor]=rows[index];
+    if(m && !dictionary.skip[i].includes(m) && !dictionary.excluded[i].includes(anchor))
+      dictionary.diagrams[index]=name;
+  }
+  return {chapters,rows,terms,dictionary,figures};
 };

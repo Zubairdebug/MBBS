@@ -3,32 +3,96 @@
 (() => {
   'use strict';
   const chapter = document.currentScript.dataset.chapter;
+  const nativeReader = document.currentScript.hasAttribute('data-native-reader');
   const mapPage = document.currentScript.hasAttribute('data-qbmap');
   const matcherURL = new URL('ankimatch.js', document.currentScript.src).href;
-  // The bookshelf keeps its own type. Only the shared reader dialogs on
-  // that page and the separate QBank map need the study type stylesheet.
+  // The hub loads type up front. Other pages may import it via study.css.
   if(mapPage)document.documentElement.dataset.study='qbmap';
-  if(!chapter && !document.querySelector('link[href$="assets/study.css"]')){
+  if(!chapter && !document.querySelector('link[href$="assets/study.css"],link[href$="assets/typography.css"]')){
     const type=document.createElement('link');
     type.rel='stylesheet';
     type.href=new URL('../assets/typography.css',matcherURL).href;
     document.head.append(type);
   }
-  const notation=document.createElement('script');
-  notation.src=new URL('../assets/notation.js',matcherURL).href;
-  document.head.append(notation);
+  if (chapter) {
+    // Local patient encounters run without a card pack, also in the native reader.
+    const cases = document.createElement('script');
+    cases.src = new URL('encounters.js',matcherURL).href;
+    cases.dataset.chapter = chapter;
+    document.head.append(cases);
+    // Keep the full sheet and its print action intact. Only the personal
+    // sheet loads the question bank, after the reader chooses to open it.
+    const sheetTarget = nativeReader ? '#deck' :
+      '#b-print,button#print,#p-print button[onclick*="print"],button[data-print],button[data-act="print"]';
+    if (chapter === 'resp_pharma' && new URLSearchParams(location.search).has('revision')) {
+      document.querySelector('#practiceTabs button[data-room="8"]')?.click();
+    }
+    function linkSheet() {
+      for (const control of document.querySelectorAll(sheetTarget)) {
+        if (control.nextElementSibling?.hasAttribute('data-personal-sheet')) continue;
+        const link = document.createElement('a');
+        link.dataset.personalSheet = '';
+        link.className = nativeReader ? 'btn' : 'pill';
+        link.textContent = 'Last-night revision';
+        const target = new URL('../revision.html', matcherURL);
+        target.searchParams.set('chapter', chapter);
+        if (control.closest('#export')) target.searchParams.set('from','export');
+        if (control.closest('#p-print')) target.searchParams.set('from','print');
+        if (control.closest('#practiceBody')) target.searchParams.set('from','practice');
+        if (control.hasAttribute('data-print')) target.searchParams.set('from','night');
+        link.href = target.href;
+        link.addEventListener('click', event => {
+          if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+          if (['export','print','practice'].includes(target.searchParams.get('from'))) return;
+          const token = Date.now().toString(36);
+          const place = window.readingResume?.remember(token);
+          const m = place?.m || Number(control.closest('.mod')?.id.slice(1)) || Number(location.hash.match(/^#m(\d+)/)?.[1]);
+          if (m) target.searchParams.set('from', m);
+          if (place) target.searchParams.set('resume', token);
+          link.href = target.href;
+        });
+        control.after(link);
+      }
+    }
+    linkSheet();
+    if (nativeReader && document.getElementById('deck')) {
+      const rx = document.createElement('a');
+      rx.className = 'btn';
+      rx.textContent = 'Prescription practice';
+      const target = new URL('../tools/prescription.html',matcherURL);
+      target.searchParams.set('chapter',chapter);
+      rx.href = target.href;
+      rx.addEventListener('click',()=>{
+        target.searchParams.set('reading',new URL(document.getElementById('bank').href).searchParams.get('module') || '');
+        rx.href = target.href;
+      });
+      document.getElementById('deck').after(rx);
+    }
+    for (const holder of document.querySelectorAll('#p-cheat,#practiceBody,#p-review')) {
+      new MutationObserver(linkSheet).observe(holder, {childList:true});
+    }
+  }
+  if (!nativeReader) {
+    const notation=document.createElement('script');
+    notation.src=new URL('../assets/notation.js',matcherURL).href;
+    document.head.append(notation);
+  }
   const resume=document.createElement('script');
   resume.src=new URL('resume.js',matcherURL).href;
   if(chapter) resume.dataset.chapter=chapter;
   else if(new URLSearchParams(location.search).has('backread')) document.head.append(resume);
   // Every chapter already includes this deferred entry point. Reading
   // controls are independent of pack loading and IndexedDB availability.
-  if (chapter) {
+  // Physiology already has its own outline, keyboard handling and search.
+  if (chapter && !nativeReader) {
     document.documentElement.dataset.study='chapter';
     const sheet=document.createElement('link'), reading=document.createElement('script');
     sheet.rel='stylesheet';
     sheet.href=new URL('../assets/study.css',matcherURL).href;
     reading.src=new URL('../assets/reading.js',matcherURL).href;
+    const diagrams=document.createElement('script');
+    diagrams.src=new URL('../assets/diagrams.js',matcherURL).href;
+    diagrams.dataset.chapter=chapter;
     const notebook=document.createElement('script');
     notebook.src=new URL('notebook.js',matcherURL).href;
     notebook.dataset.chapter=chapter;
@@ -54,7 +118,9 @@
     const dictionary=document.createElement('script');
     dictionary.src=new URL('dictionary.js',matcherURL).href;
     dictionary.dataset.chapter=chapter;
-    document.head.append(sheet,reading,search,speech,preview,dictionary);
+    const viva=document.createElement('script');
+    viva.src=new URL('viva.js',matcherURL).href;
+    document.head.append(sheet,reading,diagrams,search,speech,preview,dictionary,viva);
   }
   const dailyHub = document.getElementById('daily-review');
   const $ = (selector, root = document) => root.querySelector(selector);
@@ -254,47 +320,53 @@
       text-align:left; letter-spacing:normal; text-transform:none; overflow-wrap:anywhere; box-sizing:border-box;
     }
     [data-theme=dark] .ak {--ak-bg:#19191c; --ak-fg:#f4f3ee; --ak-muted:#c0c0b8; --ak-line:#ffffff30; --ak-mark:#5ce0cb; --ak-tint:#2dd4bf17}
-    [data-theme=arrakis] .ak {--ak-bg:#231d17;--ak-fg:#fff0d7;--ak-muted:#ddc5a6;--ak-line:#fff0d735;--ak-mark:#f4b76a;--ak-tint:#ffac341a}
+    html[data-theme=arrakis] :is(dialog.ak,.ak) {
+      --ak-bg:var(--rd-paper);--ak-fg:var(--rd-fg);--ak-muted:var(--rd-dim);--ak-line:var(--rd-line);
+      --ak-mark:var(--positive);--ak-tint:color-mix(in srgb,var(--ak-mark) 10%,var(--ak-bg));
+    }
     dialog.ak {margin:auto; width:min(760px,calc(100% - 24px)); max-width:none; max-height:90vh; max-height:90dvh;
-      color:var(--ak-fg); background:var(--ak-bg); padding:0 24px 28px; border:0; border-radius:22px; box-shadow:0 20px 70px #0003; overflow:auto}
+      color:var(--ak-fg); background:var(--ak-bg); padding:0 24px 28px; border:var(--tool-frame,0); border-radius:var(--tool-panel,22px); box-shadow:var(--tool-shadow,0 20px 70px #0003); overflow:auto}
     dialog.ak:not([open]) {display:none}
-    dialog.ak::backdrop {background:#08090b75}
+    dialog.ak::backdrop {background:var(--tool-backdrop,#08090b75)}
     .ak .ak-head {position:sticky; top:0; z-index:2; padding:12px 0; gap:12px; flex-wrap:nowrap;
       background:var(--ak-bg); border-bottom:1px solid var(--ak-line); justify-content:space-between}
     .ak .ak-title {font:400 clamp(24px,4vw,34px)/1.15 Newsreader,Georgia,serif; margin:0; color:inherit; letter-spacing:-.03em}
     .ak .ak-row {display:flex; flex-wrap:wrap; align-items:center; gap:8px}
     .ak button,.ak summary {
       min-width:44px; min-height:44px; padding:8px 15px; color:inherit; background:transparent;
-      border:1px solid var(--ak-line); border-radius:28px; font:500 14px/1.4 Inter,system-ui,sans-serif;
+      border:1px solid var(--ak-line); border-radius:var(--tool-control,28px); font:500 14px/1.4 Inter,system-ui,sans-serif;
       cursor:pointer; text-transform:none; letter-spacing:normal; white-space:normal; overflow-wrap:anywhere
     }
     .ak button:disabled {opacity:.5; cursor:default}
     .ak button:focus-visible,.ak summary:focus-visible {outline:3px solid var(--ak-mark); outline-offset:2px}
     .ak button[aria-pressed=true],.ak .ak-main {color:var(--ak-bg); background:var(--ak-fg)}
+    html[data-theme=arrakis] .ak button[aria-pressed=true] {color:var(--rd-canvas);background:var(--crimson)}
+    html[data-theme=arrakis] .ak input::placeholder {color:var(--ak-muted);opacity:1}
     .ak p {font:inherit; color:inherit; margin:16px 0}
     .ak .ak-meta {font:400 13px/1.6 "JetBrains Mono",Consolas,monospace; color:var(--ak-muted); margin:16px 0}
     .ak .ak-deck {font:400 clamp(18px,2.4vw,23px)/1.65 Inter,system-ui,sans-serif; padding:18px 0 26px; color:var(--ak-fg)}
-    .ak .ak-cloze {border:0; background:var(--ak-tint); color:var(--ak-mark); border-radius:8px; font-size:inherit; font-weight:600; padding:4px 10px; max-width:100%}
+    .ak .ak-cloze {border:0; background:var(--ak-tint); color:var(--ak-mark); border-radius:var(--tool-field,8px); font-size:inherit; font-weight:600; padding:4px 10px; max-width:100%}
     .ak .ak-answer {color:var(--ak-mark); font-weight:650}
-    .ak img {display:block; width:auto; max-width:100%; height:auto; margin:14px auto; border-radius:8px}
+    .ak img {display:block; width:auto; max-width:100%; height:auto; margin:14px auto; border-radius:var(--tool-field,8px)}
     .ak details {margin:12px 0 0; padding:0; background:none; border:0; border-top:1px solid var(--ak-line); border-radius:0}
-    .ak summary {display:list-item; padding:12px 2px; border:0; border-radius:4px; color:var(--ak-mark)}
+    .ak summary {display:list-item; padding:12px 2px; border:0; border-radius:var(--tool-control,4px); color:var(--ak-mark)}
     .ak .ak-filters {max-height:190px; overflow:auto; padding:4px}
     .ak .ak-tabs {padding:8px 0; margin-bottom:12px}
-    .ak.ak-inline {padding:18px; border-radius:20px; background:var(--glass-elevated,var(--ak-bg))}
+    .ak.ak-inline {padding:18px; border-radius:var(--tool-panel,20px); background:var(--rd-soft,var(--glass-elevated,var(--ak-bg)))}
     .ak .ak-nav {margin:0 0 14px}
     .ak .ak-plan {margin:22px 0; display:grid; gap:16px}
     .ak .ak-plan .ak-meta {display:block; margin:0 0 6px}
     .ak .ak-plan label {min-width:0}
     .ak select {display:block; width:100%; min-height:48px; padding:8px 10px; font:inherit;
-      border:1px solid var(--ak-line); border-radius:8px; color:var(--ak-fg); background:var(--ak-bg)}
+      border:1px solid var(--ak-line); border-radius:var(--tool-field,8px); color:var(--ak-fg); background:var(--ak-bg)}
     .ak select:focus-visible {outline:3px solid var(--ak-mark); outline-offset:2px}
     .ak .ak-caps button {min-width:62px}
+    html[data-theme=arrakis] .ak .ak-caps button {border-radius:var(--tool-control)}
     .ak .ak-review {position:sticky; bottom:0; padding:12px 0; background:var(--ak-bg); border-top:1px solid var(--ak-line)}
     .ak .ak-review .ak-meta {margin:8px 0 0; text-align:center}
     .ak .ak-review > button {width:100%}
     .ak .ak-ratings {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px}
-    .ak .ak-ratings button {padding:8px 2px; border-radius:10px}
+    .ak .ak-ratings button {padding:8px 2px; border-radius:var(--tool-control,10px)}
     .ak .ak-ratings small {display:block; margin-top:3px}
     .ak .ak-meta + .ak-ratings {margin-top:12px}
     .ak .ak-ratings button:last-child {background:var(--ak-tint); border-color:var(--ak-mark)}
@@ -302,7 +374,7 @@
     .ak .ak-deck {padding:24px 0;font-size:clamp(19px,2.2vw,24px);letter-spacing:-.012em}
     .ak .ak-deck > :first-child {margin-top:0}
     .ak .ak-deck > :last-child {margin-bottom:0}
-    .ak .ak-deck .ak-answer {border-radius:5px;background:var(--ak-tint);padding:0 .15em;box-decoration-break:clone}
+    .ak .ak-deck .ak-answer {border-radius:var(--tool-control,5px);background:var(--ak-tint);padding:0 .15em;box-decoration-break:clone}
     .ak .ak-review {padding-bottom:max(12px,env(safe-area-inset-bottom))}
     .ak .ak-ratings button {min-height:60px;font-weight:600;font-variant-numeric:tabular-nums}
     .ak .ak-ratings small {font-weight:400}
@@ -311,9 +383,9 @@
     .ak .ak-row.ak-nav button {flex:1 1 auto}
     .ak .ak-deck img {display:block;margin:16px auto}
     @media(prefers-reduced-motion:no-preference){
-      .ak button {transition:background-color 180ms ease,border-color 180ms ease}
+      .ak button {transition:background-color 180ms var(--ease,ease),border-color 180ms var(--ease,ease)}
       .ak button:enabled:active {scale:.98}
-      .ak .ak-answer {animation:ak-answer-in 180ms ease-out}
+      .ak .ak-answer {animation:ak-answer-in 180ms var(--ease,cubic-bezier(.22,1,.36,1))}
       @keyframes ak-answer-in {from {opacity:.45}}
     }
     @media(max-width:420px){.ak .ak-ratings:has(button:nth-child(4)){grid-template-columns:repeat(2,minmax(0,1fr))!important}}
@@ -326,7 +398,7 @@
     .ak .ak-plan select {box-sizing:border-box; min-width:0; max-width:100%}
     .ak .ak-plan {grid-template-columns:minmax(0,1fr)}
     .ak.ak-switch ~ #p-cards {scroll-margin-top:170px}
-    .ak-fallback {position:fixed; right:16px; bottom:72px; z-index:30; border-radius:30px; box-shadow:0 4px 20px #0002}
+    .ak-fallback {position:fixed; right:16px; bottom:72px; z-index:30; border-radius:var(--tool-control,30px); box-shadow:var(--tool-shadow,0 4px 20px #0002)}
     @media(max-width:580px) {dialog.ak {padding:0 15px 18px} .ak button {padding-inline:12px} .ak.ak-inline {padding:12px}}
     @media print {.ak,[data-anki-settings],[data-anki-name] {display:none!important}}
   `;
@@ -574,7 +646,7 @@
     await dependency('teaching.js','ankingTeaching');
     if (signal.aborted) return;
     teaching = window.ankingTeaching.mount({
-      chapter, pack, packStamp, fs, dailyRead, dailyWrite, legacySchedule, policy, stamp,
+      chapter, nativeReader, pack, packStamp, fs, dailyRead, dailyWrite, legacySchedule, policy, stamp,
       today, element, button, read, cachePassages, signal,
       batch(start) {
         return new Promise((resolve,reject) => {
@@ -1130,11 +1202,24 @@
     }).observe($('#view'), { childList: true, subtree: true });
   }
 
+  // The map and deck library only read the visible batch of card fronts.
+  // The searchable catalog contains answers, so never use it as a prompt.
+  const validSelection = (expected, ids) => pack && expected === packStamp() &&
+    ids.every(id => Number.isInteger(id) && id >= 0 && id < pack.manifest.cards);
+  async function fronts(expected, ids) {
+    check(validSelection(expected,ids));
+    const cards = await Promise.all(ids.map(id => read('cards',id)));
+    check(validSelection(expected,ids));
+    const template = document.createElement('template');
+    return cards.map(card => {
+      template.innerHTML = clozes(card.fields.Text,card.cloze,false);
+      template.content.querySelectorAll('script,style,svg,iframe,object').forEach(el => el.remove());
+      return template.content.textContent.replace(/\s+/g,' ').trim().slice(0,180) || 'Image card';
+    });
+  }
+
   // The map shares the reader, schedule and sibling policy with Daily review.
-  // Only fetch text for the small page of cards the student is looking at.
   if (mapPage) {
-    const valid = (expected, ids) => pack && expected === packStamp() &&
-      ids.every(id => Number.isInteger(id) && id >= 0 && id < pack.manifest.cards);
     let bank, cache;
     function snapshot(items) {
       if (!pack) return { ready:packReady, error:dbError };
@@ -1171,19 +1256,9 @@
       settings: () => settings(),
       status: () => ({ready:packReady,error:dbError}),
       snapshot,
-      async fronts(expected, ids) {
-        check(valid(expected,ids));
-        const cards = await Promise.all(ids.map(id => read('cards',id)));
-        check(valid(expected,ids));
-        const template = document.createElement('template');
-        return cards.map(card => {
-          template.innerHTML = clozes(card.fields.Text,card.cloze,false);
-          template.content.querySelectorAll('script,style,svg,iframe,object').forEach(el => el.remove());
-          return template.content.textContent.replace(/\s+/g,' ').trim().slice(0,180) || 'Image card';
-        });
-      },
+      fronts,
       open(expected, ids, mode) {
-        if (!valid(expected,ids)) return settings('Card pack changed. Reopen the map to refresh the list.');
+        if (!validSelection(expected,ids)) return settings('Card pack changed. Reopen the map to refresh the list.');
         if (mode === 'preview') return study('AnKing · Preview',ids);
         const state=snapshot();
         const next = mode === 'single' ? ids : queue('module',mode,ids,state.schedule).slice(0,10);
@@ -1231,7 +1306,7 @@
       });
       open.setAttribute('aria-label', open.textContent + ' · Module ' + n);
       footer.append(element('span', message, 'ak-meta'), open);
-      const end = $('.finish, .done-row, .spread.done', section);
+      const end = $(nativeReader ? '.exam' : '.finish, .done-row, .spread.done', section);
       if (end) end.before(footer);
       else section.append(footer);
       const heading = $('h2', section);
@@ -1554,7 +1629,7 @@
     return {...bank, items, total:items.length, includesProf:true};
   }
   if (dailyHub) window.ankingDaily = {
-    read: dailyRead, today, schedule, settings: () => settings(),
+    read: dailyRead, today, schedule, fronts, settings: () => settings(),
     scheduler:() => fs, policy,
     inspect(ids) { showDialog('Focused revision'); reader(content,ids); },
     historyEvents,

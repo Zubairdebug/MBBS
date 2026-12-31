@@ -1,4 +1,6 @@
 @import url("./typography.css") screen;
+@import url("./actions.css") screen;
+@import url("./diagrams.css") screen;
 
 /* Screen-only reading layer. Each page still owns its theme boot, medical
    colours, diagram geometry and print sheets. */
@@ -22,7 +24,9 @@
     --rd-accent:var(--sys,var(--brand-red,#5eead4));
   }
   html[data-study][data-theme=arrakis] {
-    --rd-fg:#fff0d7;--rd-dim:#ddc5a6;--rd-paper:#231d17;--rd-accent:#e9a958;
+    --rd-fg:#F2E6D0;--rd-dim:#C4B094;--rd-paper:#201A15;
+    --rd-line:rgba(234, 219, 194, 0.14);--rd-accent:#E88932;
+    --rd-silk:380ms cubic-bezier(.22, 1, .36, 1);
   }
   html[data-study] :is(button,a,summary,select,input,[tabindex]):focus-visible {
     outline:2px solid currentColor;outline-offset:3px;
@@ -48,6 +52,30 @@
   html[data-study] button.read-btn:is(.read-primary,[aria-pressed=true],.read-exit) {background:var(--rd-fg);color:var(--rd-paper)}
   html[data-study] button.read-btn:disabled {opacity:.4;cursor:default}
   html[data-study] button.read-btn:focus-visible {outline-color:var(--rd-fg)}
+  /* The oral examiner follows the chapter's own question and feedback. */
+  html[data-study=chapter] .viva-guide {
+    margin:18px 0;padding:16px 0 8px;border-top:1px solid var(--rd-line);
+    color:var(--rd-fg);font:400 16px/1.65 var(--rd-sans);overflow-wrap:anywhere;
+  }
+  html[data-study=chapter] .viva-guide .va-label {
+    display:block;margin:0 0 10px;color:var(--rd-dim);
+    font:550 13px/1.5 var(--rd-mono);letter-spacing:.05em;text-transform:uppercase;
+  }
+  html[data-study=chapter] .viva-guide p {margin:6px 0 12px;max-width:66ch;color:inherit;font:inherit}
+  html[data-study=chapter] .viva-guide .va-prompt {font:500 1.16rem/1.5 Newsreader,Georgia,serif}
+  html[data-study=chapter] .viva-guide :is(.va-response,.va-prompt) {white-space:pre-line}
+  html[data-study=chapter] .viva-guide .va-response {margin:12px 0;padding-left:14px;border-left:2px solid var(--rd-accent)}
+  html[data-study=chapter] .viva-guide .va-source,html[data-study=chapter] .va-corrected {
+    font:450 14px/1.6 var(--rd-sans);color:var(--rd-dim);margin:10px 0;
+  }
+  html[data-study=chapter] .viva-guide :is(button,.va-link) {margin:4px 8px 4px 0;max-width:100%;white-space:normal}
+  html[data-study=chapter] .viva-guide .va-link {
+    display:inline-flex;align-items:center;min-height:44px;font:550 14px/1.4 var(--rd-sans);
+    color:var(--rd-fg);text-decoration:underline;text-underline-offset:4px;
+  }
+  html[data-study=chapter] dialog.va-retry {width:min(580px,calc(100% - 28px));background:var(--rd-paper)}
+  html[data-study=chapter] dialog.va-retry .viva-guide {margin-bottom:0}
+  html[data-study=chapter] dialog.va-retry::backdrop {background:color-mix(in srgb,var(--rd-paper) 86%,var(--rd-fg))}
   html[data-study] dialog.read-panel {
     display:block;position:fixed;inset:0;margin:auto;width:min(460px,calc(100% - 28px));
     height:fit-content;max-width:none;max-height:88vh;max-height:90dvh;
@@ -141,7 +169,7 @@
   html[data-study=chapter] .read-viewport {overflow-x:auto;overscroll-behavior-inline:contain;scrollbar-width:thin}
   html[data-study=chapter] .read-viewport > svg {transition-property:none!important}
   html[data-study=chapter] .mod .stage .read-viewport.read-large > svg {
-    min-width:max(145%,960px)!important;width:max(145%,960px)!important;max-width:none!important;height:auto!important;
+    min-width:max(135%,var(--model-width,960px))!important;width:max(135%,var(--model-width,960px))!important;max-width:none!important;height:auto!important;
   }
   html[data-study=chapter] .read-cue {display:flex;gap:10px;justify-content:flex-end;align-items:center;margin:6px 0;font-size:13px}
   html[data-study=chapter] .read-cue button {padding:0;font-size:20px}
@@ -165,12 +193,22 @@
   }
   html[data-study=chapter] .fc .fc-s .big {font-size:clamp(23px,2.5vw,32px);line-height:1.35;text-wrap:pretty}
 
+  html[data-study][data-theme=arrakis] :is(button.read-btn,a[data-personal-sheet]) {border-radius:2px}
+  html[data-study][data-theme=arrakis] :is(dialog.read-panel,.mod .primer.glass,.mod .why.glass,
+      .mod figure.stage,.fc .fc-s,#exam .face,.mod .read-table,#chapter-practice select) {border-radius:4px}
+  html[data-study=chapter][data-theme=arrakis] :is(.read-mast,.hero,.mod .panel) {border-radius:4px}
+  html[data-study=chapter][data-theme=arrakis] :is(.read-mast button,.read-mast select,
+      .hero a.cta,.hero .row > a,.hero .tools > a,button[data-done]) {border-radius:2px}
+
   /* Subject catalogues, map and study tools share the desk palette. */
   html[data-study=desk] {
     --r-sm:12px;--r-md:16px;--r-lg:24px;
     --rd-glass:color-mix(in srgb,var(--paper) 94%,transparent);
   }
-  html[data-study=desk][data-theme=arrakis] {--ink-muted:#c5b397}
+  html[data-study=desk][data-theme=arrakis] {
+    --ink-muted:#c5b397;
+    --r-sm:2px;--r-md:3px;--r-lg:4px;
+  }
   html[data-study=desk][data-theme=dark] {--ink-muted:#aeb7c0}
   html[data-study=desk] .mast {
     background:var(--rd-glass);-webkit-backdrop-filter:var(--rd-blur);backdrop-filter:var(--rd-blur);
@@ -198,6 +236,17 @@
     border-color:var(--positive);background:color-mix(in srgb,var(--positive) 10%,var(--paper));
   }
   html[data-study=desk] #choices .answer.wrong {border-color:var(--negative)}
+  /* Keep a quiet space between picking an answer and striking it out. */
+  @media (max-width:1024px), (any-pointer:coarse) {
+    html[data-study=desk] #choices .answer {column-gap:6px}
+    html[data-study=desk] #choices .strike {
+      flex-shrink:0;min-width:44px;border-inline-start:1px solid var(--hairline);
+    }
+    html[data-study=desk] #setup .segments {gap:5px}
+    html[data-study=desk] #controls {gap:8px}
+    html[data-study=desk] #examFilter,
+    html[data-study=chapter] #chapter-practice select {font-size:1rem}
+  }
   html[data-study=desk] #choices .answer.answered {
     background:color-mix(in srgb,var(--ink-primary) 9%,var(--paper));border-color:var(--ink-primary);
   }
@@ -213,10 +262,21 @@
   }
   html[data-study=desk] #controls {border-top:1px solid var(--rd-line);padding-top:18px}
   html[data-study=desk] #grid button {border-radius:12px;min-height:44px}
-  html[data-study=desk] #block-meter {display:block;width:100%;height:4px;accent-color:var(--ink-primary);margin:16px 0 0;border:0;border-radius:6px;overflow:hidden}
+  html[data-study=desk] #block-meter {display:block;width:100%;height:4px;accent-color:var(--meter-fill);margin:16px 0 0;border:0;border-radius:6px;overflow:hidden;--meter-fill:var(--ink-primary)}
   #block-meter::-webkit-progress-bar {background:var(--rd-line)}
-  #block-meter::-webkit-progress-value {background:var(--ink-primary);transition:width var(--rd-silk)}
-  #block-meter::-moz-progress-bar {background:var(--ink-primary)}
+  #block-meter::-webkit-progress-value {background:var(--meter-fill)}
+  #block-meter::-moz-progress-bar {background:var(--meter-fill)}
+  html[data-study=desk][data-theme=arrakis] :is(button.primary,button.plain,.pill-paper,select,.segments span),
+  html[data-study=desk][data-theme=arrakis] #choices .letter,
+  html[data-study=desk][data-theme=arrakis] #grid button {border-radius:var(--r-sm)}
+  html[data-study=desk][data-theme=arrakis] .segments,
+  html[data-study=desk][data-theme=arrakis] #choices .answer {border-radius:var(--r-md)}
+  html[data-study=desk][data-theme=arrakis] .segments input:checked + span {
+    background:var(--crimson);color:var(--cta-ink);
+  }
+  html[data-study=desk][data-theme=arrakis] #block-meter {
+    --meter-fill:var(--teal-glass);border-radius:var(--r-sm);
+  }
   html[data-study=desk] #block-status {font:500 13px/1.5 var(--rd-mono);color:var(--ink-secondary);margin-top:9px}
   html[data-study=desk] #scores :is(td,th) {padding-block:16px;font-variant-numeric:tabular-nums}
   @media (hover:hover) {
@@ -235,17 +295,22 @@
     html[data-study=desk] #controls :is(#next,#prev) {width:100%;min-width:0}
   }
   @media(prefers-reduced-motion:no-preference) {
+    #block-meter::-webkit-progress-value {transition:width var(--rd-silk)}
     html[data-study] :is(.read-btn,.choice,.primary,.pill,.ctl,.ak button):enabled:active {scale:.98}
-    html[data-study] :is(.read-panel[open],.mod:not([hidden]),#question .answer,#explanation:not([hidden])) {
+    html[data-study] dialog.read-panel[open],
+    html[data-study] :is(.mod:not([hidden]),#question .answer,#explanation:not([hidden])) {
       animation:study-enter var(--rd-silk) both;
     }
     @keyframes study-enter {from {opacity:.45}to{opacity:1}}
+    html[data-study][data-theme=arrakis] dialog.read-panel[open] {animation:read-panel-enter var(--rd-silk) both}
+    @keyframes read-panel-enter {from {opacity:.45;translate:0 6px}to{opacity:1;translate:0 0}}
     /* Chapter styles load after first paint. Animate the arriving surface
        locally so cross-document snapshots cannot cancel navigation. */
     html[data-study=desk] #setup {animation:study-enter 180ms ease-out}
   }
   @media(prefers-reduced-motion:reduce) {
-    html[data-study] :is(.read-mast,.read-btn,.fc-in,#choices .answer),#block-meter::-webkit-progress-value {transition:none}
+    html[data-study] :is(.read-mast,.read-btn,.fc-in,#choices .answer) {transition:none}
+    #block-meter::-webkit-progress-value {transition:none}
   }
 }
 html[data-study=desk] #controls {
@@ -288,4 +353,45 @@ html[data-study=desk] #question :is(button,textarea,summary) {scroll-margin-bott
   html[data-study=desk] #advanced {margin-top:6px}
   html[data-study=desk] #setup #description {margin:6px 0 12px}
 }
+/* Older readers share these controls. Keep inline terms in the text flow. */
+@media screen {
+  html[data-study=chapter] #exam .jumpgrid {gap:8px}
+  html[data-study=chapter] #exam .jumpgrid button,
+  html[data-study=chapter] #exam .answerRow button:not(.choose) {
+    flex-shrink:0;min-width:44px;min-height:44px;
+  }
+  html[data-study=chapter] .answerRow .choose {min-width:0;overflow-wrap:anywhere}
+  html[data-study=chapter] .mast .brand.row a {min-width:44px}
+  html[data-study=chapter] .top > nav button {min-width:44px}
+  html[data-study=chapter] .top > nav:has(> button:nth-child(7)) {column-gap:4px}
+  html[data-study=chapter] .top > nav:has(> button:nth-child(7)) > button {padding-inline:4px}
+  html[data-study=chapter] #coverage td > a:only-child,
+  html[data-study=chapter] footer.wrap p.micro > a {
+    display:inline-flex;align-items:center;min-height:44px;min-width:44px;
+  }
+  @media (min-width:375px) and (max-width:1024px) {
+    html[data-study=chapter] .top > :is(.tools,#tools),
+    html[data-study=chapter] .top:has(> .subject) {column-gap:clamp(4px,10vw - 34px,6px)}
+  }
+  @media (min-width:375px) and (max-width:480px) {
+    html[data-study=chapter] .mast .mast-actions {column-gap:4px}
+  }
+  @media (max-width:350px) {
+    html[data-study=chapter] .top:has(> .crumbs) {
+      width:calc(100% - 4px);padding-inline:2px;column-gap:0;
+    }
+    html[data-study=chapter] .top .crumbs {padding-left:0;letter-spacing:0}
+    html[data-study=chapter] .top .crumbs a {padding-inline:0}
+    html[data-study=chapter] .top .crumbs .hub svg {display:none}
+  }
+}
 @media print { .read-bar,.read-cue,.read-visual,.read-panel,.read-exit {display:none!important} }
+@media screen {
+  html[data-study=chapter] a[data-personal-sheet] {
+    display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;
+    min-height:44px;min-width:44px;padding:8px 14px;color:inherit;font:600 .93rem/1.45 var(--type-copy);
+    text-decoration:underline;text-underline-offset:4px;border-radius:22px;
+  }
+  html[data-study=chapter] a[data-personal-sheet]:focus-visible {outline:2px solid currentColor;outline-offset:2px}
+}
+@media print { a[data-personal-sheet] {display:none!important} }

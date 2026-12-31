@@ -1,65 +1,15 @@
 <!DOCTYPE html>
-<html lang="en" data-study="desk">
+<html lang="en" data-theme="arrakis" data-study="desk">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Pathology | MED RESURRECTION</title>
   <meta name="description" content="General Pathology roadmap for Bangladesh MBBS and USMLE Step 1: six chapters built from Robbins, Pathoma and First Aid." />
-  <meta name="theme-color" content="#0C0E10" />
+  <meta name="theme-color" content="#16120F" />
   <link rel="icon" type="image/svg+xml" href="../icons/mark.svg" />
-  <script>
-    // Inline so the saved theme and browser chrome are ready before the first stylesheet.
-    const deskTheme = (() => {
-      const colors = { dark: '#0C0E10', arrakis: '#16120F' };
-      const valid = value => typeof value === 'string' && Object.hasOwn(colors, value);
-      const root = document.documentElement;
-      let preference;
-      function applyTheme(value) {
-        const mode = valid(value) ? value : 'dark';
-        preference = mode;
-        if (root.dataset.theme !== mode) root.dataset.theme = mode;
-        document.querySelector('meta[name="theme-color"]').content = colors[mode];
-        document.querySelectorAll('.theme-switch button').forEach(button => {
-          button.setAttribute('aria-pressed', button.value === mode);
-        });
-      }
-      function save(value) {
-        try {
-          localStorage.setItem('pharma_theme', value);
-          localStorage.setItem('mbbs_theme', value);
-        } catch { /* The control still works without storage. */ }
-      }
-      function syncTheme(event) {
-        let primary, mirror;
-        try {
-          primary = localStorage.getItem('pharma_theme');
-          mirror = localStorage.getItem('mbbs_theme');
-        } catch { applyTheme(preference); return; }
-        // The primary wins on boot. Also accept a live change from a mirror-only tab.
-        const mirrored = event?.key === 'mbbs_theme' && event.newValue === mirror && valid(mirror);
-        applyTheme(mirrored || !primary ? mirror : primary);
-        // Migrate on load without overriding a live light-mode choice in a classic chapter.
-        if (event && !valid(event.newValue)) return;
-        if (primary !== preference || mirror !== preference) save(preference);
-      }
-      syncTheme();
-      addEventListener('DOMContentLoaded', () => {
-        applyTheme(preference);
-        document.querySelector('.theme-switch').addEventListener('click', event => {
-          const button = event.target.closest('button');
-          if (!button) return;
-          applyTheme(button.value);
-          save(button.value);
-        });
-      });
-      addEventListener('storage', event => {
-        if (event.key === 'pharma_theme' || event.key === 'mbbs_theme' || event.key === null) syncTheme(event);
-      });
-      addEventListener('pageshow', event => { if (event.persisted) syncTheme(); });
-      return { applyTheme, valid };
-    })();
-  </script>
+  <script src="../assets/desk-theme.js"></script>
   <!-- The service worker also preloads the same file under its original v3 URL. -->
+  <style data-page-transition>@media screen and (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } ::view-transition-group(root), ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 160ms; animation-timing-function: ease-out; } }</style>
   <link rel="stylesheet" href="../assets/desk.css?v=6" onerror="this.onerror=null; this.href='../assets/desk.css?v=3'" />
   <style>
     :root { --sys: var(--brand-red); }
@@ -209,6 +159,8 @@
   <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png" />
   <script src="../assets/spice.js" defer></script>
   <link rel="stylesheet" href="../assets/study.css">
+  <link rel="stylesheet" href="../assets/subjects.css">
+  <script src="../assets/subjects.js" defer></script>
   <script src="../brain/anki.js" defer></script>
   <script src="../brain/search.js" data-subject="Pathology" defer></script>
 </head>
@@ -226,19 +178,29 @@
         <span class="desert-mark"><span class="brand-name"><b>MED</b> RESURRECTION</span></span>
       </a>
       <span class="mast-context">Pathology</span>
-      <div class="theme-switch" id="btn-theme" role="group" aria-label="Theme">
-        <button type="button" class="switch-nyc" value="dark" aria-label="NYC" title="NYC · Dark">NYC</button>
-        <button type="button" class="switch-arrakis" value="arrakis" aria-label="Arrakis" title="Arrakis · Desert dusk" data-short="ARR"><span>Arrakis</span></button>
-      </div>
     </div>
     <div class="ecg" aria-hidden="true"></div>
   </header>
 
-  <main class="wrap">
+  <main class="wrap subject pathology">
+    <div class="subject-heading">
+      <p>Phase 3 <span>Disease mechanisms</span></p>
+      <a href="#general">Chapters <span aria-hidden="true">↓</span></a>
+      <div class="subject-title">
+        <h1>Pathology</h1>
+        <details class="subject-switch">
+          <summary aria-label="Switch subject"></summary>
+          <nav aria-label="Subjects">
+            <a href="../pharma/index.html">Pharmacology</a>
+            <span aria-current="page">Pathology</span>
+            <a href="../physiology/index.html">Physiology</a>
+          </nav>
+        </details>
+      </div>
+    </div>
     <section class="hero paper">
-      <h1 class="serif">Pathology</h1>
-      <button type="button" class="ctl" data-study-find aria-haspopup="dialog">Find in Pathology</button>
       <p class="say">Every disease begins as a cell that could not cope. Start there, and the rest of the subject follows.</p>
+      <button type="button" class="ctl" data-study-find aria-haspopup="dialog">Find in Pathology</button>
       <dl class="death" aria-label="How the nucleus changes as a cell dies by necrosis">
         <div><svg class="art" viewBox="8 8 108 108" aria-hidden="true" focusable="false"><path class="fl" d="M107.1 62C106.9 70.7 105.9 79.9 101.9 87.6C97.9 95.3 90.9 104.2 83.1 108.2C75.3 112.1 63.9 112.6 54.9 111.2C45.9 109.8 36.2 105.6 29.3 99.8C22.3 93.9 15.9 85 13.3 76.3C10.7 67.6 10.9 56.5 13.6 47.8C16.2 39.1 22.4 30.2 29.3 24.3C36.2 18.4 46.2 13.3 54.9 12.5C63.6 11.7 73.4 15.5 81.5 19.3C89.6 23.1 99.2 28.2 103.5 35.4C107.7 42.5 107.4 53.3 107.1 62Z"/><path class="ln" d="M107.1 62C106.9 70.7 105.9 79.9 101.9 87.6C97.9 95.3 90.9 104.2 83.1 108.2C75.3 112.1 63.9 112.6 54.9 111.2C45.9 109.8 36.2 105.6 29.3 99.8C22.3 93.9 15.9 85 13.3 76.3C10.7 67.6 10.9 56.5 13.6 47.8C16.2 39.1 22.4 30.2 29.3 24.3C36.2 18.4 46.2 13.3 54.9 12.5C63.6 11.7 73.4 15.5 81.5 19.3C89.6 23.1 99.2 28.2 103.5 35.4C107.7 42.5 107.4 53.3 107.1 62Z"/><path class="ac" d="M82.6 62C82.5 65.6 80.9 69.7 78.9 72.9C76.9 76 74 79.4 70.7 80.9C67.4 82.5 62.9 82.6 59.1 82.1C55.3 81.7 50.8 80.6 47.9 78.2C45.1 75.8 42.8 71.6 41.8 67.9C40.9 64.3 41.2 59.9 42.2 56.2C43.2 52.5 45.2 48.4 47.9 45.8C50.7 43.2 55.2 41.1 58.9 40.7C62.7 40.4 67 41.9 70.4 43.6C73.7 45.3 77 48 79.1 51C81.1 54.1 82.6 58.4 82.6 62Z"/><circle class="fa" cx="66" cy="58" r="4.5"/><circle class="fa" cx="75" cy="62" r="1.5"/><circle class="fa" cx="70.1" cy="72.2" r="1.5"/><circle class="fa" cx="59" cy="74.7" r="1.5"/><circle class="fa" cx="50.2" cy="67.6" r="1.5"/><circle class="fa" cx="50.3" cy="56.2" r="1.5"/><circle class="fa" cx="59.3" cy="49.3" r="1.5"/><circle class="fa" cx="70.3" cy="52" r="1.5"/></svg><dt>Normal nucleus</dt><dd>Open chromatin and a visible nucleolus.</dd></div>
         <div><svg class="art" viewBox="116 8 108 108" aria-hidden="true" focusable="false"><path class="fl" d="M216 62C215.5 70.6 212.9 79.4 208.7 86.9C204.4 94.3 198 102.8 190.4 106.7C182.8 110.5 171.9 111.3 163.1 110.1C154.3 108.9 144.4 105.1 137.5 99.5C130.7 93.8 124.1 84.4 122.2 76C120.4 67.7 123.8 57.8 126.4 49.2C129 40.6 131.5 30.3 137.6 24.6C143.8 19 154.7 16.3 163.3 15.5C171.9 14.7 181.3 16.4 189.3 19.6C197.4 22.9 207.2 28.2 211.6 35.2C216.1 42.3 216.5 53.4 216 62Z"/><path class="ln" d="M216 62C215.5 70.6 212.9 79.4 208.7 86.9C204.4 94.3 198 102.8 190.4 106.7C182.8 110.5 171.9 111.3 163.1 110.1C154.3 108.9 144.4 105.1 137.5 99.5C130.7 93.8 124.1 84.4 122.2 76C120.4 67.7 123.8 57.8 126.4 49.2C129 40.6 131.5 30.3 137.6 24.6C143.8 19 154.7 16.3 163.3 15.5C171.9 14.7 181.3 16.4 189.3 19.6C197.4 22.9 207.2 28.2 211.6 35.2C216.1 42.3 216.5 53.4 216 62Z"/><path class="fa" d="M180.9 62C180.7 63.8 179 65.6 177.9 67.1C176.7 68.6 175.7 70.1 174.1 71C172.5 72 170.1 73.1 168.5 72.8C166.8 72.4 165.5 70.1 164.1 68.8C162.7 67.5 160.9 66.5 160.2 64.9C159.4 63.2 158.9 60.6 159.5 58.9C160.1 57.3 162.4 56.1 163.9 55C165.5 53.9 166.9 52.9 168.6 52.5C170.4 52.1 172.5 52.1 174.3 52.7C176 53.3 178 54.6 179.1 56.2C180.2 57.7 181.1 60.2 180.9 62Z"/></svg><dt>Pyknosis</dt><dd>It shrinks into a small, dense, dark mass.</dd></div>

@@ -1,69 +1,22 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="arrakis">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0C0E10">
+  <meta name="theme-color" content="#16120F">
   <link rel="icon" href="./icons/mark.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
   <title>QBank map | MED RESURRECTION</title>
+  <script src="./assets/desk-theme.js"></script>
   <script>
     // A local file has no web origin from which to install a manifest.
     if (location.protocol !== 'file:') {
       document.head.append(Object.assign(document.createElement('link'), { rel: 'manifest', href: 'manifest.webmanifest' }));
     }
-    // Inline so the saved theme and browser chrome are ready before the first stylesheet.
-    const deskTheme = (() => {
-      const colors = { dark: '#0C0E10', arrakis: '#16120F' };
-      const valid = value => typeof value === 'string' && Object.hasOwn(colors, value);
-      const root = document.documentElement;
-      let preference;
-      function applyTheme(value) {
-        const mode = valid(value) ? value : 'dark';
-        preference = mode;
-        if (root.dataset.theme !== mode) root.dataset.theme = mode;
-        document.querySelector('meta[name="theme-color"]').content = colors[mode];
-        document.querySelectorAll('.theme-switch button').forEach(button => {
-          button.setAttribute('aria-pressed', button.value === mode);
-        });
-      }
-      function save(value) {
-        try {
-          localStorage.setItem('pharma_theme', value);
-          localStorage.setItem('mbbs_theme', value);
-        } catch { /* The control still works without storage. */ }
-      }
-      function syncTheme(event) {
-        let primary, mirror;
-        try {
-          primary = localStorage.getItem('pharma_theme');
-          mirror = localStorage.getItem('mbbs_theme');
-        } catch { applyTheme(preference); return; }
-        // The primary wins on boot. Also accept a live change from a mirror-only tab.
-        const mirrored = event?.key === 'mbbs_theme' && event.newValue === mirror && valid(mirror);
-        applyTheme(mirrored || !primary ? mirror : primary);
-        // Migrate on load without overriding a live light-mode choice in a classic chapter.
-        if (event && !valid(event.newValue)) return;
-        if (primary !== preference || mirror !== preference) save(preference);
-      }
-      syncTheme();
-      addEventListener('DOMContentLoaded', () => {
-        applyTheme(preference);
-        document.querySelector('.theme-switch').addEventListener('click', event => {
-          const button = event.target.closest('button');
-          if (!button) return;
-          applyTheme(button.value);
-          save(button.value);
-        });
-      });
-      addEventListener('storage', event => {
-        if (event.key === 'pharma_theme' || event.key === 'mbbs_theme' || event.key === null) syncTheme(event);
-      });
-      addEventListener('pageshow', event => { if (event.persisted) syncTheme(); });
-      return { applyTheme, valid };
-    })();
   </script>
+  <style data-page-transition>@media screen and (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } ::view-transition-group(root), ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 160ms; animation-timing-function: ease-out; } }</style>
   <link rel="stylesheet" href="./brain/qbmap.css">
+  <link rel="stylesheet" href="./assets/typography.css">
   <script src="./brain/graph.js" defer></script>
   <script src="./brain/home.js" defer></script>
   <script src="./brain/bridges.js" defer></script>
@@ -78,9 +31,10 @@
   <script src="./brain/qbmap-anki.js" defer></script>
   <script src="./brain/qbmap-canvas.js" defer></script>
   <script src="./brain/qbmap.js" defer></script>
+  <script src="./brain/search.js" data-local-filter="search" defer></script>
 </head>
 <body>
-  <svg hidden aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
     <symbol id="network" viewBox="0 0 32 32"><path d="M6 12 16 5l10 12-16 10-4-15 13 5-3-12M10 27l9-10h7"/>
       <g fill="var(--bg)"><circle cx="6" cy="12" r="3"/><circle cx="16" cy="5" r="3"/><circle cx="26" cy="17" r="3"/><circle cx="10" cy="27" r="3"/><circle cx="19" cy="17" r="2"/></g></symbol>
     <symbol id="sliders" viewBox="0 0 24 24"><path d="M3 6h5m4 0h9M3 12h10m4 0h4M3 18h2m4 0h12"/><circle cx="10" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="7" cy="18" r="2"/></symbol>
@@ -90,13 +44,13 @@
   </svg>
   <header>
     <nav aria-label="Main">
-      <a href="./index.html" class="brand">← MED RESURRECTION</a>
-      <a href="./qbank.html">QBank</a>
+      <a href="./index.html" class="brand">
+        <span aria-hidden="true">←</span>
+        <span class="desert-mark"><span class="brand-name"><b>MED</b> RESURRECTION</span></span>
+      </a>
+      <a id="bankLink" href="./qbank.html">QBank</a>
       <a href="./brain/index.html#map" class="evidence">Evidence map</a>
     </nav>
-    <div class="theme-switch switch" role="group" aria-label="Theme">
-      <button value="dark">NYC</button><button value="arrakis">Arrakis</button>
-    </div>
   </header>
   <main>
     <div class="mast">
@@ -104,9 +58,11 @@
       <div class="progress"><p id="coverage" role="status">Reading your exam history…</p>
         <div id="discovery" class="mono"></div></div>
       <button class="pill" id="ankiBtn" disabled>Anki</button>
-      <div id="track" class="switch" role="group" aria-label="Exam track">
-        <button value="us" aria-pressed="true">USMLE Step 1</button><button value="mbbs">MBBS Prof</button>
-      </div>
+      <select id="track" aria-label="Exam filter">
+        <option value="all">Both exams</option>
+        <option value="mbbs">MBBS Prof</option>
+        <option value="us">USMLE Step 1</option>
+      </select>
     </div>
     <p id="notice" role="alert" hidden></p>
     <noscript>Turn on JavaScript to build your QBank map.</noscript>
@@ -166,7 +122,7 @@
           <p>Clinical bridges use reviewed explanations. Practice counts stem or correct-option mentions in the designated chapters. The solid part tracks the lower correct fraction. Both sides need later-day success to thicken the line. Thin grey links only show matching stem words. Red dashed loops mark repeated wrong choices.</p>
           <p>Short strokes from each end of a link show Anki support. Recalling the exact term in a cloze strengthens that end. Longer intervals give more weight. Due cards fade until reviewed. Only submitted questions change QBank accuracy and only QBank results and reading can clear a chapter.</p>
           <p>Next best moves weigh misses, repeated errors, read but untested questions, review dates, weak connections and question counts. Without a schedule, 30 days since testing triggers an estimated refresh.</p>
-          <p>History uses the last submitted answer for each current question. A shared question counts in both tracks. Skips leave prior results intact. Past snapshots omit reading, shaky flags and card schedules because those records have no historical snapshots.</p>
+          <p>History uses the last submitted answer for each current question. Shared questions appear under either exam filter and count once in Both exams. Skips leave prior results intact. Past snapshots omit reading, shaky flags and card schedules because those records have no historical snapshots.</p>
         </details>
         <button id="blind" class="pill">Blind bridge recall →</button>
       </div>

@@ -1,3 +1,5 @@
+@import url("../assets/actions.css") screen;
+
 @font-face{font-family:Instrument;src:url(../fonts/instrument-serif-latin-400-normal.woff2);font-display:swap}
 @font-face{font-family:Instrument;src:url(../fonts/instrument-serif-latin-400-italic.woff2);font-style:italic;font-display:swap}
 @font-face{font-family:Inter;src:url(../fonts/inter-latin-wght-normal.woff2);font-weight:100 900;font-display:swap}
@@ -8,9 +10,14 @@
   --lead:#e52534;--gap:#f59e0b;--learning:#82baff;--wire:#72869d;--grid:#aabed71f;--anki:#c2b8ed;
   --mono:Geist,monospace;--display:Instrument,Georgia,serif;--pad:clamp(18px,3.5vw,64px);--drawer:410px;
 }
+/* The canvas appends an alpha byte to node and wire colours. Keep those
+   tokens in six-digit hex, including their resolved shared values. */
 :root[data-theme=arrakis]{
-  --bg:#120e0b;--surface:#221a14;--glass:rgba(31,23,17,.93);--ink:#f7ead5;--soft:#ccbda9;--rule:#ffdfbb29;
-  --dim:#aa937e;--accent:#ffb674;--good:#60a5fa;--bad:#ff897c;--learning:#f4d096;--wire:#ad8d72;--grid:#ffd19b1c;--anki:#aad8bf;
+  --bg:var(--rd-canvas);--surface:var(--rd-paper);--glass:var(--rd-glass);
+  --ink:var(--rd-fg);--soft:var(--rd-dim);--dim:var(--rd-dim);--rule:var(--rd-line);
+  --ghost:var(--rd-soft);--accent:var(--rd-accent);--good:var(--positive);--bad:var(--negative);
+  --lead:var(--negative);--gap:var(--gold);--learning:#f4d096;--wire:#ad8d72;--anki:#aad8bf;
+  --grid:color-mix(in srgb,var(--gold) 11%,transparent);
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -23,13 +30,15 @@ p{max-width:68ch;line-height:1.7;color:var(--soft)}
 a,button,input,summary,select{font:inherit;color:inherit;min-height:44px;min-width:44px;touch-action:manipulation}
 button,a,summary,select{cursor:pointer}
 button,a{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;text-align:center;background:none;border:0;padding:0;gap:8px}
-input,select{min-width:0;max-width:100%;background:var(--surface);padding:0 12px;border:1px solid var(--rule);border-radius:8px}
+input,select{min-width:0;max-width:100%;background:var(--surface);padding:0 12px;border:1px solid var(--rule);border-radius:var(--tool-control,8px)}
 option{background:var(--surface)}
+html[data-theme=arrakis] input::placeholder{color:var(--soft);opacity:1}
 input[type=range],input[type=checkbox]{padding:0;accent-color:var(--accent);cursor:pointer;margin:0}
 button:disabled,input:disabled{opacity:.45;cursor:default}
 button:not(:disabled):hover,a:hover,summary:hover{color:var(--accent)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+svg:not([width]){width:19px;height:19px}
+svg{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
 header,footer,.mast,.toolbar,.mapfoot,.drawerbar,.heading,.guide,.side>div,#timeline,.line{
   display:flex;align-items:center;justify-content:space-between;gap:16px
 }
@@ -40,17 +49,18 @@ header,.mast,#stage,#timeline,.guide,.drawerbar{border-bottom:1px solid var(--ru
 nav{gap:28px}
 .brand,.tag,.mono,#scale,footer,.module>span,.when,.count,.timeactions,.legend,#coverage{font:500 13px/1.5 var(--mono);font-variant-numeric:tabular-nums}
 .brand,.tag,footer{letter-spacing:.085em;text-transform:uppercase}
-.brand{font-weight:650}
+.brand{font-weight:650;text-align:left}
 .tag,.mono,footer,.module>span,.legend,#coverage,#scale{color:var(--soft)}
-.switch,.pill,.zoom,.utility{background:var(--ghost);border-radius:50px;font-size:14px;font-weight:500}
+.switch,.pill,.zoom,.utility{background:var(--ghost);border-radius:var(--tool-field,50px);font-size:14px;font-weight:500}
 .switch{padding:3px}
-.switch button,.pill{border-radius:40px;padding:0 16px;white-space:nowrap}
+.switch button,.pill{border-radius:var(--tool-control,40px);padding:0 16px;white-space:nowrap}
 .switch button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .theme-switch{font:500 12px var(--mono);background:none}
 .theme-switch button{padding:0 12px}
 .theme-switch button[aria-pressed=true]{background:var(--ghost);color:var(--accent)}
 .pill{border:1px solid var(--rule)}
 .mast{min-height:88px}
+#track{font-size:14px;border-radius:var(--tool-control,22px);padding-inline:12px;background:var(--ghost)}
 .title{gap:16px}
 .title svg{width:32px;height:32px;stroke-width:1.35}
 .progress{margin-right:auto;padding:0 10px}
@@ -85,14 +95,15 @@ dialog.ak p{color:inherit}
 .lit #plot,.lit .pulses{opacity:.14}
 .pulses{position:absolute;inset:0;z-index:1;pointer-events:none}
 .pulses i{position:absolute;aspect-ratio:1;transform:translate(-50%,-50%)}
-.pulses i:before{content:'';display:block;height:100%;border:1px solid var(--bad);border-radius:50%;animation:breathe 2.8s ease-in-out infinite alternate}
+.pulses i:before{content:'';display:block;height:100%;border:1px solid var(--bad);border-radius:50%;opacity:.6}
 @keyframes breathe{from{opacity:.14}to{opacity:.6}}
 .moving .pulses{display:none}
 .viewport.moving .glass{backdrop-filter:none;-webkit-backdrop-filter:none}
-.glass{background:var(--glass);box-shadow:inset 0 0 0 1px var(--rule),0 8px 28px #0002;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.glass{background:var(--glass);box-shadow:inset 0 0 0 1px var(--rule),var(--tool-shadow,0 8px 28px #0002);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
 .toolbar,.mapfoot{position:absolute;left:var(--pad);right:var(--pad);z-index:2;top:18px;pointer-events:none}
 .toolbar>*,.mapfoot .zoom{pointer-events:auto}
 #lens button[aria-pressed=true]{background:color-mix(in srgb,var(--accent) 13%,transparent);color:var(--accent)}
+html[data-theme=arrakis] :is(.switch,#lens) button[aria-pressed=true]{background:var(--crimson);color:var(--bg)}
 .utility,.zoom{padding:2px 5px}
 .utility button:first-child{padding:0 14px}
 .utility button+button,#reset{border-left:1px solid var(--rule)}
@@ -104,8 +115,12 @@ dialog.ak p{color:inherit}
 .legend span:nth-child(4):before{border:2px dashed var(--gap)}
 .legend span:nth-child(5):before{background:var(--good);border-color:var(--good)}
 .zoom button,.scrub button,#close{font-size:21px}
+@media (max-width:1024px), (any-pointer:coarse){
+  .utility,.zoom,.scrub{column-gap:6px}
+  #lens{column-gap:4px}
+}
 #scale{min-width:44px;text-align:center}
-#display,#moves,#tooltip,#empty{position:absolute;z-index:4;right:var(--pad);top:76px;padding:16px 20px;border-radius:16px;width:min(292px,90%)}
+#display,#moves,#tooltip,#empty{position:absolute;z-index:4;right:var(--pad);top:76px;padding:16px 20px;border-radius:var(--tool-panel,16px);width:min(292px,90%)}
 #display{z-index:6}
 #display label{display:flex;justify-content:space-between;align-items:center;font-size:14px;min-height:44px;cursor:pointer}
 #display input{width:20px}
@@ -135,7 +150,7 @@ dialog.ak p{color:inherit}
 #details .mono{font-size:13px;line-height:1.6}
 #details ol{padding-left:1.4em}
 #details li{padding:4px 0}
-.primary,.primary:hover{background:var(--ink);color:var(--bg)!important;min-height:48px;width:100%;margin:14px 0 6px;font-weight:600;white-space:normal}
+.pill.primary,.pill.primary:hover{background:var(--ink);color:var(--bg);min-height:48px;width:100%;margin:14px 0 6px;font-weight:600;white-space:normal}
 .actions,.tools{gap:8px 18px;flex-wrap:wrap;font-size:14px}
 .actions a,.actions button{color:var(--accent)}
 .entry{display:flex;text-align:left;justify-content:space-between;width:100%;min-height:54px;padding:11px 0;border-bottom:1px solid var(--rule)}
@@ -194,7 +209,7 @@ footer{border-top:1px solid var(--rule)}
   .title svg{width:24px;height:24px}
   h1{font-size:32px}
   .mast{gap:4px;padding-block:8px}
-  #track button{font-size:11px;padding:0 8px}
+  #track{font-size:13px;padding-inline:8px}
   .evidence,.utility span{display:none}
   #coverage,#discovery{font-size:11px}
   .progress{display:block;width:auto;max-width:65%}
@@ -227,8 +242,8 @@ footer{border-top:1px solid var(--rule)}
   #details{padding:18px}
 }
 @media(prefers-reduced-motion:no-preference){
-  #plot,.spotlight,.pulses{transition:opacity 160ms ease-out}
-  a,button{transition:color 200ms ease-out,background 200ms ease-out}
-  #drawer{animation:slide 260ms cubic-bezier(.22,1,.36,1)}
+  .pulses i:before{animation:breathe 2.8s ease-in-out infinite alternate}
+  #plot,.spotlight,.pulses{transition:opacity 160ms var(--ease,cubic-bezier(.22,1,.36,1))}
+  #drawer{animation:slide var(--rd-silk,400ms cubic-bezier(.22,1,.36,1))}
   @keyframes slide{from{transform:translateX(15px);opacity:0}}
 }

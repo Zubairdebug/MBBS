@@ -11,10 +11,17 @@ const { BRAIN, MBBS_QBANK, MBBS_PRACTICE } = window;
 const items = MBBS_QBANK.items.concat(MBBS_PRACTICE.prof);
 const data = api.catalogue(items,BRAIN);
 const view = (track,blocks=[]) => api.progress(data,track,blocks,exams,()=>null);
-for (const track of ['us','mbbs']) {
+const filters = ['all','mbbs','us'];
+assert.equal(api.readFilter(),'all');
+assert.equal(api.readFilter('invalid'),'all');
+assert.equal(api.readFilter('mbbs'),'mbbs');
+assert.equal(api.eligible({t:'BD Practice'},'all'),false);
+assert.equal(api.eligible({t:'both'},'invalid'),false);
+for (const track of filters) {
   const model = view(track);
   const rows = [...model.chapters.values()].flatMap(c=>c.rows);
-  assert.equal(rows.length, items.filter(q=>track==='us' ? ['us','both'].includes(q.t) : q.t!=='us').length);
+  assert.equal(rows.length, items.filter(q=>track==='all' || (track==='us' ? ['us','both'].includes(q.t) : q.t!=='us')).length);
+  assert.equal(new Set(rows.map(r=>api.ref(r.q))).size,rows.length);
   assert.equal(api.summary(rows).answered,0);
   for (const c of model.chapters.values()) {
     const links = api.links(model,c);
@@ -32,6 +39,18 @@ for (const track of ['us','mbbs']) {
 }
 assert.deepEqual(api.resolve(items,'us',api.drill([[{q:MBBS_PRACTICE.prof[0]}]])),[]);
 assert.deepEqual(api.resolve(items,'mbbs',['unknown']),[]);
+const mixed = [items.find(q=>q.t==='us'),MBBS_PRACTICE.prof[0],items.find(q=>q.t==='both')];
+assert.deepEqual(mixed.map(api.questionExam),['USMLE Step 1','MBBS Prof','Both exams']);
+const refs = mixed.map(api.ref);
+assert.equal(api.resolve(items,'all',refs).length,3);
+for (const value of ['mbbs','us','unknown']) assert.deepEqual(api.resolve(items,value,refs),[]);
+assert.deepEqual(api.resolve(items,'all',[refs[0],refs[0]]),[]);
+const run = {track:'all',run:'mixed',completed:1,done:true,entries:mixed.map(q=>({q,answer:q.a}))};
+for (const track of filters) {
+  const summary=api.summary([...view(track,[run]).byId.values()]);
+  assert.equal(summary.answered,track==='all'?3:2);
+  assert.equal(summary.right,summary.answered);
+}
 const model = view('us'), c = [...model.chapters.values()][0];
 const {peer,choices} = api.links(model,c)[0];
 const {name,left,right} = choices[0];
@@ -68,7 +87,7 @@ require('../brain/home.js');
 const cards = require('../brain/bridges.js');
 const mistakes = require('../brain/mistakes.js');
 const clinical = api.clinicalIndex(data,cards,window.BRAIN_HOME);
-for (const track of ['us','mbbs']) {
+for (const track of filters) {
   const m=view(track), edges=api.clinicalLinks(m,clinical);
   assert.equal(edges.length,cards.length);
   assert.equal(new Set(edges.map(e=>e.id)).size,edges.length);

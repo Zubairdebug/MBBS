@@ -26,6 +26,9 @@
     }
   }
   function scope() {
+    // Multi-chapter picks belong to the question block only. Companion
+    // dialogs must not inherit a hidden chapter from the single selectors.
+    if ($('singleScope')?.hidden) return {chapter:'', module:0, subject:''};
     return {chapter:$('chapter').value, module:Number($('practiceModule').value), subject:$('subject').value};
   }
   const names = {us:'USMLE Step 1',mech:'Mechanism',viva:'Prof Viva',dose:'Dose',morph:'Morphology'};
@@ -34,118 +37,232 @@
     template.innerHTML = String(s).replace(/<\/?(?:p|br|li)\b[^>]*>/gi,'\n');
     return template.content.textContent.trim().replace(/\n{3,}/g,'\n\n');
   };
-  function revision() {
-    const dialog = $('revision'), filter = $('cardFilter'), {chapter,module,subject} = scope();
-    const allowed = new Set(window.MBBS_QBANK.items.filter(q=>!subject || q.chapter.subject === subject).map(q=>q.chapter.id));
-    const all = chapters.flatMap(c => !allowed.has(c.id) || (chapter && c.id !== chapter) ? [] :
-      (data?.flashcards[c.id] || []).filter(x=>!module || x.m===module).map(x=>({c,x, key:c.shaky+'cards'})));
-    $('revisionScope').textContent = $('scopeLabel').textContent || 'All chapters';
-    $('linkedCards').hidden = !chapter || !window.ankingScope;
-    $('linkedCards').onclick = () => {dialog.close(); window.ankingScope(chapter,module);};
-    $('revisionClose').onclick = () => dialog.close();
-    const flip = $('cardFlip'), skip = $('cardSkip'), shaky = $('cardShaky'), known = $('cardKnown');
-    let pos, deck;
-    function flags(key) {
-      const rows = JSON.parse(localStorage.getItem(key) || '[]');
-      if (!Array.isArray(rows)) throw Error();
-      return new Set(rows);
+  function revision(initial='') {
+    const dialog=$('revision'), filter=$('cardFilter'), track=$('cardTrack');
+    const subject=$('cardSubject'), chapter=$('cardChapter'), topic=$('cardModule');
+    const reason=$('cardReason'), why=$('cardReasonFilter'), warning=$('cardWarning');
+    const flip=$('cardFlip'), skip=$('cardSkip'), shaky=$('cardShaky'), known=$('cardKnown');
+    const review=window.mbbsCardReview, start=scope();
+    const subjects=new Map(window.MBBS_QBANK.items.map(q=>[q.chapter.id,q.chapter.subject]));
+    const byId=new Map(chapters.map(c=>[c.id,c]));
+    const keyOf=r=>review.reasonId(r.c.shaky,r.x.id,r.personal);
+    let deck=[], pos=0, storage;
+    const select=(field,label,rows,value)=>{
+      field.replaceChildren(new Option(label,''));
+      for(const [id,title] of rows) field.add(new Option(title,id));
+      if(value && Array.from(field.options).some(o=>o.value===String(value)))field.value=value;
+    };
+    function modulesFor(value){
+      const ci=chapters.findIndex(c=>c.id===chapter.value);
+      const topics=graph.modules.filter(m=>m.c===ci).map(m=>[m.m,m.m+' · '+m.title]);
+      select(topic,'All modules',topics,value);
+      topic.disabled=ci<0;
+      $('linkedCards').hidden=!chapter.value || !window.ankingScope;
     }
-    function draw() {
-      const item = deck[pos];
-      shaky.hidden = known.hidden = $('cardBack').hidden = true;
-      skip.hidden = !item;
-      flip.hidden = false;
-      flip.textContent = item ? 'Show answer' : deck.length ? 'Review again' : 'Reset filters';
-      $('cardCount').textContent = '';
-      $('cardWarning').textContent = '';
-      if (!item) {
-        $('cardFront').textContent = !data ? 'Cards unavailable. Reconnect and reload.' : deck.length ?
-          'Review complete' : 'No cards match this selection.';
-        flip.onclick = () => {
-          if (!deck.length) {
-            filter.value = '';
-            if (!all.length) { dialog.close(); $('resetFilters').click(); return; }
+    function chaptersFor(value,module){
+      const options=chapters.filter(c=>!subject.value||subjects.get(c.id)===subject.value);
+      select(chapter,'All chapters',options.map(c=>[c.id,c.title]),value);
+      modulesFor(module);
+    }
+    function info(){
+      const c=byId.get(chapter.value);
+      const labels=[c?.short||subject.value||'All subjects'];
+      if(topic.value)labels.push('Module '+topic.value);
+      labels.push(track.selectedOptions[0].textContent);
+      if(why.value)labels.push(review.reasons[why.value]);
+      $('revisionScope').textContent=labels.join(' · ');
+    }
+    const matches=(c,x)=>{
+      if(!c || (subject.value && subjects.get(c.id)!==subject.value) ||
+         (chapter.value && c.id!==chapter.value) || (topic.value && +topic.value!==x.m)) return false;
+      const t=review.track(x);
+      return !track.value || t==='both' || t===track.value;
+    };
+    function collect(){
+      const result=[], seen=new Set(), reasons=storage.allReasons();
+      function include(r){
+        const key=keyOf(r);
+        if(seen.has(key) || (filter.value==='shaky' && !r.marked))return;
+        r.why=r.marked && Object.hasOwn(review.reasons,reasons[key]) ? reasons[key] : '';
+        if(why.value && r.why!==why.value)return;
+        seen.add(key);
+        result.push(r);
+      }
+      if(filter.value!=='notes')for(const c of chapters){
+        if(chapter.value && c.id!==chapter.value)continue;
+        if(subject.value && subjects.get(c.id)!==subject.value)continue;
+        const ids=storage.flags(c.shaky);
+        for(const x of data.flashcards[c.id]||[]){
+          if(matches(c,x))include({c,x,marked:ids.has(x.id)});
+        }
+      }
+      if(filter.value==='notes'||filter.value==='shaky'){
+        for(const x of window.mbbsNotebook?.cards()||[]){
+          const c=byId.get(x.chapter);
+          if(matches(c,x))include({c,x,personal:true,marked:x.shaky});
+        }
+      }
+      return result;
+    }
+    function draw(open=false){
+      const row=deck[pos];
+      warning.textContent='';
+      flip.hidden=false;
+      skip.hidden=!row;
+      shaky.hidden=known.hidden=$('cardBack').hidden=true;
+      $('cardReasonRow').hidden=true;
+      $('cardCount').textContent='';
+      $('cardBack').textContent='';
+      if(!row){
+        const finished=!!deck.length;
+        $('cardFront').textContent=finished?'Review complete':filter.value==='shaky'?'No shaky cards match these filters.':'No cards match these filters.';
+        flip.textContent=finished?'Review again':'Reset filters';
+        flip.onclick=finished?()=>reset():clear;
+        if(!finished)warning.textContent=filter.value==='shaky'?'Mark a flashcard shaky in a chapter or here to add it to this collection.':'Try another subject or include both exams.';
+        if(!finished && !filter.value && !why.value && chapter.value){
+          const assigned=(data.flashcards[chapter.value]||[]).some(x=>!topic.value || x.m===Number(topic.value));
+          if(!assigned && topic.value){
+            warning.textContent='This module has no built-in cards. You can review the rest of this chapter.';
+            flip.textContent='Use whole chapter';
+            flip.onclick=()=>{topic.value='';reset();};
+          }else if(assigned && track.value){
+            warning.textContent='No cards match this exam filter here.';
+            flip.textContent='Show both exams here';
+            flip.onclick=()=>{track.value='';reset();};
           }
-          reset();
-        };
+        }
         return;
       }
-      const {c,x,key,personal} = item;
-      const tag = names[x.tag] || [x.tag].flat().join(' · ');
-      $('cardCount').textContent = (pos+1)+' / '+deck.length+' · '+c.short+' · Module '+x.m+' · '+tag;
-      try { if (personal ? x.shaky : flags(key).has(x.id)) $('cardCount').textContent += ' · Shaky'; } catch {}
-      $('cardFront').textContent = personal ? x.f : text(x.f);
-      $('cardBack').textContent = personal ? x.b : text(x.b) + (x.src ? '\n\n'+text(x.src) : '');
-      flip.onclick = () => {
-        flip.hidden = true;
-        shaky.hidden = known.hidden = $('cardBack').hidden = false;
-        shaky.focus({preventScroll:true});
-      };
-    }
-    function next(mark) {
-      const {key,x,c,personal} = deck[pos];
-      if (mark !== undefined && personal) {
-        try { window.mbbsNotebook.rate(x,mark); }
-        catch { $('cardWarning').textContent='Could not update this highlight. Reopen your cards to retry.';return; }
-      } else if (mark !== undefined) {
-        try {
-          const ids = flags(key);
-          if (mark) ids.add(x.id); else ids.delete(x.id);
-          localStorage.setItem(key,JSON.stringify([...ids]));
-          if (c.id==='ans_part1' || c.id==='ans_part2') {
-            const knownKey=c.shaky.replace(/shaky_$/, 'known');
-            const learned=flags(knownKey);
-            if (mark) learned.delete(x.id); else learned.add(x.id);
-            localStorage.setItem(knownKey,JSON.stringify([...learned]));
-          }
-        } catch { $('cardWarning').textContent = 'Could not save the rating. Check storage or skip this card.'; return; }
+      const {c,x,personal,marked}=row;
+      const label=names[x.tag] || [x.tag].flat().join(' · ');
+      const tag=track.value && review.track(x)==='both' && !personal && !Array.isArray(x.tag) ? label+' · Both exams' : label;
+      $('cardCount').textContent=(pos+1)+' / '+deck.length+' · '+c.short+' · Module '+x.m+' · '+tag+(marked?' · Shaky':'');
+      $('cardFront').textContent=personal?x.f:text(x.f);
+      $('cardBack').textContent=personal?x.b:text(x.b)+(x.src?'\n\n'+text(x.src):'');
+      reason.value=row.why;
+      $('cardReasonRow').hidden=!marked;
+      $('reasonHint').textContent=marked?'':'Saved when you choose Shaky.';
+      $('reasonHint').hidden=marked;
+      shaky.textContent=marked?'Still shaky':'Shaky';
+      flip.textContent='Show answer';
+      function reveal(){
+        flip.hidden=true;
+        shaky.hidden=known.hidden=$('cardBack').hidden=$('cardReasonRow').hidden=false;
       }
-      pos++; draw(); dialog.scrollTop=0; flip.focus({preventScroll:true});
+      flip.onclick=()=>{reveal();shaky.focus({preventScroll:true});};
+      if(open)reveal();
     }
-    function reset() {
-      pos = 0;
-      const cache = new Map();
-      try {
-        const selected=$('setup').elements.track.value==='us'?'USMLE':'MBBS';
-        const personal=(window.mbbsNotebook?.cards() || []).filter(x=>allowed.has(x.chapter) &&
-          (!chapter || x.chapter===chapter) && (!module || module===x.m) &&
-          (x.track==='Both' || x.track===selected)).map(x=>({x,c:chapters.find(c=>c.id===x.chapter),personal:true}));
-        $('revisionScope').textContent=($('scopeLabel').textContent || 'All chapters')+
-          (filter.value==='notes'?' · '+selected:'');
-        deck = filter.value==='notes' ? personal : all.filter(({key,x})=>{
-          if (!filter.value) return true;
-          if (filter.value === 'shaky') {
-            if (!cache.has(key)) cache.set(key,flags(key));
-            return cache.get(key).has(x.id);
-          }
-          return (filter.value === 'us' ? /^(us$)|USMLE/i : /viva/i).test(String(x.tag));
-        });
-        if (filter.value==='shaky') deck.push(...personal.filter(({x})=>x.shaky));
-        draw();
-        if(filter.value==='notes' && !deck.length) $('cardWarning').textContent='Add a flashcard question to a highlight or switch exam tracks.';
-      } catch { deck=[]; draw(); $('cardWarning').textContent='Cannot read saved ratings. Check browser storage.'; }
+    function reset(preserve=false){
+      const previous=preserve&&deck[pos], revealed=previous&&flip.hidden;
+      const resume=preserve?pos:0;
+      info();
+      try{
+        storage=review.store(localStorage);
+        deck=collect();
+        const found=previous?deck.findIndex(r=>keyOf(r)===keyOf(previous)):-1;
+        pos=found>=0?found:Math.min(resume,Math.max(0,deck.length-1));
+        draw(revealed&&found>=0);
+      }catch{
+        pos=0;deck=[];draw();warning.textContent='Cannot read saved ratings. Check browser storage and retry.';
+      }
     }
-    filter.value = '';
-    filter.onchange = reset;
-    shaky.onclick = () => next(true);
-    known.onclick = () => next(false);
-    skip.onclick = () => next();
-    dialog.onkeydown = e => {
-      if (e.code==='Space' && !e.repeat && !flip.hidden && !e.target.closest('button,select')) {e.preventDefault();flip.click();}
+    function clear(){
+      filter.value=track.value=subject.value=why.value='';
+      chaptersFor();
+      reset();
+    }
+    function next(mark){
+      const row=deck[pos];
+      if(!row)return;
+      const {c,x,personal}=row;
+      if(mark!==undefined){
+        try{
+          if(personal){
+            window.mbbsNotebook.rate(x,mark);
+            storage.explain(c.shaky,x.id,mark?reason.value:'',true);
+          }else storage.rate(c.shaky,x,mark,mark?reason.value:'');
+          dispatchEvent(new Event('cards:changed'));
+        }catch(error){
+          warning.textContent=error.message==='OLD_EDITION'
+            ? 'Open this chapter once to update its older progress, then try again.'
+            : 'Could not save this rating. Check storage or reopen the deck and retry.';
+          return;
+        }
+      }
+      pos++;draw();dialog.scrollTop=0;flip.focus({preventScroll:true});
+    }
+    function refresh(e){
+      if(!dialog.open)return;
+      if(e.type==='storage' && e.key && !e.key.endsWith('_shaky_cards') && e.key!=='physio_ch01_shaky_viva' &&
+         e.key!==review.reasonsKey && e.key!=='mbbs_annotations_v1')return;
+      reset(true);
+    }
+    filter.value=initial==='shaky'?'shaky':'';
+    const exam=$('examFilter').value;
+    const scoped=initial==='chapter' || (initial==='shaky' && params.has('track'));
+    track.value=scoped && (exam==='mbbs'||exam==='us') ? exam : '';
+    review.options(reason,'No reason selected');
+    review.options(why,'All reasons');
+    select(subject,'All subjects',Array.from(new Set(subjects.values())).sort().map(s=>[s,s]),start.subject||subjects.get(start.chapter));
+    chaptersFor(start.chapter,start.module);
+    $('cardFilters').open=false;
+    subject.onchange=()=>{chaptersFor();reset();};
+    chapter.onchange=()=>{modulesFor();reset();};
+    topic.onchange=filter.onchange=track.onchange=why.onchange=()=>reset();
+    $('cardReset').onclick=clear;
+    reason.onchange=()=>{
+      const row=deck[pos];
+      if(!row?.marked)return;
+      try{
+        storage.explain(row.c.shaky,row.x.id,reason.value,row.personal);
+        row.why=reason.value;
+        $('reasonHint').hidden=false;
+        $('reasonHint').textContent=row.why?'Reason saved.':'Reason removed.';
+        warning.textContent='';
+        dispatchEvent(new Event('cards:changed'));
+        if(why.value && row.why!==why.value)reset(true);
+      }catch{reason.value=row.why;warning.textContent='Could not save the reason. Check browser storage.';}
     };
+    $('linkedCards').onclick=()=>{dialog.close();window.ankingScope(chapter.value,Number(topic.value));};
+    $('revisionClose').onclick=()=>dialog.close();
+    shaky.onclick=()=>next(true);
+    known.onclick=()=>next(false);
+    skip.onclick=()=>next();
+    dialog.onkeydown=e=>{
+      if(e.code==='Space'&&!e.repeat&&!flip.hidden&&!e.target.closest('button,select,summary')){e.preventDefault();flip.click();}
+    };
+    const events=['storage','hubsync:cards','hubsync:annotations'];
+    events.forEach(name=>addEventListener(name,refresh));
+    dialog.addEventListener('close',()=>events.forEach(name=>removeEventListener(name,refresh)),{once:true});
     reset();
     dialog.showModal();
+    dialog.scrollTop=0;
   }
   function init(beforeReturn, retry) {
     window.practiceRetry = retry;
-    $('flashcards').onclick = revision;
+    $('flashcards').onclick = () => revision();
     const back = $('returnChapter');
-    if (!data) {
+    if (!data || !window.mbbsCardReview || !graph) {
       $('flashcards').disabled=true;
-      $('setup').elements.track[1].disabled=true;
+      $('bankInfo').textContent='Flashcards unavailable. Reconnect and reload.';
+    }
+    if (!data) {
+      const exam=$('setup').elements.track;
+      exam.value='us';
+      exam.disabled=true;
       $('bankInfo').textContent='MBBS and cards unavailable. Reconnect and reload.';
     }
+    if (!origin && !$('flashcards').disabled && location.hash==='#shaky-cards') {
+      revision('shaky');
+      history.replaceState(history.state,'',location.pathname+location.search);
+      return true;
+    }
     if (!origin) return false;
+    // A disease lesson borrows a real chapter scope. Only a known lesson
+    // can override the return destination, never a URL from the query.
+    const disease = params.get('disease') === 'tuberculosis' &&
+      origin.id === 'abx_part2' && params.get('module') === '2';
+    if (disease) back.textContent = '← Return to tuberculosis';
     for (const id of ['revision','mistakes']) {
       const button = back.cloneNode(true);
       button.removeAttribute('id');
@@ -156,6 +273,10 @@
     back.hidden = false;
     back.onclick = async () => {
       if (!await beforeReturn()) return;
+      if (disease) {
+        location.assign('./diseases/tuberculosis.html#practice');
+        return;
+      }
       const target = new URL('./'+origin.path,location.href);
       const m = Number(params.get('reading'));
       if (m>0 && m<=origin.modules) target.hash='m'+m;
@@ -176,10 +297,13 @@
     // A reload during a block should resume it, never restart the launch.
     const url = new URL(location.href);
     url.searchParams.delete('practice');
+    // Direct lesson links can lack a reader token. Give each launch its own
+    // session identity so a reload cannot restore a different chapter's block.
+    if (!url.searchParams.has('from')) url.searchParams.set('from',Date.now().toString(36));
     addEventListener('pageshow',()=>history.replaceState(history.state,'',url),{once:true});
-    if (action === 'cards') revision();
+    if (action === 'cards' && !$('flashcards').disabled) revision('chapter');
     if (action === 'mistakes') window.openMistakeDeck?.(origin.id,Number(m));
     return true;
   }
-  window.studyPractice = {modules, scope, init};
+  window.studyPractice = {modules, scope, init, openCards:revision};
 })();

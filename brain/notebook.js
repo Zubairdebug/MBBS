@@ -78,7 +78,7 @@
     save({...r,id:card.id,shaky});
   }
   window.mbbsNotebook={cards,rate};
-  if (!chapter && document.getElementById('revision')) return;
+  if (script.hasAttribute('data-cards-only') || (!chapter && document.getElementById('revision'))) return;
 
   const toast=node('div','nb-toast');
   toast.setAttribute('role','status');
@@ -315,6 +315,7 @@
     } catch(e){status.textContent=problem(e);}
   }
   for(const b of document.querySelectorAll('[data-notebook]')) b.onclick=openBook;
+  window.mbbsNotebook.open=openBook;
 
   // The same on-device PDF writer used by exam history. Shape text in the
   // browser so notes can include Bengali, Greek symbols and mixed scripts.

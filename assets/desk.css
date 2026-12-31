@@ -1,5 +1,4 @@
 /* Shared by the subject hubs and study tools. */
-@import url('./nyc.css');
 @font-face { font-family: 'Instrument Serif'; font-style: normal; font-weight: 400; font-display: swap; src: url('../fonts/instrument-serif-latin-400-normal.woff2') format('woff2'); }
 @font-face { font-family: 'Instrument Serif'; font-style: italic; font-weight: 400; font-display: swap; src: url('../fonts/instrument-serif-latin-400-italic.woff2') format('woff2'); }
 @font-face { font-family: 'Source Serif 4'; font-style: normal; font-weight: 200 900; font-display: swap; src: url('../fonts/source-serif-4-latin-standard-normal.woff2') format('woff2'); }
@@ -7,7 +6,7 @@
 @font-face { font-family: 'Geist Mono'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('../fonts/geist-mono-latin-wght-normal.woff2') format('woff2'); }
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
   --canvas-bg: #0C0E10;
   --paper: #F4F5F2;
   --r-sm: 6px;
@@ -35,27 +34,11 @@
   --wash: color-mix(in srgb, var(--teal-glass) 8%, var(--paper));
   --mast-height: 78px;
 }
-html[data-theme="dark"] {
-  color-scheme: dark;
-  --canvas-bg: #0C0E10;
-  --paper: #12161A;
-  --ink-primary: #F2EFE9;
-  --ink-secondary: #B8B5AD;
-  --ink-muted: #959EA7;
-  --hairline: #1F2429;
-  --crimson: #C81E2B;
-  --brand-red: #F0444F;
-  --teal-glass: #0F766E;
-  --cta-bg: var(--crimson);
-  --cta-ink: #F7F5F0;
-  --scrim: rgba(0, 0, 0, 0.6);
-  --gold: #E2AC46;
-  --positive: #68C4B8;
-  --negative: #FF747C;
-  --wash: color-mix(in srgb, var(--teal-glass) 16%, var(--paper));
-}
 html[data-theme="arrakis"] {
   color-scheme: dark;
+  --r-sm: 2px;
+  --r-md: 3px;
+  --r-lg: 4px;
   --canvas-bg: #16120F;
   --paper: #201A15;
   --ink-primary: #F2E6D0;
@@ -108,12 +91,6 @@ table { border-radius: var(--r-md); }
 .ambience-layer::before, .ambience-layer::after { position: absolute; inset: 0; }
 
 
-/* NYC backdrop colour */
-html[data-theme="dark"] .ambience-layer {
-  --amb-primary: rgba(32, 72, 86, 0.22);
-  --amb-secondary: rgba(18, 36, 46, 0.16);
-}
-
 /* Desert sunset. The near ridge occludes the bottom of the sun at dusk. */
 html[data-theme="arrakis"] .ambience-layer {
   background:
@@ -149,13 +126,12 @@ html[data-theme="arrakis"] .ecg::after { background: #E88932; filter: drop-shado
   -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
 }
-html[data-theme="dark"] .mast { --ink-muted: #969EA7; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06); }
 .mast-in {
   display: flex; align-items: center; gap: clamp(12px, 2vw, 32px);
   min-height: var(--mast-height); padding: 0 max(3%, env(safe-area-inset-right)) 3px max(3%, env(safe-area-inset-left));
   font: 500 12px/1.2 var(--mono); text-transform: uppercase; letter-spacing: .06em;
 }
-.mast a, .mast button:where(:not(.theme-switch button)) {
+.mast a, .mast button {
   display: inline-flex; justify-content: center; align-items: center;
   color: inherit; font: inherit; text-transform: inherit; letter-spacing: inherit;
   text-decoration: none; padding: 0; background: none; border: 0; border-radius: var(--r-sm);
@@ -165,27 +141,6 @@ html[data-theme="dark"] .mast { --ink-muted: #969EA7; box-shadow: inset 0 1px 0 
 .wordmark { display: block; width: clamp(220px, 18vw, 264px); min-width: 0; height: auto; }
 .mast-context { color: var(--ink-muted); position: absolute; left: 50%; transform: translateX(-50%); }
 .mast-actions { display: flex; flex: none; align-items: center; gap: clamp(12px, 1.5vw, 24px); }
-.mast .theme-switch {
-  display: inline-flex; flex: none; align-items: stretch; background: color-mix(in srgb, var(--paper) 80%, transparent);
-  box-shadow: inset 0 0 0 1px var(--hairline); border-radius: var(--r-sm);
-  font: 600 11px/1 var(--mono); letter-spacing: .02em; text-transform: none; color: var(--ink-secondary);
-}
-.theme-switch button {
-  display: grid; place-items: center; min-width: 44px; min-height: 44px; padding: 0 6px;
-  font: inherit; color: inherit; letter-spacing: inherit; cursor: pointer;
-  border: 3px solid transparent; border-radius: 7px; background: transparent padding-box;
-}
-.theme-switch button:focus-visible { outline-offset: -2px; }
-html[data-theme="dark"] .switch-nyc { background-color: #C81E2B; color: #F7F5F0; }
-html[data-theme="arrakis"] .switch-arrakis { background-color: #D97724; color: #16120F; }
-@media (hover: hover) {
-  .theme-switch button[aria-pressed="false"]:hover { color: var(--ink-primary); background-color: var(--hairline); }
-}
-@media (max-width: 480px) {
-  .theme-switch button { padding: 0; }
-  .theme-switch [data-short] span { display: none; }
-  .theme-switch [data-short]::after { content: attr(data-short); }
-}
 .desert-mark { display: none; }
 html[data-theme="arrakis"] .mast .wordmark { display: none; }
 html[data-theme="arrakis"] .desert-mark {

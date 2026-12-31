@@ -183,8 +183,25 @@
     for(const prop of ['--read-size','--read-line','--read-width']){
       doc.documentElement.style.setProperty(prop,document.documentElement.style.getPropertyValue(prop));
     }
+    // Linked stylesheets are stripped from the isolated document. Give its
+    // reading surface the same palette as the dialog without loading any URLs.
+    if(doc.documentElement.dataset.previewTheme==='arrakis'){
+      const theme=getComputedStyle(document.documentElement);
+      for(const key of ['rd-paper','rd-fg','rd-dim','rd-line','rd-accent','rd-soft','r-sm','r-md','r-lg']){
+        doc.documentElement.style.setProperty('--'+key,theme.getPropertyValue('--'+key));
+      }
+    }
     const style=doc.createElement('style');
     style.textContent=typography+`
+      html[data-preview-theme=arrakis] {
+        color-scheme:dark;--paper:var(--rd-paper);--canvas-bg:var(--rd-paper);
+        --ink-primary:var(--rd-fg);--ink-secondary:var(--rd-dim);--ink-muted:var(--rd-dim);
+        --hairline:var(--rd-line);--brand-red:var(--rd-accent);--crimson:var(--rd-accent);
+        --glass-surface:var(--rd-soft);--glass-elevated:var(--rd-soft);
+        background:var(--rd-paper);color:var(--rd-fg);
+      }
+      html[data-preview-theme=arrakis] body {background:var(--rd-paper);color:var(--rd-fg)}
+      html[data-preview-theme=arrakis] .mod :is(.glass,figure.stage,.read-table) {border-radius:var(--r-lg)}
       html,body {scroll-behavior:auto!important;scroll-padding:0!important;overflow-x:clip!important;min-width:0!important}
       html body {padding:0!important;margin:0!important;overflow-y:visible!important;font-family:Inter,system-ui,sans-serif}
       html body .cp-path {display:block!important;max-width:100%!important;width:100%!important;min-width:0!important;

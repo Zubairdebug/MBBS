@@ -1,0 +1,27 @@
+{
+  "hosting": {
+    "public": "_build/beta-preview",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**",
+      "**/references/**",
+      "**/private/**",
+      "**/*.{pdf,apkg,anki2,mbbs,zip,env,log,md}"
+    ],
+    "headers": [
+      {
+        "source": "**/*.{html,js,css,webmanifest}",
+        "headers": [
+          { "key": "Cache-Control", "value": "no-cache" }
+        ]
+      },
+      {
+        "source": "/",
+        "headers": [
+          { "key": "Cache-Control", "value": "no-cache" }
+        ]
+      }
+    ]
+  }
+}

@@ -14,6 +14,8 @@ for (const [i, chapter] of chapters.entries()) {
   const loader = file.match(/<script\b[^>]*src="\.\.\/brain\/anki\.js"[^>]*>/g) || [];
   if (loader.length !== 1 || !loader[0].includes('data-chapter="' + chapter.id + '"'))
     issues.push(chapter.path + ' needs one matching AnKing loader');
+  if (chapter.id === 'physio_ch01' && !loader[0]?.includes('data-native-reader'))
+    issues.push(chapter.path + ' must keep its own reader controls');
   const rules = matcher.topics[chapter.id] || {};
   for (const m of modules.filter(m => m.c === i)) {
     // A dedicated local-practice module is excluded even if the map
@@ -34,6 +36,22 @@ assert.deepEqual(index.modules.ans_part2[4], [1]);
 assert.deepEqual(index.modules.resp_pharma[3], [2, 4]);
 assert.deepEqual(index.chapters.gi_pharma, [0]);
 assert.deepEqual(index.chapters.unsorted, [3, 5]);
+// Use a small, independent pack. Overlapping modules share the card ID.
+const physio = matcher();
+const rules = matcher.topics.physio_ch01;
+for (const [n, list] of Object.entries(rules)) {
+  const Text = '{{c1::' + list.split('|')[0] + '}}';
+  physio.add({id:+n, fields:{Text}, cloze:1});
+  assert.ok(physio.index.modules.physio_ch01[n]?.includes(+n), 'Physiology module ' + n);
+}
+const shared = matcher();
+['{{c1::Negative feedback}}', 'Red blood cells and haemoglobin', 'O₂ content',
+ 'Synaptic vesicles', 'High altitude', 'Blood, pressure and cells'].forEach((Text,id)=>
+  shared.add({id,fields:{Text},cloze:1}));
+const groups = shared.index.modules.physio_ch01;
+assert.deepEqual([groups[1],groups[29],groups[7],groups[19],groups[38],groups[57]],
+  [[0],[0],[1],[2],[3],[4]]);
+assert.deepEqual(shared.index.chapters.physio_ch01, [0,1,2,3,4]);
 // The pack's older name index may lack new drugs and aliases. Test the
 // question matcher against just the live vocabulary and synthetic clozes.
 const sample = matcher({}, graph.names);

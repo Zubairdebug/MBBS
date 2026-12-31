@@ -1,10 +1,10 @@
 # Chapter 13B dose check: leprosy, malaria, kala-azar
 
-24 December 2026. Every dose on `antimicrobials_part2.html` for these three diseases, compared with the text I could read. The fixes in section 1 have been made on the page.
+**Current check, 29 December 2026.** [Section 6](#6-malaria-and-kala-azar-source-check) records the source review for modules 7 and 8 of `pharma/antimicrobials_part2.html`. It supersedes the malaria and kala-azar comparisons below. Sections 1–5 preserve the 24 December audit history, including prior doses and open boxes. Do not use those rows as prescribing guidance. Leprosy was outside this follow-up.
 
 **Read here:** Bangladesh National Formulary 2019 (BDNF; appendix 1c, 1h, 1i and the drug entries), Katzung 16e, Blueprint Vol 2.
 **Added in the second check:** WHO's ENL guideline (read in full), WHO's August 2025 primaquine recommendations (BIGG-REC database entries), the AmBisome data sheets for New Zealand and the UK, MSF's leprosy page, and a Bangladeshi teaching deck on kala-azar.
-**Not read:** NLP leprosy manual, DGHS malaria 6th ed., national kala-azar guideline, and the full WHO malaria guideline. "Not seen" below means no document I could open prints the figure.
+**Unavailable during the 24 December review** were the NLP leprosy manual, DGHS malaria 6th version, national kala-azar guideline and the full WHO malaria guideline. The malaria and kala-azar documents were opened for section 6.
 
 Tick a box when you have checked the line against the current programme document.
 
@@ -108,12 +108,23 @@ Worked examples on the page are arithmetically right: 45 kg 108 mg, 50 kg 120 mg
 | AmBisome | 2 h; no routine test dose; vials up to 25 °C | Supported for a 10 mg/kg dose. Leaflets differ on the test dose |
 | Miltefosine + paromomycin | 10 days | Supported. 11 mg/kg base is the same as 15 mg/kg sulfate |
 
-## 6. Still open
+## 6. Malaria and kala-azar source check
 
-The DGHS malaria 6th edition has not been seen, by me or in the pasted answers. Check in it:
+The [DGHS malaria booklet](https://objectstorage.ap-dcc-gazipur-1.oraclecloud15.com/n/axvjbnqprylg/b/V2Ministry/o/office-dghs/2024/12/03a1d62917a148e4a51c9188d79cb5ae.pdf) is the 2017 regimen, sixth version printed January 2019. Page references below follow the printed numbers on its two-page scans. The international comparator is [WHO malaria, 10 September 2026](https://www.who.int/publications/i/item/guidelines-for-malaria). The version and source belong with the answer.
 
-1. Falciparum single-dose primaquine: 0.75 or 0.25 mg/kg.
-2. Vivax primaquine: 0.25 or 0.5 mg/kg a day, and the youngest age.
-3. Artesunate under 20 kg.
+| Question | Finding in the opened sources |
+|---|---|
+| Which primaquine dose reduces transmission? | DGHS pp. 7, 11 and 20 give the six ACT doses and 0.25 mg/kg primaquine once on day 1 for eligible falciparum cases. The older BDNF 0.75 mg/kg statement is superseded. WHO pp. 18 and 180 limit the intervention to low-transmission settings. |
+| What clears dormant liver stages? | DGHS pp. 15 and 22 give 0.25 mg/kg daily for 14 days from day 1 for eligible vivax cases and a 14-day course with ACT for mixed infection. WHO pp. 201 and 207 distinguish the usual higher total, regional exceptions and the supervised weekly option in deficiency. |
+| What is the minimum age? | DGHS p. 11 excludes infants under six months for the falciparum adjunct and pp. 11 and 16 specify maternal restrictions. The vivax rows on pp. 15 and 22 do **not** supply a separate minimum infant age. Do not infer it from a weight band. Confirm current paediatric programme instructions. WHO pp. 18 and 21 use a one-month exclusion for primaquine. |
+| What about artesunate below 20 kg? | DGHS pp. 13–14 give a general course. Treatment B on p. 21 specifies a 3 mg/kg starting dose below 20 kg. The wording leaves subsequent paediatric doses implicit. WHO p. 22 and [MA051 §4.2](https://extranet.who.int/prequal/sites/default/files/whopar_files/MA051part4.pdf) specify 3 mg/kg per dose. The [CDC US table 5](https://www.cdc.gov/malaria/hcp/clinical-guidance/malaria-treatment-tables.html) uses 2.4 mg/kg at all weights. The calculator follows WHO and uses the MA051 IV concentration. |
 
-Check in the national kala-azar guideline: one or three doses of amphotericin in the combination.
+The [DGHS national kala-azar guideline](https://objectstorage.ap-dcc-gazipur-1.oraclecloud15.com/n/axvjbnqprylg/b/V2Ministry/o/office-dghs/2026/9/af11bd1c-d45d-4e22-a5af-181c807e6a5a.pdf) is dated 15 September 2026. The scenario resolves the former combination footnote.
+
+| Question | Finding in the opened sources |
+|---|---|
+| One or three LAmB infusions? | Table 12 p. 30 prefers three 5 mg/kg doses on days 1, 3 and 5 for primary disease. Its LAmB combinations use one 5 mg/kg infusion with a partner. Table 14 p. 32 uses 15 mg/kg total in three divided doses with miltefosine for treatment failure or relapse. The executive summary calls for parasitological confirmation. |
+| Does the patient need a different pathway? | Table 13 p. 31 covers follow-up. Tables 30–31 pp. 51 and 56–57 cover HIV coinfection and pregnancy. Tables 18–19 pp. 35–36 differentiate PKDL by grade and relapse. The seven-day miltefosine footnote conflicts with longer row durations. Its weight-based wording also needs programme confirmation. Do not derive a universal dose from it. [WHO leishmaniases 2026](https://www.afro.who.int/sites/default/files/2026-08/WHO%20guidelines%20on%20leishmaniasis%20treatment-VL%20and%20PKDL-July%202026.pdf#page=50) §4.4 gives conditional alternatives for South-East Asia. |
+| How do the product labels affect teaching? | [AmBisome](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f7be6506-4d20-401e-a0ff-02ad7c33158a) specifies sterile water for reconstitution followed by filtration and 5% dextrose dilution. Its US schedule is labelled separately. [IMPAVIDO](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=bcb387ac-2e90-4f5e-94b2-d3635190678e) §§4–5 and 8.3 support pregnancy exclusion and effective contraception during therapy and for five months afterwards. |
+
+Cross-checks included Blueprint Vol. 2 pp. 1037 and 1054, First Aid 2026 p. 154, Lippincott 8e fig. 35.6, Katzung 16e ch. 52, Golan 4e p. 680 and PharmaProff p. 30. The Prof Viva prompts remain in the existing deck. Course comparisons and Bangladesh-specific calculations are confined to the labelled lesson sections. The common exercises name the applicable international or US source.

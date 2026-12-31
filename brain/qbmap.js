@@ -13,7 +13,7 @@
   const types={mechanism:'Shared mechanism',pharma_patho:'Pharma ↔ Pathology',toxicity:'Toxicity / interaction'};
   const controls=['fog','gaps','clinical','shared','confusion','density'];
   const narrow=matchMedia('(max-width:940px)');
-  let track=params.get('track')==='mbbs'?'mbbs':'us', focus=params.get('focus'), lens='atlas';
+  let track=api?.readFilter?.(params.get('track')) || 'all', focus=params.get('focus'), lens='atlas';
   let data, clinical, chart, model, chapter, shared, bridges, pairs, suggestions, registry;
   let blocks=[], history=[], extra, reviews, generation=0, current=null, first=true, view='', returnTo;
   let visible, recallPos=-1, indexGroup='all', query='', indexLimit=60, replayTimer;
@@ -26,7 +26,8 @@
       retry.textContent='Reload';retry.onclick=()=>location.reload();$('notice').append(retry);
     }
   }
-  if(!api||!exams||!window.qbCardBrowser||!window.qbCanvas||!window.BRAIN||!window.BRAIN_BRIDGES||!window.MBBS_QBANK||!window.MBBS_PRACTICE) {
+  if(!api?.readFilter||!exams||!window.qbCardBrowser||!window.qbCanvas||!window.BRAIN||!window.BRAIN_BRIDGES||!window.MBBS_QBANK||!window.MBBS_PRACTICE) {
+    $('track').disabled=true;
     $('coverage').textContent='Map unavailable';
     warn('Reconnect to load the question bank and clinical bridges.');return;
   }
@@ -68,7 +69,7 @@
       first=false;
       if(params.has('replay')){
         if(model.end && history[model.end-1].block.run===params.get('replay'))replay();
-        else warn('This block has no saved answers matching the current bank and track.');
+        else warn('This block has no saved answers matching the current bank and exam filter.');
       }else if(params.get('item')&&registry.has(params.get('item')))inspect(registry.get(params.get('item')));
       else if(params.has('peer')) {
         const edge=shared.find(e=>[e.a,e.b].includes(focus)&&[e.a,e.b].includes(params.get('peer')));
@@ -123,7 +124,7 @@
   function snapshot(end,init=false){
     model=at(end);
     const all=[...model.chapters.values()];
-    if(!all.length){warn('No questions available on this track.');return;}
+    if(!all.length){warn('No questions match this exam filter.');return;}
     bridges=api.clinicalLinks(model,clinical);
     pairs=api.confusions(model);
     shared=api.sharedLinks(model);
@@ -143,7 +144,8 @@
     $('ankiBtn').disabled=!model.live;
     $('ankiBtn').textContent='Anki'+(due?' · '+num(due)+' due':'');
     $('cardLegend').hidden=!model.deck;
-    for(const b of $('track').children)b.setAttribute('aria-pressed',b.value===track);
+    $('track').value=track;
+    $('bankLink').href='./qbank.html?track='+track;
     $('time').value=end;
     $('time').disabled=!history.length;
     $('prev').disabled=$('replay').disabled=!end;
@@ -280,7 +282,7 @@
         '<a class="pill" href="'+esc(path(chapter,m.m))+'">Read ↗</a>')+'</div>';
     }
     $('chapterDrill').hidden=!selected.length;
-    $('chapterDrill').href=selected.length?url([selected],chapter):'./qbank.html';
+    $('chapterDrill').href=selected.length?url([selected],chapter):$('bankLink').href;
     $('chapterDrill').textContent='Practise selection · '+Math.min(6,selected.length)+' →';
     $('list').innerHTML=html||'<p>No matching questions. <button class="pill" data-action="filters">Reset filters</button></p>';
   }
@@ -420,7 +422,7 @@
       const href=side.href||rows[0]?.q.chapter.href;
       html+='<div class="side"><h3>'+esc(c.short+(side.label?' · '+side.label:''))+'</h3>'+
         (s?line('Accuracy',s.answered?pct(s.accuracy)+' · '+s.right+'/'+s.answered:'Untested')+bar(s)+
-          line('Tested',s.answered+' / '+s.total)+line('Last test',age(s)):'<p>No matching questions on this track.</p>')+
+          line('Tested',s.answered+' / '+s.total)+line('Last test',age(s)):'<p>No questions match this exam filter.</p>')+
         (item.ends[i].cards.length?line('Cloze targets recalled',num(item.ends[i].recalled)):'')+
         line('Chapter read',c.stats.read==null?'Unavailable':pct(c.stats.read))+
         '<div class="actions"><a href="'+esc(href)+'">Read section ↗</a><button data-id="'+esc(c.id)+'">Chapter →</button></div></div>';
@@ -488,7 +490,7 @@
     const wins=recent.filter(r=>r.correct&&r.before===false).length;
     const misses=recent.filter(r=>!r.correct).length;
     let html='<div class="tag">Block replay · '+date(result.completed)+'</div><h2>'+wins+' recovered · '+misses+' missed</h2>'+
-      '<p class="mono">'+recent.length+' answers on this track · Before → after</p>';
+      '<p class="mono">'+recent.length+' answers · '+esc($('track').selectedOptions[0].textContent)+' · Before → after</p>';
     const target=registry.get(result.mapItem)||(result.run===params.get('replay')&&registry.get(params.get('item')));
     if(target)html+='<button class="link" data-action="source">Return to '+esc(name(target))+' →</button>';
     html+='<h3>Chapters</h3>';
@@ -539,12 +541,15 @@
     $('display').hidden=!on;$('displayBtn').setAttribute('aria-expanded',on);
   }
   $('lens').onclick=e=>{const b=e.target.closest('button');if(b){close();setLens(b.value);}};
-  $('track').onclick=e=>{
-    const b=e.target.closest('button');
-    if(!b||track===b.value||!exams)return;
-    close();track=b.value;resetFilters();rebuild();
+  function changeExam(value) {
+    if(track===value || !api.validFilter(value))return;
+    close();track=value;resetFilters();rebuild();
     const p=new URLSearchParams({track});
     window.history.replaceState(null,'','?'+p);
+  }
+  $('track').onchange=()=>{
+    api.rememberFilter($('track').value);
+    changeExam($('track').value);
   };
   $('prev').onclick=()=>jump(model.end-1);
   $('next').onclick=()=>jump(model.end+1);
@@ -619,7 +624,7 @@
   });
   narrow.addEventListener('change',()=>{$('stage').querySelector('.viewport').inert=narrow.matches&&!$('drawer').hidden;});
   refresh();
-  addEventListener('pageshow',e=>{if(e.persisted)refresh();});
+  addEventListener('pageshow',e=>{if(e.persisted){changeExam(api.readFilter());refresh();}});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
   let timer;
   const schedule=()=>{clearTimeout(timer);timer=setTimeout(refresh,125);};
@@ -631,8 +636,9 @@
   });
   for(const event of ['anking:ready','exams:status','hubsync:changed','hubsync:places','anking:review','mistakes:changed'])addEventListener(event,schedule);
   addEventListener('storage',e=>{
+    if(!e.key||e.key===api.filterKey)changeExam(api.readFilter());
     if(!e.key||e.key==='hubsync_session'||e.key==='mbbs_reading_places_v1'||e.key.startsWith('mbbs_anking_')||
       data.graph.chapters.some(c=>[c.key,c.shaky+'sbas',c.build?.[0]].includes(e.key)))schedule();
   });
-  if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
+  if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(()=>{});
 })();

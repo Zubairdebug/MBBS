@@ -1,64 +1,15 @@
 <!doctype html>
-<html lang="en" data-depth="deep">
+<html lang="en" data-theme="arrakis" data-depth="deep">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0C0E10"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MED RESURRECTION">
+<meta name="theme-color" content="#16120F"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MED RESURRECTION">
 <title>08C · Gonadal Hormones, Contraceptives, Obstetric Agents &amp; Bone/Calcium Pharmacology · MED RESURRECTION</title>
-<script>
-
-    // Inline so the saved theme and browser chrome are ready before the first stylesheet.
-    const deskTheme = (() => {
-      const colors = { dark: '#0C0E10', arrakis: '#16120F' };
-      const valid = value => typeof value === 'string' && Object.hasOwn(colors, value);
-      const root = document.documentElement;
-      let preference;
-      function applyTheme(value) {
-        const mode = valid(value) ? value : 'dark';
-        preference = mode;
-        if (root.dataset.theme !== mode) root.dataset.theme = mode;
-        document.querySelector('meta[name="theme-color"]').content = colors[mode];
-        document.querySelectorAll('.theme-switch button').forEach(button => {
-          button.setAttribute('aria-pressed', button.value === mode);
-        });
-      }
-      function save(value) {
-        try {
-          localStorage.setItem('pharma_theme', value);
-          localStorage.setItem('mbbs_theme', value);
-        } catch { /* The control still works without storage. */ }
-      }
-      function syncTheme(event) {
-        let primary, mirror;
-        try {
-          primary = localStorage.getItem('pharma_theme');
-          mirror = localStorage.getItem('mbbs_theme');
-        } catch { applyTheme(preference); return; }
-        // The primary wins on boot. Also accept a live change from a mirror-only tab.
-        const mirrored = event?.key === 'mbbs_theme' && event.newValue === mirror && valid(mirror);
-        applyTheme(mirrored || !primary ? mirror : primary);
-        // Migrate on load without overriding a live light-mode choice in a classic chapter.
-        if (event && !valid(event.newValue)) return;
-        if (primary !== preference || mirror !== preference) save(preference);
-      }
-      syncTheme();
-      addEventListener('DOMContentLoaded', () => {
-        applyTheme(preference);
-        document.querySelector('.theme-switch').addEventListener('click', event => {
-          const button = event.target.closest('button');
-          if (!button) return;
-          applyTheme(button.value);
-          save(button.value);
-        });
-      });
-      addEventListener('storage', event => {
-        if (event.key === 'pharma_theme' || event.key === 'mbbs_theme' || event.key === null) syncTheme(event);
-      });
-      addEventListener('pageshow', event => { if (event.persisted) syncTheme(); });
-      return { applyTheme, valid };
-    })();
-
-    try {localStorage.setItem('pharma_hub_last_opened','endo_ch08c')} catch {}</script>
+<script src="../assets/desk-theme.js"></script>
+  <script>
+    try {localStorage.setItem('pharma_hub_last_opened','endo_ch08c')} catch {}
+  </script>
 <link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../icons/mark.svg"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<style data-page-transition>@media screen and (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } ::view-transition-group(root), ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 160ms; animation-timing-function: ease-out; } }</style>
 <link rel="stylesheet" href="../assets/desk.css?v=6">
 
 <style>/* Copyright 2020 The Newsreader Project Authors (http://github.com/productiontype/Newsreader)
@@ -272,10 +223,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 .ord-done{counter-reset:none;margin:12px 0 18px}.ord-done li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;padding:12px 0;border-top:1px solid var(--hairline);line-height:1.6;animation:rise var(--silk)}.ord-done li .mono{color:var(--ink-muted);line-height:26px}.ord-done li.ok{color:var(--ink-primary)}.ord-done li.no{color:var(--ink-secondary)}
 .ord-pool{display:flex;flex-direction:column;gap:8px;align-items:flex-start}.ord-pool .chip{text-align:left;white-space:normal;line-height:1.5;padding:10px 16px;height:auto;min-height:44px;max-width:100%}
 .wa{height:auto;border-radius:18px;padding:14px 18px;width:100%;line-height:1.7;resize:vertical;font-size:15px}:root{--sys:#ac3b0b;--flow:#006d65;--violet:#5648a0;--signal-danger:#af163a;--signal-safe:#0a7063;--serif:Newsreader,Georgia,serif;--mono:'JetBrains Mono',monospace;--sheet:var(--paper);--glass-outer:var(--hairline);--glass-pill:var(--paper);--signal-safe-soft:color-mix(in srgb,var(--flow) 12%,var(--paper));--signal-danger-soft:color-mix(in srgb,var(--signal-danger) 11%,var(--paper));--sys-soft:color-mix(in srgb,var(--sys) 10%,var(--paper))}
-html:is([data-theme=dark],[data-theme=arrakis]){--sys:#ffa270;--flow:#66d6c8;--violet:#bdaaff;--signal-danger:#ff8794;--signal-safe:#71e0ca}
+html[data-theme=arrakis]{--sys:#ffa270;--flow:#66d6c8;--violet:#bdaaff;--signal-danger:#ff8794;--signal-safe:#71e0ca}
 html[data-theme=arrakis]{--ink-muted:#baa489;--flow:#80c2e8;--sys:#f9b564}
 html{scroll-padding-top:104px} .top button:focus-visible,:focus-visible{outline:2px solid var(--sys);outline-offset:3px}body{line-height:1.75;overflow-wrap:anywhere}body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(ellipse at 80% 16%,color-mix(in srgb,var(--sys) 7%,transparent),transparent 50%),radial-gradient(ellipse at 20% 70%,color-mix(in srgb,var(--flow) 4%,transparent),transparent 48%)}
-[hidden],html[data-depth=core] .deep,#cheat,.vh{display:none!important}button,select,input,textarea{font:inherit;color:inherit}button,select,input,.pill-ink{font:500 14px/1.45 var(--sans);border:1px solid var(--hairline);padding:10px 16px;border-radius:24px;background:var(--paper);max-width:100%;cursor:pointer}input,select{cursor:auto}a{color:inherit;text-underline-offset:4px}a,button{transition:background var(--silk),color var(--silk)}button:disabled{cursor:default}button:hover:not(:disabled),a:hover{background-color:var(--sys-soft);color:var(--ink-primary)}.pill-ink,button[aria-pressed=true],.selected:not(g),.theme-switch button[aria-pressed=true]{background:var(--ink-primary);color:var(--paper);text-decoration:none}.pill-ink{display:inline-flex;align-items:center;justify-content:center}
+[hidden],html[data-depth=core] .deep,#cheat,.vh{display:none!important}button,select,input,textarea{font:inherit;color:inherit}button,select,input,.pill-ink{font:500 14px/1.45 var(--sans);border:1px solid var(--hairline);padding:10px 16px;border-radius:24px;background:var(--paper);max-width:100%;cursor:pointer}input,select{cursor:auto}a{color:inherit;text-underline-offset:4px}a,button{transition:background var(--silk),color var(--silk)}button:disabled{cursor:default}button:hover:not(:disabled),a:hover{background-color:var(--sys-soft);color:var(--ink-primary)}.pill-ink,button[aria-pressed=true],.selected:not(g){background:var(--ink-primary);color:var(--paper);text-decoration:none}.pill-ink{display:inline-flex;align-items:center;justify-content:center}
 .mono,.src,small,footer,.kicker{font:500 12px/1.65 var(--mono);font-variant-numeric:tabular-nums;letter-spacing:.045em;color:var(--ink-secondary)}.kicker,.mono{text-transform:uppercase}.kicker{color:var(--sys);letter-spacing:.14em}h1,h2,h3,h4,p,figure,ol{margin:0}h1,h2{font:400 clamp(52px,6.55vw,90px)/.99 var(--disp);letter-spacing:-.03em;text-wrap:balance}h2{font-size:clamp(45px,5vw,71px);margin:12px 0 24px}h3,h4,.case,.lead,.qs,.vq,.big{font:400 31px/1.2 var(--serif);letter-spacing:-.017em}h3{margin:44px 0 18px;text-wrap:balance}h4{margin:14px 0 20px}h3 span{vertical-align:middle;margin-right:12px;color:var(--sys)}.case,.lead{font-size:clamp(22px,2.3vw,28px);line-height:1.38;color:var(--ink-secondary);max-width:45ch}.lead{margin:24px 0 30px;font-size:22px}.qs,.vq{font-size:24px;line-height:1.35;margin:18px 0}.big{font-size:26px}.soft,.src{color:var(--ink-secondary)}.src{letter-spacing:0;text-transform:none;font-weight:400}p{max-width:68ch;margin:18px 0}strong,b{font-weight:600}.term{cursor:pointer;text-decoration:underline dotted var(--ink-muted);text-underline-offset:.22em}summary{font-weight:560;cursor:pointer;line-height:1.5;padding:11px 0}
 .glass,dialog{background:color-mix(in srgb,var(--paper) 87%,transparent);border:1px solid color-mix(in srgb,var(--paper),var(--hairline));border-radius:24px;box-shadow:0 16px 44px -34px #0004,inset 0 1px #ffffff18;backdrop-filter:blur(24px) saturate(150%);-webkit-backdrop-filter:blur(24px) saturate(150%)}
 #hair{position:fixed;left:0;top:0;width:100%;height:2px;transform-origin:left;z-index:12;background:var(--sys)}.top{position:sticky;top:12px;z-index:10;display:flex;align-items:center;gap:5px;max-width:1260px;width:calc(100% - 40px);margin:15px auto 0;border-radius:50px;padding:6px 10px 6px 20px}.top a,.top button{font:550 12px/1.2 var(--sans);letter-spacing:.02em;text-decoration:none;padding:0 12px;background:transparent;border:0;display:inline-flex;align-items:center;justify-content:center;gap:6px}.top .brand,.top .subject{letter-spacing:.09em;text-transform:uppercase}.top .brand{padding-left:0}.top .subject{color:var(--sys)}.top [aria-pressed=true]{background:var(--sys-soft);color:var(--ink-primary)}.space{flex:1}.lucide{width:18px;height:18px;flex-shrink:0;vertical-align:middle;margin-right:5px}.top .lucide{margin:0}#b-out{display:none}
@@ -284,9 +235,9 @@ main{max-width:1240px;margin:34px auto;padding:0 22px}.hero{padding:clamp(28px,5
 .scroll,.pan{max-width:100%;overflow:auto;overscroll-behavior-inline:contain;scrollbar-width:thin}.scroll{max-height:70vh;margin:24px 0;box-shadow:inset -8px 0 8px -10px var(--ink-muted)}table{border-collapse:separate;border-spacing:0;font-size:14.5px;line-height:1.6;width:100%;text-align:left}th,td{padding:15px 17px;min-width:176px;vertical-align:top;border-bottom:1px solid var(--hairline)}td:first-child,th:first-child{position:sticky;left:0;background:var(--paper);min-width:132px;font-weight:600;z-index:1}th,th:first-child{position:sticky;top:0;background:var(--sys-soft);z-index:2}th:first-child{z-index:3}
 .stage{margin:32px 0;padding:clamp(18px,3vw,34px)}.stage .tools{margin:16px 0}.stage label{display:block;margin:10px 0;font-size:14px}.stage select,.stage input,dialog input{display:block;width:100%;margin-top:6px;border-radius:12px}input[type=range]{padding:0;accent-color:var(--sys)}.pan{margin:18px 0;background:color-mix(in srgb,var(--canvas-bg) 65%,transparent);border-radius:16px}.pan svg{display:block;min-width:720px;max-width:none}.pan text{font:500 17px var(--sans);fill:var(--ink-primary)}.route{color:var(--flow)}.route .stop,.route.blocked circle{display:none}.route.blocked .stop{display:block}.route.blocked>path:first-child{stroke:var(--signal-danger);stroke-dasharray:4 7;opacity:.44}.route.slower{stroke-dasharray:5 6}.pin{cursor:pointer}.ring{stroke:var(--paper);fill:var(--violet);stroke-width:2}.selected .ring,.pin:focus-visible .ring{stroke:var(--sys);stroke-width:5;fill:var(--ink-primary)}.structure{border-top:1px solid var(--hairline)}.metrics,.monitor{display:flex;gap:16px 28px;flex-wrap:wrap;margin:22px 0;padding:18px 0;border-block:1px solid var(--hairline);font:400 13px/1.5 var(--mono)}.metrics b,.monitor b{display:block;font-size:16px}.monitor b{font-size:28px;color:var(--signal-danger)}.feedback{padding:16px;border-left:3px solid currentColor;margin:16px 0}.stage ol{margin-bottom:20px}.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}.result{font:400 28px/1.3 var(--serif)}.dose{border-radius:12px;text-align:left}.hide-dose span{filter:blur(6px)}.opt,.sw,.vl button{border:0;border-top:1px solid var(--hairline);border-radius:0;background:transparent}.vl{padding:0;list-style:none}.fc-in{padding:0;border:none;background:none}.fc-s{background:var(--paper);border:1px solid var(--hairline)}.bar-row button{display:inline-flex;align-items:center}.vd{gap:6px}.panel select{max-width:100%}
 html[data-recall="1"][data-show="0"] .pan text:not(.shown){opacity:.04;cursor:pointer}html[data-recall="1"] .pan text{cursor:pointer}html[data-recall="1"][data-show="0"] .pan text:focus-visible{opacity:1}#occlusion,#toast{position:fixed;z-index:11;bottom:15px;left:50%;transform:translateX(-50%);background:var(--paper);padding:8px 12px;border-radius:38px;box-shadow:0 8px 24px #0002;white-space:nowrap}#toast{bottom:83px;white-space:normal;max-width:92vw}
-dialog{width:min(580px,95vw);max-height:85dvh;color:inherit;padding:18px 24px 30px;background:var(--paper)}dialog::backdrop{background:var(--scrim)}dialog header{display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:-18px;background:var(--paper);z-index:1}dialog h3{margin:15px 0}.theme-switch button{min-height:44px;min-width:74px;color:var(--ink-primary);padding:9px 16px}dialog .tools{margin:16px 0}#matches{margin-top:22px}footer{margin:64px auto 20px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center}footer p{width:100%;text-align:center}
+dialog{width:min(580px,95vw);max-height:85dvh;color:inherit;padding:18px 24px 30px;background:var(--paper)}dialog::backdrop{background:var(--scrim)}dialog header{display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:-18px;background:var(--paper);z-index:1}dialog h3{margin:15px 0}dialog .tools{margin:16px 0}#matches{margin-top:22px}footer{margin:64px auto 20px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center}footer p{width:100%;text-align:center}
 @media(max-width:1020px){.rail,.top .wide{display:none}.layout{display:block;margin-top:40px}.body{margin:auto}#b-out{display:block}.hero{grid-template-columns:1.6fr 1fr}.hero h1{font-size:6.8vw}.hero .lead{font-size:20px}}
-@media(max-width:700px){main{padding:0 14px;margin-top:22px}.top{top:6px;width:calc(100% - 16px);gap:1px;padding:4px;margin-top:8px}.top button,.top a{padding:0 6px;font-size:12px}.top .brand{padding:0;font-size:20px}.brand span,.sep,.themeName{display:none}.hero{padding:26px 20px 20px;display:flex;flex-direction:column}.hero h1{font-size:clamp(40px,11.6vw,62px)}.hero .kicker{font-size:10px;letter-spacing:.06em;margin-bottom:22px}.hero .lead{margin:19px 0}.hero .tools{gap:6px}.hero .tools>*{padding:8px 10px;font-size:12px}#hero-art{height:155px;margin-top:20px}.mod,.body{padding-inline:2px}.stage{margin-inline:-2px}.stage button,.bar-row .pill{font-size:13px;padding:9px 12px}.stage h4{font-size:27px}.pan:after{content:'Swipe across the model →';display:block;font:12px var(--mono);padding:10px;position:sticky;left:0}.pair,.vd{grid-template-columns:minmax(0,1fr);gap:6px}.sheet,.fc-s,.why,.note,.primer{padding:16px}.fc-s{min-height:320px}.fc-s .big{font-size:22px}.scroll td:first-child,.scroll th:first-child{max-width:116px;min-width:108px}td,th{padding:12px}.src{font-size:11.5px}.bar-row>*{max-width:100%}#occlusion{padding:5px}.theme-switch button{padding:8px 12px}h3{font-size:28px}}
+@media(max-width:700px){main{padding:0 14px;margin-top:22px}.top{top:6px;width:calc(100% - 16px);gap:1px;padding:4px;margin-top:8px}.top button,.top a{padding:0 6px;font-size:12px}.top .brand{padding:0;font-size:20px}.brand span,.sep{display:none}.hero{padding:26px 20px 20px;display:flex;flex-direction:column}.hero h1{font-size:clamp(40px,11.6vw,62px)}.hero .kicker{font-size:10px;letter-spacing:.06em;margin-bottom:22px}.hero .lead{margin:19px 0}.hero .tools{gap:6px}.hero .tools>*{padding:8px 10px;font-size:12px}#hero-art{height:155px;margin-top:20px}.mod,.body{padding-inline:2px}.stage{margin-inline:-2px}.stage button,.bar-row .pill{font-size:13px;padding:9px 12px}.stage h4{font-size:27px}.pan:after{content:'Swipe across the model →';display:block;font:12px var(--mono);padding:10px;position:sticky;left:0}.pair,.vd{grid-template-columns:minmax(0,1fr);gap:6px}.sheet,.fc-s,.why,.note,.primer{padding:16px}.fc-s{min-height:320px}.fc-s .big{font-size:22px}.scroll td:first-child,.scroll th:first-child{max-width:116px;min-width:108px}td,th{padding:12px}.src{font-size:11.5px}.bar-row>*{max-width:100%}#occlusion{padding:5px}h3{font-size:28px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 /* 08C · Exam room and clinical practice */
 #studyroom .panel,#cases{scroll-margin-top:108px;min-width:0;overflow-wrap:anywhere}
@@ -393,7 +344,7 @@ dialog{width:min(580px,95vw);max-height:85dvh;color:inherit;padding:18px 24px 30
  #cheat .fine{font-size:8pt}
  #cheat .clues{border-block:1px solid #777;padding:1.5mm 0;font-size:8.3pt;margin-top:2.5mm}
 }
-:root{--blue:#225596}html:is([data-theme=dark],[data-theme=arrakis]){--blue:#91bfff}
+:root{--blue:#225596}html[data-theme=arrakis]{--blue:#91bfff}
 body{overflow-wrap:anywhere}
 @media(max-width:700px){
  .st-v.fit:after{content:"Enlarge for detail · Tap a pin to explore"}
@@ -434,6 +385,7 @@ html[data-recall="1"][data-show="0"] .scene text:not(.shown):focus-visible{opaci
 .mod .case{max-width:60ch}
 figure.stage{margin-inline:0}
 .st-v.fit svg{min-width:0}
+html[data-theme=light] .pan{background:var(--paper)}
 .st-v:not(.fit) svg{min-width:1000px}
 .st-v [data-pin]{cursor:pointer}
 .st-v .selected .ring{r:11;fill:none;stroke:var(--ink-primary);stroke-width:3}
@@ -505,13 +457,14 @@ button,[role=button]:not(.term),select,input,.tools a,.bridge{min-height:44px;mi
  #cheat .digest .fine{font:7.6pt/1.28 var(--mono)}
 }
 </style>
+<script src="../brain/card-review.js" defer></script>
 <script src="../brain/anki.js" data-chapter="endo_ch08c" defer></script>
 <script src="../assets/spice.js" defer></script>
 <script src="../sync.js" defer></script>
 </head><body>
 <div id="hair"></div>
 <header class="top glass"><a class="brand" href="../index.html" aria-label="Back to MED RESURRECTION">← <span>MED RESURRECTION</span></a><span class="sep">/</span><a class="subject" href="./index.html" aria-label="Pharmacology">Pharma</a>
-<button id="b-out" data-dialog="outline">Outline</button><div class="space"></div><button data-room="exam" class="wide">Practice</button><button class="wide" data-depth>Full depth</button><button data-recall>Recall</button><button class="wide" data-forms>Full forms</button><button data-dialog="search" aria-label="Search chapter"><i data-lucide="search"></i></button><button data-dialog="settings" aria-label="Theme and study settings"><i data-lucide="sun"></i><span class="themeName"></span></button></header>
+<button id="b-out" data-dialog="outline">Outline</button><div class="space"></div><button data-room="exam" class="wide">Practice</button><button class="wide" data-depth>Full depth</button><button data-recall>Recall</button><button class="wide" data-forms>Full forms</button><button data-dialog="search" aria-label="Search chapter"><i data-lucide="search"></i></button><button data-dialog="settings" aria-label="Reading settings"><i data-lucide="settings"></i></button></header>
 <div id="occlusion" hidden><button id="all">Reveal all</button><button data-recall>Exit recall</button></div>
 <main><header class="hero glass"><div><div class="mono kicker">Pharmacology &nbsp; / &nbsp; 08C &nbsp; · &nbsp; Endocrine</div>
 <h1>Gonadal hormones<br><i>&amp; bone</i></h1>
@@ -533,6 +486,8 @@ button,[role=button]:not(.term),select,input,.tools a,.bridge{min-height:44px;mi
 <p class="src">Costanzo 7e pp. 476–478 · First Aid 2026 pp. 650–652</p>
 <p>After rupture, LH turns follicular cells into the <dfn>corpus luteum</dfn> <span class="gl-in">(Latin for yellow body)</span>. Its progesterone converts growing glands into coiled, secreting glands and thickens cervical mucus. Negative feedback returns. Without a pregnancy signal the yellow body regresses, steroid support falls and the lining sheds. The first day of bleeding starts the next count.</p>
 <p class="deep">An early embryo can maintain the corpus luteum through hCG acting at LH receptors. Without ovulation there is no normal luteal rise in progesterone. Irregular bleeding alone therefore cannot tell Mira whether she released an egg. Start with a pregnancy test, then assess cycle history, weight change, androgen signs and possible thyroid or prolactin disturbance.</p>
+<p class="src">Costanzo 7e fig. 10.10 · ASRM, Fertility evaluation 2026, Luteal progesterone</p>
+<p class="deep"><strong>When would Mira give a blood sample?</strong> Count back about a week from the expected next period. In a regular 35-day cycle that means around day 28. A day-21 sample might catch her near ovulation, before the corpus luteum has raised progesterone. With irregular cycles the timing is less predictable. Progesterone also fluctuates over hours. A well-timed rise supports recent ovulation, but one measurement cannot grade luteal function or establish pregnancy.</p>
 <h3 class="ly" id="m1-the-same-two-signals-in-the-testis"><span class="mono">04</span>The same two signals in the testis</h3>
 <p class="src">Boron 3e pp. 1096–1098 · Costanzo 7e pp. 466–469</p>
 <p>LH reaches Leydig cells between the seminiferous tubules and stimulates testosterone synthesis. FSH acts on Sertoli cells inside the tubules. They nourish developing sperm, produce androgen-binding protein (ABP) to retain local testosterone and release inhibin B, which selectively restrains FSH. Germ cells divide, halve their chromosome complement by meiosis and mature into sperm under this local support.</p>
@@ -540,21 +495,29 @@ button,[role=button]:not(.term),select,input,.tools a,.bridge{min-height:44px;mi
 <aside class="note fix"><strong>People we will follow</strong><p>Mira needs ovulation. Leena wants contraception and later develops visual aura. Noor is bleeding after birth. Iqbal has urinary symptoms and uses an angina spray. After a minor fall, Salma has back pain. Each decision starts with the tissue that has changed.</p></aside>
 <details class="why glass"><summary>Ask why? · Why can regular bleeding mislead Mira?</summary><ol><li>Estradiol can grow a lining without a ruptured follicle.</li><li hidden>An unstable lining can bleed even when no yellow body formed.</li><li class="trapli" hidden>Bleeding does not prove a normal luteal progesterone rise.</li></ol><button data-why>Next step</button></details>
 <a class="bridge" href="./thyroid_adrenal_pharmacology.html">↔ Pituitary feedback and prolactin</a>
+<details class="deep" data-golan-note="gb-1-3"><summary style="min-height:44px;cursor:pointer;padding:10px 0;line-height:1.55"><strong>A surge before suppression</strong></summary>
+<p>A GnRH receptor first responds to stimulation by releasing LH and FSH. With sustained stimulation it becomes less responsive. That sequence explains the initial flare with agonists such as buserelin, histrelin, nafarelin and triptorelin. A competitive antagonist such as ganirelix occupies the receptor without triggering the surge. This matters if a premature LH surge would release an egg before collection.</p>
+<p class="src">Golan 4e pp. 512–513, 556 · Katzung 16e ch. 37</p></details>
 <h3>Checkpoint</h3><div class="panel" id="p-chk1" data-chk="1"></div><div class="bottom"><button class="pill-ink" data-done="1">Mark complete</button><a href="#m2">Next module →</a></div></section>
 <section class="mod" id="m2" data-m="2" aria-labelledby="m2-t" hidden><div class="mono kicker">Module 02 / 14 · Estrogens & progestins</div><h2 id="m2-t" tabindex="-1">When the lining needs protection</h2><p class="case">Salma remembers severe hot flushes after menopause. A friend who had a total hysterectomy used estrogen alone. Salma still had her uterus. Why did their prescriptions differ?</p>
 <details class="primer glass"><summary>30-second primer · Growth and maturation</summary><p>Ovarian follicles become depleted at menopause. Estrogen falls and hot flushes, vaginal dryness and accelerated bone loss may follow.</p><p>Replacing a missing signal also affects healthy tissues. Find out whether an endometrium is still present.</p></details>
 <h3 class="ly" id="m2-from-steroid-to-gene-transcription"><span class="mono">01</span>From steroid to gene transcription</h3>
 <p class="src">Golan 4e pp. 548–555 · Katzung 16e ch. 40, Estrogens, Progestins &amp; table 40–2 · Lippincott 8e ch. 25 §§II–V · Blueprint Vol. 2 pp. 619–625 · First Aid 2026 pp. 674–675</p>
 <p>A lipid-soluble steroid crosses the cell membrane. Estradiol binds an estrogen receptor (ER). Receptor pairs bind regulatory DNA and recruit proteins that help or hinder transcription. In endometrial cells the response promotes proliferation and increases progesterone receptor expression. Progesterone acting through PR then promotes differentiation. It limits further estrogen-driven growth.</p>
-<p>Unopposed systemic estrogen can repeatedly stimulate division. <dfn>Hyperplasia</dfn> <span class="gl-in">(hyper, excessive, plus plasia, formation)</span> describes an increase in cell number. Atypical overgrowth can progress to carcinoma. Include adequate progestogen protection with systemic estrogen when the uterus is present. After total hysterectomy there is usually no target lining left to protect.</p>
+<p>Unopposed systemic estrogen can repeatedly stimulate division. <dfn>Hyperplasia</dfn> <span class="gl-in">(hyper, excessive, plus plasia, formation)</span> describes an increase in cell number. Atypical overgrowth can progress to carcinoma. In a conventional estrogen plus progestin regimen, the progestin protects the lining from continued stimulation by systemic estrogen. After total hysterectomy there is usually no target lining left to protect.</p>
 <h3 class="ly" id="m2-route-changes-liver-exposure"><span class="mono">02</span>Route changes liver exposure</h3>
 <p class="src">Lippincott 8e ch. 25, Estrogens · Golan 4e pp. 554–555</p>
 <div class="scroll" tabindex="0" role="region" aria-label="Scrollable comparison"><table><thead><tr><th scope="col">Preparation</th><th scope="col">Why it behaves differently</th><th scope="col">Practical consequence</th></tr></thead><tbody><tr><td>Ethinyl estradiol</td><td>An ethinyl group slows metabolic inactivation.</td><td>Orally active and common in combined contraception. Consider hepatic and vascular effects.</td></tr><tr><td>Conjugated estrogens</td><td>A mixture of estrogen sulfates supplies active estrogens after processing.</td><td>Oral menopausal therapy exposes the liver on first pass.</td></tr><tr><td>Transdermal estradiol</td><td>A patch delivers estradiol through skin directly into systemic blood.</td><td>Less initial hepatic stimulation. It still reaches the uterus.</td></tr><tr><td>Low-dose vaginal estrogen</td><td>Local delivery concentrates the effect in urogenital tissues.</td><td>For isolated dryness or discomfort. Distinguish this from systemic replacement.</td></tr></tbody></table></div>
 <p class="deep">First pass means that absorbed oral drug enters the portal vein before it reaches the rest of the body. Estrogen increases hepatic production of clotting proteins. A thrombus in a deep vein may embolize to the lungs. New unilateral swelling, chest pain or breathlessness warrants urgent assessment. Estrogen can also impair bile flow (cholestasis) and promote cholesterol stones. Investigate jaundice or right upper abdominal pain.</p>
+<p class="src">NAMS 2020 position statement · Genitourinary syndrome of menopause, PMID 32852449</p>
+<p class="deep"><strong>Does every estrogen prescription need a progestogen?</strong> A skin patch for flushes still supplies systemic estrogen. An intact uterus needs protection. For isolated vaginal dryness or discomfort, low-dose local vaginal estrogen generally needs no accompanying progestogen. Check the preparation because some vaginal products deliver systemic doses. Long-term trial data on endometrial safety with low-dose local treatment are limited. Investigate postmenopausal bleeding with either route.</p>
 <h3 class="ly" id="m2-choose-replacement-for-a-symptom"><span class="mono">03</span>Choose replacement for a symptom</h3>
 <p class="src">Blueprint Vol. 2 pp. 620–621 · NCI Dictionary, DES</p>
 <p>For troublesome vasomotor symptoms such as flushing, document menopausal stage, uterine surgery, unexplained bleeding, hormone-sensitive cancer, clot or stroke history, cardiovascular risk and liver disease. Review medicines and blood pressure. Investigate postmenopausal bleeding first. Reassess relief, adverse effects and continued need. Longer combined systemic estrogen–progestin exposure can increase breast cancer risk. Estrogen alone has a different risk profile.</p>
 <p class="deep">HRT means hormone replacement therapy. A combined contraceptive pill suppresses ovarian cycling and usually provides different steroid exposure. Clarify pregnancy risk and the goal before choosing either. Menopausal HRT cannot be relied on for contraception. Migraine with aura excludes combined hormonal contraception. Assess menopausal therapy separately.</p>
+<p class="src">International POI guideline 2025 · ASRM, diagnosis and hormone therapy</p>
+<p><strong>What changes at age 32?</strong> With premature ovarian insufficiency (POI), ovarian activity declines before age 40. Less estradiol and inhibin reach the pituitary, so FSH rises. Consider POI after at least four months of absent or irregular cycles with FSH above 25 IU/L. Exclude pregnancy and check for hormonal medicines that can mask the cycle or suppress FSH. If the diagnosis remains uncertain, repeat FSH in four to six weeks.</p>
+<p class="deep">Years of low estrogen can erode bone even without hot flushes. If eligible, offer replacement until the usual age of menopause, with a progestogen to protect an intact uterus during systemic estrogen treatment. Ovarian activity can briefly return in nonsurgical POI. Discuss contraception separately if pregnancy is unwanted.</p>
 <aside class="note fix"><strong>Historical exposure</strong><p>Diethylstilbestrol (DES) was a synthetic nonsteroidal estrogen. Exposure in the womb increased the daughter’s later risk of clear-cell adenocarcinoma of the vagina or cervix. The delayed consequence reflects exposure during development.</p></aside>
 <h3 class="ly" id="m2-progestin-generations-and-their-trade-offs"><span class="mono">04</span>Progestin generations and their trade-offs</h3>
 <p class="src">Lippincott 8e ch. 25, Progestogens · Oral Progestins in Hormonal Contraception, 2021, classification</p>
@@ -581,6 +544,10 @@ button,[role=button]:not(.term),select,input,.tools a,.bridge{min-height:44px;mi
 <p class="src">First Aid 2026 p. 674 · Katzung 16e ch. 40, Inhibitors</p>
 <p>Fulvestrant binds ER, antagonizes it and promotes receptor degradation. This injectable selective estrogen receptor degrader (SERD) is used in advanced hormone-sensitive breast cancer. A cell with fewer receptors has less capacity to respond even if estrogen remains.</p>
 <p class="deep">After menopause, aromatase in peripheral tissues becomes an important estrogen source. Anastrozole and letrozole reversibly inhibit the enzyme as nonsteroidal drugs. Exemestane is a steroidal substrate analogue that irreversibly inactivates it. In functioning ovaries feedback can restore output, so breast cancer therapy with an aromatase inhibitor before menopause requires ovarian suppression. Ask about joint pain and assess fracture risk and bone density as estrogen protection falls.</p>
+<details class="deep" data-golan-note="gb-3-4"><summary style="min-height:44px;cursor:pointer;padding:10px 0;line-height:1.55"><strong>What does the uterine lining see?</strong></summary>
+<p>Two patients have menopausal symptoms and both still have a uterus. One receives the specific combination of conjugated estrogens and bazedoxifene. The estrogen relieves hot flushes while bazedoxifene opposes stimulation of the lining. The other takes ospemifene for painful intercourse due to menopausal tissue changes. It can act like estrogen in the endometrium. Unexpected bleeding still needs assessment.</p>
+<p>There is another way to reduce an estrogen signal. Anastrozole and letrozole compete at aromatase. Exemestane inactivates the enzyme, so recovery depends on making fresh enzyme. Formestane is an older example of this second mechanism.</p>
+<p class="src">Golan 4e pp. 556–557 · Duavee and Osphena prescribing information</p></details>
 <h3 class="ly" id="m3-block-progesterone-support"><span class="mono">04</span>Block progesterone support</h3>
 <p class="src">Golan 4e pp. 552–555 · First Aid 2026 p. 675</p>
 <p>Progesterone maintains the decidua, the pregnancy-adapted lining, and quiets uterine muscle. Mifepristone (RU-486) blocks PR, destabilizes support and sensitizes the uterus to prostaglandins. Misoprostol then promotes cervical softening and contraction in medication abortion. Assess pregnancy location and follow-up because this combination will not treat an ectopic pregnancy. Mifepristone also blocks glucocorticoid receptors, an important issue in adrenal failure or chronic steroid treatment.</p>
@@ -593,22 +560,47 @@ button,[role=button]:not(.term),select,input,.tools a,.bridge{min-height:44px;mi
 <h3 class="ly" id="m4-split-the-work-of-a-combined-pill"><span class="mono">01</span>Split the work of a combined pill</h3>
 <p class="src">Golan 4e pp. 552–555 · Lippincott 8e ch. 25, Contraceptives · Katzung 16e ch. 40, Hormonal Contraception · First Aid 2026 pp. 674–675 · Blueprint Vol. 2 pp. 626–633 · CDC US MEC and SPR 2024</p>
 <p>A combined oral contraceptive pill (OCP) such as ethinyl estradiol with levonorgestrel provides steady negative feedback. Estrogen chiefly restrains FSH, limiting selection of a dominant follicle, and stabilizes the endometrium. Progestin blunts the LH surge and makes cervical mucus difficult for sperm to cross. It also keeps the lining thin. A scheduled withdrawal bleed reflects a fall in supplied steroids.</p>
+<p class="deep">When reading a combination label, identify the two ingredients separately. Mestranol is an estrogen. Norethindrone acetate (norethisterone acetate), ethynodiol diacetate, norgestimate and gestodene are examples of progestins. The progestin helps suppress the LH surge and thickens cervical mucus. A familiar component alone cannot tell you the strength or schedule of the product.</p>
+<p class="src">Golan 4e p. 559 · Katzung 16e ch. 40, Progestins · Lippincott 8e ch. 25</p>
 <p>Less tissue to shed means lighter bleeding and less cramping. Reduced ovarian androgen production and increased hepatic sex hormone-binding globulin can improve acne in PCOS. Fewer ovulations and less endometrial proliferation help explain lower ovarian and endometrial cancer risk. Preventing pregnancy lowers absolute ectopic pregnancy risk.</p>
 <p class="deep">Blueprint p. 632 also lists less pelvic inflammatory disease (PID). Reduced symptomatic upper tract disease has been described, but this is unreliable protection from infection. Condoms help reduce sexually transmitted infection risk. Do not rely on a pill or intrauterine device for that purpose.</p>
 <h3 class="ly" id="m4-decide-whether-estrogen-is-acceptable"><span class="mono">02</span>Decide whether estrogen is acceptable</h3>
 <p class="src">CDC US MEC 2024, Appendix A and Appendix D</p>
-<p>Check pregnancy possibility, postpartum and breastfeeding status, blood pressure, smoking, migraine type, vascular and cancer history, liver function and interacting medicines. Visual aura is a temporary focal neurologic disturbance. Its association with ischemic stroke makes additional estrogen-related arterial risk unacceptable for Leena.</p>
+<p>Check pregnancy possibility, postpartum and breastfeeding status, blood pressure, smoking, migraine type, vascular and cancer history, history of liver disease and interacting medicines including antiseizure drugs. Visual aura is a temporary focal neurologic disturbance. Its association with ischemic stroke makes additional estrogen-related arterial risk unacceptable for Leena.</p>
 <div class="scroll" tabindex="0" role="region" aria-label="Scrollable comparison"><table><thead><tr><th scope="col">Combined hormonal contraception</th><th scope="col">CDC US MEC 2024 decision</th><th scope="col">Why it matters</th></tr></thead><tbody><tr><td>Age ≥35 and smoking ≥15 cigarettes/day</td><td>Category 4, avoid. Under 15/day at this age is category 3.</td><td>Smoking compounds arterial risk. Age alone is insufficient.</td></tr><tr><td>Migraine with aura, vascular disease or systolic ≥160 or diastolic ≥100 mm Hg</td><td>Category 4. Controlled hypertension is generally category 3.</td><td>Stroke risk rises. Confirm blood pressure properly.</td></tr><tr><td>Thrombophilia or high-risk previous DVT/PE without therapeutic anticoagulation</td><td>Category 4. Some lower-risk or therapeutically anticoagulated cases are category 3.</td><td>Recurrence risk and anticoagulation status matter.</td></tr><tr><td>Current breast cancer</td><td>Category 4 for hormonal methods. Consider copper if eligible.</td><td>The tumor may respond to sex steroids.</td></tr><tr><td>Hepatocellular adenoma or decompensated cirrhosis</td><td>Category 4. Compensated normal function differs.</td><td>Tumor growth or impaired steroid handling raises concern.</td></tr></tbody></table></div>
 <aside class="note fix"><strong>Textbook vs. Updated Guideline</strong><p>A memorized list can obscure severity. CDC Appendix A calls category 4 an unacceptable risk and category 3 a situation in which risks usually outweigh benefits. Apply the column for the chosen method. Estrogen exclusions cannot simply be transferred to every progestin-only method.</p></aside>
+<p class="src">Blueprint Vol. 2 p. 631 · CDC US SPR 2024, Combined Hormonal Contraceptives, table 4 · US MEC 2024, Appendix D</p>
+<aside class="note fix"><strong>Viva and clinic · Which checks come first?</strong><p>Blueprint includes a pelvic examination in the pre-pill assessment. For a viva, explain what the examination might detect. For an otherwise healthy patient starting combined hormonal contraception (CHC), CDC requires a blood pressure assessment. History identifies many other exclusions. Routine pelvic or breast examinations and screening blood tests are unnecessary for starting CHC. Investigate symptoms on their own merits.</p></aside>
+<p>For a first start during ordinary menstrual cycles, establish reasonable certainty that the patient is not pregnant. Starting within five days of the onset of bleeding needs no backup. Starting later requires condoms or abstinence for seven days while ovarian suppression develops.</p>
+<details class="primer glass"><summary>After delivery · Can estrogen be used yet?</summary>
+<p>Clot risk peaks early after birth. CHC is category 4 before day 21 whether or not the mother breastfeeds. From days 21–42 additional clot risks such as previous thrombosis can make CHC category 3 or 4. Without extra risks, the nonbreastfeeding category is 2. For breastfeeding it is 3 on days 21–29, then 2 on days 30–42. After day 42 the postpartum categories alone are 2 with breastfeeding and 1 without. Category 2 generally favors use and 1 imposes no restriction. Check other conditions separately.</p>
+<p>Breastfeeding can suppress the GnRH pulses needed for ovulation. For the lactational amenorrhea method, all three conditions must hold together. Periods have not returned, the baby is under six months old and feeding is fully or nearly fully at the breast with gaps no longer than four hours by day or six by night. Arrange another method before any condition lapses.</p>
+<p class="src">CDC US MEC 2024, Appendices D and G · Lactational amenorrhea method</p></details>
 <h3 class="ly" id="m4-match-delivery-to-the-patient"><span class="mono">03</span>Match delivery to the patient</h3>
 <p class="src">First Aid 2026 p. 675 · CDC US MEC 2024, Drug Interactions</p>
-<div class="scroll" tabindex="0" role="region" aria-label="Scrollable comparison"><table><thead><tr><th scope="col">Method</th><th scope="col">Dominant effect</th><th scope="col">What to discuss</th></tr></thead><tbody><tr><td>Progestin-only pill</td><td>Traditional norethindrone thickens mucus and variably suppresses ovulation. Other formulations suppress more consistently.</td><td>Useful during lactation. Follow product-specific missed-pill rules. Irregular spotting is common.</td></tr><tr><td>DMPA injection</td><td>Sustained gonadotropin suppression lowers estradiol.</td><td>Bone density may fall. Discuss bleeding changes, weight and delayed return of fertility.</td></tr><tr><td>Etonogestrel implant</td><td>Continuous progestin prevents ovulation and thickens mucus.</td><td>Long-acting and reversible. Irregular bleeding and enzyme induction matter.</td></tr><tr><td>Levonorgestrel IUD</td><td>Mainly local mucus and endometrial effects. Ovulation can continue.</td><td>Bleeding often becomes lighter. This suits Leena after eligibility review.</td></tr><tr><td>Copper IUD</td><td>Copper and the local inflammatory response impair sperm function and fertilization.</td><td>Hormone-free and long-acting. Bleeding and cramps may increase.</td></tr></tbody></table></div>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable comparison"><table><thead><tr><th scope="col">Method</th><th scope="col">Dominant effect</th><th scope="col">What to discuss</th></tr></thead><tbody><tr><td>Progestin-only pill</td><td>Traditional norethindrone thickens mucus and variably suppresses ovulation. Other formulations suppress more consistently.</td><td>Useful during lactation. Check which progestin the pack contains before counting late hours. Irregular spotting is common.</td></tr><tr><td>DMPA injection</td><td>Sustained gonadotropin suppression lowers estradiol.</td><td>Bone density may fall. Discuss bleeding changes, weight and delayed return of fertility.</td></tr><tr><td>Etonogestrel implant</td><td>Continuous progestin prevents ovulation and thickens mucus.</td><td>Long-acting and reversible. Irregular bleeding and enzyme induction matter.</td></tr><tr><td>Levonorgestrel IUD</td><td>Mainly local mucus and endometrial effects. Ovulation can continue.</td><td>Bleeding often becomes lighter. This suits Leena after eligibility review.</td></tr><tr><td>Copper IUD</td><td>Copper and the local inflammatory response impair sperm function and fertilization.</td><td>Hormone-free and long-acting. Bleeding and cramps may increase.</td></tr></tbody></table></div>
 <p class="deep">Pills can deliver fixed or varying hormone amounts across active tablets (monophasic or multiphasic). Combined patches and rings still expose the circulation to estrogen. The implant and intrauterine devices are LARC. Norplant was a historical levonorgestrel implant system. Do not transfer its instructions to a modern etonogestrel rod.</p>
+<details class="primer glass"><summary>What if the next depot injection is late?</summary>
+<p class="src">CDC US SPR 2024, Injectables · Timing of repeat injections</p>
+<p>Depot medroxyprogesterone acetate (DMPA) is usually repeated every 13 weeks. At 14 weeks, the US two-week grace period still applies. Through week 15 no extra protection is needed. Beyond 15 weeks, give the repeat injection if reasonably certain the patient is not pregnant, use condoms or abstain for seven days and consider emergency contraception when indicated. The immediate reinjection pathway excludes ulipristal because progestin can interfere with its action.</p></details>
 <p>Missed pills, vomiting that limits absorption and faster hepatic metabolism can each reduce exposure. Rifampin, carbamazepine, phenytoin and St. John’s wort induce drug-metabolizing enzymes including CYP3A. Consider an IUD or an eligible depot method when induction threatens pill or implant reliability. Ask about supplements as well as prescriptions.</p>
-<h3 class="ly" id="m4-after-unprotected-intercourse"><span class="mono">04</span>After unprotected intercourse</h3>
+<p class="deep"><strong>Which drug loses effect?</strong> Most broad-spectrum antibiotics do not meaningfully reduce combined pill protection. Rifampin is an important exception. With lamotrigine monotherapy the direction changes. A combined pill can lower lamotrigine levels, allowing seizures to recur. US MEC places this combination in category 3. Review contraception and seizure control together before starting or stopping the pill.</p>
+<h3 class="ly" id="m4-missed-pills"><span class="mono">04</span>Count from the first overdue active pill</h3>
+<p class="src">CDC US SPR 2024 · Combined Hormonal Contraceptives fig. 1 · Progestin-Only Pills fig. 5</p>
+<p>Read the active ingredient and check whether the missed tablet contains hormone. Missing a placebo leaves hormone exposure unchanged. Extending the break between active tablets gives follicles time to grow. A traditional progestin-only pill depends more on maintaining thick cervical mucus, so even a short delay matters.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Missed active oral contraceptives under US guidance"><table><thead><tr><th scope="col">Pill and delay</th><th scope="col">What to take</th><th scope="col">Condoms or abstinence</th></tr></thead><tbody>
+<tr><th scope="row">Combined pill, one late or missed, under 48 hours</th><td>Take it now. Continue at the usual time, even if that means two today.</td><td>No extra protection for this isolated error. Check for earlier missed pills.</td></tr>
+<tr><th scope="row">Combined pill, two or more consecutive misses, ≥48 hours</th><td>Take the most recent missed pill, discard older misses and continue on schedule.</td><td>Until seven consecutive days of active pills. Check the week of the pack below.</td></tr>
+<tr><th scope="row">Norethindrone or norgestrel alone, over three hours late</th><td>Take one promptly and resume at the usual time.</td><td>Until two consecutive days of correct, on-time use. Consider EC after unprotected intercourse.</td></tr>
+<tr><th scope="row">Drospirenone alone</th><td>Under 48 hours, take the late active pill now. At ≥48 hours with consecutive misses, take only the most recent missed pill. Continue one daily.</td><td>None for one isolated miss. After consecutive misses, continue backup until seven consecutive days of active pills.</td></tr>
+</tbody></table></div>
+<p>With multiple missed combined or drospirenone-only pills in week one, consider EC if there was unprotected intercourse in the previous five days. CDC’s immediate restart pathways exclude ulipristal. Other formulations, patches and rings have their own instructions.</p>
+<details class="primer glass"><summary>Try it · Days 18 and 19 were missed in a 21-active-pill pack. Day 20 is due. Take the usual break?</summary>
+<p>Skip the break. Take day 19 now, discard day 18 and take day 20 as scheduled. Finish the active pills and start the new pack the very next day. This avoids adding a planned hormone-free week to an accidental gap. Use backup until seven consecutive active days. If a new pack is unavailable, keep using backup until seven active days in the new pack.</p></details>
+<h3 class="ly" id="m4-after-unprotected-intercourse"><span class="mono">05</span>After unprotected intercourse</h3>
 <p class="src">WHO Emergency Contraception · CDC US SPR 2024, Emergency Contraception</p>
-<p>Copper IUD is most effective and offers continuing protection. The usual window is within five days of the first unprotected act. For oral options act promptly. Ulipristal works through 120 hours. Levonorgestrel is best taken early, conventionally within 72 hours. Both mainly postpone ovulation, so neither ends an established pregnancy.</p>
-<aside class="note fix"><strong>Textbook vs. Updated Guideline</strong><p>WHO ranks copper first. CDC SPR 2024 reports similar oral effectiveness in the first three days and favors ulipristal on days 3–5. Levonorgestrel may still help through day five, with declining effectiveness. After ulipristal wait at least five days before hormonal restart. After levonorgestrel start immediately. Use backup during the wait and for seven days after restart.</p></aside>
+<p>The copper IUD is the most effective emergency option and provides ongoing contraception. Insert within five days of the first unprotected act if eligible. If ovulation can be estimated, insertion later than this is possible up to five days after ovulation. Oral emergency contraception (EC) mainly delays ovulation. It cannot end an established pregnancy. Give it as early as possible within five days. Single-dose options include ulipristal acetate (UPA) 30 mg or levonorgestrel (LNG) 1.5 mg. Under US SPR guidance, repeat the dose promptly if vomiting occurs within three hours.</p>
+<aside class="note fix"><strong>Why the next pill matters</strong><p>The familiar 72-hour rule for LNG emphasizes early use. CDC reports similar results for the two pills early on and better efficacy with UPA on days 3–5. LNG can still help through day five, with declining efficacy.</p><p>UPA modifies progesterone receptor activity. Giving a progestin too soon can undo its delay of ovulation. Wait at least five days after UPA before resuming hormonal pills. Use condoms or abstain during that wait and for seven days after restarting, or until the next period if sooner. After LNG, resume immediately and use condoms or abstain for seven days. Oral EC does not protect later intercourse.</p></aside>
 <p class="deep">If no withdrawal bleed occurs within three weeks, test for pregnancy. New unilateral pelvic pain, shoulder pain, collapse or bleeding with possible pregnancy needs urgent assessment for ectopic implantation. Contraceptive failure alone does not diagnose it.</p>
 <details class="why glass"><summary>Ask why? · Why can a drug for tuberculosis undermine a pill?</summary><ol><li>Rifampin induces hepatic enzymes that metabolize contraceptive steroids.</li><li hidden>Lower exposure weakens suppression and can allow ovulation.</li><li class="trapli" hidden>Simply separating the tablets by a few hours cannot reverse enzyme induction.</li></ol><button data-why>Next step</button></details>
 <a class="bridge" href="./cns_part3.html">↔ Enzyme induction by antiseizure drugs</a>
@@ -627,7 +619,11 @@ button,[role=button]:not(.term),select,input,.tools a,.bridge{min-height:44px;mi
 <h3 class="ly" id="m5-manage-bleeding-in-parallel"><span class="mono">03</span>Manage bleeding in parallel</h3>
 <p class="src">WHO consolidated PPH guidelines 2025, first-response bundle · ACOG PB 183 via FIGO 2022 table 6</p>
 <p>Quantify blood loss, assess circulation, establish access, send blood for counts, coagulation and compatibility, and activate resuscitation and blood support. Check the four causes together. Tone points to atony, trauma to tears, tissue to retained placenta and thrombin to failure of coagulation. A firm uterus with persistent bleeding demands a search beyond atony.</p>
+<p class="src">WHO consolidated PPH guidelines 2025 · Recommendations 22 and 27 · StatPearls, Postpartum Hemorrhage, Trauma</p>
+<p><strong>When does the team act?</strong> In the first 24 hours after birth, WHO uses the earlier of two triggers for the first response. Act at measured loss of 500 mL, or at 300 mL with an abnormal circulation sign. Check for pulse above 100/min, systolic pressure below 100 mm Hg, diastolic below 60 mm Hg or a shock index above 1. Watch especially closely in the first two hours. Act on clinical deterioration even if the measurement is incomplete.</p>
+<p class="deep"><strong>Try the calculation.</strong> At 350 mL, a pulse of 112/min and systolic pressure of 104 mm Hg give a shock index of 112 ÷ 104 ≈ 1.08. A faster heart can temporarily sustain pressure while circulating volume falls. Both the pulse and the ratio warn of danger. Start the response now. If the uterus is firm and a cervical tear is bleeding, arrange urgent repair alongside resuscitation. More muscle tension alone cannot close the tear.</p>
 <aside class="note fix"><strong>Textbook vs. Updated Guideline</strong><p>ACOG PB 183 as summarized by FIGO emphasizes uterotonics for atony and comorbidity restrictions. WHO’s first-response bundle brings uterine massage, an oxytocic, early IV tranexamic acid within three hours of birth, IV fluids, genital tract examination and escalation together. Tranexamic acid stabilizes fibrin. It cannot contract muscle.</p></aside>
+<p class="deep">For established postpartum hemorrhage (PPH), check for contraindications to antifibrinolytic treatment and start tranexamic acid (TXA) as soon as possible within three hours of <em>birth</em>. WHO recommends 1 g IV over 10 minutes. Give a second 1 g IV if bleeding continues after 30 minutes or starts again within 24 hours of finishing the first dose. Treat the source in parallel, including traumatic bleeding. Time from recognition can underestimate time since delivery.</p>
 <p>For Noor, the uterotonic oxytocin restores uterine tone while tranexamic acid slows clot breakdown. Begin both promptly alongside massage and the rest of the bundle. Avoid carboprost. Check pressure and other contraindications before another uterotonic. Reassess tone, bleeding, pulse, pressure and urine output continuously. Escalate persistent bleeding promptly to compression, appropriate tamponade or surgical control. Do not wait through every drug before seeking help.</p>
 <figure class="stage glass" id="obstetric" data-stage="obstetric"></figure>
 <details class="why glass"><summary>Ask why? · Why avoid an ergot during induction?</summary><ol><li>Placental flow recovers between normal contractions.</li><li hidden>Sustained ergot contraction can abolish those intervals. Titrated oxytocin permits rhythmic contraction.</li><li class="trapli" hidden>Its postpartum hemostatic effect can threaten the fetus before delivery.</li></ol><button data-why>Next step</button></details>
@@ -648,6 +644,7 @@ button,[role=button]:not(.term),select,input,.tools a,.bridge{min-height:44px;mi
 <h3 class="ly" id="m6-magnesium-requires-a-breathing-check"><span class="mono">03</span>Magnesium requires a breathing check</h3>
 <p class="src">ACOG Eclampsia Algorithm, monitoring and magnesium toxicity · NICE NG25 §1.10</p>
 <p>Preeclampsia is new pregnancy-associated hypertension with proteinuria or maternal organ involvement. Eclampsia adds otherwise unexplained seizures. Magnesium sulfate prevents seizures in severe disease and treats eclamptic seizures. Its central actions include reduced excitatory transmission. It does not replace urgent blood pressure control or obstetric management. Separately, give neuroprotection under protocol when early delivery is imminent, commonly before 32 weeks in US teaching.</p>
+<p class="deep"><strong>Does Hana need both drugs?</strong> Nifedipine can buy time for transfer. Magnesium has a different goal here, protecting the preterm baby’s brain. Under NICE NG25 §1.10, offer IV magnesium at 24 weeks through 29 weeks plus 6 days for established preterm labor or planned birth within 24 hours. Consider it from 30 weeks through 33 weeks plus 6 days under the same conditions. At 28 weeks, assess how imminent birth is even if Hana has normal blood pressure. Use the named guideline in an exam and the applicable obstetric protocol on the ward.</p>
 <p>Kidneys clear magnesium. Falling urine output permits accumulation. Reduced calcium-dependent acetylcholine release at motor terminals weakens neuromuscular transmission. Deep tendon reflexes (DTRs) fade, breathing may fail and severe toxicity can progress to cardiac arrest. Check reflexes, respiration, urine output and renal status. Measure levels with impairment or suspected toxicity.</p>
 <aside class="note fix"><strong>Absent knee reflex on infusion</strong><p>Stop magnesium, call for emergency help and assess airway and ventilation immediately. Give IV calcium gluconate for significant toxicity under emergency protocol and support ventilation as needed. Check magnesium, renal function and ECG. Do not wait for arrest or delay respiratory support for a lab result.</p></aside>
 <p class="deep">Hana needs gestation-specific fetal assessment even if contractions settle. Return to the <a href="#obstetric">obstetric simulator</a> to change gestational age or test an absent reflex.</p>
@@ -660,11 +657,17 @@ button,[role=button]:not(.term),select,input,.tools a,.bridge{min-height:44px;mi
 <p class="src">Boron &amp; Boulpaep 3e pp. 1096–1098 · Golan 4e pp. 546–548, 553–554 · Katzung 16e chs. 37, 40, Androgens &amp; Antiandrogens · First Aid 2026 pp. 673–676 · Blueprint Vol. 2 pp. 633–635</p>
 <p>Testosterone–AR complexes regulate transcription, supporting muscle protein synthesis and reproductive development. Exogenous testosterone, delivered by skin or depot injection for confirmed deficiency, also suppresses hypothalamic and pituitary drive. Falling LH reduces local testosterone production. Less FSH weakens Sertoli support. Blood levels may be high while intratesticular levels fall. Tubules shrink and azoospermia, absence of sperm in semen, can follow.</p>
 <p>Ask about fertility goals before replacement and check symptoms, repeat morning testosterone and gonadotropins. Evaluate hematocrit and prostate risk. Increased red cell production can cause erythrocytosis. Discuss acne, edema and breast enlargement from aromatization. Gynecomastia means glandular breast growth when estrogen action outweighs androgen action. Review drugs such as spironolactone and assess liver and gonadal disease.</p>
+<p class="src">Endocrine Society, Testosterone Therapy in Men §§1.1–1.3, 2.2 · Boron 3e pp. 1096–1098</p>
+<p class="deep"><strong>Locate the defect before treating.</strong> With symptoms and repeatedly low fasting morning testosterone, high LH and FSH suggest that the pituitary is calling for more output from failing testes. Low or apparently normal gonadotropins are an inadequate response, pointing upstream to the hypothalamus or pituitary. Ask about anabolic steroids before interpreting this pattern. When fertility is a near-term goal, investigate the cause and seek fertility assessment. Giving testosterone can further suppress sperm production.</p>
 <p class="deep">Anabolic steroid misuse may lower HDL and increase cardiovascular risk. In children, conversion to estrogen accelerates growth plate fusion and can reduce adult height. Oral 17α-alkylated agents resist hepatic metabolism but can cause cholestasis and peliosis hepatis, blood-filled spaces in liver tissue.</p>
 <h3 class="ly" id="m7-an-enlarging-gland-around-a-narrow-tube"><span class="mono">02</span>An enlarging gland around a narrow tube</h3>
 <p class="src">First Aid 2026 pp. 672, 676 · Avodart prescribing information</p>
 <p>The prostate surrounds the proximal urethra. Benign prostatic hyperplasia (BPH) narrows this outlet. Ask about retention, blood, infection and neurologic symptoms. Examine the gland and assess urine and appropriate cancer risk before attributing obstruction to growth. Acute retention needs prompt relief.</p>
 <p>Finasteride preferentially inhibits type II 5α-reductase. Dutasteride inhibits types I and II. Less DHT reduces growth over months. An α₁ blocker relaxes outlet muscle faster. Monitor symptoms, sexual effects and the change in PSA, which can fall on treatment. Finasteride also treats male-pattern hair loss. Dutasteride hair indications vary by jurisdiction.</p>
+<p class="src">Finasteride 5 mg prescribing information §5.1 · Effects on prostate-specific antigen</p>
+<details class="primer glass"><summary>Read the PSA twice · A lower number can hide a rising trend</summary>
+<p>After at least six months of finasteride for benign enlargement, establish a new baseline for prostate-specific antigen (PSA). For comparison with an untreated reference range, double a single result. A measured 2 ng/mL at month eight compares roughly with 4 ng/mL in an untreated man. This adjustment alone cannot diagnose cancer.</p>
+<p>For follow-up, compare actual results with the patient’s lowest value during treatment. Any confirmed rise deserves evaluation, even within the usual laboratory range. Check adherence because missed treatment can change PSA too.</p></details>
 <p class="deep">DHT is needed for male external genital development. Blocking its formation can be teratogenic. Avoid fetal exposure, including handling crushed finasteride tablets or leaking dutasteride capsules during pregnancy. A reduction in PSA must be considered when evaluating later results.</p>
 <figure class="stage glass" id="androgen" data-stage="androgen"></figure>
 <h3 class="ly" id="m7-prostate-cancer-changes-the-target"><span class="mono">03</span>Prostate cancer changes the target</h3>
@@ -675,17 +678,25 @@ button,[role=button]:not(.term),select,input,.tools a,.bridge{min-height:44px;mi
 <p class="deep">For Mira, treating excess hair with an antiandrogen conflicts with trying to conceive. Address her fertility goal first. In Iqbal, an enlarged benign gland and hormone-sensitive cancer require separate diagnostic decisions.</p>
 <details class="why glass"><summary>Ask why? · Why can symptoms flare despite a plan to suppress testosterone?</summary><ol><li>An agonist activates GnRH receptors before downregulation.</li><li hidden>LH and testosterone transiently rise. Metastatic tissue can respond.</li><li class="trapli" hidden>An AR blocker shields the target during the initial leuprolide surge.</li></ol><button data-why>Next step</button></details>
 <a class="bridge" href="./renal_part1.html">↔ Spironolactone and potassium</a>
+<details class="deep" data-golan-note="gb-7-5"><summary style="min-height:44px;cursor:pointer;padding:10px 0;line-height:1.55"><strong>Why a normal blood testosterone can coexist with low sperm output</strong></summary>
+<p>Testosterone enanthate and testosterone cypionate form an injection depot. A testosterone gel or patch supplies hormone through the skin. Either route can raise the blood level enough to suppress GnRH and gonadotropins. With less LH, Leydig cells make less testosterone inside the testis. Sperm production needs that high local concentration, so a satisfactory blood result can mask impaired fertility.</p>
+<p>A receptor blocker such as bicalutamide or nilutamide acts at a different point. Testosterone may still be measurable, yet a prostate cell receives less androgen stimulation. Measuring the hormone alone misses the effect at its receptor.</p>
+<p class="src">Golan 4e pp. 558, 560</p></details>
 <h3>Checkpoint</h3><div class="panel" id="p-chk7" data-chk="7"></div><div class="bottom"><button class="pill-ink" data-done="7">Mark complete</button><a href="#m8">Next module →</a></div></section>
 <section class="mod" id="m8" data-m="8" aria-labelledby="m8-t" hidden><div class="mono kicker">Module 08 / 14 · Erection & cGMP</div><h2 id="m8-t" tabindex="-1">When two vasodilators meet</h2><p class="case">Iqbal asks about erectile dysfunction. He uses sublingual nitroglycerin for angina and sometimes feels dizzy after his α₁ blocker. First identify which medicines amplify the same signal.</p>
 <details class="primer glass"><summary>30-second primer · Fill and retain blood</summary><p>Erection needs arterial inflow and reduced venous drainage. Relaxed smooth muscle opens blood-filled spaces inside the paired corpora cavernosa.</p><p>Pressure in these spaces compresses draining veins. A drug that prolongs relaxation still needs a starting signal.</p></details>
 <h3 class="ly" id="m8-build-a-cyclic-messenger"><span class="mono">01</span>Build a cyclic messenger</h3>
 <p class="src">Katzung 16e ch. 12, Nitrates and erectile dysfunction, ch. 18, Alprostadil · First Aid 2026 pp. 645, 669, 672 · FDA sildenafil prescribing information §§4, 5 and 12</p>
 <p>Sexual stimulation activates parasympathetic nitrergic nerves. Nitric oxide (NO) diffuses into smooth muscle and activates soluble guanylyl cyclase. This enzyme makes cGMP from GTP. Protein kinase G lowers available calcium and reduces contractile tone. Cavernosal spaces expand, increasing blood retention.</p>
-<p>PDE5 is a phosphodiesterase, an enzyme that breaks down cyclic nucleotide signals. Sildenafil, tadalafil and vardenafil inhibit cGMP breakdown. With sexual stimulation the relaxation lasts longer. Tadalafil has a longer clinical window and can also improve lower urinary tract symptoms. Alprostadil, a PGE₁ drug delivered locally by injection or urethral preparation, promotes relaxation through cAMP instead.</p>
+<p>PDE5 is a phosphodiesterase, an enzyme that breaks down cyclic nucleotide signals. Sildenafil, tadalafil, vardenafil and avanafil inhibit cGMP breakdown. The nitrate contraindication also applies to avanafil. A nitrate increases cGMP production while the inhibitor slows its removal, so blood pressure can fall dangerously. With sexual stimulation the relaxation lasts longer. Tadalafil has a longer clinical window and can also improve lower urinary tract symptoms. Alprostadil, a PGE₁ drug delivered locally by injection or urethral preparation, promotes relaxation through cAMP instead.</p>
+<p class="src">Golan 4e p. 400 · First Aid 2026 p. 245 · US Stendra §4.1</p>
 <p class="deep">Evaluate vascular disease, diabetes, endocrine symptoms, medicines and psychological contributors. Check blood pressure and cardiovascular fitness for sexual activity. If treatment fails, reassess stimulation, administration and underlying disease before considering supervised local therapy or devices.</p>
 <h3 class="ly" id="m8-why-the-nitrate-interaction-is-dangerous"><span class="mono">02</span>Why the nitrate interaction is dangerous</h3>
 <p class="src">Katzung 16e ch. 12, Nitrates · FDA Viagra §§4–5</p>
 <p>Nitroglycerin supplies an NO-related signal across the circulation. Increased cGMP production plus impaired removal can make vascular tone collapse. Combining any nitrate with a PDE5 inhibitor risks fatal hypotension. Iqbal should not take this combination. Chest pain after a PDE5 drug requires emergency care and disclosure of the agent and last dose. Avoid self-administered nitrate.</p>
+<p class="src">Princeton IV consensus, PDE5 inhibitors and nitrates · US Viagra §§4–5 · Cialis §5.1 · Riociguat §4</p>
+<p class="deep">Tadalafil persists longer than sildenafil. Avoid nitrates for at least 24 hours after sildenafil and at least 48 hours after tadalafil. Elapsed time alone cannot establish safety. If a nitrate is medically essential in a life-threatening situation after tadalafil, the label requires at least 48 hours and close hemodynamic monitoring. A patient on regular nitrate therapy needs another approach to erectile dysfunction.</p>
+<p><strong>What if there is no nitrate?</strong> Riociguat stimulates soluble guanylate cyclase, the enzyme that makes cyclic GMP. Adding sildenafil slows clearance of the same signal. The resulting systemic vasodilation can cause dangerous hypotension. This combination is contraindicated too.</p>
 <p>An α₁ blocker lowers pressure by another route. Assess stability and additive hypotension before any cautious co-prescription. Headache, flushing and congestion reflect vasodilation. After review, Iqbal keeps his prescribed angina plan and discusses a non-PDE5 option with his clinician. Compare these effects in the <a href="#androgen">androgen and erection lab</a>.</p>
 <h3 class="ly" id="m8-recognize-time-critical-adverse-effects"><span class="mono">03</span>Recognize time-critical adverse effects</h3>
 <p class="src">FDA Viagra §§5 and 12 · Endotext, Erectile Dysfunction and Management of Priapism</p>
@@ -709,6 +720,14 @@ button,[role=button]:not(.term),select,input,.tools a,.bridge{min-height:44px;mi
 <p>An osteocyte is a former bone-forming cell enclosed in matrix. It senses loading and microdamage. Osteoblasts make osteoid, the unmineralized organic scaffold. Osteoclasts come from the monocyte lineage. Several precursors fuse, seal onto bone and pump acid under a ruffled border to dissolve mineral. Proteases remove exposed protein.</p>
 <p>Osteoblast-lineage cells present RANKL to RANK on osteoclast precursors. The signal promotes maturation and survival. Osteoprotegerin (OPG) intercepts RANKL as a soluble decoy. Continuous PTH acting on the bone-forming lineage tilts this balance toward more osteoclast activity. It need not bind the resorbing cell directly.</p>
 <p class="deep">Wnt signaling promotes osteoblast development. Osteocytes release sclerostin, which restrains Wnt signaling at its co-receptors. Blocking this restraint increases formation. Estrogen loss tilts turnover toward excess removal. Repeated small deficits perforate trabeculae, the delicate load-bearing struts in vertebral bodies.</p>
+<h3 class="ly" id="m9-mass-and-mineral"><span class="mono">04</span>Is there too little bone or too little mineral?</h3>
+<p class="src">Robbins 11e pp. 1070–1072 · Golan 4e p. 587 · Endotext, Disorders in the Action of Vitamin D, table 1</p>
+<p><strong>Osteoporosis</strong> leaves fewer and thinner struts. The remaining matrix generally mineralizes normally, so serum calcium and phosphate can look unremarkable despite a vertebral fracture. In <strong>osteomalacia</strong> (<em>malacia</em> means softening), osteoblasts lay down osteoid that fails to harden adequately. With open growth plates, defective mineralization also disrupts growth, producing rickets.</p>
+<p class="deep">Follow severe vitamin D deficiency through the body. Less calcium crosses the gut. Rising PTH helps defend blood calcium at the cost of urinary phosphate loss. Calcium may be low or low-normal, phosphate falls and alkaline phosphatase (ALP) rises as osteoblasts keep working. Bone pain and proximal weakness, such as difficulty rising from a chair, should prompt a search for this correctable problem before suppressing bone turnover.</p>
+<p class="src">ISCD 2023 Adult Positions, Central DXA · BHOF Clinician’s Guide 2022, Secondary fracture prevention</p>
+<details class="primer glass"><summary>Salma’s spine scan reads −2.1. Does that rule out treatment?</summary>
+<p>Dual-energy X-ray absorptiometry (DXA) estimates mineral density. A T-score reports how many standard deviations it lies above or below a young-adult reference. In postmenopausal women and men aged 50 or older, a T-score of −2.5 or below at the lumbar spine, total hip or femoral neck meets a densitometric criterion for osteoporosis.</p>
+<p>Salma has already had low-trauma vertebral fractures. A hip or vertebral fragility fracture can warrant treatment regardless of the score, after evaluating secondary causes. A scan alone cannot tell whether a low reading reflects lost bone or poor mineralization.</p></details>
 <figure class="stage glass" id="bone" data-stage="bone"></figure>
 <aside class="note fix"><strong>On the ward</strong><p>Ask about falls, previous low-trauma fractures, steroids and menopause. Check height loss and spinal tenderness. New weakness or sphincter symptoms require urgent assessment. Evaluate fracture imaging, bone density and secondary causes including vitamin D deficiency, kidney disease and hyperparathyroidism.</p></aside>
 <details class="why glass"><summary>Ask why? · Why can PTH lower serum phosphate while releasing phosphate from bone?</summary><ol><li>Sustained PTH increases resorption through osteoblast-lineage signaling.</li><li hidden>The kidney simultaneously removes proximal phosphate transporters.</li><li class="trapli" hidden>Urinary loss can dominate. This prediction changes in advanced kidney failure.</li></ol><button data-why>Next step</button></details>
@@ -726,10 +745,17 @@ button,[role=button]:not(.term),select,input,.tools a,.bridge{min-height:44px;mi
 <aside class="note fix"><strong>Standard immediate-release oral administration</strong><p>Take alendronate or immediate-release risedronate on rising, fasting, with a full glass of plain water. Swallow whole. Stay upright for at least 30 minutes and until after the first food. Wait at least 30 minutes before food, other drinks or medicines. Stop and seek advice for painful swallowing or new chest pain.</p></aside>
 <p>A tablet trapped against mucosa can cause focal esophagitis. Evaluate Salma’s dysphagia before an oral agent. Review dental disease and planned invasive work. Osteonecrosis of the jaw (ONJ) means persistent exposed or probeable necrotic jaw bone in the relevant clinical setting. It is rare at osteoporosis exposure. Seek dental evaluation for nonhealing oral lesions.</p>
 <p class="deep">New thigh or groin pain may precede an atypical femoral shaft or subtrochanteric fracture just below the hip. Long suppression can impair microdamage repair. Arrange prompt imaging and review ongoing therapy. Reassess fracture risk periodically. Residual mineral binding allows selected lower-risk bisphosphonate users a monitored treatment pause.</p>
+<p class="src">Endocrine Society, Postmenopausal Osteoporosis §2.2</p>
+<p>For postmenopausal patients, reassess after three to five years of bisphosphonate treatment, at three years for annual IV zoledronic acid. Ask about new fractures and review bone density and ongoing risks. Continue treatment when risk remains high. At low to moderate risk, a monitored pause may be appropriate. A new fragility fracture during a pause calls for earlier reassessment.</p>
+<details class="deep" data-golan-note="gb-10-6"><summary style="min-height:44px;cursor:pointer;padding:10px 0;line-height:1.55"><strong>Why an antiresorptive and a phosphate binder have different targets</strong></summary>
+<p>Ibandronate binds bone mineral. When an osteoclast dissolves the surface, it takes up the drug and loses resorptive activity. A phosphate binder such as sevelamer stays in the gut and traps phosphate from food. It therefore depends on meeting the meal. One changes release from bone, the other changes entry from the intestine.</p>
+<p class="src">Golan 4e pp. 599–600</p></details>
 <h3 class="ly" id="m10-neutralize-rankl-without-entering-bone"><span class="mono">03</span>Neutralize RANKL without entering bone</h3>
 <p class="src">Golan 4e pp. 594–595 · Endocrine Society §3.3 · FDA Prolia boxed warning</p>
 <p>Denosumab is a monoclonal antibody that captures RANKL, functionally resembling OPG. Reduced RANK activation means fewer active osteoclasts. Subcutaneous treatment avoids esophageal contact. Unlike mineral-bound drug, antibody activity wanes between injections. If it lapses, resorption can rebound rapidly, causing multiple vertebral fractures.</p>
 <aside class="note fix"><strong>Textbook vs. Updated Guideline</strong><p>The Endocrine Society recommends no unsupervised denosumab delay or holiday. Plan subsequent antiresorptive treatment before stopping. FDA’s boxed warning adds a critical qualification to lack of renal clearance. Advanced CKD, especially dialysis with CKD-MBD, increases severe hypocalcemia risk. Specialist assessment, correction of mineral abnormalities and close calcium monitoring are essential.</p></aside>
+<p class="src">US Prolia prescribing information §§2.2, 5.1 · FDA safety communication, advanced CKD</p>
+<p class="deep">Why can the calcium fall so far? Diseased kidneys make less active vitamin D, so the gut may supply little calcium. Blocking RANKL also cuts release from bone. Before treatment in advanced chronic kidney disease (CKD), a specialist should assess kidney-related mineral and bone disorder, calcium, PTH and vitamin D status and correct hypocalcemia. If treatment proceeds, ensure adequate calcium and activated vitamin D under specialist supervision. The US label calls for serum calcium checks weekly for the first month after each injection and monthly thereafter. Tingling, spasms or an irregular heartbeat require immediate assessment.</p>
 <p class="deep">For Salma, assess kidney function, calcium, vitamin D and future access to follow-up before choosing an injectable. Very high fracture risk may favor starting with a bone-forming treatment. Compare the two resorption targets in the <a href="#bone">remodeling lab</a>.</p>
 <details class="why glass"><summary>Ask why? · Why does a missed denosumab appointment matter so much?</summary><ol><li>Denosumab intercepts RANKL while adequate drug remains.</li><li hidden>As it wears off there is no stored mineral-bound dose to buffer resorption.</li><li class="trapli" hidden>A bisphosphonate holiday rule applied here can expose the spine to rebound fractures.</li></ol><button data-why>Next step</button></details>
 <a class="bridge" href="./thyroid_adrenal_pharmacology.html">↔ Glucocorticoids and fracture risk</a>
@@ -738,7 +764,8 @@ button,[role=button]:not(.term),select,input,.tools a,.bridge{min-height:44px;mi
 <details class="primer glass"><summary>30-second primer · Compare rates over time</summary><p>Resorption and formation are coupled. A remodeling site needs time to refill after old mineral is removed.</p><p>A treatment can increase both processes and still build bone if formation increases more.</p></details>
 <h3 class="ly" id="m11-change-the-duration-of-exposure"><span class="mono">01</span>Change the duration of exposure</h3>
 <p class="src">Golan 4e pp. 584, 595–596 · Katzung 16e ch. 42, PTH and Sclerostin Antibodies · First Aid 2026 p. 497 · Endocrine Society §§4.1–4.2, A.1–A.2 · FDA Forteo and Evenity labeling</p>
-<p>Teriparatide is recombinant human PTH residues 1–34, the active amino-terminal fragment. Abaloparatide is a PTH-related peptide analogue. Both activate PTH1 receptors on osteoblast-lineage cells. Brief daily subcutaneous exposure promotes survival and activity of bone-forming cells. Early formation exceeds the increase in resorption. This interval is called the anabolic window.</p>
+<p>PTH 1–84 means the full 84-amino-acid hormone. Teriparatide is recombinant human PTH residues 1–34, the active amino-terminal fragment. The numbers identify the amino acids present. Abaloparatide is a PTH-related peptide analogue. Both activate PTH1 receptors on osteoblast-lineage cells. Brief daily subcutaneous exposure promotes survival and activity of bone-forming cells. Early formation exceeds the increase in resorption. This interval is called the anabolic window.</p>
+<p class="src">Golan 4e p. 600 · Katzung 16e ch. 42, Parathyroid hormone · US teriparatide prescribing information §11</p>
 <p>Persistently elevated PTH instead sustains RANKL signaling and osteoclast recruitment. Continued removal can outpace repair even when formation also rises. Compare both patterns in the <a href="#bone">calcium simulator</a>. A transient rise in serum calcium after a pulse does not imply long-term loss of bone.</p>
 <p class="deep">Check calcium and stone history. Counsel about early dizziness or orthostatic symptoms. Animal studies raised concern about osteosarcoma, a malignant bone-forming tumor. Avoid in patients at increased baseline risk such as Paget disease, skeletal malignancy or prior radiation involving the skeleton.</p>
 <aside class="note fix"><strong>Textbook vs. Updated Guideline</strong><p>A traditional two-year teaching limit reflects the studied course and animal safety concern. The Endocrine Society recommends up to two years for very high risk. The current US teriparatide label retains a precaution and allows longer use only when fracture risk remains or again becomes high. Human observational data have not shown the rat signal. Do not generalize that label exception to every analogue.</p></aside>
@@ -757,6 +784,10 @@ button,[role=button]:not(.term),select,input,.tools a,.bridge{min-height:44px;mi
 <p>Cholecalciferol (D₃) and ergocalciferol (D₂) supply precursors. After liver and kidney processing, calcitriol binds the nuclear vitamin D receptor. It increases synthesis of intestinal transport proteins. More dietary calcium and phosphate enter the blood, supporting mineralization. Lack of supply or absorption can produce rickets in growing bone or osteomalacia in adults.</p>
 <p>Calcitriol is already 1,25-dihydroxyvitamin D₃. It bypasses failed renal activation. Paricalcitol is an active vitamin D receptor agonist used to suppress excessive PTH production. Raising intestinal mineral absorption can aggravate hypercalcemia or hyperphosphatemia. Follow both measurements as well as the PTH trend.</p>
 <aside class="note fix"><strong>Textbook vs. Updated Guideline</strong><p>Loss of 1α-hydroxylase explains active therapy, but CKD alone does not mandate it. KDIGO advises checking phosphate exposure, hypocalcemia and vitamin D deficiency first. Avoid routine active analogues in adults with nondialysis CKD. Reserve them mainly for severe progressive hyperparathyroidism in advanced disease.</p></aside>
+<details class="deep" data-golan-note="gb-12-7"><summary style="min-height:44px;cursor:pointer;padding:10px 0;line-height:1.55"><strong>Which activation step is still needed?</strong></summary>
+<p>The liver normally adds a hydroxyl group at carbon 25. The kidney then adds one at carbon 1. Calcifediol has the first modification and usually still needs the renal step. Doxercalciferol is a vitamin D2 analogue with the carbon 1 modification already in place. The liver can activate it even when kidney activation is impaired. Calcitriol is already active.</p>
+<p>When suppressing excess PTH, check calcium and phosphate alongside the PTH trend. An active vitamin D signal also increases gut absorption, so a lower PTH can coexist with too much calcium.</p>
+<p class="src">Golan 4e p. 601 · Doxercalciferol prescribing information</p></details>
 <h3 class="ly" id="m12-turn-the-sensor-toward-calcium"><span class="mono">02</span>Turn the sensor toward calcium</h3>
 <p class="src">Golan 4e p. 596 · Cinacalcet label §1 · KDIGO §4.2.4</p>
 <p>The calcimimetic cinacalcet binds an allosteric site on CaSR, a regulatory site separate from calcium binding. The gland now responds at lower calcium concentrations. PTH falls, bone releases less mineral and calcium can fall further. Check calcium before and during therapy. Ask about nausea, tingling, cramps or spasms.</p>
@@ -768,11 +799,14 @@ button,[role=button]:not(.term),select,input,.tools a,.bridge{min-height:44px;mi
 <details class="why glass"><summary>Ask why? · Why might cinacalcet aggravate tingling?</summary><ol><li>Cinacalcet makes the calcium sensor more sensitive.</li><li hidden>PTH decreases even though actual calcium has not risen.</li><li class="trapli" hidden>Less calcium may enter blood from bone. Check for hypocalcemia.</li></ol><button data-why>Next step</button></details>
 <a class="bridge" href="./renal_part2.html">↔ Mineral and electrolyte disorders</a>
 <h3>Checkpoint</h3><div class="panel" id="p-chk12" data-chk="12"></div><div class="bottom"><button class="pill-ink" data-done="12">Mark complete</button><a href="#m13">Next module →</a></div></section>
-<section class="mod" id="m13" data-m="13" aria-labelledby="m13-t" hidden><div class="mono kicker">Module 13 / 14 · Mineral emergencies</div><h2 id="m13-t" tabindex="-1">A confused patient with high calcium</h2><p class="case">Rafi has cancer, thirst, constipation, polyuria and new confusion. He looks dry. Karim instead has years of kidney disease and rising phosphate. First decide which feedback loop is failing.</p>
-<details class="primer glass"><summary>30-second primer · Two time scales</summary><p>High calcium impairs urine concentration. Water loss lowers circulating volume and filtration, so less calcium leaves the body.</p><p>A rapid temporary intervention and a slower sustained one may need to start together.</p></details>
+<section class="mod" id="m13" data-m="13" aria-labelledby="m13-t" hidden><div class="mono kicker">Module 13 / 14 · Mineral emergencies</div><h2 id="m13-t" tabindex="-1">When calcium runs high or low</h2><p class="case">Rafi has cancer, thirst, constipation, polyuria and new confusion. He looks dry. Karim instead has years of kidney disease and rising phosphate. After thyroid surgery, Mina develops tingling around her mouth. First decide which feedback loop is failing.</p>
+<details class="primer glass"><summary>30-second primer · Two time scales</summary><p>High calcium impairs urine concentration. Water loss lowers circulating volume and filtration, so less calcium leaves the body.</p><p>A rapid temporary intervention and a slower sustained one may need to start together. At the opposite extreme, falling ionized calcium makes nerves fire too easily. New spasms after neck surgery warrant emergency assessment.</p></details>
 <h3 class="ly" id="m13-confirm-and-stabilize"><span class="mono">01</span>Confirm and stabilize</h3>
 <p class="src">Golan 4e pp. 587–597, box 32-2 · Katzung 16e ch. 42, Hypercalcemia, Paget Disease and CKD · First Aid 2026 pp. 467–468 · Society for Endocrinology emergency guidance · Endocrine Society HCM recs. 1–5 · KDIGO §4.1</p>
-<p>Assess airway, circulation, mental state, ECG and urine output urgently. Recheck calcium with albumin or measure ionized calcium. Send creatinine, phosphate, magnesium and PTH without delaying stabilization. A high calcium should suppress PTH. An inappropriately normal or high PTH points toward parathyroid disease. A low value prompts evaluation for malignancy, vitamin D excess and other causes.</p>
+<p>Assess airway, circulation, mental state, ECG and urine output urgently. Recheck calcium with albumin or measure ionized calcium. Send creatinine, phosphate, magnesium and PTH without delaying stabilization. A high calcium should suppress PTH. An inappropriately normal or high PTH suggests a PTH-dependent process. A low value prompts evaluation for malignancy, vitamin D excess and other causes.</p>
+<details class="primer glass"><summary>How can a normal PTH be abnormal?</summary>
+<p class="src">Endotext, Primary Hyperparathyroidism · Diagnosis and differential diagnosis</p>
+<p>When calcium rises, healthy parathyroids turn secretion down. A mid-range PTH can therefore be too high for the situation. Check medicines such as lithium and thiazides. Before referring for surgery, look for lifelong mild hypercalcemia in several relatives and unusually low urinary calcium. These suggest familial hypocalciuric hypercalcemia (FHH). A common form changes how the calcium-sensing receptor reads the blood level. The kidneys conserve calcium too. Urine results can overlap with primary hyperparathyroidism, so seek specialist confirmation. Removing a gland usually cannot correct the inherited sensing problem.</p></details>
 <p>In a volume-depleted patient begin IV 0.9% NaCl first to restore filtration. Tailor fluids to clinical status and heart and kidney function. Monitor for overload. Avoid routine loop diuretics. Use them for fluid overload when appropriate after assessing volume. Severe renal or cardiac limitation or refractory severe disease warrants urgent specialist consideration of dialysis.</p>
 <h3 class="ly" id="m13-start-fast-and-sustained-control-together"><span class="mono">02</span>Start fast and sustained control together</h3>
 <p class="src">Endocrine Society, Hypercalcemia of Malignancy, recs. 1–5 · Endotext, Paget’s Disease of Bone</p>
@@ -783,7 +817,17 @@ button,[role=button]:not(.term),select,input,.tools a,.bridge{min-height:44px;mi
 <p class="src">Golan 4e pp. 596–597 · KDIGO §4.1 · NIDDK, Treat Complications and Comorbidities</p>
 <p>As nephrons are lost, phosphate clearance falls and FGF23 rises. Less active vitamin D reduces intestinal calcium absorption. Phosphate retention and reduced calcium drive secondary hyperparathyroidism. Persistent high PTH increases bone turnover. Kidney-related mineral and bone disorder (CKD-MBD) also encompasses vascular calcification.</p>
 <p class="deep">Review serial results together. Address sustained high phosphate with dietary advice and dialysis adequacy. Binders taken with meals capture dietary phosphate in the gut. Calcium acetate adds absorbable calcium. Sevelamer is a non-calcium polymer. Restrict calcium-containing binders when calcium loading is a concern. Then reassess Karim’s PTH and adjust targeted treatment with the renal team.</p>
-<aside class="note fix"><strong>On the ward</strong><p>Ask about supplements, thiazides, malignancy, fractures and urine output. Examine hydration, cognition, rhythm and signs of fluid overload. Track calcium, phosphate and renal function after treatment. Reopen the differential if the expected fall does not occur.</p></aside>
+<h3 class="ly" id="m13-acute-low-calcium"><span class="mono">04</span>Tingling after thyroid surgery</h3>
+<p class="src">Costanzo 7e pp. 448–456 · Golan 4e p. 596 · Endotext, Hypocalcemia · Society for Endocrinology, Acute hypocalcaemia in adults, investigation and emergency treatment</p>
+<p>Mina’s fingers draw into painful spasm. Low ionized calcium makes nerves easier to excite. Repeated firing can produce tetany, involuntary muscle contractions, and even threaten the airway. The ECG may show a long QT interval. Assess breathing and circulation, call for emergency support and start cardiac monitoring. Check ionized calcium or albumin-adjusted calcium, phosphate, magnesium, kidney function, PTH and 25-hydroxyvitamin D. Draw samples promptly without delaying urgent treatment.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Why calcium is low"><table><thead><tr><th scope="col">Clue</th><th scope="col">Why calcium stays low</th><th scope="col">What distinguishes it?</th></tr></thead><tbody>
+<tr><th scope="row">Recent neck surgery</th><td>Injured parathyroids release too little PTH. Kidneys lose the signal to conserve calcium, activate vitamin D and excrete phosphate.</td><td>PTH low or inappropriately normal with high phosphate suggests hypoparathyroidism. Mina needs follow-up for recovery.</td></tr>
+<tr><th scope="row">Poor vitamin D supply</th><td>The gut absorbs less calcium. Intact glands try to compensate.</td><td>Low 25-hydroxyvitamin D, high PTH and often low phosphate with functioning kidneys.</td></tr>
+<tr><th scope="row">Persistent symptoms despite calcium</th><td>Severe magnesium deficiency impairs both PTH release and tissue response.</td><td>Check and correct low magnesium alongside calcium. Recheck both levels.</td></tr>
+</tbody></table></div>
+<aside class="note fix"><strong>Adult emergency · treat symptoms as well as the number</strong><p>The Society for Endocrinology treats adjusted calcium below 1.9 mmol/L or symptomatic hypocalcemia at any subnormal value as an emergency. In a monitored setting give 10–20 mL of 10% calcium gluconate diluted in 50–100 mL of 5% dextrose IV over 10 minutes with continuous ECG monitoring. Repeat if needed for symptoms, then use a titrated calcium infusion under protocol with frequent calcium checks. Avoid large-volume calcium infusions in end-stage kidney failure or dialysis. Seek urgent renal guidance.</p>
+<p>IV calcium can stop Mina’s spasms quickly. If low PTH persists, oral calcium and active vitamin D such as calcitriol help maintain absorption while the team follows calcium, phosphate and renal function. Reassess replacement as the glands recover to avoid overshooting.</p></aside>
+<aside class="note fix"><strong>On the ward</strong><p>Ask about neck surgery, supplements, thiazides, malignancy, fractures and urine output. Examine hydration, cognition, rhythm and signs of fluid overload. Track calcium, phosphate and renal function after treatment. Reopen the differential if calcium fails to respond as expected.</p></aside>
 <details class="why glass"><summary>Ask why? · Why start a slow drug while calcium is already falling?</summary><ol><li>Hydration restores renal clearance. Calcitonin temporarily stops some mineral release.</li><li hidden>The tumor can keep stimulating bone after calcitonin loses effect.</li><li class="trapli" hidden>Arrange sustained treatment such as IV zoledronate when eligible.</li></ol><button data-why>Next step</button></details>
 <a class="bridge" href="./renal_part1.html">↔ Loop diuretics</a>
 <h3 id="study">Apply what you learned</h3><div class="tools"><button data-room="review">Drug and ward tools</button><button data-room="exam">Exam room</button><button data-room="audit">Can I close the book?</button></div>
@@ -806,7 +850,7 @@ button,[role=button]:not(.term),select,input,.tools a,.bridge{min-height:44px;mi
 <p class="src">[BD Practice] APCO–IOF Asia Pacific Regional Audit, Bangladesh profile, National and regional responses</p>
 <p>The 2025 APCO–IOF regional audit’s Bangladesh profile describes a gap in national osteoporosis guidance at publication. A current divergent national vitamin D replacement schedule was not verified for this chapter. Check the indication, laboratory units, renal status and locally approved formulary. A locally popular high-dose product alone does not establish a national standard.</p>
 <details class="why glass"><summary>Ask why? · Why record the magnesium route during referral?</summary><ol><li>The peripheral chart and an infusion unit assume different resources.</li><li hidden>The receiving team must know what has already entered the patient.</li><li class="trapli" hidden>Repeating a loading step without checking the handover can cause toxicity.</li></ol><button data-why>Next step</button></details>
-<h3>Checkpoint · [BD Practice]</h3><div class="panel" id="p-chk14" data-chk="14"></div><div class="bottom"><button class="pill-ink" data-done="14">Mark complete</button><button data-room="exam">Open exam room →</button></div></section><section id="studyroom" hidden><div class="mono kicker">08C · Study tools</div><h2 tabindex="-1" id="room-title">Exam room</h2><div class="tools tabs"><button data-room="exam">SBA</button><button data-room="cards">Flashcards</button><button data-room="viva">Viva</button><button data-room="write">Written</button><button data-room="mis">Mistakes</button><button data-room="review">Ward &amp; OSPE</button><button data-room="compare">Compare</button><button data-room="decoder">Name decoder</button><button data-room="audit">Sources</button><button data-room="print">Print</button></div><div id="p-exam" class="panel" hidden></div><div id="p-library" class="panel" hidden><div id="p-cards"></div></div><div id="p-viva" class="panel" hidden></div><div id="p-write" class="panel" hidden></div><div id="p-mis" class="panel" hidden></div><div id="p-review" class="panel" hidden></div><div id="p-compare" class="panel" hidden></div><div id="p-decoder" class="panel" hidden></div><div id="p-audit" class="panel" hidden><p>Use this map to return to the original figure, table or recommendation. Use the full prescribing information for individual treatment decisions.</p><div class="scroll" tabindex="0" role="region" aria-label="Scrollable comparison"><table><thead><tr><th scope="col">Source</th><th scope="col">Material used</th><th scope="col">Modules</th></tr></thead><tbody><tr><td>Boron &amp; Boulpaep 3e</td><td>Ch. 52 pp. 1055–1068, mineral sensing and remodeling. Chs. 54–55 pp. 1096–1098, 1111–1125, gonadal feedback and follicle development.</td><td>1, 7, 9</td></tr><tr><td>Costanzo 7e</td><td>Ch. 9 pp. 448–456, calcium and phosphate. Ch. 10 pp. 466–478, spermatogenesis and menstrual cycle, especially fig. 10.10.</td><td>1, 9, 12</td></tr><tr><td>Golan 4e</td><td>Ch. 30 pp. 541–555, steroid synthesis, antagonists and replacement. Ch. 32 pp. 580–597, coupling, table 32-1, emergency box 32-2 and drug classes.</td><td>1–4, 7, 9–13</td></tr><tr><td>Katzung 16e</td><td>Reflowable edition. Chs. 12, 16 and 18, nitrates, ergots and prostaglandins. Ch. 37, GnRH and oxytocin. Ch. 40, gonadal hormones and inhibitors. Ch. 42, bone mineral homeostasis.</td><td>1–13</td></tr><tr><td>Lippincott 8e</td><td>Reflowable edition. Ch. 25, contraceptives, androgen and estrogen pharmacology. Ch. 27, bone drugs and administration, fig. 27.7.</td><td>2–4, 7, 10–12</td></tr><tr><td>First Aid 2026</td><td>pp. 337, 446, 467–468, 496–497, 645, 648–650, 669, 672–676. Mineral regulation, bone pathology and drugs, reproductive physiology and pharmacology.</td><td>1–4, 7–13</td></tr><tr><td>Blueprint Vol. 2</td><td>Ch. 08 pp. 619–635, hormone replacement, SERM, contraception, anabolics, gynecomastia and inhibitors. Autacoids pp. 866–871, ecbolics and tocolysis.</td><td>2–7</td></tr><tr><td>PharmaProff</td><td>Board 1 p. 17, reproductive system. Eleven prompts represented in the Prof Viva cards. The induction comparison distinguishes ergometrine from ergotamine.</td><td>2, 4–6</td></tr><tr><td>International guidance</td><td>International PCOS Guideline 2023 §5.3. CDC US MEC Appendix A and US SPR 2024 emergency contraception. Endocrine Society hirsutism §3.2.</td><td>3, 4, 7</td></tr><tr><td>Obstetric guidance</td><td>ACOG PB 183 via FIGO 2022 table 6, PB 171 via StatPearls Preterm Labor, NICE NG25 §§1.8–1.10, WHO PPH bundle and TXA remarks, ACOG eclampsia algorithm. FDA NSAID and terbutaline communications.</td><td>5, 6</td></tr><tr><td>Bone guidance</td><td>Endocrine Society postmenopausal osteoporosis §§3–4, update A and hypercalcemia of malignancy §§1–5. KDIGO 2017 §§4.1–4.2. Society for Endocrinology emergency guidance. StatPearls Calcitonin, hypercalcemia.</td><td>10–13</td></tr><tr><td>Assessment references</td><td>CDC US MEC 2024 appendices A, C and D and US SPR Emergency Contraception. International PCOS guideline 2023 §5.3.1. NCI Hormone Therapy for Prostate Cancer, androgen deprivation. FDA finasteride, Eulexin, abiraterone and Reclast labels. WHO INN Stem Book and historical antibody naming conventions.</td><td>3–4, 7, 10 and decoder</td></tr><tr><td>Product safety</td><td>US prescribing information for Fosamax, immediate-release risedronate, Prolia, Forteo, Evenity, Viagra, Avodart, Lupron Depot and cinacalcet. Review warnings, precautions and administration instructions at point of use.</td><td>8, 10–12</td></tr><tr><td>[BD Practice]</td><td>Consult the separate final module for issuing bodies, source limitations and local comparisons.</td><td>14</td></tr></tbody></table></div><h3>Where to keep reading</h3><p>For molecular structures and full receptor tables, open Golan 4e pp. 543 and 556–560. For the original ovarian time curves see Costanzo 7e fig. 10.10. For mineral transport at the sealed border see Boron 3e fig. 52-4. The five models show mechanisms and qualitative responses. They cannot predict a patient’s hormone concentrations, ovulation date or treatment outcome.</p><p>Use CDC US MEC Appendix A for conditions outside the selected examples and the method-specific SPR sections for missed pills. For individual cancer regimens, obstetric infusions, renal adjustments and specialist fracture pathways, consult the full local protocol or current product information. The cases do not prescribe for an individual patient.</p></div><div id="p-print" class="panel" hidden><button onclick="window.print()">Print revision sheet</button></div>
+<h3>Checkpoint · [BD Practice]</h3><div class="panel" id="p-chk14" data-chk="14"></div><div class="bottom"><button class="pill-ink" data-done="14">Mark complete</button><button data-room="exam">Open exam room →</button></div></section><section id="studyroom" hidden><div class="mono kicker">08C · Study tools</div><h2 tabindex="-1" id="room-title">Exam room</h2><div class="tools tabs"><button data-room="exam">SBA</button><button data-room="cards">Flashcards</button><button data-room="viva">Viva</button><button data-room="write">Written</button><button data-room="mis">Mistakes</button><button data-room="review">Ward &amp; OSPE</button><button data-room="compare">Compare</button><button data-room="decoder">Name decoder</button><button data-room="audit">Sources</button><button data-room="print">Print</button></div><div id="p-exam" class="panel" hidden></div><div id="p-library" class="panel" hidden><div id="p-cards"></div></div><div id="p-viva" class="panel" hidden></div><div id="p-write" class="panel" hidden></div><div id="p-mis" class="panel" hidden></div><div id="p-review" class="panel" hidden></div><div id="p-compare" class="panel" hidden></div><div id="p-decoder" class="panel" hidden></div><div id="p-audit" class="panel" hidden><p>Use this map to return to the original figure, table or recommendation. Use the full prescribing information for individual treatment decisions.</p><div class="scroll" tabindex="0" role="region" aria-label="Scrollable comparison"><table><thead><tr><th scope="col">Source</th><th scope="col">Material used</th><th scope="col">Modules</th></tr></thead><tbody><tr><td>Boron &amp; Boulpaep 3e</td><td>Ch. 52 pp. 1055–1068, mineral sensing and remodeling. Chs. 54–55 pp. 1096–1098, 1111–1125, gonadal feedback and follicle development.</td><td>1, 7, 9</td></tr><tr><td>Costanzo 7e</td><td>Ch. 9 pp. 448–456, calcium and phosphate. Ch. 10 pp. 466–478, spermatogenesis and menstrual cycle, especially fig. 10.10.</td><td>1, 9, 12</td></tr><tr><td>Golan 4e</td><td>Ch. 30 pp. 541–555, steroid synthesis, antagonists and replacement. Ch. 32 pp. 580–598, coupling, table 32-1, emergency box 32-2 and drug classes.</td><td>1–4, 7, 9–13</td></tr><tr><td>Katzung 16e</td><td>Reflowable edition. Chs. 12, 16 and 18, nitrates, ergots and prostaglandins. Ch. 37, GnRH and oxytocin. Ch. 40, gonadal hormones and inhibitors. Ch. 42, bone mineral homeostasis.</td><td>1–13</td></tr><tr><td>Lippincott 8e</td><td>Reflowable edition. Ch. 25, contraceptives, androgen and estrogen pharmacology. Ch. 27, bone drugs and administration, fig. 27.7.</td><td>2–4, 7, 10–12</td></tr><tr><td>First Aid 2026</td><td>pp. 337, 446, 467–468, 496–497, 645, 648–650, 669, 672–676. Mineral regulation, bone pathology and drugs, reproductive physiology and pharmacology.</td><td>1–4, 7–13</td></tr><tr><td>Blueprint Vol. 2</td><td>Ch. 08 pp. 619–635, hormone replacement, SERM, contraception, anabolics, gynecomastia and inhibitors. Autacoids pp. 866–871, ecbolics and tocolysis.</td><td>2–7</td></tr><tr><td>PharmaProff</td><td>Board 1 p. 17, reproductive system. Eleven prompts represented in the Prof Viva cards. The induction comparison distinguishes ergometrine from ergotamine.</td><td>2, 4–6</td></tr><tr><td>Reproductive medicine</td><td>ASRM fertility evaluation 2026, luteal progesterone. International POI guideline 2025, diagnosis and replacement. NAMS 2020, genitourinary syndrome of menopause. Endocrine Society testosterone §§1–2. Finasteride 5 mg §5.1. Princeton IV, PDE5 inhibitors and nitrates. Cialis §5.1 and riociguat §4.</td><td>1–2, 7–8</td></tr><tr><td>International guidance</td><td>International PCOS Guideline 2023 §5.3. CDC US MEC 2024, Appendices A, C, D, G. US SPR 2024, table 4, figs. 1 and 5, repeat injections and emergency contraception. Endocrine Society hirsutism §3.2.</td><td>3, 4, 7</td></tr><tr><td>Obstetric guidance</td><td>ACOG PB 183 via FIGO 2022 table 6, PB 171 via StatPearls Preterm Labor, NICE NG25 §§1.8–1.10, WHO PPH 2025 recommendations 22 and 27 and first-response bundle, StatPearls Postpartum Hemorrhage (trauma), ACOG eclampsia algorithm. FDA NSAID and terbutaline communications.</td><td>5, 6</td></tr><tr><td>Bone guidance</td><td>Robbins 11e pp. 1070–1072. ISCD 2023 Adult Positions, BHOF Clinician’s Guide 2022. Endotext, Hypocalcemia, Primary Hyperparathyroidism and Disorders in the Action of Vitamin D. Endocrine Society postmenopausal osteoporosis §§2–4, update A and hypercalcemia of malignancy §§1–5. KDIGO 2017 §§4.1–4.2. Society for Endocrinology adult hypo- and hypercalcemia emergency guidance. StatPearls Calcitonin, hypercalcemia.</td><td>9–13</td></tr><tr><td>Assessment references</td><td>CDC US MEC 2024 appendices A, C and D and US SPR Emergency Contraception. International PCOS guideline 2023 §5.3.1. NCI Hormone Therapy for Prostate Cancer, androgen deprivation. FDA finasteride, Eulexin, abiraterone and Reclast labels. WHO INN Stem Book and historical antibody naming conventions.</td><td>3–4, 7, 10 and decoder</td></tr><tr><td>Product safety</td><td>US prescribing information for Fosamax, immediate-release risedronate, Prolia, Forteo, Evenity, Viagra, Avodart, Lupron Depot and cinacalcet. Review warnings, precautions and administration instructions at point of use.</td><td>8, 10–12</td></tr><tr><td>[BD Practice]</td><td>Consult the separate final module for issuing bodies, source limitations and local comparisons.</td><td>14</td></tr></tbody></table></div><h3>Where to keep reading</h3><p>See Golan 4e p. 543 for structures. Compare reproductive drugs in Golan 4e pp. 556–560 and drugs affecting bone mineral balance on pp. 599–601. In Golan 5e, see chapters 34 and 36 respectively. For the original ovarian time curves see Costanzo 7e fig. 10.10. For mineral transport at the sealed border see Boron 3e fig. 52-4. The five models show mechanisms and qualitative responses. They cannot predict a patient’s hormone concentrations, ovulation date or treatment outcome.</p><p>Use CDC US MEC Appendix A for conditions outside the selected examples and the method-specific SPR sections for other missed-dose situations. For individual cancer regimens, obstetric infusions, renal adjustments and specialist fracture pathways, consult the full local protocol or current product information. The cases do not prescribe for an individual patient.</p></div><div id="p-print" class="panel" hidden><button onclick="window.print()">Print revision sheet</button></div>
 <a class="bridge" id="return" href="#m1">← Return to reading</a></section></div></div>
 <footer><button data-room="review">Drug and ward tools</button><button data-room="audit">Can I close the book?</button><button data-room="decoder">Drug explorer</button><button data-room="print">Revision sheet</button><button data-dialog="settings">Shortcuts ?</button><p>© 2026 PHARMA · BY ZUBAIRDEBUG</p></footer></main>
 <div id="toast" role="status" hidden></div><div id="cheat">
@@ -838,7 +882,7 @@ button,[role=button]:not(.term),select,input,.tools a,.bridge{min-height:44px;mi
 <p>GnRH → LH → testosterone → 5α-reductase → DHT. <b>Finasteride</b> favors type II. Dutasteride inhibits I and II. Avoid fetal exposure to either.</p>
 <p><b>Leuprolide</b> raises LH before suppressing it. An androgen receptor blocker such as flutamide can limit flare. Degarelix blocks GnRH receptors directly. <b>Abiraterone</b> blocks CYP17. Prednisone lowers ACTH drive to limit edema, hypertension and low K⁺.</p>
 <p><b>Sildenafil + nitrates</b> → excess cGMP and dangerous hypotension. With chest pain, withhold nitrates and seek emergency care immediately.</p>
-<h4>06 · Fracture risk and high calcium</h4>
+<h4>06 · Fracture risk and calcium emergencies</h4>
 <table aria-label="Bone and mineral therapy"><thead><tr><th>Drug</th><th>Decision point</th></tr></thead><tbody>
 <tr><th>Alendronate</th><td>Fasting, water, upright ≥30 min and until first food. Avoid with stricture. Watch jaw and thigh pain.</td></tr>
 <tr><th>Denosumab</th><td>Blocks RANKL. Advanced CKD risks severe hypocalcemia. Plan transition before stopping.</td></tr>
@@ -846,14 +890,15 @@ button,[role=button]:not(.term),select,input,.tools a,.bridge{min-height:44px;mi
 <tr><th>Romosozumab</th><td>Blocks sclerostin. Avoid starting within a year of MI or stroke. Follow with antiresorptive.</td></tr>
 <tr><th>Cinacalcet</th><td>CaSR sensitivity ↑ → PTH ↓ and calcium ↓.</td></tr>
 <tr><th>Severe malignant hypercalcemia</th><td>Isotonic IV fluid for volume loss. Add calcitonin for 48–72 h at most plus IV bisphosphonate or denosumab. Assess renal and volume risks.</td></tr>
+<tr><th>Symptomatic low calcium</th><td>Spasm or long QT after neck surgery → emergency ECG monitoring and IV calcium gluconate. Check magnesium, phosphate and PTH.</td></tr>
 </tbody></table>
 </div>
 </div>
 <p class="clues"><b>Name clues</b> · -dronate → bisphosphonate &nbsp; / &nbsp; -lutamide → androgen receptor &nbsp; / &nbsp; -afil → PDE5 &nbsp; / &nbsp; -calcet → CaSR</p>
-<p class="fine">Golan 4e pp. 541–555, 580–597 · CDC MEC / SPR 2024 · PCOS 2023 §5.3 · FIGO 2022 table 6 · WHO PPH 2025 · ACOG Eclampsia Algorithm · FDA drug warnings · Endocrine Society osteoporosis and hypercalcemia guidelines</p>
+<p class="fine">Golan 4e pp. 541–555, 580–597 · CDC MEC / SPR 2024 · PCOS 2023 §5.3 · FIGO 2022 table 6 · WHO PPH 2025 · ACOG Eclampsia Algorithm · FDA drug warnings · Endocrine Society osteoporosis and hypercalcemia guidelines · Society for Endocrinology adult hypocalcemia guidance</p>
 </div>
 </div>
-<dialog id="sections"><header><h3>In this module</h3><button data-close aria-label="Close dialog">×</button></header><div id="section-links" class="outline"></div></dialog><dialog id="outline"><header><h3>Chapter outline</h3><button data-close aria-label="Close dialog">×</button></header><button data-dialog="sections">In this module</button> <span id="mobileCount"></span><div class="outline"><a href="#m1" data-n="1"><small>01</small>Reproductive axis<span></span></a><a href="#m2" data-n="2"><small>02</small>Estrogens & progestins<span></span></a><a href="#m3" data-n="3"><small>03</small>Selective blockade<span></span></a><a href="#m4" data-n="4"><small>04</small>Contraception<span></span></a><a href="#m5" data-n="5"><small>05</small>Labor & hemorrhage<span></span></a><a href="#m6" data-n="6"><small>06</small>Tocolysis & magnesium<span></span></a><a href="#m7" data-n="7"><small>07</small>Androgens & prostate<span></span></a><a href="#m8" data-n="8"><small>08</small>Erection & cGMP<span></span></a><a href="#m9" data-n="9"><small>09</small>Calcium & remodeling<span></span></a><a href="#m10" data-n="10"><small>10</small>Antiresorptives<span></span></a><a href="#m11" data-n="11"><small>11</small>Bone formation<span></span></a><a href="#m12" data-n="12"><small>12</small>Vitamin D & CaSR<span></span></a><a href="#m13" data-n="13"><small>13</small>Mineral emergencies<span></span></a><a href="#m14" data-n="14"><small>14</small>Bangladesh practice<span></span></a></div><button data-dialog="labs">Live labs</button> <button data-room="exam">Exam room</button></dialog><dialog id="labs"><header><h3>Live labs</h3><button data-close aria-label="Close dialog">×</button></header><div class="outline"><a href="#cycle">01 · HPG axis and menstrual cycle →</a><a href="#matrix">02 · Estrogen tissue matrix →</a><a href="#obstetric">03 · Obstetric safety →</a><a href="#androgen">04 · Androgen and PDE5 signals →</a><a href="#bone">05 · Remodeling and calcium →</a></div></dialog><dialog id="settings"><header><h3>Reading settings</h3><button data-close aria-label="Close dialog">×</button></header><div class="theme-switch tools"><button value="dark">NYC</button><button value="arrakis">Arrakis</button></div><div class="tools"><button data-depth>Full depth</button><button data-forms>Full forms</button><button data-recall>Recall</button></div><p>Search with / or Ctrl / ⌘ K. Use D for depth, R for recall and ? for settings. In practice use 1–5 to answer, Space to flip and arrows to move between cards.</p><p>Tap a marked term for its full form or structure. Pan diagrams horizontally on small screens.</p></dialog><dialog id="search"><header><h3>Find a topic</h3><button data-close aria-label="Close dialog">×</button></header><input type="search" placeholder="Search drugs, terms and sections" aria-label="Search drugs, terms and sections"><div id="matches"></div></dialog><dialog id="term"><header><h3>Structure card</h3><button data-close aria-label="Close dialog">×</button></header><div id="termBody"></div></dialog>
+<dialog id="sections"><header><h3>In this module</h3><button data-close aria-label="Close dialog">×</button></header><div id="section-links" class="outline"></div></dialog><dialog id="outline"><header><h3>Chapter outline</h3><button data-close aria-label="Close dialog">×</button></header><button data-dialog="sections">In this module</button> <span id="mobileCount"></span><div class="outline"><a href="#m1" data-n="1"><small>01</small>Reproductive axis<span></span></a><a href="#m2" data-n="2"><small>02</small>Estrogens & progestins<span></span></a><a href="#m3" data-n="3"><small>03</small>Selective blockade<span></span></a><a href="#m4" data-n="4"><small>04</small>Contraception<span></span></a><a href="#m5" data-n="5"><small>05</small>Labor & hemorrhage<span></span></a><a href="#m6" data-n="6"><small>06</small>Tocolysis & magnesium<span></span></a><a href="#m7" data-n="7"><small>07</small>Androgens & prostate<span></span></a><a href="#m8" data-n="8"><small>08</small>Erection & cGMP<span></span></a><a href="#m9" data-n="9"><small>09</small>Calcium & remodeling<span></span></a><a href="#m10" data-n="10"><small>10</small>Antiresorptives<span></span></a><a href="#m11" data-n="11"><small>11</small>Bone formation<span></span></a><a href="#m12" data-n="12"><small>12</small>Vitamin D & CaSR<span></span></a><a href="#m13" data-n="13"><small>13</small>Mineral emergencies<span></span></a><a href="#m14" data-n="14"><small>14</small>Bangladesh practice<span></span></a></div><button data-dialog="labs">Live labs</button> <button data-room="exam">Exam room</button></dialog><dialog id="labs"><header><h3>Live labs</h3><button data-close aria-label="Close dialog">×</button></header><div class="outline"><a href="#cycle">01 · HPG axis and menstrual cycle →</a><a href="#matrix">02 · Estrogen tissue matrix →</a><a href="#obstetric">03 · Obstetric safety →</a><a href="#androgen">04 · Androgen and PDE5 signals →</a><a href="#bone">05 · Remodeling and calcium →</a></div></dialog><dialog id="settings"><header><h3>Reading settings</h3><button data-close aria-label="Close dialog">×</button></header><div class="tools"><button data-depth>Full depth</button><button data-forms>Full forms</button><button data-recall>Recall</button></div><p>Search with / or Ctrl / ⌘ K. Use D for depth, R for recall and ? for settings. In practice use 1–5 to answer, Space to flip and arrows to move between cards.</p><p>Tap a marked term for its full form or structure. Pan diagrams horizontally on small screens.</p></dialog><dialog id="search"><header><h3>Find a topic</h3><button data-close aria-label="Close dialog">×</button></header><input type="search" placeholder="Search drugs, terms and sections" aria-label="Search drugs, terms and sections"><div id="matches"></div></dialog><dialog id="term"><header><h3>Structure card</h3><button data-close aria-label="Close dialog">×</button></header><div id="termBody"></div></dialog>
 <script>
 "use strict";
 const MODS = [
@@ -942,6 +987,10 @@ const MODS = [
       [
         "m4-match-delivery-to-the-patient",
         "Match delivery to the patient"
+      ],
+      [
+        "m4-missed-pills",
+        "Count from the first overdue active pill"
       ],
       [
         "m4-after-unprotected-intercourse",
@@ -1041,6 +1090,10 @@ const MODS = [
       [
         "m9-build-the-remodeling-unit",
         "Build the remodeling unit"
+      ],
+      [
+        "m9-mass-and-mineral",
+        "Is there too little bone or too little mineral?"
       ]
     ]
   },
@@ -1100,7 +1153,7 @@ const MODS = [
   {
     "n": 13,
     "k": "Mineral emergencies",
-    "t": "A confused patient with high calcium",
+    "t": "When calcium runs high or low",
     "s": [
       [
         "m13-confirm-and-stabilize",
@@ -1113,6 +1166,10 @@ const MODS = [
       [
         "m13-break-the-kidney-bone-cycle",
         "Break the kidney–bone cycle"
+      ],
+      [
+        "m13-acute-low-calcium",
+        "Tingling after thyroid surgery"
       ]
     ]
   },
@@ -1142,6 +1199,15 @@ const MODS = [
 ];
 const ABBR = {
   "HPG": "hypothalamic–pituitary–gonadal",
+  "ALP": "alkaline phosphatase",
+  "CHC": "combined hormonal contraception",
+  "DXA": "dual-energy X-ray absorptiometry",
+  "EC": "emergency contraception",
+  "FHH": "familial hypocalciuric hypercalcemia",
+  "LNG": "levonorgestrel",
+  "POI": "premature ovarian insufficiency",
+  "TXA": "tranexamic acid",
+  "UPA": "ulipristal acetate",
   "GnRH": "gonadotropin-releasing hormone",
   "LH": "luteinizing hormone",
   "FSH": "follicle-stimulating hormone",
@@ -6249,6 +6315,306 @@ const SBA = [
     ],
     "a": 3,
     "e": "It activates PTH1 receptors, promoting bone resorption and renal phosphate loss despite suppressed native PTH."
+  },
+  {
+    "id": "q126",
+    "m": 1,
+    "t": "both",
+    "q": "A woman with predictable 35-day cycles has a low progesterone result on day 21. Pregnancy testing is negative. Which next step best distinguishes a mistimed sample from failure to ovulate?",
+    "o": [
+      [
+        "Arrange another day-21 sample in the next cycle",
+        "The same calendar day can repeatedly miss the luteal rise in a longer cycle."
+      ],
+      [
+        "Measure progesterone at the onset of bleeding",
+        "Loss of luteal support is what permits menstrual shedding. Progesterone is usually falling by then."
+      ],
+      [
+        "Repeat about a week before her expected next period",
+        "Around day 28 the corpus luteum has had time to form and secrete progesterone if ovulation occurred."
+      ],
+      [
+        "Diagnose a luteal defect from the single low result",
+        "Progesterone secretion fluctuates, and the first sample may precede luteal activity."
+      ],
+      [
+        "Use a preovulatory estradiol rise to confirm egg release",
+        "A growing follicle can produce estradiol before ovulation. Growth alone cannot document release."
+      ]
+    ],
+    "a": 2,
+    "e": "Time the test relative to the expected next bleed. A correctly timed rise supports recent ovulation but cannot establish pregnancy or the quality of the entire luteal phase."
+  },
+  {
+    "id": "q127",
+    "m": 2,
+    "t": "both",
+    "q": "A 33-year-old has had irregular or absent periods for six months. Pregnancy is excluded. She uses no hormones. Estradiol is low and FSH is 42 IU/L. She has a uterus, no contraindication to estrogen, few hot flushes and wants to avoid pregnancy. Which counseling best fits the physiology?",
+    "o": [
+      [
+        "Low gonadotropin drive is the likely problem",
+        "The pituitary response is strong. Loss of ovarian feedback accounts for the raised FSH."
+      ],
+      [
+        "Wait for distressing flushes before discussing replacement",
+        "Years of low estrogen can compromise bone health even when symptoms are mild."
+      ],
+      [
+        "Use systemic estrogen alone until usual menopause",
+        "Repeated estrogen stimulation exposes the intact endometrium to hyperplasia."
+      ],
+      [
+        "Combined menopausal replacement reliably prevents ovulation",
+        "Residual follicles can occasionally function, and replacement cannot be relied upon for contraception."
+      ],
+      [
+        "Discuss replacement with endometrial protection and address contraception separately",
+        "The pattern supports premature ovarian insufficiency. Replace missing estrogen if eligible and add progestogen to protect the uterus."
+      ]
+    ],
+    "a": 4,
+    "e": "In premature ovarian insufficiency, protection from prolonged estrogen deficiency and protection from pregnancy are separate treatment goals."
+  },
+  {
+    "id": "q128",
+    "m": 4,
+    "t": "both",
+    "q": "On day 20 of a standard combined pill pack with 21 active tablets, a student finds days 18 and 19 untouched. The day-20 pill is due. Earlier use was correct and there has been no recent intercourse. She has a spare pack. Which plan best prevents follicular recovery?",
+    "o": [
+      [
+        "Take day 19 and today’s pill, finish the active pills, then start the next pack without a break and use backup for seven active days",
+        "This replaces the most recent miss and avoids extending the hormone-free interval."
+      ],
+      [
+        "Discard the rest of the pack and take a scheduled seven-day break now",
+        "The interval has already begun with two missed doses. A further week gives the ovary more time to recover."
+      ],
+      [
+        "Take all three tablets and keep the usual break without backup",
+        "Swallowing older missed tablets together cannot reproduce consecutive days of suppression."
+      ],
+      [
+        "Take only the most recent missed tablet and wait until bleeding to restart",
+        "Waiting for withdrawal bleeding prolongs the gap further."
+      ],
+      [
+        "Continue on schedule with two days of backup and take the usual break",
+        "Two on-time days apply to traditional norethindrone or norgestrel-only pills. This is a combined pill."
+      ]
+    ],
+    "a": 0,
+    "e": "Two consecutive missed active pills in the last active week require attention to the next pack. Count consecutive days of active treatment, even if two tablets are taken on one day."
+  },
+  {
+    "id": "q129",
+    "m": 4,
+    "t": "both",
+    "q": "A patient taking lamotrigine alone has been seizure-free for two years. She starts a combined oral contraceptive. Several weeks later she reports recurrent seizures despite unchanged adherence. Which change would most directly support a drug interaction?",
+    "o": [
+      [
+        "Lower contraceptive concentrations from strong CYP3A induction by lamotrigine",
+        "This describes the concern with classic inducers such as carbamazepine. It does not explain recurrent seizures in this patient."
+      ],
+      [
+        "An increase in lamotrigine concentration on active pills",
+        "The expected interaction during combined pill use goes in the opposite direction."
+      ],
+      [
+        "An isolated fall in ovarian progesterone after starting active pills",
+        "Ovulation suppression is an intended effect and does not establish altered antiseizure drug exposure."
+      ],
+      [
+        "A lower lamotrigine concentration after adding the combined pill",
+        "Combined oral contraception can reduce lamotrigine exposure enough for seizures to recur."
+      ],
+      [
+        "Persistent suppression of the midcycle LH surge",
+        "Suppressed LH is expected during effective combined pill use and does not document a change in lamotrigine exposure."
+      ]
+    ],
+    "a": 3,
+    "e": "Check the interaction in both directions. With lamotrigine monotherapy, coordinated review of seizure management and contraception is important before changing either medicine."
+  },
+  {
+    "id": "q130",
+    "m": 5,
+    "t": "both",
+    "q": "Forty minutes after a vaginal birth, measured blood loss reaches 320 mL. The uterus feels firm. Pulse is 108/min and blood pressure is 102/68 mm Hg. Bleeding continues. Under WHO 2025 criteria, what should the obstetric team do?",
+    "o": [
+      [
+        "Wait until at least 500 mL is measured because the uterus is firm",
+        "A firm uterus makes atony less likely. It does not exclude serious blood loss from another cause."
+      ],
+      [
+        "Start the first-response bundle and examine for a genital tract injury now",
+        "Measured loss exceeds 300 mL with tachycardia and a shock index above 1. Assess and control the source while resuscitating."
+      ],
+      [
+        "Give another uterotonic as the sole response",
+        "Uterine contraction cannot seal a bleeding vaginal laceration. A complete assessment is urgent."
+      ],
+      [
+        "Wait for systolic pressure to fall below 100 mm Hg",
+        "An elevated pulse or shock index can trigger action before that pressure threshold is reached."
+      ],
+      [
+        "Reserve tranexamic acid until a tear has been excluded",
+        "Early antifibrinolytic treatment is part of the response to hemorrhage, including bleeding from trauma when eligible."
+      ]
+    ],
+    "a": 1,
+    "e": "Divide pulse by systolic pressure. Here 108 ÷ 102 is about 1.06. Recognize compensated blood loss while looking for trauma, retained tissue or a clotting problem."
+  },
+  {
+    "id": "q131",
+    "m": 7,
+    "t": "both",
+    "q": "A man taking finasteride 5 mg for benign prostatic enlargement has a PSA of 2.4 ng/mL after eight months. It fell to 1.5 ng/mL earlier on treatment. Repeat testing confirms the rise. The lab flags neither value. Which interpretation best uses both results?",
+    "o": [
+      [
+        "The report excludes a prostate malignancy because both values are in range",
+        "Finasteride lowers PSA and can conceal a clinically important change within a population reference interval."
+      ],
+      [
+        "Evaluate the confirmed rise and review adherence. The isolated result compares with about 4.8 ng/mL in an untreated man",
+        "After six months or more, doubling aids comparison with untreated ranges. The rise from the on-treatment low also matters independently."
+      ],
+      [
+        "Divide by two to compare with untreated men",
+        "The medicine suppresses measured PSA. Dividing would move the estimate farther from the untreated value."
+      ],
+      [
+        "Diagnose cancer from the adjusted PSA alone",
+        "The adjustment aids interpretation. It cannot establish a tissue diagnosis."
+      ],
+      [
+        "Ignore changes until the pretreatment value is reached again",
+        "A confirmed rise from the treated low warrants evaluation even when the old baseline has not been reached."
+      ]
+    ],
+    "a": 1,
+    "e": "Apply the adjustment to an isolated value for an untreated reference range. For serial results follow the person’s own treated trend."
+  },
+  {
+    "id": "q132",
+    "m": 8,
+    "t": "both",
+    "q": "A patient with pulmonary hypertension takes riociguat. He asks about sildenafil for erectile dysfunction and reports no nitrate use. Which molecular pairing explains why this combination remains contraindicated?",
+    "o": [
+      [
+        "Stimulation of soluble guanylate cyclase with reduced cGMP breakdown",
+        "Riociguat increases production of the relaxing signal. Sildenafil inhibits PDE5, so the signal also persists longer."
+      ],
+      [
+        "Inhibition of guanylate cyclase with faster cGMP breakdown",
+        "Both changes would reduce cGMP. The danger comes from excessive smooth muscle relaxation."
+      ],
+      [
+        "Stimulation of adenylyl cyclase with blockade of cAMP breakdown",
+        "The relevant cyclic nucleotide is GMP. A prostaglandin such as alprostadil uses the separate cAMP route."
+      ],
+      [
+        "Blockade of androgen receptors with loss of dihydrotestosterone synthesis",
+        "These are prostate-directed mechanisms and do not explain the acute blood pressure effect."
+      ],
+      [
+        "Inhibition of nitric oxide formation with increased phosphodiesterase activity",
+        "These steps would reduce vasodilator signaling. Sildenafil inhibits phosphodiesterase activity."
+      ]
+    ],
+    "a": 0,
+    "e": "A medication list free of organic nitrates can still contain another drug that amplifies cGMP. Systemic vasodilation can produce severe hypotension."
+  },
+  {
+    "id": "q133",
+    "m": 9,
+    "t": "both",
+    "q": "A postmenopausal woman has diffuse bone pain, difficulty standing from a chair and low mineral density on DXA. Her kidneys function normally. Calcium is low-normal, phosphate is low, alkaline phosphatase and PTH are high and 25-hydroxyvitamin D is very low. What best explains the low phosphate?",
+    "o": [
+      [
+        "Loss of trabeculae with otherwise normal mineralization",
+        "Uncomplicated osteoporosis can lower DXA density but does not explain this biochemical pattern."
+      ],
+      [
+        "Failure of the parathyroids to respond to falling calcium",
+        "PTH is elevated. Loss of PTH action on the kidney would favor phosphate retention."
+      ],
+      [
+        "Insufficient glomerular filtration with phosphate retention",
+        "Renal function is preserved and phosphate is low."
+      ],
+      [
+        "Excess intestinal calcium uptake suppressing PTH",
+        "Low vitamin D limits calcium absorption and the measured PTH is elevated."
+      ],
+      [
+        "Secondary PTH elevation reduces proximal tubular phosphate recovery",
+        "Poor calcium absorption drives compensatory PTH secretion. The kidney wastes phosphate, leaving less mineral available to harden osteoid."
+      ]
+    ],
+    "a": 4,
+    "e": "Low density can reflect poor mineralization. Bone pain, weakness and this pattern suggest vitamin D deficiency with osteomalacia. Investigate and correct the mineral disorder before choosing osteoporosis therapy."
+  },
+  {
+    "id": "q134",
+    "m": 10,
+    "t": "both",
+    "q": "A specialist is evaluating denosumab for a dialysis patient with a prior vertebral fracture. The patient assumes an injection bypassing the kidney cannot disturb serum calcium. What is the most important reason to evaluate mineral metabolism before treatment?",
+    "o": [
+      [
+        "The antibody accumulates in hydroxyapatite and must be removed by dialysis",
+        "Binding to bone mineral characterizes bisphosphonates. Denosumab binds RANKL."
+      ],
+      [
+        "RANKL blockade directly accelerates intestinal calcium absorption",
+        "Its primary target controls osteoclast differentiation and activity. The gut may already absorb little calcium in advanced kidney disease."
+      ],
+      [
+        "The injection immediately increases osteoclast recruitment",
+        "Neutralizing RANKL reduces recruitment and bone resorption."
+      ],
+      [
+        "Less calcium can leave bone when reduced calcitriol already limits uptake from the gut",
+        "Removing this source of circulating calcium can precipitate profound hypocalcemia, especially with kidney-related bone disease."
+      ],
+      [
+        "Renal failure prevents conversion to an active denosumab metabolite",
+        "This antibody acts directly on its ligand. The impaired activation relevant here concerns vitamin D."
+      ]
+    ],
+    "a": 3,
+    "e": "Assess CKD-related mineral and bone disorder and correct hypocalcemia first. If the specialist proceeds, the US label requires calcium monitoring weekly for the first month after dosing and monthly thereafter."
+  },
+  {
+    "id": "q135",
+    "m": 13,
+    "t": "both",
+    "q": "The morning after total thyroidectomy, a woman has tingling lips, painful hand spasms and a prolonged QT interval. Adjusted calcium is 1.96 mmol/L, below the laboratory range. Phosphate is high, PTH is low and renal function is normal. Which action best addresses the immediate danger?",
+    "o": [
+      [
+        "Wait for calcium to fall below 1.9 mmol/L before intervening",
+        "Symptoms with a subnormal value already constitute an emergency under adult endocrine guidance."
+      ],
+      [
+        "Use oral cholecalciferol alone and review in a week",
+        "Restoring substrate is too slow for active spasm. Low PTH also reduces renal activation of vitamin D."
+      ],
+      [
+        "Give IV calcium gluconate under ECG monitoring and reassess calcium and magnesium",
+        "Restore extracellular calcium promptly, monitor for recurrence and address postsurgical loss of PTH action."
+      ],
+      [
+        "Use cinacalcet to increase the calcium sensitivity of residual glands",
+        "Greater sensor sensitivity suppresses PTH even further and can worsen hypocalcemia."
+      ],
+      [
+        "Give calcitonin to limit skeletal calcium release",
+        "This lowers blood calcium. It is used for selected hypercalcemic emergencies."
+      ]
+    ],
+    "a": 2,
+    "e": "High phosphate and low PTH localize the problem after neck surgery. Symptoms override reliance on a single cutoff. Ongoing hypoparathyroidism may require calcium and activated vitamin D."
   }
 ];
 const CARDS = [
@@ -8706,6 +9072,10 @@ const GLOSS = [
     "Bisphosphonate. Binds hydroxyapatite and inhibits osteoclast FPPS. Pill esophagitis."
   ],
   [
+    "ALP",
+    "Alkaline phosphatase. An enzyme made by several tissues. Bone activity can increase it during defective mineralization."
+  ],
+  [
     "Alprostadil",
     "PGE₁. Raises cAMP in erectile smooth muscle. Priapism."
   ],
@@ -8800,6 +9170,10 @@ const GLOSS = [
   [
     "cGMP",
     "cyclic guanosine monophosphate"
+  ],
+  [
+    "CHC",
+    "Combined hormonal contraception. Estrogen plus a progestin. Check blood pressure, aura and clot risk before starting."
   ],
   [
     "Cholecalciferol",
@@ -8906,6 +9280,14 @@ const GLOSS = [
     "deep vein thrombosis"
   ],
   [
+    "DXA",
+    "Dual-energy X-ray absorptiometry. A scan that estimates bone mineral density. Interpret it alongside fracture history."
+  ],
+  [
+    "EC",
+    "Emergency contraception. An intervention after unprotected intercourse to reduce pregnancy risk. The agent determines when regular pills can resume."
+  ],
+  [
     "ECG",
     "electrocardiogram"
   ],
@@ -8968,6 +9350,10 @@ const GLOSS = [
   [
     "FGF23",
     "fibroblast growth factor 23"
+  ],
+  [
+    "FHH",
+    "Familial hypocalciuric hypercalcemia. An inherited tendency to high blood calcium, often with little calcium in the urine. Consider it before parathyroid surgery."
   ],
   [
     "Finasteride",
@@ -9112,6 +9498,10 @@ const GLOSS = [
   [
     "LH",
     "luteinizing hormone"
+  ],
+  [
+    "LNG",
+    "Levonorgestrel. A progestin used in several methods. Hormonal pills can restart immediately after oral LNG emergency contraception."
   ],
   [
     "Magnesium sulfate",
@@ -9270,6 +9660,10 @@ const GLOSS = [
     "pelvic inflammatory disease"
   ],
   [
+    "POI",
+    "Premature ovarian insufficiency. Ovarian activity declines before age 40. Loss of feedback raises FSH, but occasional ovulation remains possible."
+  ],
+  [
     "Polyuria",
     "Poly- (much) + ouron (urine). High urine volume can worsen the dehydration of hypercalcemia."
   ],
@@ -9322,6 +9716,10 @@ const GLOSS = [
     "RANK ligand"
   ],
   [
+    "Riociguat",
+    "A drug that stimulates soluble guanylate cyclase. Adding sildenafil can lower systemic pressure dangerously."
+  ],
+  [
     "Risedronate",
     "Bisphosphonate. Impairs osteoclast prenylation. Check formulation and administration rules."
   ],
@@ -9352,6 +9750,10 @@ const GLOSS = [
   [
     "Sevelamer",
     "Phosphate binder. Captures dietary phosphate without calcium. Take with meals."
+  ],
+  [
+    "Shock index",
+    "Heart rate divided by systolic blood pressure. A rising ratio can warn of circulatory compromise during bleeding."
   ],
   [
     "Sildenafil",
@@ -9402,6 +9804,10 @@ const GLOSS = [
     "Androgen. AR activation changes transcription. Infertility and erythrocytosis."
   ],
   [
+    "Tetany",
+    "Involuntary muscle spasms caused by increased nerve excitability, as in low ionized calcium after neck surgery."
+  ],
+  [
     "Theca cells",
     "Outer follicular cells that supply androgen in response to LH."
   ],
@@ -9422,8 +9828,16 @@ const GLOSS = [
     "Antifibrinolytic. Limits plasmin-mediated clot breakdown. Cannot correct atony by itself."
   ],
   [
+    "TXA",
+    "Tranexamic acid. An antifibrinolytic that slows clot breakdown. It helps control postpartum bleeding without contracting uterine muscle."
+  ],
+  [
     "Ulipristal",
     "SPRM. Delays follicular rupture. Delay hormonal restart for at least five days."
+  ],
+  [
+    "UPA",
+    "Ulipristal acetate. A progesterone receptor modulator used for emergency contraception. Starting a progestin too soon can reduce its effect."
   ],
   [
     "Uterotonic",
@@ -9458,29 +9872,29 @@ const GLOSS = [
     "Bisphosphonate. Mineral binding with sustained FPPS inhibition. Check renal function before treatment."
   ]
 ];
-const WARD_FLAGS=['Migraine with aura','Current breast cancer','Enzyme inducer','Advanced CKD','Asthma','Severe hypertension','Nitrate use'];
+const WARD_FLAGS=['Migraine with aura','Current breast cancer','Enzyme inducer','Advanced CKD','Asthma','Severe hypertension','Nitrate use','Riociguat'];
 const WARD=[
    ['Combined pill',4,[0,'Avoid','Aura raises stroke risk. Assess a non-estrogen method.'],[1,'Avoid','Hormone-sensitive disease. Assess copper IUD eligibility.'],[5,'Avoid','Severe hypertension raises vascular risk. Assess a non-estrogen option.'],[2,'Caution','Reduced steroid exposure. Consider an IUD.']],
    ['Etonogestrel implant',4,[1,'Avoid','Current breast cancer excludes hormonal methods. Consider copper.'],[2,'Caution','Faster clearance can undermine contraception. Consider an IUD.']],
    ['Denosumab',10,[3,'Caution','Severe hypocalcemia risk. Obtain specialist CKD-MBD review before a decision.']],
    ['Carboprost',5,[4,'Avoid','Bronchospasm risk. Use oxytocin first for atony.']],
    ['Methylergonovine',5,[5,'Avoid','Pressor effect. Use oxytocin first for atony.']],
-   ['Sildenafil',8,[6,'Avoid','Excess cGMP may collapse systemic pressure. Discuss non-PDE5 options.'],[3,'Caution','Check renal pharmacokinetics and prescribing information.']]
+   ['Sildenafil',8,[6,'Avoid','Excess cGMP may collapse systemic pressure. Discuss non-PDE5 options.'],[7,'Avoid','Riociguat drives cGMP production while sildenafil slows its breakdown. The combination can cause severe hypotension.'],[3,'Caution','Check renal pharmacokinetics and prescribing information.']]
   ];
 const EXAM_SOURCES = {
-  "1": "Boron & Boulpaep 3e pp. 1096, 1111–1125 · Costanzo 7e pp. 466–478, fig. 10.10 · Golan 4e pp. 541–548 · First Aid 2026 pp. 648–650",
-  "2": "Golan 4e pp. 548–555 · Katzung 16e ch. 40, Estrogens, Progestins & table 40–2 · Lippincott 8e ch. 25 §§II–V · Blueprint Vol. 2 pp. 619–625 · First Aid 2026 pp. 674–675",
+  "1": "Boron & Boulpaep 3e pp. 1096, 1111–1125 · Costanzo 7e pp. 466–478, fig. 10.10 · Golan 4e pp. 541–548 · First Aid 2026 pp. 648–650 · ASRM Fertility evaluation 2026, luteal progesterone",
+  "2": "Golan 4e pp. 548–555 · Katzung 16e ch. 40, Estrogens, Progestins & table 40–2 · Lippincott 8e ch. 25 §§II–V · Blueprint Vol. 2 pp. 619–625 · First Aid 2026 pp. 674–675 · International POI guideline 2025, diagnosis and hormone therapy",
   "3": "Golan 4e pp. 549–553 · Katzung 16e ch. 40, Estrogen & Progesterone Inhibitors and Ovulation-Inducing Agents · First Aid 2026 pp. 446, 673–675 · Blueprint Vol. 2 pp. 621–625 · International PCOS guideline 2023 §5.3.1",
-  "4": "CDC US MEC 2024, appendices A, C and D · US SPR 2024, Emergency Contraception · Golan 4e pp. 552–555 · Lippincott 8e ch. 25, Contraceptives · Katzung 16e ch. 40, Hormonal Contraception · First Aid 2026 pp. 674–675 · Blueprint Vol. 2 pp. 626–633",
-  "5": "Katzung 16e ch. 37, Oxytocin, ch. 16, Ergot Alkaloids and ch. 18, Reproductive System · Blueprint Vol. 2 pp. 866–871 · FIGO 2022 table 6 (ACOG PB 183) · WHO PPH guidance 2025",
+  "4": "CDC US MEC 2024, appendices A, C, D and G · US SPR 2024 table 4, figs. 1 and 5, Injectables and Emergency Contraception · Golan 4e pp. 552–555 · Lippincott 8e ch. 25, Contraceptives · Katzung 16e ch. 40, Hormonal Contraception · First Aid 2026 pp. 674–675 · Blueprint Vol. 2 pp. 626–633",
+  "5": "Katzung 16e ch. 37, Oxytocin, ch. 16, Ergot Alkaloids and ch. 18, Reproductive System · Blueprint Vol. 2 pp. 866–871 · FIGO 2022 table 6 (ACOG PB 183) · WHO PPH guidance 2025 recs. 22 and 27",
   "6": "Blueprint Vol. 2 pp. 870–871 · Katzung 16e chs. 9 and 37 · NICE NG25 §§1.8–1.10 · ACOG PB 171 and Eclampsia Algorithm · FDA NSAID and terbutaline safety communications",
-  "7": "Boron & Boulpaep 3e pp. 1096–1098 · Golan 4e pp. 546–548, 553–554 · Katzung 16e chs. 37, 40, Androgens & Antiandrogens · First Aid 2026 pp. 673–676 · Blueprint Vol. 2 pp. 633–635 · NCI Hormone Therapy for Prostate Cancer, androgen deprivation · FDA finasteride, Eulexin and abiraterone warnings",
-  "8": "Katzung 16e ch. 12, Nitrates and erectile dysfunction, ch. 18, Alprostadil · First Aid 2026 pp. 645, 669, 672 · FDA sildenafil prescribing information §§4, 5 and 12",
-  "9": "Boron & Boulpaep 3e pp. 1055–1068, fig. 52-4 · Costanzo 7e pp. 448–456 · Golan 4e pp. 580–586, table 32-1 · Katzung 16e ch. 42 · First Aid 2026 p. 337",
-  "10": "Golan 4e pp. 589–595 · Katzung 16e ch. 42, Bisphosphonates and RANK Ligand Antibodies · Lippincott 8e ch. 27 · First Aid 2026 pp. 496–497 · FDA Fosamax §2 and Prolia boxed warning · Endocrine Society osteoporosis §§3.1–3.3",
+  "7": "Boron & Boulpaep 3e pp. 1096–1098 · Golan 4e pp. 546–548, 553–554 · Katzung 16e chs. 37, 40, Androgens & Antiandrogens · First Aid 2026 pp. 673–676 · Blueprint Vol. 2 pp. 633–635 · NCI Hormone Therapy for Prostate Cancer, androgen deprivation · FDA finasteride, Eulexin and abiraterone warnings · Finasteride 5 mg §5.1 · Endocrine Society testosterone §§1–2",
+  "8": "Katzung 16e ch. 12, Nitrates and erectile dysfunction, ch. 18, Alprostadil · First Aid 2026 pp. 645, 669, 672 · FDA sildenafil prescribing information §§4, 5 and 12 · Princeton IV consensus · Cialis §5.1 · Riociguat §4",
+  "9": "Boron & Boulpaep 3e pp. 1055–1068, fig. 52-4 · Costanzo 7e pp. 448–456 · Golan 4e pp. 580–586, table 32-1 · Katzung 16e ch. 42 · First Aid 2026 p. 337 · Robbins 11e pp. 1070–1072 · Endotext, Disorders in the Action of Vitamin D table 1 · ISCD 2023, BHOF 2022",
+  "10": "Golan 4e pp. 589–595 · Katzung 16e ch. 42, Bisphosphonates and RANK Ligand Antibodies · Lippincott 8e ch. 27 · First Aid 2026 pp. 496–497 · FDA Fosamax §2 and Prolia boxed warning and §5.1 · Endocrine Society osteoporosis §§2.2, 3.1–3.3",
   "11": "Golan 4e pp. 584, 595–596 · Katzung 16e ch. 42, PTH and Sclerostin Antibodies · First Aid 2026 p. 497 · Endocrine Society §§4.1–4.2, A.1–A.2 · FDA Forteo and Evenity labeling",
   "12": "Costanzo 7e pp. 448–456 · Golan 4e pp. 584–586, 595–597 · Katzung 16e ch. 42, Vitamin D, Calcitonin and CKD · KDIGO CKD-MBD 2017 §§4.2.1–4.2.4 · Sensipar §§4–5 · Endocrine Society hypercalcemia of malignancy, recommendation 3",
-  "13": "Golan 4e pp. 587–597, box 32-2 · Katzung 16e ch. 42, Hypercalcemia, Paget Disease and CKD · First Aid 2026 pp. 467–468 · Society for Endocrinology emergency guidance · Endocrine Society HCM recs. 1–5 · KDIGO §4.1"
+  "13": "Golan 4e pp. 587–597, box 32-2 · Katzung 16e ch. 42, Hypercalcemia, Paget Disease and CKD · First Aid 2026 pp. 467–468 · Endotext, Primary Hyperparathyroidism · Society for Endocrinology adult hypo- and hypercalcemia emergency guidance · Endocrine Society HCM recs. 1–5 · KDIGO §4.1"
 };
 const sourceFor = n=>EXAM_SOURCES[n]||document.querySelector('#m'+n+' .src')?.textContent||'';
 const STAGES = {
@@ -9494,13 +9908,14 @@ const STAGES = {
  ["Degrade ER","No agonism","Uncertain","Uncertain","Contextual","Antagonism and receptor degradation reduce estrogen-driven transcription.","No partial agonist effect like that of tamoxifen is intended.","Do not infer fracture prevention from receptor degradation.","This is not a central ovulation-induction strategy.","Consider cancer and patient factors. No simple SERM class inference."],
  ["Less ligand","Less ligand","Bone loss","Less feedback","Contextual","Aromatase inhibition reduces estrogen supply to a responsive tumor.","Lower ligand reduces estrogen stimulation without direct receptor blockade.","Lower estrogen favors resorption. Review bone density.","With functioning ovaries feedback relief can raise FSH.","Assess individual thrombotic risks. Estrogen depletion does not establish zero risk."],
  ["Stimulate","Stimulate","Preserve","Feedback","Increased","Estrogen can stimulate responsive mammary tissue.","Persistent systemic exposure with an intact uterus promotes hyperplasia.","Estrogen restrains excess resorption after menopause.","Usual replacement exposure gives negative feedback. Sustained high preovulatory estradiol is a different state.","Systemic oral estrogen increases clotting risk. Route matters."]]},
- obstetric:{title:"The delivery room",source:"ACOG PB 183 via FIGO 2022 · NG25 §1.8 · FDA NSAID warning · ACOG Eclampsia Algorithm",options:["PPH + asthma","PPH + preeclampsia","Labor at 28 weeks","Labor at 34 weeks","Magnesium toxicity"],start:1,max:4,
+ obstetric:{title:"The delivery room",source:"WHO PPH 2025 recs. 22, 27 · FIGO 2022 · NG25 §1.8 · FDA NSAID warning · ACOG Eclampsia Algorithm",options:["PPH + asthma","PPH + preeclampsia","Labor at 28 weeks","Labor at 34 weeks","Magnesium toxicity","Bleeding with a firm uterus"],start:1,max:4,
  cases:[
  ["Atony after birth with active asthma. The emergency bundle has started. Choose the first uterotonic.",["Oxytocin","Use","Restores myometrial tone and compresses open vessels. Continue the full bundle."],["Carboprost","Avoid","PGF₂α can contract bronchial smooth muscle and trigger severe bronchospasm."],["Misoprostol","Reserve","May be appropriate if oxytocin is unavailable or response is inadequate. Watch for fever and shivering."]],
  ["A boggy uterus after delivery with severe hypertension and preeclampsia. Resuscitation is underway.",["Methylergonovine","Avoid","Sustained vascular constriction can precipitate a dangerous pressure rise."],["Oxytocin","Use","Promotes contraction without the ergot pressor effect. Reassess tone and bleeding."],["Magnesium alone","Avoid","Seizure prophylaxis may be indicated separately. It will not control atony."]],
  ["Cervical change at 28 weeks with intact membranes, stable pressure and no reason for immediate birth. Steroids and transfer are planned.",["Nifedipine","Use","Less calcium entry reduces contraction. Monitor blood pressure during a short delay."],["Indomethacin","Caution","A specialist option before 32 weeks, with renal and ductal risk. Follow the earlier FDA precautions from 20 weeks."],["Maintenance terbutaline","Avoid","Prolonged exposure risks tachycardia, hyperglycemia and pulmonary edema."],["Magnesium for neuroprotection","Use","For imminent early delivery under protocol. Brain protection is separate from delaying labor."]],
  ["The same presentation at 34 weeks. Is routine pharmacologic delay appropriate?",["Assess without routine tocolysis","Use","Review fetal condition and birth planning. Routine delay no longer offers the usual balance of benefit."],["Indomethacin","Avoid","COX inhibition can constrict the fetal ductus and reduce amniotic fluid."],["Routine nifedipine","Avoid","A calcium channel effect still exists, but gestational age changes the clinical decision."]],
- ["During magnesium infusion urine output falls and knee reflexes disappear. Breathing is shallow.",["Continue until levels return","Avoid","More magnesium can suppress ventilation and progress to arrest."],["Stop, support ventilation and give IV calcium gluconate","Use","Call for emergency help. Calcium antagonizes dangerous magnesium effects. Monitor breathing, ECG and renal clearance."],["Give a further loading dose","Avoid","Loss of reflexes indicates possible toxicity. Do not compound the block."]]]},
+ ["During magnesium infusion urine output falls and knee reflexes disappear. Breathing is shallow.",["Continue until levels return","Avoid","More magnesium can suppress ventilation and progress to arrest."],["Stop, support ventilation and give IV calcium gluconate","Use","Call for emergency help. Calcium antagonizes dangerous magnesium effects. Monitor breathing, ECG and renal clearance."],["Give a further loading dose","Avoid","Loss of reflexes indicates possible toxicity. Do not compound the block."]],
+["After vaginal birth the uterus is firm. Measured loss is 350 mL and rising. Pulse is 112/min and systolic pressure is 104 mm Hg. A cervical tear is bleeding. What should the team do?",["Wait for 500 mL","Avoid","The pulse and shock index already meet WHO criteria with this loss. Waiting delays resuscitation."],["Add a uterotonic alone","Avoid","The muscle is already compressing placental vessels. A torn cervical vessel can continue to bleed."],["Activate the bundle and arrange urgent repair","Use","Start resuscitation and the full first response now. Examine the genital tract and secure the bleeding tear. Reassess loss and circulation."]]]},
  androgen:{title:"From testosterone to tissue response",source:"First Aid 2026 pp. 645, 673–676 · Katzung 16e chs. 12, 37, 40 · FDA sildenafil label",options:["Baseline","Finasteride","Flutamide","Leuprolide","Leuprolide + AR blocker","Abiraterone + prednisone","Sildenafil","Sildenafil + nitrate"],legends:["Prostate","Vascular"],start:1,max:4,
  notes:["Testosterone feeds local DHT synthesis. Separately, stimulated nerves supply NO for cavernosal relaxation.","Less type II conversion lowers DHT. The prostate shrinks gradually. Circulating testosterone need not disappear.","AR blockade reduces transcription while androgen can still reach the gland.","Early LH elevation causes a flare. With continuous exposure the pituitary response subsides and androgen falls.","The serum flare still occurs. Receptor blockade limits early tumor stimulation while pituitary desensitization develops.","CYP17A1 inhibition lowers androgen and cortisol synthesis. Prednisone restrains compensatory ACTH. Follow blood pressure and potassium.","With stimulation, PDE5 blockade prolongs cGMP action and relaxes smooth muscle. Check nitrate use before prescribing.","DANGER · Potentially fatal hypotension. Never combine. Nitrate-driven cGMP production meets impaired clearance in systemic vessels. Emergency assessment is needed if symptomatic."]},
  bone:{title:"Resorption, repair and mineral flux",source:"Golan 4e pp. 584–586, 592–597 · First Aid 2026 pp. 496–497 · KDIGO §4.2",options:["Balanced","Alendronate","Denosumab","Intermittent PTH","Continuous PTH","Romosozumab","Cinacalcet","Calcitriol"],legends:["Resorption","Formation"],start:2,max:4,
@@ -9612,19 +10027,27 @@ function matrixModel(s){
  return [svg,S.legends.map((name,j)=>[name,['Block','Oppose'].includes(row[j])?'Antagonist':row[j]==='Stimulate'?'Agonist':row[j]==='Partial +'?'Partial agonist':row[j]==='Preserve'?'Agonist effect':row[j]]),S.legends[t]+' · '+row[t+5]];
 }
 function obstetricModel(s){
- const i=s.index, m=i===4,pph=i<2,decision=s.choice<0?null:STAGES.obstetric.cases[i][s.choice+1],t=((s.phase??s.step)-1)/3;
+ const i=s.index, m=i===4,firm=i===5,pph=i<2||firm,decision=s.choice<0?null:STAGES.obstetric.cases[i][s.choice+1],t=((s.phase??s.step)-1)/3;
  const good=decision?.[1]==='Use',action=decision?.[0]||'',a=wash('obstetric','a'),b=wash('obstetric','b');
  const tocolytic=['Nifedipine','Indomethacin','Maintenance terbutaline','Routine nifedipine'].includes(action);
- const force=pph?(decision&&action!=='Magnesium alone'?t:.04):tocolytic?1-.8*t:.65;
+ const force=firm?1:pph?(decision&&action!=='Magnesium alone'?t:.04):tocolytic?1-.8*t:.65;
  const uterus=mirror(189,path('M0 84 C88 76 119 141 76 204 Q31 242 21 297 H0',rust,2,a,mark('myo'))+path(`M0 ${105+20*force}C${92-40*force} 105 ${83-40*force} 184 28 213 Q7 235 5 273`,rust,2)+path('M0 264Q21 261 22 284Q24 302 0 302',purple,2,wash('obstetric','c'),mark('cervix'))+rep(3,j=>path(`M${5+j*8} ${92+j*2}Q${117-j*10} 91 79 ${184-j*7}`,rust,1.25)));
  let svg=txt(189,49,pph?'After delivery':'Uterine wall')+uterus+txt(189,344,'Cervix');
  if(pph)svg+=rep(5,j=>path(`M${149+j*20} 101q-9 8 0 18l${force*7} 8`,red,1.5)+(force<.95?oval(149+j*20,136+16*(j%2)+t*32,3.6*(1-force),6*(1-force),red,red):''));
- let label=m?'Motor end plate':pph?'Vessel compression':'Contractile activity';
+ let label=m?'Motor end plate':firm?'Cervical tear':pph?'Vessel compression':'Contractile activity';
  svg+=txt(586,49,label);
  if(m){
   svg+=bouton(586,81,32,184,93,wash('obstetric','c'),purple)+rep(5,j=>oval(530+28*j,143,9,9,purple))+path('M418 234H754V270H418Z',teal,2,b);
   const n=good?Math.floor(1+5*t):1;
   svg+=rep(n,j=>oval(514+28*j,191+t*33,4,4,teal,teal))+txt(586,319,good?'Emergency support':'Transmission impaired');
+  }else if(firm){
+   const repair=good?t:0,gap=56*(1-repair);
+   // Enlarged cut edge. The uterine body can stay contracted while a cervical vessel bleeds.
+   svg+=path(`M421 109Q586 63 751 109L751 244Q690 210 ${586+gap} 226L586 166L${586-gap} 226Q480 210 421 244Z`,rust,2,a);
+   svg+=mirror(586,path(`M151 140Q92 126 ${gap*.45} 193L${gap*41/60} 207Q91 147 151 154`,red,2,wash('obstetric','a')));
+   if(repair<1)svg+=rep(3,j=>oval(586+(j-1)*15,226+17*j+17*t,4*(1-repair),7*(1-repair),red,red));
+   if(repair>0)svg+=rep(Math.ceil(3*repair),j=>path(`M${564-j*8} ${175+j*20}h${44+j*16}`,teal,2));
+   svg+=txt(586,319,repair===1?'Repair · reassess loss':'Firm uterus · ongoing loss');
  }else{
   for(let j=0;j<4;j++){
    const y=105+52*j,len=184-74*force;
@@ -9632,7 +10055,7 @@ function obstetricModel(s){
   }
   if(pph)svg+=mirror(592,path(`M${30-26*force} 77Q${20-16*force} 181 ${30-26*force} 288`,red,3));
   else svg+=rep(Math.floor(2+10*force),j=>oval(476+(j%6)*46,129+Math.floor(j/6)*104,4,4,blue,blue));
-  svg+=txt(586,319,pph?(force>.75?'Contraction':'Atony'):(force<.4?'Relaxation':'Contraction'));
+  svg+=txt(586,319,pph?(decision?.[1]==='Avoid'?'Unsafe choice':force>.75?'Contraction':'Atony'):(force<.4?'Relaxation':'Contraction'));
  }
  const message=decision?decision[1]+' · '+decision[2]:'Select a response. The model illustrates a mechanism, without predicting an individual outcome.';
  return [svg,[],message,decision?.[1]];
@@ -9679,7 +10102,8 @@ function boneModel(s){
  return [svg,[['Serum Ca²⁺',ca],['PO₄ · phosphate',po],['PTH',pth],['Turnover',gain>loss?'Net formation':gain<loss?'Net loss':loss<1?'Slower':'Balanced']],note];
 }
 function structureCard(p){
- return '<h4>'+h(p.title)+'</h4><p>'+p.etymology+' '+p.location+'</p><p>'+p.normalFn+'</p><details class="clinical" '+(root.dataset.recall==='1'?'':'open')+'><summary>Reveal clinical link</summary><p>'+p.clinical+'</p></details>';
+ const card='<h4>'+h(p.title)+'</h4><p>'+p.etymology+' '+p.location+'</p><p>'+p.normalFn+'</p><details class="clinical" '+(root.dataset.recall==='1'?'':'open')+'><summary>Reveal clinical link</summary><p>'+p.clinical+'</p></details>';
+ return root.dataset.recall==='1'&&!revealed?'<details class="clinical"><summary>Reveal structure</summary>'+card+'</details>':card;
 }
 function showPart(k){ const f=document.getElementById(ANAT[k].stage); f.selectPart(k); }
 function mountStage(fig){
@@ -9700,10 +10124,19 @@ function mountStage(fig){
  <div class="tools landmarks">${keys.map((k,i)=>`<button data-pin="${k}" data-index="${i+1}">${ANAT[k].title}</button>`).join('')}</div><div class="structure" hidden></div>
  <p class="src">${S.source}</p>`;
  const get=t=>$(t,fig),all=t=>$$(t,fig),svg=get('svg'),scene=get('.scene'),panel=get('.structure'),play=get('[data-play]');
- const shown=new Set();let timer=null,selected='';
+ const shown=new Set();let timer=null,frame=0,selected='';
+ // Keep the invisible touch area at least 44 CSS pixels wide as the drawing scales.
+ const sizePins=()=>{
+  const width=svg.getBoundingClientRect().width;
+  if(!width)return;
+  const radius=Math.max(22,Math.ceil(24*svg.viewBox.baseVal.width/width));
+  all('.pins [data-pin] circle:first-child').forEach(c=>c.setAttribute('r',radius));
+ };
+ if(window.ResizeObserver)new ResizeObserver(sizePins).observe(svg);
+ else window.addEventListener('resize',sizePins);
+ fig.sizePins=sizePins;
  function pause(){
-  clearInterval(timer);timer=null;play.textContent='Play';
-  delete s.phase;
+  clearInterval(timer);cancelAnimationFrame(frame);timer=null;frame=0;play.textContent='Play';
  }
  fig.pause=pause;
  function select(k){
@@ -9744,23 +10177,30 @@ function mountStage(fig){
   const el=e.target.closest('[data-pin],button,text');if(!el||el.hasAttribute('data-recall'))return;
   const d=el.dataset;
   if(d.play!=null){
-   if(timer)return pause();
-   if(s.step===S.max)s.step=1;
+   if(timer||frame)return pause();
+   if(s.step===S.max){s.step=1;delete s.phase}
    render();play.textContent='Pause';
    const interval=id==='cycle'?620:1450;
    if(reduced.matches||id==='matrix'||id==='cycle'){
     timer=setInterval(()=>{step();if(s.step===S.max)pause()},interval);
    }else{
-    const first=s.step,began=performance.now();
-    timer=setInterval(()=>{
-     s.phase=Math.min(S.max,first+(performance.now()-began)/interval);
-     s.step=Math.floor(s.phase);
-     render();if(s.step===S.max)pause();
-    },50);
+    let last=performance.now();
+    function animate(now){
+     if(document.hidden||reduced.matches||!fig.offsetParent)return pause();
+     const elapsed=now-last;
+     if(elapsed>=1000/60-1){
+      s.phase=Math.min(S.max,(s.phase??s.step)+Math.min(elapsed,64)/interval);
+      last=now;s.step=Math.floor(s.phase);render();
+      if(s.step===S.max)return pause();
+     }
+     frame=requestAnimationFrame(animate);
+    }
+    frame=requestAnimationFrame(animate);
    }
    return;
   }
   pause();
+  if(d.step!=null||d.reset!=null||d.option!=null||d.choice!=null||d.lens!=null)delete s.phase;
   if(d.pin){
    if(id==='matrix'){s.step=keys.indexOf(d.pin)+1;shown.clear();render()}
    return select(d.pin)
@@ -9769,7 +10209,7 @@ function mountStage(fig){
    const j=+d.label;if(el.classList.toggle('shown'))shown.add(j);else shown.delete(j);
    el.setAttribute('aria-label',shown.has(j)?el.firstChild.nodeValue:'Hidden label '+(j+1));return;
   }
-  if(d.fit!=null){const fit=get('.pan').classList.toggle('fit');el.textContent=fit?'Enlarge':'Fit';if(selected)select(selected);return}
+  if(d.fit!=null){const fit=get('.pan').classList.toggle('fit');el.textContent=fit?'Enlarge':'Fit';sizePins();if(selected)select(selected);return}
   if(d.step!=null)return step();
   if(d.reset!=null){
    Object.assign(s,initial());selected='';panel.hidden=true;shown.clear();scenario();
@@ -9789,7 +10229,7 @@ function mountStage(fig){
  });
  fig.onkeydown=e=>{if(e.target.closest('svg')&&[' ','Enter'].includes(e.key)){e.preventDefault();e.stopPropagation();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}};
  fig.oninput=e=>{if(e.target.matches('input')){pause();s.step=+e.target.value;shown.clear();render()}};
- fig.clearLabels=()=>{pause();shown.clear();render();panel.querySelectorAll('details').forEach(d=>d.open=root.dataset.recall!=='1')};
+ fig.clearLabels=()=>{pause();shown.clear();render();if(selected)panel.innerHTML=structureCard(ANAT[selected])};
  reduced.addEventListener?.('change',pause);
  scenario();render();
 }
@@ -10406,7 +10846,12 @@ function cardsUI() {
     el.insertAdjacentHTML('beforeend','<p class="export-hint">Anki CSV includes all '+CARDS.length+' cards plus flagged SBAs and viva steps. Shaky CSV includes only flagged items. Choose comma separation in Anki, skip the header and map Front, Back and Tags.</p>');
     icons();
   }
-  const save = () => store.set(K.cards, JSON.stringify([...shaky])), mvCard = d => { const n = pool().length || 1; i = (i + d + n) % n; flip = false; draw(); };
+  window.mbbsChapterCards = { key: K.cards, refresh() {
+    const id = pool()[i]?.id; shaky = flagsFor(K.cards,'fc');
+    if (f === 'shaky') { const at = pool().findIndex(c => c.id === id); if (at >= 0) i = at; else flip = false; }
+    draw();
+  } };
+  const save = id => { store.set(K.cards, JSON.stringify([...shaky])); window.mbbsCardReview?.changed(K.cards,id); }, mvCard = d => { const n = pool().length || 1; i = (i + d + n) % n; flip = false; draw(); };
   const turn = () => { flip = !flip; const b = $('.fc-in', el); if (!b) return; b.classList.toggle('flip', flip); const c = pool()[i]; if (c) b.setAttribute('aria-label', strip((flip ? 'Answer: ' + c.b : 'Question: ' + c.f))); };
   cardKey = k => { if (!pool().length) return false; if (k === ' ') { turn(); return true; } if (k === 'ArrowRight' || k === 'ArrowLeft') { mvCard(k === 'ArrowRight' ? 1 : -1); return true; } return false; };
   el.onclick = e => {
@@ -10416,8 +10861,8 @@ function cardsUI() {
     if (x === 'flip') turn();
     else if (x === 'prev') mvCard(-1);
     else if (x === 'clear') { f = 'all'; m = '0'; i = 0; draw(); }
-    else if (x === 'known' && c) { const had = shaky.delete(c.id); save(); had && f === 'shaky' ? (flip = false, draw()) : mvCard(1); }
-    else if (x === 'shaky' && c) { shaky.has(c.id) ? shaky.delete(c.id) : shaky.add(c.id); save(); draw(); }
+    else if (x === 'known' && c) { const had = shaky.delete(c.id); save(c.id); had && f === 'shaky' ? (flip = false, draw()) : mvCard(1); }
+    else if (x === 'shaky' && c) { shaky.has(c.id) ? shaky.delete(c.id) : shaky.add(c.id); save(c.id); draw(); }
     else if (x === 'shuf') { order = new Map(CARDS.map(c => [c.id, Math.random()])); i = 0; flip = false; draw(); }
     else if (x === 'csv' || x === 'weakcsv') csv(x === 'weakcsv');
     else if (x === 'next') mvCard(1);
@@ -10502,7 +10947,7 @@ function recall(){
 }
 const termList=new Map(Object.entries(ANAT).flatMap(([key,p])=>p.terms.map(t=>[t.toLowerCase(),key])));
 const rootDefs=new Map(GLOSS.filter(([term])=>!Object.hasOwn(ABBR,term)).map(([k,v])=>[k.toLowerCase(),v]));
-const words=[...new Set([...Object.keys(ABBR),...Object.values(ANAT).flatMap(x=>x.terms),...["Atony", "Azoospermia", "Cervix", "Cholestasis", "Cyanopsia", "Endometrium", "Erythrocytosis", "Gynecomastia", "Hyperplasia", "Hypocalcemia", "Myometrium", "Oligohydramnios", "Osteoblast", "Osteoclast", "Osteocyte", "Osteomalacia", "Osteoporosis", "Ovulation", "Prenylation", "Priapism", "Sclerostin", "Tachyphylaxis", "Tocolysis", "Thrombophilia", "Vasomotor", "Aromatase", "Kisspeptin", "Inhibin B", "Estradiol feedback", "Corpus luteum", "Ruffled border", "Granulosa cells", "Theca cells", "Leydig cells", "Sertoli cells", "Hydroxyapatite", "Eclampsia", "Androgen", "Tocolytic", "Uterotonic", "Calcimimetic", "Teratogenic", "Peliosis", "Osteonecrosis", "Esophagitis", "Odynophagia", "Bronchospasm", "Hypercalcemia", "Hypokalemia", "Oliguria", "Hemorrhage", "Antiresorptive", "Anovulation", "Amenorrhea", "Hypogonadism", "Phosphaturia", "Polyuria"]])].sort((a,b)=>b.length-a.length);
+const words=[...new Set([...Object.keys(ABBR),...Object.values(ANAT).flatMap(x=>x.terms),...["Atony", "Azoospermia", "Cervix", "Cholestasis", "Cyanopsia", "Endometrium", "Erythrocytosis", "Gynecomastia", "Hyperplasia", "Hypocalcemia", "Myometrium", "Oligohydramnios", "Osteoblast", "Osteoclast", "Osteocyte", "Osteomalacia", "Osteoporosis", "Ovulation", "Prenylation", "Priapism", "Sclerostin", "Tachyphylaxis", "Tocolysis", "Thrombophilia", "Vasomotor", "Aromatase", "Kisspeptin", "Inhibin B", "Estradiol feedback", "Corpus luteum", "Ruffled border", "Granulosa cells", "Theca cells", "Leydig cells", "Sertoli cells", "Hydroxyapatite", "Eclampsia", "Androgen", "Tocolytic", "Uterotonic", "Calcimimetic", "Teratogenic", "Peliosis", "Osteonecrosis", "Esophagitis", "Odynophagia", "Bronchospasm", "Hypercalcemia", "Hypokalemia", "Oliguria", "Hemorrhage", "Antiresorptive", "Anovulation", "Amenorrhea", "Hypogonadism", "Phosphaturia", "Polyuria", "Tetany", "Shock index", "Riociguat"]])].sort((a,b)=>b.length-a.length);
 const termPattern=new RegExp('(?<![\\p{L}0-9])('+words.join('|')+')(?![\\p{L}0-9])','giu');
 function terms(el){
  if(el.dataset.terms)return;el.dataset.terms='1';
@@ -10571,7 +11016,7 @@ function go(id,scroll=true){
   }
   if(room==='exam'&&!$('#p-exam [data-s=finish]'))savedReview();
  }else{
-  mount(cur);expand();if(ANAT[part])showPart(part);
+  mount(cur);expand();document.querySelectorAll('#m'+cur+' figure.stage').forEach(fig=>fig.sizePins?.());if(ANAT[part])showPart(part);
  }
  progress();icons();settings();
  const spot=room?$('#room-title'):dest?target:$('#m1');
@@ -10632,8 +11077,6 @@ $$('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d){const r=
 $('#search input').oninput=e=>search(e.target.value);
 $('#p-exam').insertAdjacentHTML('afterend','<div id="history" hidden></div>');
 function setHistory(){$('#history').hidden=room!=='exam'}
-const themeName=()=>$('.themeName').textContent=({dark:'NYC',arrakis:'Arrakis'})[root.dataset.theme];
-new MutationObserver(themeName).observe(root,{attributes:true,attributeFilter:['data-theme']});themeName();
 addEventListener('hashchange',()=>{go(location.hash.slice(1));setHistory()});
 addEventListener('scroll',hair,{passive:true});
 addEventListener('storage',e=>{if(e.key===K.mods||!e.key){completed=new Set(store.arr(K.mods));progress()}});

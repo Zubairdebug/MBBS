@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en" data-theme="arrakis" data-study="prescription">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#16120F">
+  <title>Prescription practice | MED RESURRECTION</title>
+  <link rel="icon" type="image/svg+xml" href="../icons/mark.svg">
+  <script src="../assets/desk-theme.js" data-light="#F4F2EC"></script>
+  <style data-page-transition>@media screen and (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } ::view-transition-group(root), ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 160ms; animation-timing-function: ease-out; } }</style>
+  <link rel="stylesheet" href="../assets/typography.css">
+  <style>
+    :root {
+      color-scheme:dark; --paper:#0c0e10; --ink:#f5f3ee; --muted:#b7bdc4;
+      --panel:#181b1f; --rule:#393e42; --accent:#88c8bc;
+      --mono:"JetBrains Mono",monospace; --display:"Instrument Serif",Georgia,serif;
+    }
+    html[data-theme=arrakis] {
+      --paper:#16120f; --ink:#faebd7; --muted:#d4bea1; --panel:#231d18; --rule:#504136; --accent:#eeb16d;
+    }
+    html[data-theme=light] {
+      color-scheme:light; --paper:#f4f2ec; --ink:#201f1d; --muted:#545550;
+      --panel:#fffcf7; --rule:#c8c7c1; --accent:#145e57;
+    }
+    * {box-sizing:border-box}
+    [hidden] {display:none!important}
+    body {margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif}
+    .wrap {width:min(1100px,92%);margin:auto}
+    .tools,.actions,.theme-switch,.bar {display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+    .bar {justify-content:space-between;padding:12px 0}
+    .theme-switch {gap:0;background:var(--panel);border-radius:30px}
+    a,button,input,select,textarea {min-width:44px;min-height:44px;font:inherit;color:inherit}
+    button,a {font-size:14px;cursor:pointer}
+    a {display:inline-flex;align-items:center;color:var(--accent);text-underline-offset:4px}
+    .bar a {color:var(--ink);font:500 12px var(--mono);text-decoration:none}
+    button {padding:8px 14px;border-radius:28px;background:transparent;border:1px solid var(--rule)}
+    .bar button {border:0;padding-inline:10px}
+    button[aria-pressed=true],.primary {color:var(--paper);background:var(--ink)}
+    button:hover,a:hover {text-decoration:underline;text-underline-offset:3px}
+    :focus-visible {outline:3px solid var(--accent);outline-offset:3px}
+    hr {border:none;border-top:1px solid var(--rule);margin:0}
+    h1,h2,p {margin:0;overflow-wrap:anywhere}
+    h1,h2 {font:400 clamp(54px,7vw,92px)/1.04 var(--display);letter-spacing:-.02em}
+    h1 em {color:var(--accent)}
+    h2 {font-size:clamp(32px,3.3vw,44px)}
+    .intro {padding:38px 0 32px}
+    .intro p {max-width:68ch;margin-top:14px;color:var(--muted)}
+    .modes {margin-bottom:24px}
+    .workspace {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:5%;align-items:start;padding:32px 0 60px}
+    .paper {padding:clamp(18px,3vw,40px);background:var(--panel);border-radius:22px;min-width:0}
+    .caption,legend,#report {font:500 13px/1.55 var(--mono);color:var(--accent)}
+    .caption {text-transform:uppercase;letter-spacing:.08em;margin-bottom:12px}
+    aside p {margin-top:14px}
+    #prompt {font:400 22px/1.45 Newsreader,Georgia,serif}
+    label {display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:6px;font-size:14px;font-weight:550}
+    input,textarea,select {width:100%;padding:10px 12px;font:400 16px/1.5 Inter,system-ui,sans-serif;background:var(--paper);border:1px solid var(--rule);border-radius:10px}
+    select {background:var(--panel);text-overflow:ellipsis;cursor:pointer}
+    textarea {resize:vertical;min-height:82px}
+    .selectors label {margin-bottom:18px}
+    fieldset {border:0;border-top:1px solid var(--rule);min-width:0;padding:20px 0;margin:0}
+    legend {padding-right:10px}
+    .fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    .fields label:first-child {grid-column:1/-1}
+    .remove {margin-top:12px}
+    .submit {margin-top:22px}
+    .note,.feedback {color:var(--muted);font-weight:400;font-size:14px;overflow-wrap:anywhere}
+    .feedback {color:var(--accent)}
+    #report:not(:empty) {margin:16px 0}
+    #reference {margin-top:24px;scroll-margin-top:28px}
+    #reference p {margin-top:12px}
+    #reference strong {display:block;margin-top:16px}
+    #credit {font:400 13px/1.65 var(--mono)}
+    #reference ol {padding-left:22px;overflow-wrap:anywhere}
+    #context {margin-bottom:20px}
+    #safety {margin-top:20px}
+    dialog {color:var(--ink);background:var(--panel);border:none;border-radius:18px;padding:24px;width:min(410px,90%)}
+    dialog::backdrop {background:#0008}
+    dialog .actions {margin-top:20px}
+    @media(max-width:860px) {
+      .workspace {grid-template-columns:minmax(0,1fr);gap:24px}
+      .intro {padding:26px 0}
+      .selectors {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    }
+    @media(max-width:560px) {
+      .fields,.selectors {grid-template-columns:minmax(0,1fr)}
+      .selectors {gap:0}
+      .intro {padding:24px 0}
+      .bar button,.bar a {font-size:12px;padding-inline:6px}
+      .bar a {font-size:10px;padding:0}
+      .tools {gap:2px}
+      .modes button {padding-inline:10px;font-size:13px}
+      .modes {gap:5px}
+      .workspace {padding-top:22px}
+    }
+  </style>
+  <link rel="stylesheet" href="../assets/actions.css" media="screen">
+  <script defer src="../sync.js"></script>
+  <script defer src="../brain/graph.js"></script>
+  <script defer src="../brain/prescription-data.js"></script>
+  <script defer src="../brain/prescription.js"></script>
+  <script defer src="../brain/search.js"></script>
+</head>
+<body>
+  <header class="wrap bar">
+    <a href="../index.html#archive">← MED RESURRECTION</a>
+    <div class="tools">
+      <button type="button" data-study-find aria-haspopup="dialog">Find</button>
+      <div class="theme-switch" role="group" aria-label="Theme">
+        <button type="button" value="light">Light</button><button type="button" value="arrakis">Arrakis</button>
+      </div>
+    </div>
+  </header>
+  <hr>
+  <main class="wrap">
+    <div class="intro">
+      <h1>Prescription <em>practice</em></h1>
+      <p>Write an order for a fictional patient. Check for missing details or compare your work with a chapter example. This exercise cannot verify clinical safety.</p>
+      <a id="back" hidden>Return to lesson</a>
+    </div>
+    <div class="actions modes" role="group" aria-label="Practice format">
+      <button data-mode="blank" aria-pressed="true">Free writing</button>
+      <button data-mode="general" aria-pressed="false">Chapter cases</button>
+      <button data-mode="bd" aria-pressed="false">BD Practice</button>
+    </div>
+    <hr>
+    <div class="workspace">
+      <aside>
+        <h2 id="local" hidden>Bangladesh Clinical Practice (Divergent from USMLE)</h2>
+        <p id="status" class="caption"></p>
+        <div id="cases" class="selectors" hidden>
+          <label>Chapter<select id="chapter"></select></label>
+          <label>Case<select id="scenario"></select></label>
+        </div>
+        <h2 id="title">Your own case</h2>
+        <p id="prompt">Choose a condition you have studied. Think about what you would check before writing your first order.</p>
+        <p class="note">Use fictional details only. Drafts stay in this page while you switch cases and disappear on reload.</p>
+        <p id="unavailable" role="status" hidden>Chapter examples are unavailable. Reconnect and reload, or keep practising with a blank form.</p>
+      </aside>
+      <div class="paper">
+        <form id="sheet" autocomplete="off" novalidate>
+          <label id="context">Patient context and indication<textarea rows="2"></textarea></label>
+          <div id="orders"></div>
+          <button id="add" type="button">+ Add order</button>
+          <label id="safety">Checks, monitoring and advice<textarea rows="3"></textarea></label>
+          <div class="actions submit">
+            <button class="primary" id="review" type="submit">Review draft</button>
+            <button id="reset" type="button">Clear draft</button>
+          </div>
+        </form>
+        <div id="report" role="status" tabindex="-1"></div>
+        <section id="reference" hidden aria-label="Original chapter example"></section>
+      </div>
+    </div>
+  </main>
+  <dialog id="confirm" aria-labelledby="confirmText">
+    <p id="confirmText"></p>
+    <form method="dialog" class="actions">
+      <button value="cancel" autofocus>Cancel</button><button class="primary" value="clear">Confirm</button>
+    </form>
+  </dialog>
+</body>
+</html>

@@ -453,11 +453,20 @@
       if(scale.value!==pct)scale.value=pct;
     }
     function hit(x,y,touch=false){
+      // A real node or label wins over a neighbour's expanded touch area.
+      let nearest=null,distance=Infinity;
       for(let i=hotNodes.length-1;i>=0;i--){
-        const n=hotNodes[i];
-        if(n.half ? Math.abs(x-n.x)<=n.half&&Math.abs(y-n.y)<=n.r :
-          Math.hypot(x-n.x,y-n.y)<=Math.max(touch?22:0,n.r))return n.item;
+        const n=hotNodes[i],dx=Math.abs(x-n.x),dy=Math.abs(y-n.y);
+        const gap=n.half ? Math.hypot(Math.max(0,dx-n.half),Math.max(0,dy-n.r))
+                         : Math.hypot(dx,dy)-n.r;
+        if(gap<=0)return n.item;
+        if(!touch || gap>=distance)continue;
+        if(n.half ? dx<=Math.max(22,n.half)&&dy<=22 : dx*dx+dy*dy<=22*22){
+          distance=gap;
+          nearest=n.item;
+        }
       }
+      if(nearest)return nearest;
       let best=touch?13:6,found=null;
       for(const p of hotWires){
         if(x<Math.min(p.x1,p.x2,p.cx)-best||x>Math.max(p.x1,p.x2,p.cx)+best||
@@ -534,7 +543,7 @@
         zoomAt(next.d/pinch.d,next.x,next.y,true);pinch=next;return;
       }
       if(!gesture)return;
-      if(Math.hypot(p.x-gesture.x,p.y-gesture.y)>4)gesture.moved=true;
+      if(Math.hypot(p.x-gesture.x,p.y-gesture.y)>(e.pointerType==='touch'?8:4))gesture.moved=true;
       if(!gesture.moved)return;
       canvas.style.cursor='grabbing';
       const dx=p.x-prev.x,dy=p.y-prev.y;

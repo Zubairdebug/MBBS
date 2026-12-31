@@ -1,69 +1,23 @@
 <!doctype html>
-<html lang="en" data-depth="deep" data-study="desk">
+<html lang="en" data-theme="arrakis" data-depth="deep" data-study="desk">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#0C0E10">
+  <meta name="theme-color" content="#16120F">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="MED RESURRECTION">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <link rel="manifest" href="./manifest.webmanifest">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
   <link rel="icon" type="image/svg+xml" href="./icons/mark.svg" />
   <title>Practice QBank | MED RESURRECTION</title>
+  <script src="./assets/desk-theme.js"></script>
   <script>
-    // Inline so the saved theme and browser chrome are ready before the first stylesheet.
-    const deskTheme = (() => {
-      const colors = { dark: '#0C0E10', arrakis: '#16120F' };
-      const valid = value => typeof value === 'string' && Object.hasOwn(colors, value);
-      const root = document.documentElement;
-      let preference;
-      function applyTheme(value) {
-        const mode = valid(value) ? value : 'dark';
-        preference = mode;
-        if (root.dataset.theme !== mode) root.dataset.theme = mode;
-        document.querySelector('meta[name="theme-color"]').content = colors[mode];
-        document.querySelectorAll('.theme-switch button').forEach(button => {
-          button.setAttribute('aria-pressed', button.value === mode);
-        });
-      }
-      function save(value) {
-        try {
-          localStorage.setItem('pharma_theme', value);
-          localStorage.setItem('mbbs_theme', value);
-        } catch { /* The control still works without storage. */ }
-      }
-      function syncTheme(event) {
-        let primary, mirror;
-        try {
-          primary = localStorage.getItem('pharma_theme');
-          mirror = localStorage.getItem('mbbs_theme');
-        } catch { applyTheme(preference); return; }
-        // The primary wins on boot. Also accept a live change from a mirror-only tab.
-        const mirrored = event?.key === 'mbbs_theme' && event.newValue === mirror && valid(mirror);
-        applyTheme(mirrored || !primary ? mirror : primary);
-        // Migrate on load without overriding a live light-mode choice in a classic chapter.
-        if (event && !valid(event.newValue)) return;
-        if (primary !== preference || mirror !== preference) save(preference);
-      }
-      syncTheme();
-      addEventListener('DOMContentLoaded', () => {
-        applyTheme(preference);
-        document.querySelector('.theme-switch').addEventListener('click', event => {
-          const button = event.target.closest('button');
-          if (!button) return;
-          applyTheme(button.value);
-          save(button.value);
-        });
-      });
-      addEventListener('storage', event => {
-        if (event.key === 'pharma_theme' || event.key === 'mbbs_theme' || event.key === null) syncTheme(event);
-      });
-      addEventListener('pageshow', event => { if (event.persisted) syncTheme(); });
-      return { applyTheme, valid };
-    })();
+    // A local file has no web origin from which to install a manifest.
+    if (location.protocol !== 'file:') {
+      document.head.append(Object.assign(document.createElement('link'), { rel: 'manifest', href: 'manifest.webmanifest' }));
+    }
   </script>
-  <link rel="stylesheet" href="./assets/nyc.css">
+  <style data-page-transition>@media screen and (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } ::view-transition-group(root), ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 160ms; animation-timing-function: ease-out; } }</style>
   <style>
     /* Local Latin subsets from Fontsource. Licences are alongside the fonts. */
     @font-face { font-family: 'Instrument Serif'; font-style: normal; font-weight: 400; font-display: swap; src: url('./fonts/instrument-serif-latin-400-normal.woff2') format('woff2'); }
@@ -73,7 +27,7 @@
     @font-face { font-family: 'Geist Mono'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('./fonts/geist-mono-latin-wght-normal.woff2') format('woff2'); }
 
     :root {
-      color-scheme: dark;
+      color-scheme: light;
       --canvas-bg: #0C0E10;
       --paper: #F4F5F2;
       --r-sm: 6px;
@@ -101,26 +55,6 @@
       --flag: #895006;
       --mark: #E29A26;
       --mast-height: 78px;
-    }
-    html[data-theme="dark"] {
-      color-scheme: dark;
-      --canvas-bg: #0C0E10;
-      --paper: #12161A;
-      --ink-primary: #F2EFE9;
-      --ink-secondary: #B8B5AD;
-      --ink-muted: #959EA7;
-      --hairline: #1F2429;
-      --crimson: #C81E2B;
-      --brand-red: #F0444F;
-      --teal-glass: #0F766E;
-      --cta-bg: var(--crimson);
-      --cta-ink: #F7F5F0;
-      --scrim: rgba(0, 0, 0, 0.6);
-      --gold: #E2AC46;
-      --positive: #68C4B8;
-      --negative: #FF747C;
-      --flag: var(--gold);
-      --mark: var(--gold);
     }
     html[data-theme="arrakis"] {
       color-scheme: dark;
@@ -157,12 +91,6 @@
     }
     .ambience-layer::before, .ambience-layer::after { position: absolute; inset: 0; }
 
-
-    /* NYC backdrop colour */
-    html[data-theme="dark"] .ambience-layer {
-      --amb-primary: rgba(32, 72, 86, 0.22);
-      --amb-secondary: rgba(18, 36, 46, 0.16);
-    }
 
     /* Desert sunset. The near ridge occludes the bottom of the sun at dusk. */
     html[data-theme="arrakis"] .ambience-layer {
@@ -217,7 +145,6 @@
     .label,legend,.field,footer {text-transform:uppercase; letter-spacing:.1em; color:var(--ink-muted)}
     .brand-name {color:var(--gold); font-weight:700; white-space:nowrap}
     .brand-name b {color:var(--brand-red); font:italic 900 1.05em var(--sans); letter-spacing:-.04em}
-    .brand-name::after {content:""; display:inline-block; width:.95em; height:.7em; margin-left:.17em; background:currentColor; clip-path:polygon(0 0,50% 50%,50% 0,100% 50%,50% 100%,50% 50%,0 100%)}
 
     .mast {
       --ink-muted: #515F66;
@@ -226,7 +153,6 @@
       -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
     }
-    html[data-theme="dark"] .mast { --ink-muted: #969EA7; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06); }
     .mast-in {display:grid; grid-template-columns:minmax(0,1fr) auto 1fr; column-gap:12px; align-items:center; min-height:var(--mast-height); padding:0 max(3%,env(safe-area-inset-right)) 3px max(3%,env(safe-area-inset-left))}
     .brand {text-decoration:none; justify-self:start; max-width:100%; gap:14px; color:var(--ink-secondary)}
     .wordmark {display:block; min-width:0; width:clamp(206px,18vw,264px); height:auto}
@@ -236,54 +162,8 @@
     .tools {grid-column:3; justify-self:end; flex-wrap:nowrap}
     #openLabs {font-size:.85rem; white-space:nowrap}
     kbd {font:500 .75rem var(--mono); color:var(--ink-muted); border:1px solid var(--hairline); border-radius:3px; padding:1px 5px}
-    .mast .theme-switch {
-      display: inline-flex; flex: none; align-items: stretch; background: color-mix(in srgb, var(--paper) 80%, transparent);
-      box-shadow: inset 0 0 0 1px var(--hairline); border-radius: var(--r-sm);
-      font: 600 11px/1 var(--mono); letter-spacing: .02em; text-transform: none; color: var(--ink-secondary);
-    }
-    .theme-switch button {
-      display: grid; place-items: center; min-width: 44px; min-height: 44px; padding: 0 6px;
-      font: inherit; color: inherit; letter-spacing: inherit; cursor: pointer;
-      border: 3px solid transparent; border-radius: 7px; background: transparent padding-box;
-    }
-    .theme-switch button:focus-visible { outline-offset: -2px; }
-    html[data-theme="dark"] .switch-nyc { background-color: #C81E2B; color: #F7F5F0; }
-    html[data-theme="arrakis"] .switch-arrakis { background-color: #D97724; color: #16120F; }
-    @media (hover: hover) {
-      .theme-switch button[aria-pressed="false"]:hover { color: var(--ink-primary); background-color: var(--hairline); }
-    }
-    @media (max-width: 480px) {
-      .theme-switch button { padding: 0; }
-      .theme-switch [data-short] span { display: none; }
-      .theme-switch [data-short]::after { content: attr(data-short); }
-    }
     .desert-mark { display: none; }
     html[data-theme="arrakis"] .mast .wordmark { display: none; }
-    html[data-theme="arrakis"] .desert-mark {
-      display: block; container-type: inline-size; width: clamp(206px, 18vw, 264px); max-width: 100%; min-width: 0;
-    }
-    .desert-mark .brand-name { display: block; color: var(--gold); font: 675 7.45cqi/1.15 var(--sans); letter-spacing: .012em; word-spacing: .1em; }
-    @container (max-width: 150px) {
-      .desert-mark .brand-name { font-size: 10.3cqi; }
-      .desert-mark .brand-name b { display: block; }
-    }
-    /* Original MED lettering. Keep the text for speech, selection and high contrast. */
-    @supports (mask-image: linear-gradient(black, black)) or (-webkit-mask-image: linear-gradient(black, black)) {
-      @media not (forced-colors: active) {
-        html[data-theme="arrakis"] .brand-name b {
-          --med: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 130 32'%3E%3Cpath fill='none' stroke='black' stroke-width='4' d='M2 31V13a11 11 0 0 1 22 0v18M24 13a11 11 0 0 1 22 0v18M88 2h-14a14 14 0 0 0 0 28h14M100 2h14a14 14 0 0 1 0 28h-14'/%3E%3Ccircle cx='85' cy='16' r='2.5'/%3E%3Ccircle cx='103' cy='16' r='2.5'/%3E%3C/svg%3E");
-          display: inline-block; width: 3.55em; height: .88em; vertical-align: -.07em;
-          font: inherit; color: transparent; background: var(--brand-red);
-          -webkit-mask: var(--med) center / contain no-repeat;
-          mask: var(--med) center / contain no-repeat;
-        }
-        @container (max-width: 150px) {
-          html[data-theme="arrakis"] .desert-mark .brand-name b {
-            display: block; margin-bottom: .22em; font-size: 1.24em;
-          }
-        }
-      }
-    }
     /* Reveal the ink without stretching the 2px trace or moving its peaks. */
     .ecg { --remaining: 100%; position: absolute; inset: auto 0 0; height: 3px; pointer-events: none; }
     .ecg::before, .ecg::after {
@@ -293,8 +173,6 @@
     }
     .ecg::before { background: rgba(200, 30, 43, 0.34); }
     .ecg::after { background: var(--crimson); clip-path: inset(0 var(--remaining, 100%) 0 0); transition: clip-path 700ms var(--ease); }
-    html[data-theme="dark"] .ecg::before { background: rgba(240, 68, 79, 0.38); }
-    html[data-theme="dark"] .ecg::after { background: #F0444F; filter: drop-shadow(0 0 3px rgba(240, 68, 79, 0.55)); }
 
     main,footer {width:min(1140px,94%); margin-inline:auto}
     main {margin-top:clamp(24px,5vh,64px); min-height:60vh}
@@ -305,8 +183,6 @@
     .intro .label,#mode,#resultTitle {display:flex; align-items:center; gap:12px}
     .intro .label::before,#mode::before,#resultTitle::before {content:""; width:28px; height:2px; background:var(--crimson)}
     #art {position:absolute; z-index:-1; pointer-events:none; right:calc(-1 * var(--pad)); top:calc(-1 * var(--pad)); width:50%; height:calc(100% + var(--pad)); color:var(--ink-primary); opacity:.12; mask-image:linear-gradient(90deg,transparent,#000 32%)}
-    [data-theme=dark] #art {opacity:.14}
-    html:not([data-theme="dark"]) #nyc, html:not([data-theme="arrakis"]) #arrakis {display:none}
     html[data-theme="arrakis"] #art {color:var(--ink-secondary); opacity:.64}
     /* Keep the sun visible beside a block even when the margins narrow. */
     html[data-theme="arrakis"]:has(#workspace:not([hidden])) .ambience-layer::before {
@@ -320,18 +196,57 @@
     html[data-theme="arrakis"] .verdict.confirmed strong, html[data-theme="arrakis"] .cleared:not(.miss) {
       text-shadow: var(--ibad-glow); box-shadow: 0 0 12px rgba(59, 130, 246, .16);
     }
-    html[data-theme="arrakis"] .segments input:checked + span,
     html[data-theme="arrakis"] :is(#grid .answered, #grid .right, .answered .letter, .right .letter) {color:var(--cta-ink)}
     html[data-theme="arrakis"] :is(#grid .wrong, .wrong .letter) {color:var(--cta-ink); background:var(--negative); border-color:var(--negative)}
     html[data-theme="arrakis"] .answer.wrong {border-color:var(--negative); background:color-mix(in srgb,var(--negative) 7%,var(--paper))}
     #setup h2 {margin:26px 0 22px}
+    #tracks {display:flex;align-items:center;gap:12px;margin-block:18px}
+    #tracks .field {margin:0}
+    #examFilter {width:auto;min-width:150px;height:44px;font-size:.94rem}
     .fields {display:grid; gap:22px 32px; grid-template-columns:repeat(2,minmax(0,1fr))}
+    #mixToggle[aria-expanded=true] {background:var(--cta-bg);color:var(--cta-ink)}
+    #mixPanel {margin:14px 0;overflow-wrap:anywhere}
+    #mixPanel p {font-size:.94rem;line-height:1.5;margin-bottom:12px}
+    #mixSearch {flex:1;min-width:0;font-size:1rem}
+    #mixList {max-height:min(44vh,420px);overflow:auto;margin-top:10px;scroll-padding:6px}
+    #mixList .label {display:block;padding:14px 0 6px}
+    .mix-chapter {border-top:1px solid var(--hairline);padding:4px 0}
+    .mix-chapter .row {flex-wrap:nowrap;gap:8px}
+    .mix-chapter label {display:flex;align-items:center;flex:1;gap:10px;cursor:pointer;min-height:44px;padding:6px;line-height:1.4;font-size:.94rem}
+    .mix-chapter input {flex:none;accent-color:var(--crimson);width:18px;height:18px;margin:0;padding:0;cursor:pointer}
+    .mix-chapter .mono {margin-left:auto;white-space:nowrap;color:var(--ink-secondary)}
+    .mix-chapter button {padding:0 8px;font-size:.84rem}
+    .mix-chapter button::after {content:'+'}
+    .mix-chapter button[aria-expanded=true]::after {content:'−'}
+    .mix-topics {margin:4px 0 4px 12px;padding-left:8px;border-left:2px solid var(--hairline)}
+    .mix-topics label {font-size:.9rem}
+    #mixPicked {gap:8px;margin-top:12px;max-height:156px;overflow:auto;padding:6px}
+    #mixPicked button {max-width:100%;font-size:.85rem;padding:0 10px}
+    #mixPicked button::after {content:'×';font-size:1.1rem}
+    #mixEmpty {padding:12px 0}
+    #mixPanel .mix-info {min-height:44px;margin-top:8px}
+    #mixToggle,#advanced [data-study-find] {flex:1 1 auto}
+    #mixPanel + .fields {margin-bottom:12px}
+    @media(max-width:580px) {
+      .mix-chapter .row label {display:grid;grid-template-columns:18px 1fr;gap:3px 10px}
+      .mix-chapter .row input {grid-row:span 2}
+      .mix-chapter .row .mono {margin-left:0}
+      .mix-chapter .row .mono::after {content:' Q'}
+    }
     fieldset {border:none; min-width:0; padding:0}
     legend,.field {display:block; padding:0; margin-bottom:8px}
     .segments {display:flex; padding:3px; background:var(--canvas-bg); border:1px solid var(--hairline); border-radius:var(--r-md)}
     .segments label {flex:1; position:relative; cursor:pointer}
     .segments input {opacity:0; position:absolute; inset:0; margin:0; width:100%; height:100%; cursor:pointer}
     .segments span {display:flex; min-height:44px; align-items:center; justify-content:center; text-align:center; font-size:.92rem; font-weight:550; border-radius:var(--r-sm); pointer-events:none}
+    #modeChoices {display:grid;grid-template-columns:1.45fr .85fr 2.45fr}
+    #modeChoices span {height:100%;line-height:1.25;padding-inline:4px}
+    @media(min-width:681px) {
+      #setup > .fields {grid-template-columns:minmax(360px,1fr) minmax(0,1fr)}
+    }
+    #modeChoices .themed,#stillsuit {flex-direction:column;gap:1px;line-height:1.25;padding-block:4px}
+    #modeChoices small,#stillsuit small {font-size:.75rem;font-weight:450;color:var(--ink-secondary)}
+    #modeChoices input:checked + span small,#stillsuit[aria-pressed="true"] small {color:inherit}
     input[name=size] + span {font-family:var(--mono)}
     .segments input:checked + span {background:var(--crimson); color:#F7F5F0}
     select,input[type=search] {width:100%; height:50px; text-overflow:ellipsis}
@@ -357,6 +272,8 @@
     }
     #focusTools #clock {background:none; border:none; box-shadow:none; padding-inline:14px 8px; animation:none}
     #stillsuit[aria-pressed="true"] {border-radius:26px; border-color:transparent; background:var(--cta-bg); color:var(--cta-ink)}
+    html[data-theme="arrakis"][data-stillsuit="true"] #focusTools {border-radius:var(--r-md)}
+    html[data-theme="arrakis"] #stillsuit[aria-pressed="true"] {border-radius:var(--r-sm)}
     #rail {position:sticky; top:calc(var(--mast-height) + env(safe-area-inset-top) + 18px); max-height:calc(100dvh - var(--mast-height) - env(safe-area-inset-top) - 36px); overflow:auto; padding:12px 20px 22px; scrollbar-width:thin}
     summary {display:flex; justify-content:space-between; list-style:none; border-radius:var(--r-sm)}
     summary::-webkit-details-marker {display:none}
@@ -400,6 +317,21 @@
     #explanation .reason b {color:var(--ink-primary)}
     #explanation .reason.key {border-color:var(--teal-glass)}
     #explanation a {justify-content:start; margin-top:8px; padding:8px 12px; border:1px solid var(--hairline); border-radius:var(--r-sm); font-size:.9rem; text-decoration:none}
+    .mistake-help {margin:12px 0; border-block:1px solid var(--hairline); overflow-wrap:anywhere}
+    .mistake-help > summary {font-weight:600; color:var(--positive); padding:6px 0}
+    #explanation .mistake-help > summary::after {content:'+'; font:16px var(--mono)}
+    #explanation .mistake-help[open] > summary::after {content:'−'}
+    .mh-compare {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; margin:12px 0}
+    .mh-compare > div {padding-inline-start:14px; border-inline-start:2px solid var(--negative)}
+    .mh-compare > div + div {border-color:var(--positive)}
+    .mh-compare small {display:block; margin-bottom:5px; font:500 13px/1.5 var(--mono); color:var(--ink-secondary)}
+    .mh-compare p,.mh-lesson p {color:var(--ink-secondary)}
+    .mh-lesson {margin-block:14px}
+    .mh-lesson a {text-underline-offset:4px; font-weight:550}
+    .mh-lesson p {font-size:.94rem}
+    .mh-actions {margin:14px 0}
+    .mh-actions .soft {font-size:.9rem}
+    @media(max-width:600px){.mh-compare {grid-template-columns:minmax(0,1fr); gap:12px}}
     #ak-related {margin-top:26px; padding-top:22px; border-top:1px solid var(--hairline)}
     #ak-related h3 {margin:0; font:500 1.55rem/1.2 var(--serif)}
     #ak-related .ak-picker {display:block; margin:16px 0 10px; min-width:0}
@@ -426,14 +358,23 @@
     #mistakes p {margin:8px 0 12px; max-width:68ch}
     #mistakes .md-filters {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin:18px 0}
     #mistakes select {display:block; max-width:100%; margin-top:4px; font:400 .92rem var(--sans); color:var(--ink-primary)}
+    #mistakes #md-exam {width:auto;margin:0 0 0 auto;min-width:150px;height:44px}
+    @media(max-width:520px) {#mistakes #md-exam {width:100%}}
     #mistakes .md-row {border-top:1px solid var(--hairline); padding:18px 0}
     #mistakes .md-row:last-child {padding-bottom:0}
     #mistakes .md-meta {color:var(--ink-secondary); font:500 13px/1.55 var(--mono)}
     #mistakes summary {justify-content:start; color:var(--positive); font-weight:550}
     #mistakes summary::after {content:'+'; font:16px var(--mono)}
-    #mistakes details[open] summary::after {content:'−'}
+    #mistakes details[open] > summary::after {content:'−'}
     #mistakes .md-refine {margin:8px 0}
-    #mistakes details[open] summary {text-decoration:underline}
+    #mistakes .md-repeats {border-top:1px solid var(--hairline);padding:6px 0}
+    #mistakes .md-repeats[open] {padding-bottom:20px}
+    #mistakes .md-repeats > summary {justify-content:space-between;gap:12px}
+    #mistakes .md-repeats select {width:min(100%,24rem);min-height:44px;font-size:1rem;margin:14px 0}
+    #mistakes .md-repeats h3 {max-width:65ch;line-height:1.6}
+    #mistakes .md-repeats .mh-compare {margin-block:18px}
+    #mistakes .md-repeats .mh-compare p:last-child {margin-bottom:0}
+    #mistakes details[open] > summary {text-decoration:underline}
     #mistakes .md-option {display:block; width:100%; padding:12px 14px; margin:8px 0; text-align:left; line-height:1.55}
     #mistakes button[aria-pressed=true] {background:var(--ink-primary); color:var(--paper)}
     #mistakes .row {gap:8px}
@@ -463,6 +404,31 @@
     #scores th:last-child,#scores td:last-child {padding-right:8px}
     .bottom {margin-top:24px}
     dialog {padding:26px; width:min(450px,94%); color:var(--ink-primary)}
+    #revision {width:min(540px,94%);max-height:90dvh;overflow:auto;overscroll-behavior:contain}
+    #revisionScope,#reasonHint {color:var(--ink-secondary);font-size:.87rem;line-height:1.5}
+    #revisionScope {margin:5px 0 14px}
+    #revision .review-pickers {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+    #revision label {display:grid;gap:4px;min-width:0;font-size:14px;font-weight:600}
+    #revision select {min-width:0;max-width:100%;font-size:15px;font-weight:400;height:46px;padding-inline:10px}
+    #revision summary {min-height:44px;line-height:1.45;font-size:14px;font-weight:600;align-items:center;gap:8px}
+    #revision summary svg {width:18px;height:18px;flex:none}
+    #cardFilters {margin-top:5px;border-bottom:1px solid var(--hairline)}
+    #cardFilters[open] {padding-bottom:14px}
+    #cardFilters .row {margin-top:10px}
+    #cardReasonRow {margin-block:18px 14px}
+    #cardReasonRow[hidden] {display:none}
+    #cardFront,#cardBack,#cardCount {overflow-wrap:anywhere;white-space:pre-line}
+    #cardFront {line-height:1.32}
+    #revision .row {flex-wrap:wrap}
+    #revision .review-actions button {flex:auto}
+    #cardWarning:empty {margin:0}
+    @media(max-width:540px){
+      #revision {padding:16px}
+      #revision .review-pickers {grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:8px}
+      #revision #cardFilters .review-pickers {grid-template-columns:minmax(0,1fr)}
+      #revision select {padding-inline:6px;font-size:14px}
+      #revision .review-actions button {padding-inline:9px}
+    }
     dialog::backdrop {background:var(--scrim)}
     body:has(dialog[open]) {overflow:hidden}
     #labs {position:fixed; inset:0 0 0 auto; margin:0; width:min(490px,100%); max-width:100%; max-height:100%; height:100%; padding:0; border-radius:var(--r-lg) 0 0 var(--r-lg)}
@@ -479,7 +445,7 @@
     .citation {font-size:.85rem; color:var(--ink-secondary); padding-bottom:max(24px,env(safe-area-inset-bottom))}
     .citation a {text-underline-offset:3px}
     #confirmText {margin-top:16px}
-    @media (hover:hover) {
+    @media (hover: hover) {
       button:enabled:hover,select:hover,#explanation a:hover,.answer:has(button:hover) {border-color:var(--brand-red)}
       .primary:enabled:hover {box-shadow:inset 0 0 0 1px var(--brand-red)}
       summary:hover,.answer .strike:hover,.brand:hover {color:var(--negative)}
@@ -568,10 +534,13 @@
   <script src="./brain/qbank.js" defer></script>
   <script src="./brain/graph.js" defer></script>
   <script src="./brain/practice-data.js" defer></script>
+  <script src="./brain/card-review.js" defer></script>
   <script src="./brain/practice.js" defer></script>
+  <script src="./brain/question-mix.js" defer></script>
   <script src="./brain/notebook.js" defer></script>
   <script src="./brain/search.js" defer></script>
   <script src="./brain/mistakes.js" defer></script>
+  <script src="./brain/mistake-help.js" defer></script>
   <script src="./brain/anki.js" defer></script>
   <script src="./brain/mistakedeck.js" defer></script>
   <script src="./assets/spice.js" defer></script>
@@ -606,10 +575,6 @@
         <button id="openLabs" aria-label="Lab values" aria-haspopup="dialog" aria-keyshortcuts="/">
           <svg aria-hidden="true"><use href="#i-lab"/></svg><span>Lab values</span><kbd aria-hidden="true">/</kbd>
         </button>
-        <div class="theme-switch" id="theme" role="group" aria-label="Theme">
-          <button type="button" class="switch-nyc" value="dark" aria-label="NYC" title="NYC · Dark">NYC</button>
-          <button type="button" class="switch-arrakis" value="arrakis" aria-label="Arrakis" title="Arrakis · Desert dusk" data-short="ARR"><span>Arrakis</span></button>
-        </div>
       </div>
     </div>
     <div class="ecg" id="ecg" aria-hidden="true"></div>
@@ -640,35 +605,23 @@
             <path d="M0 216 Q65 178 142 179 T380 127 M94 219 C202 179 297 201 380 158 M285 221 Q323 198 380 188"/>
             <use href="#locator" x="222" y="143" color="var(--brand-red)"/>
           </g>
-          <g id="nyc" stroke="currentColor" stroke-linejoin="round" stroke-width="1.4">
-            <!-- Hudson and East River shorelines, the park and Broadway -->
-            <g transform="rotate(29 190 112)" fill="url(#streets)">
-              <path d="M141-70H225L229 48 219 65 219 110 229 119 227 138 213 164 217 181 205 200 194 204 185 228 164 248 156 239 158 205 147 179 142 138 145 100 138 86Z"/>
-              <path d="M171-23H203V52H171Z" fill="var(--paper)"/>
-              <path d="M148-62 155 18 171 52 179 75 177 112 189 147 179 177 175 213 165 242M143 77H220M144 112H219M142 140H225" fill="none" stroke-width="2.2"/>
-              <path d="M0-50H101L108 46 98 85 104 99 99 144 105 167 98 196 108 226 94 259H0Z" opacity=".6"/>
-              <path d="M216 308 214 257 209 242 225 225 221 212 244 190 234 179 251 151 250 129 273 120 260 110 247 104 249 61 261 34 264-40H430V308Z" opacity=".65"/>
-              <path d="M219 172 276 173M196 197 241 218M204 188 250 200M223 50 269 26M234 25l5 26 4-46Z" fill="none"/>
-              <path d="M143 94h-8m8 6h-7m7 6h-7m7 6h-8m8 6h-6m6 6h-6m6 6h-6m6 6h-8"/>
-            </g>
-            <use href="#locator" x="205" y="75" color="var(--brand-red)"/>
-          </g>
         </svg>
       </div>
-      <fieldset id="tracks">
-        <legend>Exam track</legend>
-        <div class="segments">
-          <label><input type="radio" name="track" value="us" checked><span>USMLE Step 1</span></label>
-          <label><input type="radio" name="track" value="mbbs"><span>MBBS Prof</span></label>
-        </div>
-      </fieldset>
+      <div id="tracks">
+        <label class="field" for="examFilter">Exam filter</label>
+        <select id="examFilter" name="track">
+          <option value="all">Both exams</option>
+          <option value="mbbs">MBBS Prof</option>
+          <option value="us">USMLE Step 1</option>
+        </select>
+      </div>
       <div class="fields">
         <fieldset>
           <legend>Mode</legend>
-          <div class="segments">
+          <div class="segments" id="modeChoices">
             <label><input type="radio" name="mode" value="timed" checked><span>Timed exam</span></label>
             <label><input type="radio" name="mode" value="tutor"><span>Tutor</span></label>
-            <label><input type="radio" name="mode" value="gom"><span>Gom Jabbar</span></label>
+            <label><input type="radio" name="mode" value="gom"><span class="themed">Gom Jabbar <small>Timed weak-topic challenge</small></span></label>
           </div>
         </fieldset>
         <fieldset>
@@ -682,8 +635,25 @@
       </div>
       <details id="advanced">
         <summary>Advanced filters <span id="scopeLabel"></span></summary>
-        <button type="button" data-study-find aria-haspopup="dialog">Search questions and chapters</button>
-        <div class="fields">
+        <div class="row">
+          <button type="button" id="mixToggle" aria-expanded="false" aria-controls="mixPanel" hidden>Mix chapters</button>
+          <button type="button" data-study-find aria-haspopup="dialog">Search questions and chapters</button>
+        </div>
+        <div id="mixPanel" hidden>
+          <p class="soft">Select whole chapters or open Topics to pick individual modules. Your mix applies to question blocks only.</p>
+          <div class="row">
+            <input type="search" id="mixSearch" aria-label="Find a chapter or topic" placeholder="Find a chapter or topic" autocomplete="off">
+            <button type="button" id="mixClearSearch" hidden>Clear search</button>
+          </div>
+          <div id="mixList" role="group" aria-label="Chapters and topics"></div>
+          <div id="mixEmpty" role="status" hidden>No chapters or topics match. Clear search to see all choices.</div>
+          <div class="row spread mix-info">
+            <span id="mixCount" class="mono" aria-live="polite"></span>
+            <button type="button" class="plain" id="mixClear" hidden>Clear mix</button>
+          </div>
+          <div class="row" id="mixPicked" role="group" aria-label="Remove a chapter from your mix" hidden></div>
+        </div>
+        <div class="fields" id="singleScope">
         <div><label class="field" for="subject">Subject</label><select id="subject"><option value="">All subjects</option></select></div>
         <div><label class="field" for="chapter">Chapter</label><select id="chapter"><option value="">All chapters</option></select></div>
         <div><label class="field" for="practiceModule">Module / topic</label><select id="practiceModule" disabled><option value="">Select a chapter first</option></select></div>
@@ -709,7 +679,7 @@
         <h1 id="score" tabindex="-1"></h1>
         <span class="cleared" id="stamp"></span>
       </div>
-      <p id="epigraph">Fear is the mind-killer.</p>
+      <p id="epigraph"></p>
       <p id="counts"></p>
       <div class="row bottom">
         <button id="review" class="primary">Review answers</button>
@@ -735,7 +705,12 @@
         <div class="row spread">
           <div><div id="mode" class="label"></div><h2 id="number" tabindex="-1"></h2></div>
           <div class="row question-tools">
-            <div id="focusTools"><button id="stillsuit" aria-pressed="false" aria-keyshortcuts="S" title="Toggle Stillsuit (S)">Stillsuit</button></div>
+            <div id="focusTools">
+              <button id="stillsuit" aria-pressed="false" aria-keyshortcuts="S" title="Toggle distraction-free mode (S)">
+                <span id="stillsuitLabel">Stillsuit</span>
+                <small>Distraction-free mode</small>
+              </button>
+            </div>
             <button id="flag" aria-pressed="false"><svg aria-hidden="true"><use href="#i-flag"/></svg>Flag</button>
           </div>
         </div>
@@ -773,14 +748,31 @@
   <dialog id="revision" aria-labelledby="revisionTitle">
     <div class="row spread"><h2 id="revisionTitle">Flashcards</h2><button type="button" id="revisionClose">Done</button></div>
     <p id="revisionScope" class="soft"></p>
-    <div class="row"><select id="cardFilter" aria-label="Card type">
-      <option value="">All chapter cards</option><option value="notes">My highlights</option><option value="shaky">Shaky only</option>
-      <option value="viva">Prof viva</option><option value="us">Step 1</option>
-    </select><button id="linkedCards">AnKing</button></div>
+    <div class="review-pickers">
+      <label>Cards<select id="cardFilter" aria-label="Card collection">
+        <option value="">Chapter cards</option><option value="shaky">Shaky only</option><option value="notes">My highlights</option>
+      </select></label>
+      <label>Exam<select id="cardTrack" aria-label="Filter cards by exam">
+        <option value="">Both exams</option><option value="mbbs">MBBS</option><option value="us">USMLE Step 1</option>
+      </select></label>
+    </div>
+    <details id="cardFilters">
+      <summary>Subject, chapter, module &amp; reason<svg aria-hidden="true"><use href="#i-down"/></svg></summary>
+      <div class="review-pickers">
+        <label>Subject<select id="cardSubject"></select></label>
+        <label>Chapter<select id="cardChapter"></select></label>
+        <label>Module<select id="cardModule"></select></label>
+        <label>Difficulty<select id="cardReasonFilter"></select></label>
+      </div>
+      <div class="row"><button type="button" id="cardReset">Reset filters</button><button id="linkedCards">AnKing</button></div>
+    </details>
     <p class="mono" id="cardCount" role="status"></p>
     <h3 id="cardFront"></h3>
     <p id="cardBack" hidden></p>
-    <div class="row">
+    <label id="cardReasonRow" hidden>Why was this difficult? (optional)
+      <select id="cardReason" aria-describedby="reasonHint"></select><span id="reasonHint" role="status"></span>
+    </label>
+    <div class="row review-actions">
       <button id="cardFlip" class="primary">Show answer</button>
       <button id="cardShaky" hidden>Shaky</button><button id="cardKnown" hidden>Got it</button>
       <button id="cardSkip">Skip</button>
@@ -819,7 +811,7 @@
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     // A first visit directly to the bank can precede the hub's offline save.
     const firstVisit = !navigator.serviceWorker.controller;
-    navigator.serviceWorker.register('./sw.js').then(async () => {
+    navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(async () => {
       if (firstVisit) (await navigator.serviceWorker.ready).active?.postMessage({ save: ['brain/graph.js'] });
     }).catch(() => {});
   }
@@ -899,7 +891,7 @@
   const sessionKey = 'mbbs_qbank_block_v1';
   const letter = i => String.fromCharCode(65 + i);
   const percent = (correct, total) => Math.round(correct * 1000 / total) / 10 + '%';
-  let bank, pool, block, ticker;
+  let bank, pool, block, ticker, filters;
   const question = entry => entry.q || bank.items[entry.index];
   const correct = entry => question(entry).a === entry.answer;
   const answered = entry => entry.answer !== null;
@@ -967,7 +959,7 @@
       document.querySelector('.mast .tools').before($('clock'));
     }
     button.setAttribute('aria-pressed', on);
-    button.textContent = on ? 'Exit Stillsuit' : 'Stillsuit';
+    $('stillsuitLabel').textContent = on ? 'Exit Stillsuit' : 'Stillsuit';
     if (on && $('rail').contains(document.activeElement)) button.focus({ preventScroll:true });
   }
   $('stillsuit').onclick = () => stillsuit(document.documentElement.dataset.stillsuit !== 'true');
@@ -1027,39 +1019,61 @@
     }
     return tiers;
   }
+  let displayedExam, emptyReset, mix, selection;
   function updateSetup() {
-    const subject = $('subject').value;
-    const chapter = $('chapter').value;
-    const module = Number($('practiceModule').value);
     const track = form.elements.track.value;
+    selection = mix?.refresh(track);
+    const subject = selection ? '' : $('subject').value;
+    const chapter = selection ? '' : $('chapter').value;
+    const module = selection ? 0 : Number($('practiceModule').value);
     const map = new URLSearchParams({track});
     if (chapter) map.set('focus',chapter);
     $('setupMap').href = './qbmap.html?' + map;
     const shortName = window.BRAIN?.chapters.find(c=>c.id===chapter)?.short;
-    $('scopeLabel').textContent = chapter ? (shortName || $('chapter').selectedOptions[0].text) + (module ? ' · Module ' + module : '') : subject;
-    pool = bank.items.map((_, i) => i).filter(i => {
-      const q = bank.items[i], c = q.chapter;
-      return (q.t === 'both' || (track === 'us' ? q.t === 'us' : ['bd','prof'].includes(q.t))) &&
-        (!module || q.m === module) && (!subject || c.subject === subject) && (!chapter || c.id === chapter);
+    $('scopeLabel').textContent = selection ? selection.label :
+      chapter ? (shortName || $('chapter').selectedOptions[0].text) + (module ? ' · Module ' + module : '') : subject;
+    pool = selection ? selection.pool : [];
+    let hasQuestions = !!selection?.count;
+    if (!selection) bank.items.forEach((q,i) => {
+      if ((chapter && q.chapter.id !== chapter) || (subject && q.chapter.subject !== subject) ||
+          (module && q.m !== module)) return;
+      hasQuestions = true;
+      if (!filters || filters.eligible(q,track)) pool.push(i);
     });
+    // Never widen the requested pool without an explicit choice.
+    emptyReset = pool.length ? '' : hasQuestions && track !== 'all' ? 'exam' : chapter && module ? 'module' : '';
     const size = Math.min(pool.length, Number(form.elements.size.value));
     const mode = form.elements.mode.value, duration = durations[mode];
     $('description').textContent = mode === 'gom'
-      ? 'Weak spots first. You have 60 seconds per question across the block. Choose an answer to advance. You can’t go back. Explanations unlock after submission.'
+      ? 'Weak spots first. You have 60 seconds per question across the block. Choose an answer, then tap Next. You can’t go back. Explanations unlock after submission.'
       : mode === 'timed'
       ? 'The block submits when time runs out. Review explanations after submission.'
       : 'Choose an answer to lock it in and see the explanation. There’s no time limit.';
-    $('plan').textContent = (chapter ? 'Chapter' : subject || 'Mixed') + ' block · ' + size + ' questions · ' + (duration ? size * duration / 60000 + ' min' : 'Untimed');
-    $('pool').textContent = !size ? 'No matching questions. Reset the filters to start.' :
+    $('plan').textContent = (selection ? 'Custom' : chapter ? 'Chapter' : subject || 'Mixed') + ' block · ' + size + (size === 1 ? ' question · ' : ' questions · ') + (duration ? size * duration / 60000 + ' min' : 'Untimed');
+    $('pool').textContent = emptyReset === 'exam' ? 'No questions match this exam filter here. Try both exams.' :
+      emptyReset === 'module' ? 'This module has no questions in the central bank. You can practise the rest of this chapter.' :
+      selection && !size ? 'Choose chapters or topics in Advanced filters to build your mix.' :
+      !size ? 'No matching questions. Reset the filters to start.' :
       pool.length < Number(form.elements.size.value) ? 'Only ' + size + ' available. This block uses them all.' :
       pool.length.toLocaleString('en') + ' questions available';
+    if (size && selection) {
+      if (selection.unavailable) $('pool').textContent += ' · Some selections have no questions for this exam.';
+      if (selection.available > size) $('pool').textContent += ' · More chapters than slots. Only a subset will appear.';
+      else if (selection.available > 1 && mode !== 'gom') $('pool').textContent += ' · Balanced across chapters.';
+    }
     if (size && mode === 'gom') {
       const priority = pool.length - weakPools(pool)[3].length;
       $('pool').textContent += priority ? ' · ' + Math.min(size, priority) + ' from weak topics or chapters first.'
         : ' · No matching weak spots. Using the filtered pool.';
     }
-    $('resetFilters').hidden = !!size && !subject && !chapter;
+    $('resetFilters').textContent = emptyReset === 'exam' ? 'Show both exams here' :
+      emptyReset === 'module' ? 'Use whole chapter' : 'Reset filters';
+    $('resetFilters').hidden = !selection && !!size && !subject && !chapter && (track==='all' || $('examFilter').disabled);
     $('start').disabled = !size;
+    if (track !== displayedExam) {
+      displayedExam = track;
+      dispatchEvent(new Event('qbank:filter'));
+    }
   }
   function chapters() {
     const choices = new Map();
@@ -1069,25 +1083,68 @@
     $('chapter').replaceChildren(new Option('All chapters', ''));
     for (const [id, title] of choices) $('chapter').add(new Option(title, id));
   }
+  function chooseExam(value) {
+    if (!filters || $('examFilter').disabled) return;
+    $('examFilter').value = value;
+    filters.rememberFilter(value);
+    // A chapter or map may have supplied a one-time filter. Retire it after a manual choice.
+    const url = new URL(location.href);
+    if (url.searchParams.has('track')) {
+      url.searchParams.delete('track');
+      history.replaceState(history.state,'',url);
+    }
+  }
+  function refreshExam() {
+    if (!filters || !bank || $('examFilter').disabled) return;
+    $('examFilter').value = filters.readFilter(new URLSearchParams(location.search).get('track'));
+    updateSetup();
+  }
   form.onchange = e => {
+    if (e.target === $('mixSearch')) return;
+    if (e.target === $('examFilter')) chooseExam(e.target.value);
     if (e.target === $('subject')) chapters();
     if (['subject','chapter'].includes(e.target.id)) window.studyPractice?.modules();
     updateSetup();
   };
   addEventListener('storage', e => {
+    if (filters && (!e.key || e.key === filters.filterKey)) refreshExam();
     if (bank && !form.hidden && form.elements.mode.value === 'gom' &&
         (!e.key || e.key === 'brain_missed' || e.key === window.mbbsMistakes?.key || e.key.includes('_shaky_'))) updateSetup();
   });
   addEventListener('mistakes:changed', () => {
     if (bank && !form.hidden && form.elements.mode.value === 'gom') updateSetup();
   });
-  $('resetFilters').onclick = () => { $('subject').value = ''; chapters(); window.studyPractice?.modules(); updateSetup(); $('advanced').open = true; $('subject').focus(); };
+  addEventListener('pageshow', e => { if (e.persisted) refreshExam(); });
+  $('resetFilters').onclick = () => {
+    if (emptyReset) {
+      const url = new URL(location.href);
+      if (emptyReset === 'exam') {
+        // This exception belongs to this practice link, not the saved preference.
+        $('examFilter').value = 'all';
+        url.searchParams.set('track','all');
+      } else {
+        $('practiceModule').value = '';
+        url.searchParams.delete('module');
+      }
+      history.replaceState(history.state,'',url);
+      updateSetup();
+      $('examFilter').focus();
+      return;
+    }
+    mix?.reset();
+    chooseExam('all');
+    $('subject').value = '';
+    chapters();
+    window.studyPractice?.modules();
+    updateSetup();
+    $('examFilter').focus();
+  };
   function logMistakes(entries,attempt=block) {
     if (!window.mbbsMistakes) return;
     attempt.run ||= window.mbbsMistakes.runId();
     try {
       const attempts = entries.map(e => [question(e), e.answer]);
-      window.mbbsMistakes.capture(attempts, attempt.run);
+      window.mbbsMistakes.capture(attempts, attempt.run, attempt.followUp);
       window.ankingOutcomes?.(attempts, attempt.run);
     } catch {
       $('md-warning').hidden = false;
@@ -1113,6 +1170,11 @@
     const mode = form.elements.mode.value, count = Number(form.elements.size.value);
     const indices = [];
     for (const tier of mode === 'gom' ? weakPools(pool) : [pool.slice()]) {
+      if (indices.length >= count) break;
+      if (selection) {
+        indices.push(...window.questionMix.draw(bank.items, tier, count - indices.length));
+        continue;
+      }
       while (tier.length && indices.length < count) {
         indices.push(tier.splice(Math.floor(Math.random() * tier.length), 1)[0]);
       }
@@ -1149,7 +1211,8 @@
     if (compact.matches) $('navigation').open = false;
     const n = block.entries.length;
     $('number').textContent = 'Question ' + (pos + 1) + ' of ' + n;
-    $('mode').textContent = (block.track === 'mbbs' ? 'MBBS · ' : 'Step 1 · ') + (block.done ? 'Block review' : modeNames[block.mode]);
+    const exam = filters?.questionExam(question(current()));
+    $('mode').textContent = [exam, block.done ? 'Block review' : modeNames[block.mode]].filter(Boolean).join(' · ');
     $('reviewOptions').open=false;
     $('exam-leave').hidden=!historyUI;
     $('exam-leave').textContent=block.done?'Exam history':'Save & exit';
@@ -1226,6 +1289,10 @@
       ${q.o.map(([, why], i) => why ? `<p class="reason${i === q.a ? ' key' : ''}"><b>${letter(i)}${i === q.a ? ' · Correct' : ''}.</b> ${prose(why)}</p>` : '').join('')}
       </details>
       <a href="${esc(q.chapter.href)}" target="_blank" rel="noopener">${esc(q.chapter.title)} · Module ${q.m} ↗</a>`;
+    if (answered(entry) && !correct(entry)) {
+      const help = window.mistakeHelp?.explain?.(q,entry.answer,block.track);
+      if (help) panel.querySelector('.verdict').after(help);
+    }
   }
   function bookmarkLabel(e){
     $('exam-bookmark').setAttribute('aria-pressed',String(!!e.bookmark));
@@ -1258,11 +1325,20 @@
     focus.focus({ preventScroll:true });
   }
   function optionClick(event) {
-    const row = event.target.closest('[data-index]');
+    const button = event.target.closest('button.choice,button.strike');
+    const row = button?.closest('[data-index]');
     if (!row || revealed(current())) return;
     event.preventDefault();
-    choose(Number(row.dataset.index), event.type === 'contextmenu' || !!event.target.closest('.strike'));
+    choose(Number(row.dataset.index), event.type === 'contextmenu' || button.classList.contains('strike'));
   }
+  // Touch browsers can retarget a tap in the gap to a nearby button.
+  // Check the actual finger position before the synthesized click arrives.
+  $('choices').addEventListener('touchend', event => {
+    const point = event.changedTouches[0];
+    if (!point || event.touches.length || !event.cancelable) return;
+    const hit = document.elementFromPoint(point.clientX, point.clientY);
+    if (hit?.matches('#choices .answer')) event.preventDefault();
+  }, {passive:false});
   $('choices').onclick = $('choices').oncontextmenu = optionClick;
   $('grid').onclick = e => { if (e.target.dataset.pos != null) go(Number(e.target.dataset.pos)); };
   $('flag').onclick = () => { current().flag = !current().flag; drawGrid(); };
@@ -1308,6 +1384,9 @@
     const cleared = hits / total >= .7;
     $('stamp').textContent = !cleared ? 'REVIEW REQUIRED' : block.mode === 'gom' ? 'SURVIVED' : 'CLEARED';
     $('stamp').classList.toggle('miss', !cleared);
+    $('epigraph').textContent = !cleared ? 'Fear is the mind-killer.'
+      : block.mode === 'gom' ? 'Where the fear has gone there will be nothing. Only I will remain.'
+      : 'The sleeper must awaken.';
     $('retry').hidden = hits === total;
     $('retry').textContent = 'Retry Missed Only (' + (total - hits) + ')';
     $('counts').textContent = `${hits} of ${total} correct · ${total - hits - skipped} incorrect · ${skipped} unanswered`;
@@ -1333,7 +1412,7 @@
   function retry(prior,entries,mode){
     const {mapFocus,mapPeer,mapTerm,mapItem} = prior;
     const context = mapFocus ? {mapFocus,mapPeer,mapTerm,mapItem} : {};
-    if(!exams)return startBlock(mode,entries.map(e=>e.index),context);
+    if(!exams)return startBlock(mode,entries.map(e=>e.index),{...context,track:prior.track || 'us'});
     block=exams.start(prior.built,mode,entries,prior.run);
     Object.assign(block,context);
     block.track=prior.track || 'us';
@@ -1423,18 +1502,34 @@
     const count = new Set(bank.items.map(x => x.chapter.id)).size;
     $('bankInfo').textContent = `${bank.total.toLocaleString('en')} questions · ${count} chapters · ${subjects.size} subjects`;
     for (const subject of subjects) $('subject').add(new Option(subject, subject));
+    const requested = new URLSearchParams(location.search).get('chapter');
+    const linked = requested && bank.items.find(q=>q.chapter.id===requested);
+    if (linked) $('subject').value = linked.chapter.subject;
     chapters();
+    filters = window.qbMapModel;
+    if (filters?.readFilter) {
+      $('examFilter').value = filters.readFilter(new URLSearchParams(location.search).get('track'));
+    } else {
+      filters = null;
+      $('examFilter').disabled = true;
+      warning('Exam filtering is unavailable. Reconnect and reload to restore it.');
+    }
+    if (window.mistakeHelp) {
+      window.mistakeHelp.pending = () => new Set(!block || block.done ? [] :
+        block.entries.filter(e=>!revealed(e)).map(e=>window.mistakeHelp.ref(question(e))));
+    }
+    mix = window.questionMix?.mount(bank.items, window.BRAIN, filters, updateSetup);
     const launch = window.studyPractice?.init(async () => {
       if (block && !block.done) {
         timing();
         if (exams && !await save()) { track(); return false; }
       }
       return true;
-    }, q => {
+    }, (q,followUp) => {
       const index = bank.items.indexOf(q);
       if (form.hidden || index < 0) return false;
-      if (q.t !== 'both') form.elements.track.value = q.t === 'us' ? 'us' : 'mbbs';
-      startBlock('tutor', [index]);
+      const selected = form.elements.track.value;
+      startBlock('tutor', [index], {track:filters?.eligible(q,selected) ? selected : 'all',followUp});
       return true;
     });
     updateSetup();
@@ -1461,7 +1556,6 @@
     try { saved = JSON.parse(sessionStorage.getItem(sessionKey)); } catch {}
     const from = new URLSearchParams(location.search).get('from');
     if (from && saved?.practiceFrom !== from) return;
-    if (saved?.track === 'mbbs') { form.elements.track.value='mbbs'; updateSetup(); }
     if(exams && saved){
       const previous=exams.fromSession(saved,bank);
       if(!previous || !exams.accessible(previous)){

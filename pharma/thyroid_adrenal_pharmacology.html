@@ -1,67 +1,21 @@
 <!doctype html>
-<html lang="en" data-depth="deep">
+<html lang="en" data-theme="arrakis" data-depth="deep">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0C0E10"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MED RESURRECTION">
+<meta name="theme-color" content="#16120F"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MED RESURRECTION">
 <title>08B · Pituitary, Thyroid &amp; Adrenal Steroid Physiology and Pharmacology · MED RESURRECTION</title>
-<script>
+<script src="../assets/desk-theme.js"></script>
+  <script>
     // A local file has no web origin from which to install a manifest.
     if (location.protocol !== 'file:') {
       document.head.append(Object.assign(document.createElement('link'), { rel: 'manifest', href: 'manifest.webmanifest' }));
     }
-    // Inline so the saved theme and browser chrome are ready before the first stylesheet.
-    const deskTheme = (() => {
-      const colors = { dark: '#0C0E10', arrakis: '#16120F' };
-      const valid = value => typeof value === 'string' && Object.hasOwn(colors, value);
-      const root = document.documentElement;
-      let preference;
-      function applyTheme(value) {
-        const mode = valid(value) ? value : 'dark';
-        preference = mode;
-        if (root.dataset.theme !== mode) root.dataset.theme = mode;
-        document.querySelector('meta[name="theme-color"]').content = colors[mode];
-        document.querySelectorAll('.theme-switch button').forEach(button => {
-          button.setAttribute('aria-pressed', button.value === mode);
-        });
-      }
-      function save(value) {
-        try {
-          localStorage.setItem('pharma_theme', value);
-          localStorage.setItem('mbbs_theme', value);
-        } catch { /* The control still works without storage. */ }
-      }
-      function syncTheme(event) {
-        let primary, mirror;
-        try {
-          primary = localStorage.getItem('pharma_theme');
-          mirror = localStorage.getItem('mbbs_theme');
-        } catch { applyTheme(preference); return; }
-        // The primary wins on boot. Also accept a live change from a mirror-only tab.
-        const mirrored = event?.key === 'mbbs_theme' && event.newValue === mirror && valid(mirror);
-        applyTheme(mirrored || !primary ? mirror : primary);
-        // Migrate on load without overriding a live light-mode choice in a classic chapter.
-        if (event && !valid(event.newValue)) return;
-        if (primary !== preference || mirror !== preference) save(preference);
-      }
-      syncTheme();
-      addEventListener('DOMContentLoaded', () => {
-        applyTheme(preference);
-        document.querySelector('.theme-switch').addEventListener('click', event => {
-          const button = event.target.closest('button');
-          if (!button) return;
-          applyTheme(button.value);
-          save(button.value);
-        });
-      });
-      addEventListener('storage', event => {
-        if (event.key === 'pharma_theme' || event.key === 'mbbs_theme' || event.key === null) syncTheme(event);
-      });
-      addEventListener('pageshow', event => { if (event.persisted) syncTheme(); });
-      return { applyTheme, valid };
-    })();
 
-    try {localStorage.setItem('pharma_hub_last_opened','thyroid_adrenal_ch08')} catch {}</script>
+
+    try {localStorage.setItem('pharma_hub_last_opened','thyroid_adrenal_ch08')} catch {}
+  </script>
 <link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../icons/mark.svg"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<style data-page-transition>@media screen and (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } ::view-transition-group(root), ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 160ms; animation-timing-function: ease-out; } }</style>
 <link rel="stylesheet" href="../assets/desk.css?v=6">
 
 <style>/* Copyright 2020 The Newsreader Project Authors (http://github.com/productiontype/Newsreader)
@@ -275,10 +229,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 .ord-done{counter-reset:none;margin:12px 0 18px}.ord-done li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;padding:12px 0;border-top:1px solid var(--hairline);line-height:1.6;animation:rise var(--silk)}.ord-done li .mono{color:var(--ink-muted);line-height:26px}.ord-done li.ok{color:var(--ink-primary)}.ord-done li.no{color:var(--ink-secondary)}
 .ord-pool{display:flex;flex-direction:column;gap:8px;align-items:flex-start}.ord-pool .chip{text-align:left;white-space:normal;line-height:1.5;padding:10px 16px;height:auto;min-height:44px;max-width:100%}
 .wa{height:auto;border-radius:18px;padding:14px 18px;width:100%;line-height:1.7;resize:vertical;font-size:15px}:root{--sys:#ac3b0b;--flow:#006d65;--violet:#5648a0;--signal-danger:#af163a;--signal-safe:#0a7063;--serif:Newsreader,Georgia,serif;--mono:'JetBrains Mono',monospace;--sheet:var(--paper);--glass-outer:var(--hairline);--glass-pill:var(--paper);--signal-safe-soft:color-mix(in srgb,var(--flow) 12%,var(--paper));--signal-danger-soft:color-mix(in srgb,var(--signal-danger) 11%,var(--paper));--sys-soft:color-mix(in srgb,var(--sys) 10%,var(--paper))}
-html:is([data-theme=dark],[data-theme=arrakis]){--sys:#ffa270;--flow:#66d6c8;--violet:#bdaaff;--signal-danger:#ff8794;--signal-safe:#71e0ca}
+html[data-theme=arrakis]{--sys:#ffa270;--flow:#66d6c8;--violet:#bdaaff;--signal-danger:#ff8794;--signal-safe:#71e0ca}
 html[data-theme=arrakis]{--ink-muted:#baa489;--flow:#80c2e8;--sys:#f9b564}
+html[data-theme=light] .pan{background:var(--paper)}
+#storm [aria-label="Actions in this exercise"]{line-height:1.6;padding-inline-start:1.3rem}
+#storm [aria-label="Actions in this exercise"] li+li{margin-top:.5rem}
 html{scroll-padding-top:104px} .top button:focus-visible,:focus-visible{outline:2px solid var(--sys);outline-offset:3px}body{line-height:1.75;overflow-wrap:anywhere}body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(ellipse at 80% 16%,color-mix(in srgb,var(--sys) 7%,transparent),transparent 50%),radial-gradient(ellipse at 20% 70%,color-mix(in srgb,var(--flow) 4%,transparent),transparent 48%)}
-[hidden],html[data-depth=core] .deep,#cheat,.vh{display:none!important}button,select,input,textarea{font:inherit;color:inherit}button,select,input,.pill-ink{font:500 14px/1.45 var(--sans);border:1px solid var(--hairline);padding:10px 16px;border-radius:24px;background:var(--paper);max-width:100%;cursor:pointer}input,select{cursor:auto}a{color:inherit;text-underline-offset:4px}a,button{transition:background var(--silk),color var(--silk)}button:disabled{cursor:default}button:hover:not(:disabled),a:hover{background-color:var(--sys-soft);color:var(--ink-primary)}.pill-ink,button[aria-pressed=true],.selected:not(g),.theme-switch button[aria-pressed=true]{background:var(--ink-primary);color:var(--paper);text-decoration:none}.pill-ink{display:inline-flex;align-items:center;justify-content:center}
+[hidden],html[data-depth=core] .deep,#cheat,.vh{display:none!important}button,select,input,textarea{font:inherit;color:inherit}button,select,input,.pill-ink{font:500 14px/1.45 var(--sans);border:1px solid var(--hairline);padding:10px 16px;border-radius:24px;background:var(--paper);max-width:100%;cursor:pointer}input,select{cursor:auto}a{color:inherit;text-underline-offset:4px}a,button{transition:background var(--silk),color var(--silk)}button:disabled{cursor:default}button:hover:not(:disabled),a:hover{background-color:var(--sys-soft);color:var(--ink-primary)}.pill-ink,button[aria-pressed=true],.selected:not(g){background:var(--ink-primary);color:var(--paper);text-decoration:none}.pill-ink{display:inline-flex;align-items:center;justify-content:center}
 .mono,.src,small,footer,.kicker{font:500 12px/1.65 var(--mono);font-variant-numeric:tabular-nums;letter-spacing:.045em;color:var(--ink-secondary)}.kicker,.mono{text-transform:uppercase}.kicker{color:var(--sys);letter-spacing:.14em}h1,h2,h3,h4,p,figure,ol{margin:0}h1,h2{font:400 clamp(52px,6.55vw,90px)/.99 var(--disp);letter-spacing:-.03em;text-wrap:balance}h2{font-size:clamp(45px,5vw,71px);margin:12px 0 24px}h3,h4,.case,.lead,.qs,.vq,.big{font:400 31px/1.2 var(--serif);letter-spacing:-.017em}h3{margin:44px 0 18px;text-wrap:balance}h4{margin:14px 0 20px}h3 span{vertical-align:middle;margin-right:12px;color:var(--sys)}.case,.lead{font-size:clamp(22px,2.3vw,28px);line-height:1.38;color:var(--ink-secondary);max-width:45ch}.lead{margin:24px 0 30px;font-size:22px}.qs,.vq{font-size:24px;line-height:1.35;margin:18px 0}.big{font-size:26px}.soft,.src{color:var(--ink-secondary)}.src{letter-spacing:0;text-transform:none;font-weight:400}p{max-width:68ch;margin:18px 0}strong,b{font-weight:600}.term{cursor:pointer;text-decoration:underline dotted var(--ink-muted);text-underline-offset:.22em}summary{font-weight:560;cursor:pointer;line-height:1.5;padding:11px 0}
 .glass,dialog{background:color-mix(in srgb,var(--paper) 87%,transparent);border:1px solid color-mix(in srgb,var(--paper),var(--hairline));border-radius:24px;box-shadow:0 16px 44px -34px #0004,inset 0 1px #ffffff18;backdrop-filter:blur(24px) saturate(150%);-webkit-backdrop-filter:blur(24px) saturate(150%)}
 #hair{position:fixed;left:0;top:0;width:100%;height:2px;transform-origin:left;z-index:12;background:var(--sys)}.top{position:sticky;top:12px;z-index:10;display:flex;align-items:center;gap:5px;max-width:1260px;width:calc(100% - 40px);margin:15px auto 0;border-radius:50px;padding:6px 10px 6px 20px}.top a,.top button{font:550 12px/1.2 var(--sans);letter-spacing:.02em;text-decoration:none;padding:0 12px;background:transparent;border:0;display:inline-flex;align-items:center;justify-content:center;gap:6px}.top .brand,.top .subject{letter-spacing:.09em;text-transform:uppercase}.top .brand{padding-left:0}.top .subject{color:var(--sys)}.top [aria-pressed=true]{background:var(--sys-soft);color:var(--ink-primary)}.space{flex:1}.lucide{width:18px;height:18px;flex-shrink:0;vertical-align:middle;margin-right:5px}.top .lucide{margin:0}#b-out{display:none}
@@ -287,9 +244,9 @@ main{max-width:1240px;margin:34px auto;padding:0 22px}.hero{padding:clamp(28px,5
 .scroll,.pan{max-width:100%;overflow:auto;overscroll-behavior-inline:contain;scrollbar-width:thin}.scroll{max-height:70vh;margin:24px 0;box-shadow:inset -8px 0 8px -10px var(--ink-muted)}table{border-collapse:separate;border-spacing:0;font-size:14.5px;line-height:1.6;width:100%;text-align:left}th,td{padding:15px 17px;min-width:176px;vertical-align:top;border-bottom:1px solid var(--hairline)}td:first-child,th:first-child{position:sticky;left:0;background:var(--paper);min-width:132px;font-weight:600;z-index:1}th,th:first-child{position:sticky;top:0;background:var(--sys-soft);z-index:2}th:first-child{z-index:3}
 .stage{margin:32px 0;padding:clamp(18px,3vw,34px)}.stage .tools{margin:16px 0}.stage label{display:block;margin:10px 0;font-size:14px}.stage select,.stage input,dialog input{display:block;width:100%;margin-top:6px;border-radius:12px}input[type=range]{padding:0;accent-color:var(--sys)}.pan{margin:18px 0;background:color-mix(in srgb,var(--canvas-bg) 65%,transparent);border-radius:16px}.pan svg{display:block;min-width:720px;max-width:none}.pan text{font:500 17px var(--sans);fill:var(--ink-primary)}.route{color:var(--flow)}.route .stop,.route.blocked circle{display:none}.route.blocked .stop{display:block}.route.blocked>path:first-child{stroke:var(--signal-danger);stroke-dasharray:4 7;opacity:.44}.route.slower{stroke-dasharray:5 6}.pin{cursor:pointer}.ring{stroke:var(--paper);fill:var(--violet);stroke-width:2}.selected .ring,.pin:focus-visible .ring{stroke:var(--sys);stroke-width:5;fill:var(--ink-primary)}.structure{border-top:1px solid var(--hairline)}.metrics,.monitor{display:flex;gap:16px 28px;flex-wrap:wrap;margin:22px 0;padding:18px 0;border-block:1px solid var(--hairline);font:400 13px/1.5 var(--mono)}.metrics b,.monitor b{display:block;font-size:16px}.monitor b{font-size:28px;color:var(--signal-danger)}.feedback{padding:16px;border-left:3px solid currentColor;margin:16px 0}.stage ol{margin-bottom:20px}.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}.result{font:400 28px/1.3 var(--serif)}.dose{border-radius:12px;text-align:left}.hide-dose span{filter:blur(6px)}.opt,.sw,.vl button{border:0;border-top:1px solid var(--hairline);border-radius:0;background:transparent}.vl{padding:0;list-style:none}.fc-in{padding:0;border:none;background:none}.fc-s{background:var(--paper);border:1px solid var(--hairline)}.bar-row button{display:inline-flex;align-items:center}.vd{gap:6px}.panel select{max-width:100%}
 html[data-recall="1"][data-show="0"] .pan text:not(.shown){opacity:.04;cursor:pointer}html[data-recall="1"] .pan text{cursor:pointer}html[data-recall="1"][data-show="0"] .pan text:focus-visible{opacity:1}#occlusion,#toast{position:fixed;z-index:11;bottom:15px;left:50%;transform:translateX(-50%);background:var(--paper);padding:8px 12px;border-radius:38px;box-shadow:0 8px 24px #0002;white-space:nowrap}#toast{bottom:83px;white-space:normal;max-width:92vw}
-dialog{width:min(580px,95vw);max-height:85dvh;color:inherit;padding:18px 24px 30px;background:var(--paper)}dialog::backdrop{background:var(--scrim)}dialog header{display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:-18px;background:var(--paper);z-index:1}dialog h3{margin:15px 0}.theme-switch button{min-height:44px;min-width:74px;color:var(--ink-primary);padding:9px 16px}dialog .tools{margin:16px 0}#matches{margin-top:22px}footer{margin:64px auto 20px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center}footer p{width:100%;text-align:center}
+dialog{width:min(580px,95vw);max-height:85dvh;color:inherit;padding:18px 24px 30px;background:var(--paper)}dialog::backdrop{background:var(--scrim)}dialog header{display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:-18px;background:var(--paper);z-index:1}dialog h3{margin:15px 0}dialog .tools{margin:16px 0}#matches{margin-top:22px}footer{margin:64px auto 20px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center}footer p{width:100%;text-align:center}
 @media(max-width:1020px){.rail,.top .wide{display:none}.layout{display:block;margin-top:40px}.body{margin:auto}#b-out{display:block}.hero{grid-template-columns:1.6fr 1fr}.hero h1{font-size:6.8vw}.hero .lead{font-size:20px}}
-@media(max-width:700px){main{padding:0 14px;margin-top:22px}.top{top:6px;width:calc(100% - 16px);gap:1px;padding:4px;margin-top:8px}.top button,.top a{padding:0 6px;font-size:12px}.top .brand{padding:0;font-size:20px}.brand span,.sep,.themeName{display:none}.hero{padding:26px 20px 20px;display:flex;flex-direction:column}.hero h1{font-size:clamp(40px,11.6vw,62px)}.hero .kicker{font-size:10px;letter-spacing:.06em;margin-bottom:22px}.hero .lead{margin:19px 0}.hero .tools{gap:6px}.hero .tools>*{padding:8px 10px;font-size:12px}#hero-art{height:155px;margin-top:20px}.mod,.body{padding-inline:2px}.stage{margin-inline:-2px}.stage button,.bar-row .pill{font-size:13px;padding:9px 12px}.stage h4{font-size:27px}.pan:after{content:'Swipe across the model →';display:block;font:12px var(--mono);padding:10px;position:sticky;left:0}.pair,.vd{grid-template-columns:minmax(0,1fr);gap:6px}.sheet,.fc-s,.why,.note,.primer{padding:16px}.fc-s{min-height:320px}.fc-s .big{font-size:22px}.scroll td:first-child,.scroll th:first-child{max-width:116px;min-width:108px}td,th{padding:12px}.src{font-size:11.5px}.bar-row>*{max-width:100%}#occlusion{padding:5px}.theme-switch button{padding:8px 12px}h3{font-size:28px}}
+@media(max-width:700px){main{padding:0 14px;margin-top:22px}.top{top:6px;width:calc(100% - 16px);gap:1px;padding:4px;margin-top:8px}.top button,.top a{padding:0 6px;font-size:12px}.top .brand{padding:0;font-size:20px}.brand span,.sep{display:none}.hero{padding:26px 20px 20px;display:flex;flex-direction:column}.hero h1{font-size:clamp(40px,11.6vw,62px)}.hero .kicker{font-size:10px;letter-spacing:.06em;margin-bottom:22px}.hero .lead{margin:19px 0}.hero .tools{gap:6px}.hero .tools>*{padding:8px 10px;font-size:12px}#hero-art{height:155px;margin-top:20px}.mod,.body{padding-inline:2px}.stage{margin-inline:-2px}.stage button,.bar-row .pill{font-size:13px;padding:9px 12px}.stage h4{font-size:27px}.pan:after{content:'Swipe across the model →';display:block;font:12px var(--mono);padding:10px;position:sticky;left:0}.pair,.vd{grid-template-columns:minmax(0,1fr);gap:6px}.sheet,.fc-s,.why,.note,.primer{padding:16px}.fc-s{min-height:320px}.fc-s .big{font-size:22px}.scroll td:first-child,.scroll th:first-child{max-width:116px;min-width:108px}td,th{padding:12px}.src{font-size:11.5px}.bar-row>*{max-width:100%}#occlusion{padding:5px}h3{font-size:28px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 /* 08B · Exam room and clinical practice */
 #studyroom .panel,#cases{scroll-margin-top:108px;min-width:0;overflow-wrap:anywhere}
@@ -397,13 +354,14 @@ dialog{width:min(580px,95vw);max-height:85dvh;color:inherit;padding:18px 24px 30
  #cheat .clues{border-block:1px solid #777;padding:1.5mm 0;font-size:8.3pt;margin-top:2.5mm}
 }
 </style>
+<script src="../brain/card-review.js" defer></script>
 <script src="../brain/anki.js" data-chapter="thyroid_adrenal_ch08" defer></script>
 <script src="../assets/spice.js" defer></script>
 <script src="../sync.js" defer></script>
 </head><body>
 <div id="hair"></div>
 <header class="top glass"><a class="brand" href="../index.html" aria-label="Back to MED RESURRECTION">← <span>MED RESURRECTION</span></a><span class="sep">/</span><a class="subject" href="./index.html" aria-label="Pharmacology">Pharma</a>
-<button id="b-out" data-dialog="outline">Outline</button><div class="space"></div><button data-room="exam" class="wide">Practice</button><button class="wide" data-depth>Full depth</button><button data-recall>Recall</button><button class="wide" data-forms>Full forms</button><button data-dialog="search" aria-label="Search chapter"><i data-lucide="search"></i></button><button data-dialog="settings" aria-label="Theme and study settings"><i data-lucide="sun"></i><span class="themeName"></span></button></header>
+<button id="b-out" data-dialog="outline">Outline</button><div class="space"></div><button data-room="exam" class="wide">Practice</button><button class="wide" data-depth>Full depth</button><button data-recall>Recall</button><button class="wide" data-forms>Full forms</button><button data-dialog="search" aria-label="Search chapter"><i data-lucide="search"></i></button><button data-dialog="settings" aria-label="Reading settings"><i data-lucide="settings"></i></button></header>
 <div id="occlusion" hidden><button id="all">Reveal all</button><button data-recall>Exit recall</button></div>
 <main><header class="hero glass"><div><div class="mono kicker">Pharmacology &nbsp; / &nbsp; 08B &nbsp; · &nbsp; Endocrine</div>
 <h1>Pituitary, thyroid<br><i>&amp; adrenal steroids</i></h1>
@@ -418,12 +376,17 @@ dialog{width:min(580px,95vw);max-height:85dvh;color:inherit;padding:18px 24px 30
 <h3 class="ly" id="m1-who-makes-each-anterior-signal"><span class="mono">02</span>Who makes each anterior signal?</h3>
 <p>FLAT PEG is a memory aid. FSH, LH, ACTH and TSH act on endocrine glands. P is prolactin and G is growth hormone. E can remind you of endorphins cut from POMC. It does not imply a seventh major anterior cell type.</p>
 <div class="scroll" tabindex="0" role="region" aria-label="Scrollable comparison"><table><thead><tr><th scope="col">Cell</th><th scope="col">Incoming signal</th><th scope="col">Output and consequence</th></tr></thead><tbody><tr><td>Gonadotroph</td><td>Pulses of GnRH</td><td>FSH supports follicles or Sertoli cells. LH triggers ovulation or stimulates Leydig testosterone.</td></tr><tr><td>Corticotroph</td><td>CRH</td><td>Splits POMC to release ACTH. The adrenal cortex makes cortisol.</td></tr><tr><td>Thyrotroph</td><td>TRH</td><td>TSH drives the thyroid follicle. T4 and T3 restrain further drive.</td></tr><tr><td>Lactotroph</td><td>Dopamine normally inhibits it</td><td>Prolactin builds milk production. Removing dopamine raises prolactin.</td></tr><tr><td>Somatotroph</td><td>GHRH stimulates and somatostatin inhibits</td><td>GH acts directly and via insulin-like growth factor 1 (IGF-1) to support tissue growth.</td></tr></tbody></table></div>
+<p><strong>What if blood cannot reach the gland?</strong> During pregnancy the cells that make prolactin expand. Severe blood loss during delivery can cut off the enlarged anterior pituitary’s blood supply. A mother who cannot produce milk after the haemorrhage and later has persistent amenorrhoea (absent periods) may have <dfn>Sheehan syndrome</dfn>. Low prolactin explains the first clue. Losing LH and FSH explains the second. A low free T4 with an ordinary-looking TSH points to a third missing signal.</p>
+<p class="deep">Ask about dizziness and check blood pressure, glucose, sodium and the cortisol axis urgently. ACTH deficiency can make an otherwise routine illness dangerous. If adrenal failure is suspected, provide appropriate glucocorticoid cover before starting thyroid hormone. Milk production can also fall for common non-pituitary reasons, so the haemorrhage and loss of several hormone signals matter.</p>
+<p class="src">Robbins 11e p. 977 · First Aid 2026 p. 343 · Endocrine Society, Hypopituitarism §2.20</p>
 <h3 class="ly" id="m1-timing-carries-information"><span class="mono">03</span>Timing carries information</h3>
 <p>A pulse gives a gonadotroph time to recover its sensitivity. Sustained stimulation initially raises LH and FSH, then reduces receptor responsiveness. Distinguish this desensitisation from negative feedback, where the final product tells the brain and pituitary to send less input. A falling final hormone should lift that brake.</p>
 <p class="deep">Stretch of the cervix works differently. Oxytocin contracts uterine muscle, increasing stretch until delivery removes the stimulus. Suckling also releases oxytocin. Contracting myoepithelial cells squeeze milk out of the breast. Prolactin makes the milk that oxytocin ejects.</p>
 <h3 class="ly" id="m1-sami-loses-water"><span class="mono">04</span>Sami loses water</h3>
 <p>Normally, water loss concentrates plasma. Osmosensitive neurons shrink and trigger thirst and vasopressin release. This antidiuretic hormone (ADH) tells collecting ducts to reclaim water. Without it the kidney passes dilute urine even when blood is concentrated. Diabetes insipidus (DI) means a large flow of tasteless urine, in contrast to glucose loss in diabetes mellitus.</p>
 <aside class="note fix"><strong>On the ward</strong><p>Ask about thirst, surgery and access to water. Check volume, urine output, paired serum and urine osmolality, sodium and glucose. Osmolality counts dissolved particles per kilogram of water. High glucose can pull water into urine by a different mechanism.</p></aside>
+<aside class="note fix"><strong>A sudden headache changes the priority</strong><p>Bleeding or infarction inside a pituitary tumour can make it expand within hours. This is pituitary apoplexy. Pressure on the crossing optic fibres can narrow the visual fields. Pressure on nearby nerves can produce double vision. Sudden severe headache with these signs needs emergency assessment for this and other intracranial emergencies. Stabilise the patient, arrange urgent imaging, preferably MRI, and involve endocrinology and neurosurgery. Give urgent hydrocortisone for circulatory instability, reduced consciousness or severe visual compromise.</p></aside>
+<p class="src">Robbins 11e pp. 972, 977 · Society for Endocrinology, Emergency management of pituitary apoplexy, 2016</p>
 <details class="why glass"><summary>Ask why · Why might stalk injury raise prolactin while other outputs fall?</summary><ol><li>Portal vessels carry both stimulators and dopamine.</li><li hidden>Most anterior cells lose stimulation, but lactotrophs lose inhibition.</li><li class="trapli" hidden>A raised prolactin alone does not establish a secreting tumour.</li></ol><button data-why>Next step</button></details>
 <h3>Checkpoint</h3><div class="panel" id="p-chk1" data-chk="1"></div><div class="bottom"><button class="pill-ink" data-done="1">Mark complete</button><a href="#m2">Next module →</a></div></section>
 <section class="mod" id="m2" data-m="2" aria-labelledby="m2-t" hidden><div class="mono kicker">Module 02 / 14 · Pituitary drugs</div><h2 id="m2-t" tabindex="-1">Replacing a message or blocking it</h2><p class="case">Sami has rising sodium and very dilute urine after surgery. If his collecting ducts can still respond, replacing one peptide should concentrate the urine.</p>
@@ -431,21 +394,40 @@ dialog{width:min(580px,95vw);max-height:85dvh;color:inherit;padding:18px 24px 30
 <p class="src">Katzung 16e ch. 37, Tables 37–1 to 37–3 and Summary · Golan 4e pp. 500–512 · Lippincott 8e ch. 23 §§II–III · First Aid 2026 pp. 342–343, 360 · DailyMed desmopressin and tolvaptan warnings</p>
 <p>The collecting duct is the last adjustable stretch of the nephron. Its principal cells have one surface facing urine and another facing the fluid around the tubule. Vasopressin activates basolateral V2 receptors. Gs raises cyclic AMP, protein kinase A moves aquaporin-2 (AQP2) water channels to the urine-facing membrane, and the salty medulla draws water through the cell. Water exits through basolateral channels. Urine concentrates. V1a receptors on vascular muscle instead raise calcium and constrict vessels.</p>
 <p>Desmopressin (DDAVP) favours V2, so it replaces missing ADH with less pressor effect. Sami’s urine concentrates after treatment, supporting central DI. If the kidney resists ADH (nephrogenic DI), little changes in complete resistance. Follow intake, output and sodium closely after surgery because transient recovery plus continued dosing can retain too much water.</p>
+<p class="deep"><strong>Why can Sami’s sodium reverse direction?</strong> Injury to the axons first interrupts delivery of vasopressin. Large volumes of dilute urine carry water away. Several days later damaged endings can empty their stores without the usual feedback. Urine now concentrates, water accumulates and serum sodium may fall. Once those stores run out, high urine output can return if the injury persists. Only some patients pass through all three phases.</p>
+<p class="deep">A sudden fall in urine output warrants a fresh look at fluid balance, sodium and the last desmopressin dose before giving more. Check for cortisol deficiency as another cause of low sodium. Headache, nausea or confusion after discharge can signal delayed hyponatraemia and need urgent review.</p>
+<p class="src">Golan 4e p. 508 · Disorders of Salt and Water Balance After Pituitary Surgery, PMC9759173</p>
 <p class="deep">Vasopressin can support pressure in vasodilatory shock via V1a. Excess vasoconstriction threatens tissue blood flow. DDAVP is better suited to selective water conservation. In nephrogenic disease, look for lithium exposure, high calcium or low potassium and address the cause.</p>
 <p class="deep">Endothelial V2 signalling also releases stored von Willebrand factor and raises factor VIII. Selected responsive patients with type 1 von Willebrand disease or mild haemophilia A can benefit. Oral desmopressin can reduce nocturnal urine in enuresis (bed-wetting). Excess fluid can cause hyponatraemic seizures. Follow the prescribed fluid limits and avoid the nasal formulation for enuresis.</p>
 <h3 class="ly" id="m2-when-water-retention-is-the-problem"><span class="mono">02</span>When water retention is the problem</h3>
 <p>In the syndrome of inappropriate ADH secretion (SIADH), antidiuresis persists despite dilute plasma. Water dilutes sodium while urine stays inappropriately concentrated. Confirm hypotonicity and apparent normal volume, exclude cortisol deficiency, thyroid disease and confounding medicines. Treat the trigger and usually restrict fluid in stable cases.</p>
 <p>Oral tolvaptan blocks V2. IV conivaptan blocks V1a and V2. Both promote aquaresis, the loss of water with relatively little salt. Selected monitored cases may benefit. Avoid tolvaptan in underlying liver disease and review interacting CYP3A inhibitors. Rapid sodium correction can injure myelin, so initiate under close hospital monitoring. Severe neurological symptoms require urgent controlled hypertonic saline treatment. A vaptan is unsuitable for emergency rescue.</p>
+<p class="deep"><strong>What changes when tolvaptan starts?</strong> A patient following a fluid limit now loses extra water through the kidneys. Continuing the same restriction can raise sodium too quickly. For the US hyponatraemia formulation, start or restart in hospital, generally avoid fluid restriction for the first 24 hours, allow drinking to thirst and monitor sodium and volume closely. Patients unable to respond to thirst are unsuitable. The US label limits this use to 30 days because of liver injury risk.</p>
+<p class="src">Samsca US prescribing information §§1, 2.1, 4, 5.1–5.2 · Hyponatraemia indication</p>
 <figure class="stage glass" id="duct" data-stage="duct"></figure>
 <h3 class="ly" id="m2-control-reproduction-with-pulses"><span class="mono">03</span>Control reproduction with pulses</h3>
 <p>Pulsatile gonadorelin can restore LH and FSH when hypothalamic pulses are missing and the pituitary works. Continuous depot leuprolide or goserelin first causes a flare, then downregulates GnRH signalling. Falling gonadal steroids can slow prostate cancer, quiet endometriosis or pause central precocious puberty. Expect hot flushes and bone loss with prolonged deprivation.</p>
 <p class="deep">GnRH is a peptide that would be digested if swallowed. Delivery as a depot extends exposure. In central precocious puberty, reducing premature sex steroid exposure slows accelerated bone maturation. In endometriosis, lower oestrogen stimulation reduces activity in ectopic endometrial tissue.</p>
 <p class="deep">An initial testosterone surge can worsen obstruction or spinal metastasis symptoms. Degarelix competes at the receptor, lowering testosterone without a surge. Ganirelix prevents a premature LH surge during controlled ovarian stimulation. The timing and indication distinguish these antagonists.</p>
+<p><strong>How do you grow follicles but control the timing of ovulation?</strong> A follicle is the fluid-filled structure around an egg. FSH acts on its granulosa cells, helping the follicle grow and make oestradiol. LH acts on neighbouring theca cells to supply the androgen that granulosa cells convert into oestrogen. A rise in LH normally signals final egg maturation.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Hormones used in ovarian stimulation"><table><thead><tr><th scope="col">Task</th><th scope="col">Choice and reasoning</th></tr></thead><tbody><tr><th scope="row">Grow follicles</th><td>Follitropin supplies recombinant FSH. Urofollitropin supplies purified urinary FSH. Menotropins, also called human menopausal gonadotropin, provide FSH and LH activity. These injections act directly on the ovary.</td></tr><tr><th scope="row">Prevent an early LH surge</th><td>Ganirelix or cetrorelix blocks pituitary GnRH receptors. Follicles can keep growing on injected FSH while the pituitary signal is held back.</td></tr><tr><th scope="row">Trigger final maturation</th><td>Human chorionic gonadotropin (hCG) activates the LH receptor. Ultrasound and oestradiol help the team judge the response. In an appropriate antagonist cycle a GnRH agonist can instead trigger a brief endogenous surge, reducing the risk of overstimulation.</td></tr></tbody></table></div>
+<p class="deep"><strong>Why can a swollen patient have too little circulating fluid?</strong> Many responding follicles can release large amounts of vascular endothelial growth factor (VEGF) after a trigger, particularly hCG. Capillaries become leaky. Fluid collects in the abdomen (ascites) while the circulating blood becomes concentrated. Kidney perfusion falls and clot risk rises. Rapid abdominal swelling, breathlessness or little urine after fertility treatment should prompt urgent assessment for ovarian hyperstimulation syndrome (OHSS). Multiple gestation is a separate risk when several eggs ovulate.</p>
+<p class="src">Golan 4e p. 507 · Katzung 16e ch. 37, Gonadotropins · Lippincott 8e ch. 23 §II, Gonadotropins · ASRM, Prevention of moderate and severe OHSS, 2023</p>
 <h3 class="ly" id="m2-excess-growth-and-excess-milk"><span class="mono">04</span>Excess growth and excess milk</h3>
 <p>Growth hormone acts through a cytokine receptor and JAK–STAT signalling. The liver produces IGF-1, which promotes growth at open growth plates. Injected somatropin replaces GH in deficiency. Monitor growth, glucose and new headache or hip pain. Excess GH after plate closure enlarges hands, jaw and soft tissues (acro means extremity, megaly means enlargement).</p>
+<p class="deep"><strong>Missing signal or resistant target?</strong> In GH deficiency, replacing the missing hormone can raise IGF-1. With a defective GH receptor, the pituitary may already be making plenty of GH. Extra GH still meets the same defective receptor. Selected children with severe primary IGF-1 deficiency can receive recombinant IGF-1 (mecasermin) to act beyond the block. Exclude undernutrition and other secondary causes first. IGF-1 can lower glucose, so give it within 20 minutes before or after food and omit that dose if the child cannot eat.</p>
+<p class="src">Costanzo 7e pp. 411–413 · Katzung 16e ch. 37, Mecasermin · Increlex US label §§1, 2, 5.1</p>
 <p>Octreotide and lanreotide mimic somatostatin. Inhibitory G proteins reduce GH secretion in acromegaly. Watch glucose and gallstones because pancreatic secretion and gallbladder emptying also change. Pegvisomant blocks the GH receptor in target tissues. Follow IGF-1, liver tests and pituitary imaging because circulating GH may stay high.</p>
+<p><strong>Which blood sample tells the better story?</strong> GH arrives in bursts. A sample taken between bursts can miss excess. IGF-1 stays in blood longer on binding proteins, so compare it with the reference interval for the patient’s age. In a patient with larger shoes, a wider jaw and new glucose intolerance, repeat an equivocal result with the same validated assay. An oral glucose test can help if uncertainty persists. Glucose normally suppresses GH. Persistent secretion suggests loss of that control.</p>
+<p class="deep">Once biochemical evidence supports acromegaly, pituitary MRI looks for the source. Surgery through the sphenoid sinus is usually the first option for a removable pituitary tumour. For persistent disease, distinguish reducing secretion with a somatostatin analogue from blocking tissue response with pegvisomant. A normal IGF-1 on the latter can coexist with high GH.</p>
+<p class="src">Golan 4e p. 501 · First Aid 2026 p. 343 · Robbins 11e pp. 975–976 · Acromegaly consensus, PMC10837217</p>
 <p class="deep">Native somatostatin is cleared within minutes. Longer-acting analogues extend the inhibitory effect. Octreotide also limits release of gut peptides in secretory neuroendocrine tumours and reduces splanchnic blood flow in variceal bleeding.</p>
 <p class="deep">Galactorrhoea means milk flow outside the expected setting. Prolactin suppresses GnRH, so periods may stop. Exclude pregnancy, dopamine-blocking drugs and primary hypothyroidism before attributing this to a prolactinoma. Cabergoline and bromocriptine stimulate D2 receptors, lowering prolactin and often shrinking the tumour. Cabergoline lasts longer. Check prolactin, vision and postural dizziness.</p>
+<details class="deep" data-golan-note="th-2-1"><summary style="min-height:44px;cursor:pointer;padding:10px 0;line-height:1.55"><strong>What if the pituitary cannot answer?</strong></summary>
+<p>Suppose the liver can still make IGF-1 but the pituitary has lost its growth hormone cells. Somatropin supplies the missing growth hormone. Sermorelin and tesamorelin imitate the hypothalamic releasing signal. They need working pituitary cells to pass the message on. That is why giving a stronger releasing signal cannot replace a missing gland. Tesamorelin has a specific role in HIV-associated abdominal fat accumulation.</p>
+<p>The same distinction explains two thyroid probes. Protirelin acts like TRH at the pituitary. Thyrotropin acts like TSH at the thyroid. Ask which tissue still has to respond before interpreting a test.</p>
+<p>Now reverse the problem. Pasireotide can suppress excess pituitary hormone secretion but also reduce insulin and incretin release. A falling cortisol level and a rising glucose level can therefore occur together.</p>
+<p class="src">Golan 4e pp. 510–512 · Egrifta WR and Signifor prescribing information</p></details>
 <h3 class="ly" id="m2-oxytocin-and-the-contracting-uterus"><span class="mono">05</span>Oxytocin and the contracting uterus</h3>
 <p>Oxytocin activates Gq, releasing intracellular calcium. At term a monitored IV infusion can produce rhythmic contractions with intervening relaxation. After birth, contracting muscle compresses bleeding vessels. Excess stimulation compromises placental flow. Stop the infusion and obtain urgent obstetric assessment for excessive contractions or fetal distress. Prolonged exposure with excess free water can cause water intoxication.</p>
 <p class="deep">An ergot uterotonic such as ergometrine produces sustained tone, unsuitable for induction. Ergotamine is a migraine drug. Prostaglandins can ripen the cervix and promote contractions. A tocolytic (tokos, childbirth, plus lysis, loosening) reduces contractions. These are different clinical aims.</p>
@@ -462,10 +444,14 @@ dialog{width:min(580px,95vw);max-height:85dvh;color:inherit;padding:18px 24px 30
 <p>Thyroid peroxidase (TPO) uses hydrogen peroxide to oxidise iodide. It attaches iodine to tyrosine on thyroglobulin. This is organification, fixing an inorganic ion to an organic molecule. One iodine gives monoiodotyrosine (MIT) and two give diiodotyrosine (DIT).</p>
 <p>TPO then couples residues. MIT donating to DIT yields triiodothyronine (T3), while two DIT residues yield thyroxine (T4). These hormones remain attached to thyroglobulin. A drug can therefore stop new synthesis long before the stored hormone runs out.</p>
 <p class="deep">Under TSH stimulation the apical membrane pinches off droplets of colloid (pinocytosis, literally cell drinking). Lysosomal proteases cut the protein, freeing mainly T4 and some T3 for export into blood. Uncoupled MIT and DIT surrender iodide for reuse inside the gland.</p>
+<p class="deep"><strong>Block the entrance or the chemistry?</strong> Perchlorate competes with iodide at the sodium–iodide symporter (NIS) on the blood side. Thiocyanate and pertechnetate can also compete here. Less iodide enters, so less substrate reaches the colloid. A thioamide instead interferes with TPO reactions at the opposite surface. Perchlorate has a limited specialist role in iodine-loaded glands because severe marrow toxicity, including aplastic anaemia, can occur.</p>
+<p class="src">Golan 4e pp. 514–516 · Boron 3e pp. 1006–1008 · Katzung 16e ch. 38, Anion inhibitors</p>
 <figure class="stage glass" id="follicle" data-stage="follicle"></figure>
 <h3 class="ly" id="m3-carriers-change-totals"><span class="mono">03</span>Carriers change totals</h3>
 <p>Thyroxine-binding globulin (TBG), transthyretin and albumin carry most hormone. Only a small unbound fraction is immediately available to tissues. Oestrogen increases TBG. More binding initially lowers free hormone, eliciting extra production until free hormone normalises at a higher total T4.</p>
 <p class="deep">Androgens lower TBG. Nephrotic protein loss can remove carrier and bound hormone in urine. Total T4 may fall with preserved free hormone in a compensated axis. Check TSH and free T4 because substantial loss can also overwhelm reserve.</p>
+<p class="deep"><strong>What if the test disagrees with the patient?</strong> High-dose biotin in a hair or nail supplement can interfere with some laboratory methods. A TSH assay that counts captured hormone can read falsely low, while a competitive assay for free T4 can read falsely high. This pairing can imitate Graves disease. Check supplements and timing with the laboratory. In a clinically stable patient, confirm the result using an unaffected method or a repeat sample after a laboratory-advised pause before committing to treatment.</p>
+<p class="src">American Thyroid Association, Accuracy and Reproducibility · Biotin interference in thyroid immunoassays</p>
 <h3 class="ly" id="m3-what-makes-the-heart-speed-up"><span class="mono">04</span>What makes the heart speed up?</h3>
 <p>Outer-ring 5′-deiodinases D1 and D2 remove an iodine to make active T3. Inner-ring removal, particularly by D3, makes inactive reverse T3 (rT3). T3 binds nuclear thyroid receptor (TR), alters coregulator binding and changes transcription. Increased ATP turnover produces heat. More cardiac β₁ responsiveness increases heart rate and contractility. Vasodilation helps shed heat.</p>
 <p class="deep">In the heart, T3 alters expression of contractile proteins and calcium-handling proteins as well as β receptors. In liver it supports cholesterol clearance and glucose production. In developing brain and bone it supports maturation. This is why deficiency can combine slow pulse, raised cholesterol and impaired growth, while excess causes weight loss despite appetite.</p>
@@ -481,9 +467,13 @@ dialog{width:min(580px,95vw);max-height:85dvh;color:inherit;padding:18px 24px 30
 <p class="deep">Confirm a persistent mild abnormality before treating. Symptoms, TSH trend, antibodies, pregnancy plans, age and cardiac risk shape the decision. Transient illness and recovery can distort tests. In central disease follow free T4 and assess adrenal reserve before replacement.</p>
 <h3 class="ly" id="m4-a-reservoir-with-a-long-half-life"><span class="mono">02</span>A reservoir with a long half-life</h3>
 <p>Oral levothyroxine is synthetic T4. Its roughly seven-day half-life smooths daily variation while tissues generate T3 locally. Liothyronine is T3, acts faster and produces sharper peaks. A sudden rise in cardiac oxygen demand can provoke angina or arrhythmia. Start cautiously in coronary disease and reassess TSH after steady state in primary disease.</p>
+<p class="deep"><strong>Which preparations belong in a viva?</strong> Liotrix combines synthetic T4 and T3 in a fixed ratio. Desiccated thyroid is dried animal thyroid containing both. A fixed mixture delivers a pulse of short-lived T3 every time the patient takes it. Levothyroxine supplies a more predictable, long-lived reservoir that individual tissues convert as needed. Name the alternatives when asked to classify preparations. For routine primary hypothyroidism, levothyroxine is the standard replacement.</p>
+<p class="src">Blueprint Vol. 2 p. 636 · Katzung 16e ch. 38, Thyroid preparations · ATA Hypothyroidism 2014 §§1a, 12, 13b</p>
 <p>Nila’s TSH rose after she started iron. Ask how she takes each tablet before increasing the dose. Take levothyroxine consistently with water on an empty stomach, usually 30–60 minutes before breakfast. Separate iron, calcium, sucralfate and binding resins such as cholestyramine by at least four hours. They can bind or trap it in the gut.</p>
 <p class="deep">Proton pump inhibitors (PPIs) raise gastric pH, which can impair tablet dissolution. Simply spacing a PPI may fail because acid suppression persists. Recheck thyroid tests after medication changes. Excess replacement can cause tremor, atrial fibrillation and bone loss.</p>
 <aside class="note fix"><strong>Textbook vs. Updated Guideline</strong><p>In established hypothyroidism pregnancy raises TBG and hormone demand. The classic early increase is about 20–30% (two extra usual daily doses per week is about 29%). Contact the treating team promptly at pregnancy confirmation, follow the agreed plan and check TSH about every four weeks in the first half. This is not a starting dose for a new diagnosis. Keep prenatal iron and calcium apart.</p></aside>
+<p class="deep">For Nila, going from seven to nine equal tablets a week would add two sevenths, about 29%. This calculation explains her example plan. Actual requirements vary with remaining thyroid function and the pre-pregnancy TSH. After delivery, a patient previously on stable replacement can usually return to the pre-pregnancy dose with clinician guidance and have TSH rechecked about six weeks later.</p>
+<p class="src">ATA 2026, Hypothyroidism in pregnancy and postpartum · ATA patient guidance, Hypothyroidism in Pregnancy</p>
 <h3 class="ly" id="m4-when-slowing-becomes-organ-failure"><span class="mono">03</span>When slowing becomes organ failure</h3>
 <p>Myxoedema (myx means mucus and oedema means swelling) reflects water held by tissue glycosaminoglycans. Infection or sedatives can tip severe deficiency into hypothermia, hypoventilation, low pressure, hyponatraemia and altered consciousness. Myxedema coma may present before literal coma.</p>
 <aside class="note fix"><strong>Emergency order</strong><p>Call intensive care. Support ventilation and circulation, check glucose, draw cortisol and thyroid tests without delaying treatment. Give empiric stress-dose IV hydrocortisone FIRST, then IV levothyroxine. Restoring metabolism increases cortisol needs and clearance. A failing adrenal axis could collapse. Use passive warming, treat the precipitant and follow temperature, circulation, mental state and thyroid levels.</p></aside>
@@ -498,14 +488,25 @@ dialog{width:min(580px,95vw);max-height:85dvh;color:inherit;padding:18px 24px 30
 <p>Thyrotoxicosis means excessive tissue exposure to hormone. Hyperthyroidism means the gland actively makes too much. Graves disease produces diffuse stimulation and often increased blood flow. Autonomous nodules are focal sources. Destructive thyroiditis leaks preformed hormone and has low uptake. Blocking new synthesis cannot plug a leak.</p>
 <p class="deep">Antibodies and inflammatory cells can also stimulate orbital fibroblasts. Water-binding glycosaminoglycans accumulate, tissues swell inside a rigid orbit and the eyes protrude. This is why correcting the circulating hormone alone cannot guarantee resolution of eye disease.</p>
 <p class="deep">TSH-receptor antibodies support Graves disease. When the diagnosis remains uncertain, uptake testing outside pregnancy and lactation can distinguish diffuse high, focal high and low uptake. Pain suggests inflammation. Eye inflammation can progress independently of circulating hormone.</p>
+<p><strong>Three patients have low TSH. What is driving the thyroid?</strong> First check the free hormone against the appropriate reference interval. Suppressed TSH alone does not establish overt hyperthyroidism.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Thyrotoxicosis before and after delivery"><table><thead><tr><th scope="col">Clues</th><th scope="col">What is happening?</th><th scope="col">What follows?</th></tr></thead><tbody><tr><th scope="row">Early pregnancy, severe vomiting, no prior thyroid symptoms or eye signs</th><td>High hCG can briefly stimulate the TSH receptor. Negative TSH-receptor antibodies (TRAb) favour gestational transient thyrotoxicosis.</td><td>Treat dehydration and vomiting and reassess the thyroid as hCG falls. A thioamide is unnecessary for this transient process.</td></tr><tr><th scope="row">Symptoms before conception, diffuse goitre, positive stimulating antibodies</th><td>Graves antibodies keep activating the receptor despite low TSH. Ongoing stimulation can affect the fetus too.</td><td>Overt Graves hyperthyroidism needs active management. Use the pregnancy plan below. Radioiodine is contraindicated.</td></tr><tr><th scope="row">A painless gland after delivery, palpitations followed by fatigue and cold intolerance</th><td>Postpartum thyroiditis can first leak stored hormone, then leave too little. Some patients show just one phase.</td><td>A beta blocker may ease symptoms during leakage. Thioamides cannot repair the damaged follicles. Recheck for hypothyroidism and assess the need for replacement.</td></tr></tbody></table></div>
+<p class="src">First Aid 2026 pp. 345–346 · ATA Pregnancy 2026, Tables 2 and 15 · ATA, Postpartum Thyroiditis</p>
 <h3 class="ly" id="m5-compare-the-two-inhibitors"><span class="mono">02</span>Compare the two inhibitors</h3>
 <p>Both methimazole and propylthiouracil (PTU) inhibit TPO-dependent oxidation, organification and coupling. Neither removes existing colloid. Use symptom control during the lag. Methimazole persists longer in the gland and is generally preferred outside special circumstances. PTU also inhibits peripheral D1, slowing conversion of T4 to T3.</p>
 <div class="scroll" tabindex="0" role="region" aria-label="Scrollable comparison"><table><thead><tr><th scope="col">Decision</th><th scope="col">Methimazole</th><th scope="col">PTU</th></tr></thead><tbody><tr><td>Routine Graves</td><td>Longer action simplifies dosing</td><td>Shorter action requires divided administration</td></tr><tr><td>Distinctive hazard</td><td>Embryopathy and cholestatic injury</td><td>Severe hepatocellular injury and ANCA-associated vasculitis</td></tr><tr><td>Storm rationale</td><td>Can block synthesis if PTU unsuitable</td><td>Also slows peripheral activation</td></tr></tbody></table></div>
-<aside class="note fix"><strong>Textbook vs. Updated Guideline</strong><p>First Aid’s trimester rule is PTU in the first trimester, then methimazole in the second and third. Early methimazole exposure is linked to aplasia cutis (missing skin) and choanal atresia (blocked rear nasal passages). Continuing PTU prolongs liver risk. ATA pregnancy guidance favours PTU through week 16 when treatment is needed, then individualises continuation versus a switch. Both cross the placenta. Use the lowest effective treatment and monitor maternal free T4 to avoid fetal hypothyroidism.</p></aside>
+<aside class="note fix"><strong>Textbook vs. Updated Guideline</strong><p>First Aid’s trimester rule is PTU in the first trimester, then methimazole in the second and third. Early methimazole exposure is linked to aplasia cutis (missing skin) and choanal atresia (blocked rear nasal passages). Continuing PTU prolongs liver risk. ATA 2026 favours PTU when available through week 16 if treatment is needed. Evidence does not establish a preferred drug after week 16. Reassess with the specialist before switching. Both cross the placenta. Use the lowest effective treatment and monitor maternal free T4 to avoid fetal hypothyroidism.</p></aside>
+<p class="deep"><strong>Why ask about Graves disease after thyroid removal?</strong> Surgery removes the gland. Immune cells can keep making antibodies. Stimulating antibodies can cross the placenta and activate the fetal thyroid even when maternal TSH is normal on levothyroxine. Conversely, excessive maternal thioamide can suppress the fetal gland.</p>
+<p class="deep">Check TSH, free T4 and TRAb or thyroid-stimulating immunoglobulin (TSI) in the first trimester after previous Graves disease. In a mother off antithyroid drugs with antibodies above three times the assay’s upper limit, the ATA advises repeat antibodies at 18–22 and 30–34 weeks with fetal surveillance. For ongoing drug treatment, follow maternal TSH and free T4 every 2–4 weeks and coordinate fetal monitoring with obstetrics.</p>
+<p class="src">Katzung 16e ch. 38, Neonatal Graves disease · ATA Pregnancy 2026, Tables 15–16</p>
+<details class="deep" data-golan-note="th-5-2"><summary style="min-height:44px;cursor:pointer;padding:10px 0;line-height:1.55"><strong>Why can two treatments lower T3 at different speeds?</strong></summary>
+<p>Picture a gland with a store of finished hormone. Perchlorate competes with iodide at entry. A thioamide blocks new synthesis farther along. Neither removes T4 already in blood. Peripheral conversion of that T4 can still supply T3. Ipodate, an older contrast agent, illustrates a different intervention because it inhibits that conversion. Use it to locate the step on a diagram. It is a historical example.</p>
+<p class="src">Golan 4e p. 523</p></details>
 <h3 class="ly" id="m5-when-a-sore-throat-is-an-emergency"><span class="mono">03</span>When a sore throat is an emergency</h3>
 <p>Agranulocytosis means profound loss of infection-fighting granulocytes, especially neutrophils. Obtain baseline blood count and liver profile. Fever, sore throat or mouth ulcers on either drug mean stop it and arrange an immediate CBC with differential and absolute neutrophil count (ANC). Assess for sepsis promptly. Do not simply substitute the other thioamide after agranulocytosis.</p>
 <p class="deep">Methimazole has a longer intrathyroidal effect despite both medicines having relatively short plasma persistence. PTU is more extensively protein bound. Dose frequency follows suppression within the gland, while the time to clinical benefit depends on stored hormone and circulating T4.</p>
 <p class="deep">Jaundice, dark urine or abdominal pain require urgent liver assessment and drug review. PTU-related antibodies against neutrophil components (ANCA) can accompany inflamed small vessels. Purpura, blood in urine or coughing blood warrants immediate assessment. Follow free T4 and T3 early because TSH can remain suppressed after production falls.</p>
+<p class="deep"><strong>Has Mira reached remission?</strong> Recheck thyroid function about 2–6 weeks after starting treatment. If free T4 and T3 are improving while TSH remains low, the pituitary may still be recovering. Escalating solely on TSH risks making her hypothyroid. In routine adult Graves disease outside pregnancy, review TSH and TRAb near the end of a typical 12–18 month methimazole course. Normal values support a supervised trial off therapy with follow-up. Persistent antibodies predict more relapses and prompt discussion of longer therapy, surgery or radioiodine.</p>
+<p class="src">ATA Hyperthyroidism 2016, monitoring and duration of antithyroid therapy · ATA Clinical Thyroidology for the Public 9(11)</p>
 <aside class="note fix"><strong>On the ward</strong><p>Ask Mira about pregnancy plans, eye pain, smoking and access to urgent testing. Check pulse, thyroid size and eye movement. If control fails, revisit adherence and diagnosis, then discuss definitive therapy.</p></aside>
 <details class="why glass"><summary>Ask why · Why does Mira still tremble after her first dose?</summary><ol><li>TPO inhibition stops new coupling.</li><li hidden>Colloid and plasma still contain previously made hormone.</li><li class="trapli" hidden>Symptoms on day one do not establish drug resistance.</li></ol><button data-why>Next step</button></details>
 <h3>Checkpoint</h3><div class="panel" id="p-chk5" data-chk="5"></div><div class="bottom"><button class="pill-ink" data-done="5">Mark complete</button><a href="#m6">Next module →</a></div></section>
@@ -516,8 +517,13 @@ dialog{width:min(580px,95vw);max-height:85dvh;color:inherit;padding:18px 24px 30
 <p class="deep">Escape makes iodide a short bridge. The commonly quoted 10–14 days is an approximate clinical window (Endocrine emergencies, PMC3475282). Katzung describes clinical escape on iodide alone over 2–8 weeks. Biochemical adaptation and clinical relapse need not coincide. Never rely on a precise day. Recent iodine loading can also hinder therapeutic radioiodine uptake.</p>
 <h3 class="ly" id="m6-remove-tissue-control-symptoms-or-clear-hormone"><span class="mono">02</span>Remove tissue, control symptoms or clear hormone</h3>
 <p>The NIS concentrates radioactive iodine (¹³¹I). Short-range beta particles damage follicular cells over weeks. Benefit is delayed and later hypothyroidism is common, so plan follow-up and replacement. Never use it in pregnancy or breastfeeding. Active moderate-to-severe Graves orbitopathy favours another strategy because eye disease can worsen. Surgery offers rapid definitive control in a large compressive goitre after preparation.</p>
+<p class="deep"><strong>Two different emergencies can follow thyroid surgery.</strong> A rapidly expanding neck swelling, difficulty swallowing or noisy breathing can mean bleeding into a confined space. Activate the surgical and airway emergency response immediately. Tingling around the lips or painful hand spasms suggest a different mechanism. Injury to parathyroid blood supply can lower parathyroid hormone, causing calcium to fall. Check calcium and parathyroid function promptly and treat symptomatic hypocalcaemia urgently.</p>
+<p class="src">ATA, Surgical Management of Graves’ Disease · DAS/BAETS/ENT-UK consensus, Management of haematoma after thyroid surgery</p>
 <div class="scroll" tabindex="0" role="region" aria-label="Scrollable comparison"><table><thead><tr><th scope="col">Intervention</th><th scope="col">What changes first</th><th scope="col">What remains</th></tr></thead><tbody><tr><td>Propranolol</td><td>β blockade reduces tremor and tachycardia. Higher exposure also reduces T4 to T3 conversion.</td><td>Synthesis continues. Assess perfusion, heart failure and bronchospasm first.</td></tr><tr><td>Dexamethasone or hydrocortisone</td><td>Less peripheral conversion. Steroids can also suppress inflammatory injury.</td><td>No durable ablation. Check glucose and infection.</td></tr><tr><td>Cholestyramine</td><td>A gut resin binds hormone excreted in bile. Less returns by enterohepatic recycling.</td><td>An adjunct that also binds other oral medicines.</td></tr><tr><td>Perchlorate</td><td>Competition for the iodide transporter reduces substrate entry.</td><td>Specialist use is limited by serious marrow toxicity.</td></tr></tbody></table></div>
 <p class="deep">Lithium can inhibit release but has a narrow therapeutic margin and renal toxicity. It is a specialist alternative. Avoid confusing a release inhibitor with an inhibitor of iodine incorporation.</p>
+<p class="deep"><strong>When the eyes still worsen.</strong> An inflamed orbit can push the eye forward (proptosis) and restrict eye movement, causing double vision. Teprotumumab targets the insulin-like growth factor 1 receptor (IGF-1R). It can reduce proptosis in selected patients. Discuss hearing injury, which can persist, monitor hearing and glucose, and assess bowel inflammation and pregnancy risk before treatment.</p>
+<p class="deep">A new loss of colour vision or visual acuity raises concern for compression of the optic nerve. This needs immediate specialist assessment. Urgent IV glucocorticoids and, when response is inadequate, surgical decompression can protect vision. Waiting for thyroid tests to normalise risks permanent damage.</p>
+<p class="src">Katzung 16e ch. 38, Ophthalmopathy and Summary · ATA/ETA Thyroid Eye Disease consensus §8 · Tepezza US label §§5, 8</p>
 <aside class="note fix"><strong>On the ward</strong><p>Ask about plans for pregnancy, recent contrast and smoking. Check vision, colour perception and exposure of the cornea. Deteriorating vision requires urgent eye care.</p></aside>
 <details class="why glass"><summary>Ask why · Why can propranolol work before T4 falls?</summary><ol><li>T3 has increased adrenergic responsiveness.</li><li hidden>Blocking the heart’s β receptors reduces the response to catecholamines.</li><li class="trapli" hidden>A slower pulse cannot prove the gland has stopped overproducing.</li></ol><button data-why>Next step</button></details>
 <a class="bridge" href="./ans_part2.html">↔ Adrenergic blockade</a>
@@ -528,12 +534,14 @@ dialog{width:min(580px,95vw);max-height:85dvh;color:inherit;padding:18px 24px 30
 <p>Excess thyroid signalling raises heat production and heart work. Infection increases demand further. Fever and sweating deplete circulating volume. Tachycardia shortens filling time, so even a heart initially pumping vigorously can fail. Impaired perfusion and metabolic stress contribute to delirium. Gastrointestinal symptoms, jaundice or heart failure support systemic decompensation.</p>
 <p class="deep">Storm is a clinical diagnosis. Thyroid levels can overlap uncomplicated thyrotoxicosis. Sepsis can mimic and trigger storm. Send thyroid studies, ECG, glucose, electrolytes, liver tests and cultures as indicated while calling intensive care. Support airway, oxygenation and circulation, cool externally, replace fluid according to perfusion and treat infection.</p>
 <h3 class="ly" id="m7-which-order-is-essential"><span class="mono">02</span>Which order is essential?</h3>
-<p>For this perfused patient without bronchospasm or decompensated failure, first attenuate adrenergic drive with propranolol. Give PTU promptly to inhibit TPO and peripheral activation. Wait at least one hour after the thioamide before Lugol’s or SSKI. Now the iodine load can block release with less risk of feeding new synthesis.</p>
-<aside class="note fix"><strong>Textbook vs. Updated Guideline</strong><p>The drill ends with IV hydrocortisone. In real care give glucocorticoid coverage early in parallel with supportive treatment. Never postpone cortisol cover or cooling to finish a timer. Hydrocortisone or dexamethasone reduces conversion and covers a possible cortisol shortfall. The enforced interval is between thioamide and iodide in this ATA sequence.</p></aside>
+<p>For this perfused patient without bronchospasm or decompensated failure, propranolol can reduce adrenergic symptoms. Start glucocorticoid cover early while treating the trigger and supporting the circulation. Give PTU promptly to inhibit TPO and peripheral activation. Wait at least one hour after the thioamide before Lugol’s or SSKI. Now the iodine load can block release with less risk of feeding new synthesis.</p>
+<aside class="note fix"><strong>Which treatment must wait?</strong><p>The one-hour interval in this ATA sequence applies to iodide after a thioamide. Other team members can cool Mira, treat infection, assess her circulation and give glucocorticoids in parallel. Hydrocortisone or dexamethasone reduces conversion and covers a possible cortisol shortfall.</p></aside>
 <p class="deep">In shock or low-output failure, abruptly removing sympathetic support can cause collapse. Assess cardiac function before β blockade. An ICU team may choose titratable esmolol or defer blockade. Methimazole can substitute when PTU is unsuitable. A destructive thyroiditis would require a different approach.</p>
 <figure class="stage glass" id="storm" data-stage="storm"></figure>
 <h3 class="ly" id="m7-bring-the-temperature-down"><span class="mono">03</span>Bring the temperature down</h3>
 <p>Use cooling and acetaminophen when appropriate after assessing liver function. Avoid aspirin for storm fever. Salicylate can displace T4 from TBG, raising the free fraction. Treating a number on the thermometer at the expense of more active hormone is dangerous.</p>
+<p class="deep"><strong>Predict the next hour.</strong> If Mira’s heart rate slows but confusion and poor perfusion persist, a quieter pulse alone cannot establish recovery. Recheck circulation, rhythm and the infection that precipitated the crisis. Confirm the thioamide reached the patient, especially after vomiting, and review the time iodide was given. Persistent organ failure despite treatment warrants immediate escalation to the intensive care and endocrine teams.</p>
+<p class="src">Endotext, Thyroid Storm, Therapy · ATA Hyperthyroidism 2016, Table 5</p>
 <aside class="note fix"><strong>On the ward</strong><p>Trend temperature, mental state, rhythm, urine output, perfusion and hormone levels. Persistent instability calls for ICU reassessment of the trigger, delivery and diagnosis. After stabilisation, Mira needs a plan for ongoing control and definitive therapy.</p></aside>
 <details class="why glass"><summary>Ask why · What happens if iodine arrives first?</summary><ol><li>An overactive gland can trap the incoming substrate.</li><li hidden>Active TPO can incorporate it into new hormone.</li><li class="trapli" hidden>In this Graves sequence, block synthesis first and allow at least one hour.</li></ol><button data-why>Next step</button></details>
 <h3>Checkpoint</h3><div class="panel" id="p-chk7" data-chk="7"></div><div class="bottom"><button class="pill-ink" data-done="7">Mark complete</button><a href="#m8">Next module →</a></div></section>
@@ -557,6 +565,8 @@ dialog{width:min(580px,95vw);max-height:85dvh;color:inherit;padding:18px 24px 30
 <h3 class="ly" id="m8-receptors-inside-the-cell"><span class="mono">05</span>Receptors inside the cell</h3>
 <p>A lipid-soluble steroid crosses the membrane. Binding changes the glucocorticoid receptor (GR) and its chaperone complex. Nuclear GR binds response elements and changes transcription. Induction of annexin-1 (lipocortin-1) restrains phospholipase A2 (PLA2). Less arachidonic acid reaches both prostaglandin and leukotriene pathways.</p>
 <p class="deep">GR also dampens NF-κB and AP-1 transcriptional activity (transrepression). Fewer cytokines and adhesion signals reduce inflammatory cell recruitment. NSAIDs act farther downstream at cyclooxygenase. Renal mineralocorticoid receptor (MR) signalling raises sodium transport via ENaC and the sodium pump. Local 11β-HSD2 converts cortisol to cortisone, protecting MR from abundant cortisol.</p>
+<p class="deep"><strong>Predict both hormones after heavy liquorice intake.</strong> Glycyrrhetinic acid from liquorice inhibits renal 11β-HSD2. Cortisol can now reach MR and stimulate sodium recovery. More potassium is lost in urine, blood pressure rises and the expanded circulation suppresses renin. Aldosterone falls with it. This looks like aldosterone excess at the bedside, yet both renin and aldosterone can be low. Ask about sweets and herbal preparations.</p>
+<p class="src">Boron 3e ch. 50, mineralocorticoid action · Pseudohyperaldosteronism, Liquorice, and Hypertension, PMC8109973</p>
 <aside class="note fix"><strong>On the ward</strong><p>Rafi’s pigmentation and postural fall suggest loss of cortisol and salt. Check glucose, sodium, potassium, cortisol and ACTH. If unstable, begin crisis treatment immediately.</p></aside>
 <details class="why glass"><summary>Ask why · Why can low cortisol coexist with hypertension?</summary><ol><li>A block at 11β-hydroxylase lowers cortisol and drives ACTH up.</li><li hidden>DOC accumulates and activates MR, retaining sodium.</li><li class="trapli" hidden>Hypertension here does not imply high aldosterone.</li></ol><button data-why>Next step</button></details>
 <a class="bridge" href="./Nsaid.html">↔ Cyclooxygenase and arachidonic acid</a>
@@ -568,6 +578,8 @@ dialog{width:min(580px,95vw);max-height:85dvh;color:inherit;padding:18px 24px 30
 <p>Hydrocortisone is cortisol. Cortisone and cortisol occur naturally. Prednisone and prednisolone are synthetic. In liver, 11β-HSD1 reduces prednisone to prednisolone and cortisone to cortisol. Active prednisolone bypasses uncertain activation in severe hepatic dysfunction. Methylprednisolone has relatively little salt effect and triamcinolone has negligible activity.</p>
 <div class="scroll" tabindex="0" role="region" aria-label="Scrollable comparison"><table><thead><tr><th scope="col">Drug</th><th scope="col">Equivalent mg</th><th scope="col">GR</th><th scope="col">MR</th><th scope="col">Biological half-life (h)</th></tr></thead><tbody><tr><td>Hydrocortisone</td><td>20</td><td>1</td><td>1</td><td>8–12</td></tr><tr><td>Cortisone</td><td>25</td><td>0.8</td><td>0.8</td><td>8–12</td></tr><tr><td>Prednisone</td><td>5</td><td>4</td><td>0.3</td><td>18–36</td></tr><tr><td>Prednisolone</td><td>5</td><td>5</td><td>0.3</td><td>18–36</td></tr><tr><td>Methylprednisolone</td><td>4</td><td>5</td><td>0.25</td><td>18–36</td></tr><tr><td>Triamcinolone</td><td>4</td><td>5</td><td>0</td><td>18–36</td></tr><tr><td>Dexamethasone</td><td>0.75</td><td>30</td><td>0</td><td>36–54</td></tr><tr><td>Betamethasone</td><td>0.6</td><td>25–40</td><td>0</td><td>36–54</td></tr><tr><td>Fludrocortisone</td><td>2</td><td>10</td><td>250</td><td>18–36</td></tr></tbody></table></div>
 <p class="deep">These are approximate systemic equivalents, not binding affinities. Katzung assigns methylprednisolone a salt potency of 0.25 while Endotext rounds it to zero. This lab uses Katzung for relative activities and equivalent doses and Endotext for biological half-life. Differences in rounding mean potency multiplied by equivalent dose need not equal exactly 20.</p>
+<p><strong>Work the comparison in both directions.</strong> For anti-inflammatory effect, 10 mg of prednisone represents two 5 mg reference doses. Multiply the 20 mg hydrocortisone reference by two to get roughly 40 mg. Going back, divide 40 by 20 and multiply by 5. The arithmetic cannot predict how many hours the effect will last or how much sodium the patient will retain. Never use the fludrocortisone row to prescribe mineralocorticoid replacement.</p>
+<p class="src">Katzung 16e Table 39–1 · Endotext, Glucocorticoid Therapy and Adrenal Suppression, Table 1</p>
 <h3 class="ly" id="m9-placental-metabolism-changes-the-choice"><span class="mono">02</span>Placental metabolism changes the choice</h3>
 <p>Placental 11β-HSD2 limits fetal exposure to active cortisol and prednisolone. Dexamethasone and betamethasone largely evade this barrier, have long effects and essentially no salt retention. When preterm birth is anticipated under obstetric criteria, fetal exposure is the objective because glucocorticoids accelerate lung maturation and surfactant production.</p>
 <p class="deep">Placental transfer varies. Methylprednisolone crosses with partial placental metabolism. Triamcinolone passes more readily. Fludrocortisone can also reach the fetus. Transfer alone cannot establish safety or an obstetric indication. These comparisons follow Medrone SmPC §4.6, Allergy review doi 10.1111/all.15063 and PDR Fludrocortisone Acetate, Pharmacokinetics.</p>
@@ -575,7 +587,9 @@ dialog{width:min(580px,95vw);max-height:85dvh;color:inherit;padding:18px 24px 30
 <figure class="stage glass" id="converter" data-stage="converter"></figure>
 <h3 class="ly" id="m9-choose-the-route-and-the-objective"><span class="mono">03</span>Choose the route and the objective</h3>
 <p class="deep">After absorption, circulating cortisol binds corticosteroid-binding globulin and albumin. The free fraction reaches tissues. Hepatic metabolism and conjugation produce water-soluble metabolites for renal excretion. Liver disease can prolong exposure. Even locally delivered steroids can enter blood, especially with high or repeated exposure.</p>
-<p>Replacement supplies a missing signal. Higher anti-inflammatory exposure treats disease such as severe asthma or autoimmune inflammation. Immunosuppression can limit transplant rejection. Inhaled budesonide or beclomethasone targets airway inflammation. It reduces oedema and restores β₂ responsiveness over time. Rinse and spit after inhalation to reduce oral thrush. A spacer helps with compatible pressurised inhalers.</p>
+<p>Replacement supplies a missing signal. Higher anti-inflammatory exposure treats disease such as severe asthma or autoimmune inflammation. Immunosuppression can limit transplant rejection. Inhaled corticosteroids such as budesonide, beclomethasone and flunisolide target airway inflammation. They reduce oedema and restore β₂ responsiveness over time. See Golan 4e pp. 539, 894. Rinse and spit after inhalation to reduce oral thrush. A spacer helps with compatible pressurised inhalers.</p>
+<p class="deep"><strong>Why can an inhaler change the whole body?</strong> Some of each dose reaches the circulation. The enzyme CYP3A4 helps clear fluticasone. Ritonavir strongly inhibits this enzyme. As clearance falls, an inhaled or nasal dose can produce excessive systemic steroid effects. The patient can develop facial rounding and bruises while ACTH and the patient’s own cortisol fall. Review the exact products with the prescriber and pharmacist. Abrupt withdrawal can uncover adrenal suppression.</p>
+<p class="src">Golan 4e p. 532 · UK MHRA, Ritonavir interaction with inhaled or intranasal corticosteroids · ESE/ES 2024 R2.9</p>
 <aside class="note fix"><strong>On the ward</strong><p>Distinguish daily replacement from an anti-inflammatory course. Check route, dose, duration and time of day. Oral and parenteral systemic comparisons do not convert an inhaler, joint injection or skin cream.</p></aside>
 <details class="why glass"><summary>Ask why · Why can dexamethasone leave Rafi dizzy?</summary><ol><li>GR activity can restore cortisol effects.</li><li hidden>Loss of aldosterone still causes urinary salt loss and low volume.</li><li class="trapli" hidden>Equal glucocorticoid effect does not replace absent MR activity.</li></ol><button data-why>Next step</button></details>
 <h3>Checkpoint</h3><div class="panel" id="p-chk9" data-chk="9"></div><div class="bottom"><button class="pill-ink" data-done="9">Mark complete</button><a href="#m10">Next module →</a></div></section>
@@ -590,8 +604,12 @@ dialog{width:min(580px,95vw);max-height:85dvh;color:inherit;padding:18px 24px 30
 <h3 class="ly" id="m10-why-the-white-count-can-mislead"><span class="mono">03</span>Why the white count can mislead</h3>
 <p>Neutrophils normally spend some time alongside vessel walls. Reduced adhesion releases these cells into circulating blood (demargination). Fewer leave for tissues. Mature neutrophils can rise even as lymphocytes and eosinophils fall. A prominent left shift means extra immature forms and should prompt evaluation. Its absence cannot exclude infection.</p>
 <p class="deep">Reduced cytokine signalling undermines macrophage and T-cell control. Review tuberculosis exposure and assess latent infection risk before prolonged immunosuppression. Strongyloides can persist by autoinfection. Steroids can accelerate larval spread into life-threatening hyperinfection. Assess exposure and arrange appropriate screening or specialist management. Fever may be muted.</p>
+<p class="deep"><strong>Ask a different question before a live vaccine.</strong> Can the immune system contain the weakened organism? In an otherwise immunocompetent adult, CDC guidance treats systemic prednisone at 20 mg a day or more, or its equivalent, for at least 14 consecutive days as immunosuppressive for this purpose. Defer live-virus vaccination for at least a month after that course ends. Routine inhaled treatment alone generally does not carry this restriction. Check other immunosuppressants too. The criteria for vaccine safety and adrenal recovery answer different questions.</p>
+<p class="src">CDC, General Best Practice Guidelines for Immunization, Altered Immunocompetence · Corticosteroids</p>
 <h3 class="ly" id="m10-prevent-avoidable-harm"><span class="mono">04</span>Prevent avoidable harm</h3>
 <div class="scroll" tabindex="0" role="region" aria-label="Scrollable comparison"><table><thead><tr><th scope="col">Change</th><th scope="col">Why it matters</th><th scope="col">Response</th></tr></thead><tbody><tr><td>NSAID plus glucocorticoid</td><td>Less mucosal protection plus impaired repair raises ulcer and bleeding risk.</td><td>Review the combination and need for gastroprotection. Black stools need urgent assessment.</td></tr><tr><td>Agitation, insomnia or psychosis</td><td>Central steroid effects can start early.</td><td>Ask about sleep and behaviour. Urgently assess mania, hallucinations or unsafe behaviour and review exposure.</td></tr><tr><td>Blurred vision</td><td>Posterior subcapsular cataract clouds the lens. Impaired aqueous drainage can raise pressure and cause glaucoma.</td><td>Arrange eye assessment, especially with prolonged exposure.</td></tr><tr><td>Fluid retention and rising pressure</td><td>MR activity retains sodium and can waste potassium.</td><td>Check weight, pressure and electrolytes. Revisit indication and agent.</td></tr></tbody></table></div>
+<p class="deep"><strong>Viva comparison with an NSAID.</strong> A glucocorticoid changes gene expression in several cell types. Less available arachidonic acid and reduced inflammatory enzyme expression can lower both leukotriene and prostaglandin production. A conventional NSAID directly inhibits cyclooxygenase, reducing prostaglandins while leaving the leukotriene pathway available. This explains why the two drug groups relieve inflammation through different routes and why an NSAID cannot replace cortisol during adrenal crisis.</p>
+<p class="src">Blueprint Vol. 2 pp. 610, 618 · Katzung 16e ch. 39, Anti-inflammatory and immunosuppressive effects · Golan 4e pp. 531–534</p>
 <aside class="note fix"><strong>On the ward</strong><p>For Farah, ask about all steroid routes, infection and NSAIDs. Check glucose, pressure, sleep and function early. With longer use track bones, eyes, weight and growth in children. Seek a local route or steroid-sparing treatment where possible. Review the taper before discharge.</p></aside>
 <details class="why glass"><summary>Ask why · How can neutrophils rise while infection risk increases?</summary><ol><li>Less adhesion leaves more mature cells in the blood sample.</li><li hidden>Fewer cells enter tissue and cytokine signalling weakens.</li><li class="trapli" hidden>A steroid-pattern count cannot clear Farah of infection.</li></ol><button data-why>Next step</button></details>
 <a class="bridge" href="./diabetes_pharmacology.html">↔ Glucose control</a>
@@ -603,9 +621,13 @@ dialog{width:min(580px,95vw);max-height:85dvh;color:inherit;padding:18px 24px 30
 <aside class="note fix"><strong>Textbook vs. Updated Guideline</strong><p>Katzung warns suppression can occur beyond two weeks. The 2024 joint guideline expects clinically relevant risk with both about 3–4 weeks or longer of oral treatment and a dose above physiological replacement (15–25 mg hydrocortisone or 4–6 mg prednisone daily). These are ranges, not a biological switch. A single shorter course usually needs no endocrine taper. Repeated courses, multiple routes, long-acting agents and strong CYP3A4 inhibitors can change risk.</p></aside>
 <h3 class="ly" id="m11-first-control-disease-then-test-recovery"><span class="mono">02</span>First control disease, then test recovery</h3>
 <p>Give the largest replacement dose on waking to approximate the normal peak. For stable adult primary insufficiency the Endocrine Society suggests 15–25 mg oral hydrocortisone daily divided into two or three doses. Add fludrocortisone for proven aldosterone deficiency. A patient with permanent primary insufficiency must continue replacement.</p>
+<p class="deep"><strong>Check the salt prescription separately.</strong> Ask Rafi about salt craving and postural dizziness. Compare seated and standing pressure, look for oedema and check sodium, potassium and plasma renin. Persistent salt craving with a postural fall and high renin suggests too little mineralocorticoid effect. New hypertension with suppressed renin suggests too much. Review adherence, salt losses and the glucocorticoid dose before adjusting treatment. Secondary ACTH deficiency generally preserves aldosterone.</p>
+<p class="src">Golan 4e pp. 531, 535–536 · Endocrine Society, Primary Adrenal Insufficiency §§3.7–3.10</p>
 <p class="deep">For Farah, only taper when the original disease allows. Reduce more quickly far above replacement and more slowly near it. If a long-acting steroid is no longer needed, consider switching to a shorter one. A flare reproduces disease-specific signs. Steroid withdrawal can cause aches and fatigue even above physiological doses. Severe withdrawal may require returning temporarily to the last tolerated dose and slowing down.</p>
 <p class="deep">For example, the joint guideline’s Table 4 illustrates a reduction of 5 mg each week in the 20–40 mg prednisone range, but only 1 mg every 1–4 weeks in the 5–10 mg range. These examples explain the change of pace. They are not a schedule for a particular patient.</p>
 <p>Near physiological exposure, monitor during gradual reduction or obtain a correctly timed morning cortisol under clinician direction. A sample taken too close to treatment can mislead. Use the local assay protocol. These recovery guides apply to glucocorticoid withdrawal in stable patients.</p>
+<p class="deep"><strong>What does a sample taken just after hydrocortisone measure?</strong> Hydrocortisone is cortisol, so the laboratory can count the tablet along with the patient’s own output. For a stable patient being assessed for recovery near physiological dosing, the joint guideline uses a sample between 8 and 9 am after a clinician-arranged interval of at least 24 hours from the last glucocorticoid dose. Long-acting dexamethasone needs a separate plan. Do not withhold essential replacement on your own or delay emergency treatment for this test.</p>
+<p class="src">ESE/Endocrine Society 2024, glucocorticoid-induced adrenal insufficiency, rationale for R2.7</p>
 <div class="scroll" tabindex="0" role="region" aria-label="Scrollable comparison"><table><thead><tr><th scope="col">Morning cortisol</th><th scope="col">2024 recovery guide</th><th scope="col">Reason</th></tr></thead><tbody><tr><td>Above 10 µg/dL (about 300 nmol/L)</td><td>Recovery likely, stopping may be appropriate.</td><td>Endogenous output has returned.</td></tr><tr><td>5–10 µg/dL</td><td>Continue physiological cover and repeat in weeks to months.</td><td>Reserve remains uncertain.</td></tr><tr><td>Below 5 µg/dL (about 150 nmol/L)</td><td>Continue cover and repeat after a few months.</td><td>Persistent suppression is likely.</td></tr></tbody></table></div>
 <a class="bridge" href="#converter">Open the interactive HPA taper lab ↗</a>
 <h3 class="ly" id="m11-provide-a-sick-day-plan"><span class="mono">03</span>Provide a sick-day plan</h3>
@@ -620,10 +642,18 @@ dialog{width:min(580px,95vw);max-height:85dvh;color:inherit;padding:18px 24px 30
 <p>Pathological cortisol excess is Cushing syndrome. A pituitary ACTH-secreting tumour causes Cushing disease. After confirming and localising endogenous excess, removal of the responsible tumour is generally preferred when feasible. Medicines can bridge to surgery or control persistent disease. Excessive blockade can cause adrenal insufficiency.</p>
 <h3 class="ly" id="m12-follow-the-accumulating-precursor"><span class="mono">02</span>Follow the accumulating precursor</h3>
 <div class="scroll" tabindex="0" role="region" aria-label="Scrollable comparison"><table><thead><tr><th scope="col">Agent</th><th scope="col">Interruption</th><th scope="col">Consequence to anticipate</th></tr></thead><tbody><tr><td>Ketoconazole</td><td>Inhibits several steroidogenic CYP enzymes, including 17,20-lyase and steps in cortisol synthesis.</td><td>Cortisol and androgen output can fall. Check liver injury and CYP3A4 interactions.</td></tr><tr><td>Metyrapone</td><td>Blocks CYP11B1, the final 11β-hydroxylation.</td><td>11-deoxycortisol rises. More DOC and androgens can cause hypertension, low potassium and hirsutism.</td></tr><tr><td>Osilodrostat</td><td>Oral inhibitor of 11β-hydroxylase that also inhibits aldosterone synthase.</td><td>Check cortisol, electrolytes and QT interval. Precursor effects and hypocortisolism can coexist.</td></tr><tr><td>Etomidate</td><td>IV anaesthetic that rapidly inhibits adrenal steroid synthesis including CYP11B1.</td><td>An ICU option for severe hypercortisolism when oral treatment is impossible. Monitor sedation and cortisol.</td></tr><tr><td>Mitotane</td><td>Adrenolytic means destructive to adrenal cortical cells. It also disrupts steroid production.</td><td>Used in adrenocortical carcinoma. Slow accumulation, neurological toxicity and enzyme induction complicate replacement.</td></tr></tbody></table></div>
+<p class="deep"><strong>Move the block closer to cholesterol.</strong> Aminoglutethimide inhibits the first conversion of cholesterol to pregnenolone. Several branches lose their common starting material. Trilostane inhibits 3β-hydroxysteroid dehydrogenase, interrupting steps such as pregnenolone to progesterone. These older names help locate enzyme steps in a viva. They are historical examples for this chapter.</p>
+<aside class="note fix"><strong>Why can cancer treatment lower potassium?</strong><p>Abiraterone inhibits both activities of CYP17A1. This reduces androgen synthesis in prostate cancer but can also lower cortisol. Higher ACTH then drives more precursor towards deoxycorticosterone (DOC). Sodium retention, hypertension and potassium loss can follow. Prescribed glucocorticoid co-treatment helps restrain this drive. Monitor blood pressure, potassium and fluid retention.</p><p>Katzung describes an increase in aldosterone synthesis. Clinical studies identify DOC accumulation as a key cause of the mineralocorticoid effect. For a mechanism question, follow the blocked pathway to DOC. The clinical pattern alone cannot establish a high measured aldosterone.</p></aside>
+<p class="src">Blueprint Vol. 2 p. 618 · Golan 4e p. 534 · Katzung 16e ch. 39, Steroid synthesis inhibitors · Abiraterone US label §5.1 · PMC4121028, PMC10580404</p>
 <p class="deep">In a supervised metyrapone test, a fall in cortisol should release pituitary feedback. Rising ACTH drives accumulation of 11-deoxycortisol behind the block. Failure of the precursor to rise despite adequate enzyme blockade suggests inadequate reserve. The test can provoke insufficiency.</p>
 <h3 class="ly" id="m12-what-if-the-laboratory-value-stays-high"><span class="mono">03</span>What if the laboratory value stays high?</h3>
 <p>Mifepristone antagonises GR and progesterone receptors. Selected adults with endogenous Cushing-related hyperglycaemia may benefit after failed or unsuitable surgery. Cortisol can rise as feedback weakens, yet glucose improves. Follow glucose, pressure, potassium and clinical signs of excessive blockade. Pregnancy is a contraindication.</p>
 <p class="deep">Spironolactone and eplerenone block MR in the distal nephron. Less sodium is recovered and less potassium is secreted, so check renal function and potassium, especially with RAAS inhibitors. Spironolactone also opposes androgen signalling and can cause gynaecomastia (breast enlargement). More selective eplerenone has fewer sex-hormone effects but still poses hyperkalaemia risk.</p>
+<p><strong>Which adrenal is making aldosterone?</strong> A patient has persistent hypertension on several medicines. The kidney usually releases less renin when the circulating volume expands. In primary aldosteronism, an adrenal adenoma or excess activity in both glands keeps producing aldosterone despite that low renin. Potassium loss and metabolic alkalosis may appear. Normal potassium does not exclude the diagnosis.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Reasoning through a renin and aldosterone pair"><table><thead><tr><th scope="col">Result</th><th scope="col">Explain the signal</th><th scope="col">What to check</th></tr></thead><tbody><tr><th scope="row">Renin low, aldosterone inappropriately high</th><td>The adrenal keeps retaining salt after the renal signal has fallen.</td><td>Consider primary aldosteronism. Interpret the aldosterone-to-renin ratio alongside the actual values, medicines and local assay.</td></tr><tr><th scope="row">Both high</th><td>The kidney is driving the adrenal response.</td><td>Look for reduced renal perfusion, as with renal artery stenosis, or a diuretic effect.</td></tr><tr><th scope="row">Both low with hypertension and potassium loss</th><td>A different signal may be promoting sodium retention.</td><td>Ask about liquorice and look for DOC excess or a drug affecting steroid synthesis.</td></tr></tbody></table></div>
+<p class="deep">Measure both hormones in the morning with the patient seated and check potassium. Low potassium can suppress aldosterone and hide disease. Beta blockers can suppress renin and inflate the ratio. Review confounders and repeat under suitable conditions when needed. Never change blood pressure medicines solely to improve a laboratory result without a safe clinical plan.</p>
+<p class="deep">For a patient pursuing surgery, the team may use a suppression test if the screening result is intermediate. CT shows structure. Adrenal venous sampling compares hormone secretion from each side because an incidental nodule may be silent. Most surgical candidates need both before choosing a side. Unilateral secretion can be treated by removing that adrenal. Bilateral disease or inability to have surgery generally favours MR blockade.</p>
+<p class="src">Costanzo 7e p. 437 · Golan 4e pp. 535–536 · Robbins 11e pp. 1015–1016 · First Aid 2026 p. 354 · Endocrine Society, Primary Aldosteronism 2025 §§3–6</p>
 <aside class="note fix"><strong>Textbook vs. Updated Guideline</strong><p>The Endocrine Society treatment guideline emphasises removal of the source. The 2021 pituitary consensus includes newer inhibitors such as osilodrostat. Choose by urgency, residual tumour, route, liver function, QT and pregnancy risk. A receptor antagonist needs clinical monitoring even when cortisol is high.</p></aside>
 <details class="why glass"><summary>Ask why · Why can blood pressure rise while metyrapone lowers cortisol?</summary><ol><li>11β-hydroxylase blockade decreases cortisol feedback.</li><li hidden>ACTH drives more substrate into the pathway and DOC accumulates.</li><li class="trapli" hidden>DOC can activate MR even when aldosterone is suppressed.</li></ol><button data-why>Next step</button></details>
 <a class="bridge" href="./renal_part1.html">↔ Potassium-sparing diuretics</a>
@@ -633,14 +663,20 @@ dialog{width:min(580px,95vw);max-height:85dvh;color:inherit;padding:18px 24px 30
 <p class="src">First Aid 2026 pp. 342–346, 352–354 · Golan 4e pp. 506, 518, 535–537 · Boron 3e note 49-3 · ETA Amiodarone 2018 · Pituitary Society consensus 2021</p>
 <div class="scroll" tabindex="0" role="region" aria-label="Scrollable comparison"><table><thead><tr><th scope="col">Situation</th><th scope="col">Target hormone and controller</th><th scope="col">What makes it fit</th></tr></thead><tbody><tr><td>Primary hypothyroidism</td><td>Free T4 low, TSH high</td><td>The pituitary is asking a failing thyroid for more.</td></tr><tr><td>Central hypothyroidism</td><td>Free T4 low, TSH low or inappropriately normal, sometimes mildly raised</td><td>The signal is insufficient or biologically weak. Look for other pituitary deficits.</td></tr><tr><td>Primary adrenal failure</td><td>Cortisol low, ACTH high, often aldosterone low and renin high</td><td>Pigmentation, postural symptoms and high potassium suggest cortical disease.</td></tr><tr><td>Secondary or tertiary failure</td><td>Cortisol low, ACTH low or inappropriately normal</td><td>Pituitary (secondary) or hypothalamic (tertiary) drive is deficient. Check drug exposure and other axes. Aldosterone is usually preserved.</td></tr></tbody></table></div>
 <p class="deep">In stable suspected adrenal insufficiency a cosyntropin (synthetic ACTH) test asks whether the cortex can respond. A recently interrupted pituitary signal may leave temporary adrenal responsiveness. Interpret the test with the timing and assay. Never wait for it in shock.</p>
+<p class="deep"><strong>Test Rafi’s reserve when stable.</strong> Draw baseline cortisol with ACTH. In the standard adult test, 250 micrograms of cosyntropin directly stimulates the adrenal cortex. Measure cortisol at 30 or 60 minutes according to the laboratory protocol. A classic reference uses a peak below 18 µg/dL (about 500 nmol/L) to suggest insufficiency. Use the validated cutoff for the local assay because newer methods can give lower results.</p>
+<p class="deep">After confirming cortisol deficiency, ACTH more than twice the upper reference limit supports primary gland failure. Measure renin and aldosterone to assess salt control. Antibodies to 21-hydroxylase support autoimmune damage. A negative antibody result calls for a search for other causes, including infection or haemorrhage when the history suggests them.</p>
+<p class="src">Endocrine Society, Primary Adrenal Insufficiency §§2.1–2.6 · Lippincott 8e ch. 23, Corticotropin</p>
 <h3 class="ly" id="m13-excess-cortisol-or-excess-drug"><span class="mono">02</span>Excess cortisol or excess drug?</h3>
 <p>Check all steroid routes first. Exogenous GR activation can produce Cushingoid features with low ACTH and low endogenous cortisol. Assay cross-reactivity can complicate interpretation. For suspected endogenous excess use appropriate screening such as overnight low-dose dexamethasone suppression, late-night salivary cortisol or urinary free cortisol. Confirm abnormal screening before localisation.</p>
+<p class="deep"><strong>Choose a test that fits the patient.</strong> Each screening method asks a different question. A changing sleep schedule, a binding protein or poor kidney function can distort the result before any tumour enters the explanation.</p>
+<div class="scroll deep" tabindex="0" role="region" aria-label="How to choose a cortisol screening test"><table><thead><tr><th scope="col">Test</th><th scope="col">What should happen?</th><th scope="col">How a result can mislead</th></tr></thead><tbody><tr><th scope="row">Late-night salivary cortisol on two nights</th><td>Free cortisol normally falls near usual sleep time.</td><td>A rotating night shift can move the low point away from clock midnight.</td></tr><tr><th scope="row">Two complete 24-hour urinary free cortisol collections</th><td>Each collection adds up filtered unbound cortisol over a day.</td><td>Poor filtration or a missed sample can hide an excess.</td></tr><tr><th scope="row">Overnight dexamethasone suppression</th><td>Negative feedback reduces the next morning’s cortisol.</td><td>Oral oestrogen raises cortisol-binding globulin and therefore total serum cortisol. Phenytoin can clear dexamethasone too quickly to provide a full feedback signal.</td></tr></tbody></table></div>
+<p class="src">Endocrine Society, Diagnosis of Cushing’s Syndrome §§3.4–3.9 · PMC2605410 · PMC9587923</p>
 <p class="deep">Dexamethasone should reduce ACTH and hence cortisol. Failure to suppress on low dose suggests excess, without identifying its source. Suppressed ACTH suggests adrenal autonomy. Preserved or high ACTH suggests a pituitary or ectopic source. Some pituitary tumours retain partial high-dose suppression while many ectopic sources do not. There is substantial overlap. Use specialist imaging and, when indicated, inferior petrosal sinus sampling to resolve uncertainty.</p>
 <h3 class="ly" id="m13-two-misleading-thyroid-panels"><span class="mono">03</span>Two misleading thyroid panels</h3>
 <p>Severe illness changes deiodination. Low T3, often higher reverse T3, variable T4 and low or normal TSH can reflect non-thyroidal illness (euthyroid sick syndrome). Treat the illness and reassess after recovery unless there is separate evidence of thyroid disease. Low T3 alone is insufficient reason for replacement.</p>
 <p class="deep">Amiodarone delivers iodine and affects conversion. Type 1 thyrotoxicosis is increased synthesis in nodular or Graves tissue, often with higher Doppler flow. Use a thioamide. Type 2 is destructive leakage, often with low flow. Glucocorticoids treat inflammation. Mixed forms exist. Coordinate the decision to continue the antiarrhythmic with cardiology.</p>
 <h3 class="ly" id="m13-resolve-the-cases"><span class="mono">04</span>Resolve the cases</h3>
-<p>Sami’s dilute urine responded to desmopressin. Monitor sodium as pituitary function changes. Nila’s replacement works after separation from iron. Mira recovered after storm treatment and needs sustained control. Rafi’s cortisol and aldosterone deficiency explains his hypotension and pigmentation. If Rafi also has autoimmune hypothyroidism, cover cortisol before starting T4.</p>
+<p>Sami’s dilute urine responded to desmopressin. When urine output falls, recheck sodium and fluid balance before attributing this to recovery. Nila’s replacement works after separation from iron. Mira recovered after storm treatment and needs sustained control. Rafi’s cortisol and aldosterone deficiency explains his hypotension and pigmentation. If Rafi also has autoimmune hypothyroidism, cover cortisol before starting T4.</p>
 <aside class="note fix"><strong>On the ward</strong><p>Ask Farah about the last steroid dose, assess blood pressure and glucose and check the sick-day plan. In any patient with hypotension, vomiting or confusion, stabilise first. A normal-looking pituitary number can be profoundly inappropriate for the target hormone.</p></aside>
 <details class="why glass"><summary>Ask why · Why can a normal TSH be abnormal?</summary><ol><li>A falling free T4 should strongly stimulate an intact pituitary.</li><li hidden>A mid-range TSH in that setting fails the feedback test.</li><li class="trapli" hidden>Assess pituitary and adrenal function before treating central hypothyroidism.</li></ol><button data-why>Next step</button></details>
 <h3 id="study">Apply what you learned</h3><div class="tools"><button data-room="review">Drug and ward tools</button><button data-room="exam">Exam room</button><button data-room="audit">Can I close the book?</button></div>
@@ -657,7 +693,7 @@ dialog{width:min(580px,95vw);max-height:85dvh;color:inherit;padding:18px 24px 30
 <h3>Checkpoint</h3><div class="panel" id="p-chk14" data-chk="14"></div><div class="bottom"><button class="pill-ink" data-done="14">Mark complete</button><button data-room="exam">Open exam room →</button></div></section><section id="studyroom" hidden><div class="mono kicker">08B · Study tools</div><h2 tabindex="-1" id="room-title">Exam room</h2><div class="tools tabs"><button data-room="exam">SBA</button><button data-room="cards">Flashcards</button><button data-room="viva">Viva</button><button data-room="write">Written</button><button data-room="mis">Mistakes</button><button data-room="review">Ward &amp; OSPE</button><button data-room="compare">Compare</button><button data-room="decoder">Decoder</button><button data-dialog="search">Glossary</button><button data-room="audit">Sources</button><button data-room="print">Print</button></div><div id="p-exam" class="panel" hidden></div><div id="p-library" class="panel" hidden><div id="p-cards"></div></div><div id="p-viva" class="panel" hidden></div><div id="p-write" class="panel" hidden></div><div id="p-mis" class="panel" hidden></div><div id="p-review" class="panel" hidden><div id="cases"></div><div id="ward" class="glass stage"></div><h3>OSPE · Maintenance after stabilisation</h3><article class="note"><strong>Primary adrenal insufficiency in a stable adult</strong><p>Hydrocortisone maintenance</p><button class="dose" aria-expanded="false">Reveal maintenance dose</button><p hidden>15–25 mg orally each day divided into two or three doses, largest on waking. Continue replacement for permanent disease.</p><p>Check postural pressure, weight and electrolytes. Provide written sick-day instructions. Endocrine Society §3.2.</p></article></div>
 <div id="p-compare" class="panel" hidden><div id="compare" class="glass stage"></div></div>
 <div id="p-decoder" class="panel" hidden></div>
-<div id="p-audit" class="panel" hidden><div class="scroll" tabindex="0" role="region" aria-label="Scrollable comparison"><table><thead><tr><th scope="col">Source</th><th scope="col">Sections checked and scope</th><th scope="col">Modules</th></tr></thead><tbody><tr><td>Costanzo 7e</td><td>Ch. 9, pp. 398, 408–437 · axes, gland physiology, cortical defects</td><td>1–4, 8, 13</td></tr><tr><td>Boron & Boulpaep 3e</td><td>Ch. 47 pp. 978–982, ch. 48 pp. 990–998, ch. 49 pp. 1006–1017, ch. 50 pp. 1018–1030 · feedback, growth, thyroid, adrenal cortex</td><td>1–3, 7–8, 13</td></tr><tr><td>Golan 4e</td><td>Chs. 27–29, pp. 499–512, 515–523, 525–540 · pituitary, thyroid and adrenal pharmacology</td><td>1–6, 8–13</td></tr><tr><td>Katzung 16e</td><td>Reflowable copy · ch. 37 anterior and posterior peptides, ch. 38 physiology and thyroid therapy, ch. 39 Table 39–1, toxicity and adrenal inhibitors</td><td>1–13</td></tr><tr><td>Lippincott 8e</td><td>Reflowable copy · ch. 23 pituitary and thyroid, ch. 26 adrenal hormones</td><td>1–6, 8–12</td></tr><tr><td>First Aid 2026</td><td>pp. 331–335, 339–346, 352–354, 360 · endocrine physiology, diagnosis and drug distinctions</td><td>1–6, 8–13</td></tr><tr><td>Blueprint Vol. 2</td><td>Ch. 08 pp. 606–618 steroid actions, uses, toxicity, withdrawal and NSAID comparison, pp. 636–640 thyroid treatment, endocrine questions through p. 644</td><td>3–12</td></tr><tr><td>PharmaProff</td><td>Board 1 pp. 9, 16–18 · β blockade, corticosteroid classification, uses, monitoring, withdrawal, oxytocin, thyroid agents</td><td>2, 6, 8–11</td></tr></tbody></table></div><h3>Where to keep reading</h3><p>For detailed follicle transport see Golan p. 516. For complete enzyme structures open Boron pp. 1020–1021. Review First Aid pp. 345–347 for pathology images and thyroid neoplasia. The models here are schematics.</p><p>Blueprint pp. 619–635 cover gonadal drugs and contraception, and pp. 641–644 contain mixed questions including diabetes. Those unrelated topics, complete product catalogues, specialised surgical protocols and individual dosing plans are outside this chapter. No Medicosis Endocrine file was found in the local collection.</p><h3>Resolve disagreements</h3><p>Use the trimester memory rule for First Aid questions, then the individualised ATA reassessment in module 5. Compare escape windows in module 6, salt potency estimates in module 9 and withdrawal guidance in module 11. A single high-dose dexamethasone result cannot establish tumour location.</p><p class="src">Clinical supplements · ATA hypothyroidism 2014 §21 and hyperthyroidism 2016 Table 5, ATA pregnancy patient guidance, Endotext Thyroid Storm therapy table, Endotext Glucocorticoid Therapy Table 1, Endocrine Society primary insufficiency 2016 and Cushing treatment 2015, joint ESE/ES 2024 R2–R3, ETA 2018 amiodarone guidance, Pituitary Society 2021 consensus, CDC Clinical Care of Strongyloides, DailyMed levothyroxine, desmopressin and tolvaptan labels.</p></div><div id="p-print" class="panel" hidden><button class="pill-ink" onclick="window.print()">Print A4 cheat sheet</button></div><a class="bridge" id="return" href="#m1">← Return to reading</a></section></div></div>
+<div id="p-audit" class="panel" hidden><div class="scroll" tabindex="0" role="region" aria-label="Scrollable comparison"><table><thead><tr><th scope="col">Source</th><th scope="col">Sections checked and scope</th><th scope="col">Modules</th></tr></thead><tbody><tr><td>Costanzo 7e</td><td>Ch. 9, pp. 398, 408–437 · axes, gland physiology, cortical defects</td><td>1–4, 8, 13</td></tr><tr><td>Boron & Boulpaep 3e</td><td>Ch. 47 pp. 978–982, ch. 48 pp. 990–998, ch. 49 pp. 1006–1017, ch. 50 pp. 1018–1030 · feedback, growth, thyroid, adrenal cortex</td><td>1–3, 7–8, 13</td></tr><tr><td>Golan 4e</td><td>Chs. 27–29, readable text on pp. 499–509, 514–522, 525–538 · GH signalling, fertility, thyroid synthesis and adrenal pharmacology</td><td>1–6, 8–13</td></tr><tr><td>Katzung 16e</td><td>Reflowable copy · ch. 37 anterior and posterior peptides, ch. 38 physiology and thyroid therapy, ch. 39 Table 39–1, toxicity and adrenal inhibitors</td><td>1–13</td></tr><tr><td>Lippincott 8e</td><td>Reflowable copy · ch. 23 pituitary and thyroid, ch. 26 adrenal hormones</td><td>1–6, 8–12</td></tr><tr><td>Robbins 11e</td><td>Ch. 24 pp. 972, 975–977, 1015–1016 · pituitary injury, acromegaly and primary aldosteronism</td><td>1–2, 12</td></tr><tr><td>First Aid 2026</td><td>pp. 331–335, 339–346, 352–354, 360 · endocrine physiology, diagnosis and drug distinctions</td><td>1–6, 8–13</td></tr><tr><td>Blueprint Vol. 2</td><td>Ch. 08 pp. 606–618 steroid actions, uses, toxicity, withdrawal and NSAID comparison, pp. 636–640 thyroid treatment, endocrine questions through p. 644</td><td>3–12</td></tr><tr><td>PharmaProff</td><td>Board 1 pp. 9, 16–18 · β blockade, corticosteroid classification, uses, monitoring, withdrawal, oxytocin, thyroid agents</td><td>2, 6, 8–11</td></tr></tbody></table></div><h3>Where to keep reading</h3><p>For side-by-side drug comparisons, see Golan 4e pp. 510–513 for the hypothalamus and pituitary, p. 523 for the thyroid and pp. 539–540 for the adrenal cortex. In Golan 5e, look for these topics in chapters 31–33.</p><p>For detailed follicle transport see Golan p. 516. For complete enzyme structures open Boron pp. 1020–1021. Review First Aid pp. 345–347 for pathology images and thyroid neoplasia. The models here are schematics.</p><p>Blueprint pp. 619–635 cover gonadal drugs and contraception, and pp. 641–644 contain mixed questions including diabetes. Those unrelated topics, complete product catalogues, specialised surgical protocols and individual dosing plans are outside this chapter. No Medicosis Endocrine file was found in the local collection.</p><h3>Resolve disagreements</h3><p>Use the trimester memory rule for First Aid questions, then the individualised ATA reassessment in module 5. Compare escape windows in module 6, salt potency estimates in module 9 and withdrawal guidance in module 11. A single high-dose dexamethasone result cannot establish tumour location.</p><p class="src">Clinical supplements · ATA hypothyroidism 2014 §21 and hyperthyroidism 2016 Table 5, ATA pregnancy 2026 Tables 2, 15–16, ATA/ETA thyroid eye disease consensus §8, ASRM ovarian hyperstimulation prevention 2023, Endocrine Society primary aldosteronism 2025 and Cushing diagnosis §§3–4, Endotext Thyroid Storm therapy table, Endotext Glucocorticoid Therapy Table 1, Endocrine Society primary insufficiency 2016 and Cushing treatment 2015, joint ESE/ES 2024 R2–R3, ETA 2018 amiodarone guidance, Pituitary Society 2021 consensus, CDC Clinical Care of Strongyloides, DailyMed levothyroxine, desmopressin and tolvaptan labels.</p></div><div id="p-print" class="panel" hidden><button class="pill-ink" onclick="window.print()">Print A4 cheat sheet</button></div><a class="bridge" id="return" href="#m1">← Return to reading</a></section></div></div>
 <footer><button data-room="review">Drug and ward tools</button><button data-room="audit">Can I close the book?</button><button data-anki-settings>Load AnKing Pack</button><button data-room="print">Revision sheet</button><button data-dialog="settings">Shortcuts ?</button><p>© 2026 PHARMA · BY ZUBAIRDEBUG</p></footer></main>
 <div id="toast" role="status" hidden></div><div id="cheat"><div class="digest">
 <div class="digest-top"><strong>Endocrine pharmacology</strong><span>08B · Pituitary / Thyroid / Adrenal</span></div>
@@ -667,7 +703,7 @@ dialog{width:min(580px,95vw);max-height:85dvh;color:inherit;padding:18px 24px 30
 <p><b>GnRH</b> · Pulses stimulate. Continuous leuprolide causes flare then suppression. Degarelix blocks immediately. Desmopressin activates V₂ in central DI. Watch for hyponatraemia. Tolvaptan blocks V₂ in selected SIADH. Monitor sodium in hospital.</p>
 <h4>02 · Thyroid synthesis and replacement</h4>
 <p>NIS traps iodide → pendrin delivers it to colloid → TPO oxidises, organifies and couples. MIT + DIT → T3. DIT + DIT → T4. Iodide excess can temporarily inhibit synthesis (Wolff–Chaikoff) or feed autonomous tissue (Jod–Basedow).</p>
-<p><b>Levothyroxine</b> · Give fasting. Separate iron and calcium by ≥4 hours. In established treated hypothyroidism, increase by about 20–30% at pregnancy confirmation and arrange prompt testing. In myxedema coma support ventilation and give stress-dose IV hydrocortisone before IV T4.</p>
+<p><b>Levothyroxine</b> · Give fasting. Separate iron and calcium by ≥4 hours. At pregnancy confirmation contact the team promptly, follow the agreed levothyroxine plan and arrange testing. Two extra equal tablets per week add about 29% to a daily regimen. In myxedema coma support ventilation and give stress-dose IV hydrocortisone before IV T4.</p>
 </section><section>
 <h4>03 · Graves disease</h4>
 <p><b>Both thioamides</b> inhibit TPO. PTU also blocks peripheral T4 → T3. For overt Graves needing treatment, prefer PTU early in pregnancy. Reassess at week 16 and consider methimazole to limit PTU liver risk. Avoid radioiodine in pregnancy.</p>
@@ -697,9 +733,9 @@ dialog{width:min(580px,95vw);max-height:85dvh;color:inherit;padding:18px 24px 30
 <p>Metyrapone and osilodrostat inhibit 11β-hydroxylase. Watch for low cortisol and excess precursors. Ketoconazole inhibits several CYP enzymes and risks liver injury. Mitotane damages adrenal cortex.</p>
 <p>Mifepristone blocks GR. Follow clinical response. Eplerenone blocks MR more selectively than spironolactone. Monitor potassium and renal function. Steroids raise circulating neutrophils by demargination even as tissue defence falls.</p>
 </section></div>
-<p class="clues"><b>Name cues</b> · -relin releasing peptide · -relix GnRH antagonist · -pressin vasopressin family · -vaptan receptor antagonist · -sone / -solone steroid clue. Check the individual drug.</p><p class="fine">Katzung 16e ch. 37–39, Table 39–1 · Endotext, Glucocorticoid Therapy Table 1 and Thyroid Storm therapy · ATA 2014 `3, 21 and pregnancy guidance · Endocrine Society 2016 §4.1 · ESE / ES 2024 `R2–3 · Educational review</p>
+<p class="clues"><b>Name cues</b> · -relin releasing peptide · -relix GnRH antagonist · -pressin vasopressin family · -vaptan receptor antagonist · -sone / -solone steroid clue. Check the individual drug.</p><p class="fine">Katzung 16e ch. 37–39, Table 39–1 · Endotext, Glucocorticoid Therapy Table 1 and Thyroid Storm therapy · ATA 2014 §§3, 21 and pregnancy guidance · Endocrine Society 2016 §4.1 · ESE / ES 2024 R2–3 · Educational review</p>
 </div></div>
-<dialog id="sections"><header><h3>In this module</h3><button data-close aria-label="Close dialog">×</button></header><div id="section-links" class="outline"></div></dialog><dialog id="outline"><header><h3>Chapter outline</h3><button data-close aria-label="Close dialog">×</button></header><button data-dialog="sections">In this module</button> <span id="mobileCount"></span><div class="outline"><a href="#m1" data-n="1"><small>01</small>Pituitary<span></span></a><a href="#m2" data-n="2"><small>02</small>Pituitary drugs<span></span></a><a href="#m3" data-n="3"><small>03</small>Thyroid physiology<span></span></a><a href="#m4" data-n="4"><small>04</small>Low thyroid output<span></span></a><a href="#m5" data-n="5"><small>05</small>Thioamides<span></span></a><a href="#m6" data-n="6"><small>06</small>Beyond thioamides<span></span></a><a href="#m7" data-n="7"><small>07</small>Thyroid storm<span></span></a><a href="#m8" data-n="8"><small>08</small>Adrenal physiology<span></span></a><a href="#m9" data-n="9"><small>09</small>Steroid comparison<span></span></a><a href="#m10" data-n="10"><small>10</small>Steroid safety<span></span></a><a href="#m11" data-n="11"><small>11</small>Taper and crisis<span></span></a><a href="#m12" data-n="12"><small>12</small>Adrenal inhibitors<span></span></a><a href="#m13" data-n="13"><small>13</small>Clinical synthesis<span></span></a><a href="#m14" data-n="14"><small>14</small>Local practice<span></span></a></div><button data-dialog="labs">Live labs</button> <button data-room="exam">Exam room</button></dialog><dialog id="labs"><header><h3>Live labs</h3><button data-close aria-label="Close dialog">×</button></header><div class="outline"><a href="#duct">01 · Pituitary and ADH →</a><a href="#follicle">02 · Thyroid factory →</a><a href="#storm">03 · Thyroid storm →</a><a href="#adrenal">04 · Adrenal pathways →</a><a href="#converter">05 · Potency and HPA taper →</a></div></dialog><dialog id="settings"><header><h3>Reading settings</h3><button data-close aria-label="Close dialog">×</button></header><div class="theme-switch tools"><button value="dark">NYC</button><button value="arrakis">Arrakis</button></div><div class="tools"><button data-depth>Full depth</button><button data-forms>Full forms</button><button data-recall>Recall</button></div><p>Search with / or Ctrl / ⌘ K. Use D for depth, R for recall and ? for settings. In practice use 1–5 to answer, Space to flip and arrows to move between cards.</p><p>Tap a marked term for its full form or structure. Pan diagrams horizontally on small screens.</p></dialog><dialog id="search"><header><h3>Glossary · 183 terms</h3><button data-close aria-label="Close dialog">×</button></header><input type="search" placeholder="Search drugs, terms and sections" aria-label="Search drugs, terms and sections"><div id="matches"></div></dialog><dialog id="term"><header><h3>Structure card</h3><button data-close aria-label="Close dialog">×</button></header><div id="termBody"></div></dialog>
+<dialog id="sections"><header><h3>In this module</h3><button data-close aria-label="Close dialog">×</button></header><div id="section-links" class="outline"></div></dialog><dialog id="outline"><header><h3>Chapter outline</h3><button data-close aria-label="Close dialog">×</button></header><button data-dialog="sections">In this module</button> <span id="mobileCount"></span><div class="outline"><a href="#m1" data-n="1"><small>01</small>Pituitary<span></span></a><a href="#m2" data-n="2"><small>02</small>Pituitary drugs<span></span></a><a href="#m3" data-n="3"><small>03</small>Thyroid physiology<span></span></a><a href="#m4" data-n="4"><small>04</small>Low thyroid output<span></span></a><a href="#m5" data-n="5"><small>05</small>Thioamides<span></span></a><a href="#m6" data-n="6"><small>06</small>Beyond thioamides<span></span></a><a href="#m7" data-n="7"><small>07</small>Thyroid storm<span></span></a><a href="#m8" data-n="8"><small>08</small>Adrenal physiology<span></span></a><a href="#m9" data-n="9"><small>09</small>Steroid comparison<span></span></a><a href="#m10" data-n="10"><small>10</small>Steroid safety<span></span></a><a href="#m11" data-n="11"><small>11</small>Taper and crisis<span></span></a><a href="#m12" data-n="12"><small>12</small>Adrenal inhibitors<span></span></a><a href="#m13" data-n="13"><small>13</small>Clinical synthesis<span></span></a><a href="#m14" data-n="14"><small>14</small>Local practice<span></span></a></div><button data-dialog="labs">Live labs</button> <button data-room="exam">Exam room</button></dialog><dialog id="labs"><header><h3>Live labs</h3><button data-close aria-label="Close dialog">×</button></header><div class="outline"><a href="#duct">01 · Pituitary and ADH →</a><a href="#follicle">02 · Thyroid factory →</a><a href="#storm">03 · Thyroid storm →</a><a href="#adrenal">04 · Adrenal pathways →</a><a href="#converter">05 · Potency and HPA taper →</a></div></dialog><dialog id="settings"><header><h3>Reading settings</h3><button data-close aria-label="Close dialog">×</button></header><div class="tools"><button data-depth>Full depth</button><button data-forms>Full forms</button><button data-recall>Recall</button></div><p>Search with / or Ctrl / ⌘ K. Use D for depth, R for recall and ? for settings. In practice use 1–5 to answer, Space to flip and arrows to move between cards.</p><p>Tap a marked term for its full form or structure. Pan diagrams horizontally on small screens.</p></dialog><dialog id="search"><header><h3>Glossary · 183 terms</h3><button data-close aria-label="Close dialog">×</button></header><input type="search" placeholder="Search drugs, terms and sections" aria-label="Search drugs, terms and sections"><div id="matches"></div></dialog><dialog id="term"><header><h3>Structure card</h3><button data-close aria-label="Close dialog">×</button></header><div id="termBody"></div></dialog>
 <script>
 "use strict";
 const MODS = [
@@ -1185,8 +1221,8 @@ const ANAT = {
   "fasc": {
     "stage": "adrenal",
     "xy": [
-      425,
-      180
+      419,
+      192
     ],
     "title": "Zona fasciculata",
     "terms": [
@@ -1200,8 +1236,8 @@ const ANAT = {
   "ret": {
     "stage": "adrenal",
     "xy": [
-      466,
-      198
+      476,
+      191
     ],
     "title": "Zona reticularis",
     "terms": [
@@ -1251,7 +1287,7 @@ const STAGES = {
       "PTU blocks TPO and D1.",
       "Methimazole inhibits TPO.",
       "Acute high iodide restrains organification and release before escape.",
-      "After ablation functional tissue is lost over weeks, not instantly.",
+      "Radioiodine enters via NIS. This view shows later loss of functioning tissue over weeks. The transporter is needed for uptake.",
       "Higher propranolol exposure slows peripheral conversion as well as blocking β receptors.",
       "Dexamethasone slows T3 production."
     ],
@@ -6531,6 +6567,306 @@ const SBA = [
     ],
     "a": 2,
     "e": "First Aid 2026 pp. 343–346, 352–354 · Pituitary Society consensus 2021 · ETA Amiodarone 2018 · Endocrine Society Hypopituitarism §2.20"
+  },
+  {
+    "id": "q121",
+    "m": 1,
+    "t": "both",
+    "q": "Six weeks after severe blood loss during delivery, a woman reports that she has never produced milk. She has dizziness on standing, a low glucose level, low free T4 and a TSH in the middle of the reference interval. Which additional finding would best explain the risk of collapse when starting levothyroxine?",
+    "o": [
+      [
+        "High ACTH with high aldosterone",
+        "A damaged anterior pituitary cannot mount the expected ACTH response. Aldosterone is regulated mainly by the kidney and potassium."
+      ],
+      [
+        "High prolactin suppressing GnRH",
+        "Excess prolactin could explain absent periods. It would be a poor explanation for failure to make milk or the risk of circulatory collapse."
+      ],
+      [
+        "Low oxytocin with normal cortisol",
+        "Oxytocin affects milk ejection. It does not explain the weak TSH response and low glucose."
+      ],
+      [
+        "Low cortisol with inappropriately low ACTH",
+        "Postpartum pituitary ischaemia can remove several signals. Thyroid replacement raises cortisol requirements and clearance, so assess and cover cortisol deficiency first."
+      ],
+      [
+        "High TSH-receptor antibody activity",
+        "Stimulating antibodies raise thyroid output and tend to suppress TSH. They do not account for the pituitary findings."
+      ]
+    ],
+    "a": 3,
+    "e": "Robbins 11e p. 977 · First Aid 2026 p. 343 · Endocrine Society, Hypopituitarism §2.20"
+  },
+  {
+    "id": "q122",
+    "m": 2,
+    "t": "both",
+    "q": "A patient has very dilute urine after pituitary surgery and receives one dose of desmopressin. Several days later, with no further doses, urine output falls sharply, urine concentrates and plasma sodium falls. Cortisol and thyroid function are adequate. What explains the reversal?",
+    "o": [
+      [
+        "Loss of collecting duct V2 receptors",
+        "Resistance to vasopressin would keep the urine dilute and promote water loss."
+      ],
+      [
+        "Release of stored vasopressin from injured nerve endings",
+        "Early axonal injury interrupted secretion. Subsequent unregulated release retains water despite falling plasma osmolality. The stores may later run out."
+      ],
+      [
+        "More glucose entering the tubular fluid",
+        "An osmotic diuresis would increase urine volume."
+      ],
+      [
+        "Permanent exhaustion of vasopressin stores",
+        "This would favour continuing water loss until hormone is replaced."
+      ],
+      [
+        "A rise in aldosterone as the sole change",
+        "This would stimulate sodium recovery. It does not explain the switch to inappropriate water retention."
+      ]
+    ],
+    "a": 1,
+    "e": "Golan 4e p. 508 · Disorders of Salt and Water Balance After Pituitary Surgery, PMC9759173"
+  },
+  {
+    "id": "q123",
+    "m": 2,
+    "t": "both",
+    "q": "After stimulation of multiple ovarian follicles and an hCG trigger, a woman develops abdominal distension, breathlessness and reduced urine output. Her ovaries are enlarged, there is free fluid in the abdomen and her haematocrit has risen. Which process connects the abdominal fluid to the kidney findings?",
+    "o": [
+      [
+        "Blockade of renal V2 receptors",
+        "Water loss through the kidney would increase dilute urine output. It would not explain the ascites."
+      ],
+      [
+        "Suppression of pituitary FSH by a GnRH antagonist",
+        "This can help control follicle timing but cannot account for a falling circulating volume with rising haematocrit."
+      ],
+      [
+        "Increased plasma oncotic pressure retaining fluid in vessels",
+        "That pressure would tend to keep water in the circulation, opposing fluid accumulation in the abdomen."
+      ],
+      [
+        "Primary expansion of plasma volume from sodium retention",
+        "Simple plasma expansion would tend to dilute red cells."
+      ],
+      [
+        "VEGF-driven capillary leakage reducing renal perfusion",
+        "Ovarian hyperstimulation moves plasma fluid out of vessels. Red cells become concentrated while reduced circulating volume lowers kidney perfusion. These symptoms require urgent review."
+      ]
+    ],
+    "a": 4,
+    "e": "Katzung 16e ch. 37, Gonadotropins · Golan 4e p. 507 · ASRM, Prevention of moderate and severe OHSS, 2023"
+  },
+  {
+    "id": "q124",
+    "m": 2,
+    "t": "both",
+    "q": "A child with severe linear growth failure has adequate nutrition, normal thyroid function, very low IGF-1 and high GH. Testing confirms a nonfunctional GH receptor. Which treatment can act beyond the defect, and what complication explains its timing with food?",
+    "o": [
+      [
+        "Mecasermin and hypoglycaemia",
+        "Recombinant IGF-1 can stimulate its own receptor despite resistance to GH. Its glucose-lowering action makes food intake and glucose monitoring important."
+      ],
+      [
+        "Somatropin and hypoglycaemia",
+        "Replacing GH requires a responsive GH receptor. High endogenous GH already fails to generate an adequate IGF-1 response."
+      ],
+      [
+        "Pegvisomant and hyperglycaemia",
+        "A GH-receptor antagonist further reduces GH signalling and cannot replace the missing downstream signal."
+      ],
+      [
+        "Octreotide and gallstones",
+        "Somatostatin analogues can cause gallstones but reduce GH secretion. This child needs downstream growth activity."
+      ],
+      [
+        "Cabergoline and postural dizziness",
+        "Dopamine agonism reduces prolactin secretion. It cannot bypass a GH-receptor defect."
+      ]
+    ],
+    "a": 0,
+    "e": "Costanzo 7e pp. 411–413 · Katzung 16e ch. 37, Mecasermin · Increlex US label §§1, 2, 5.1"
+  },
+  {
+    "id": "q125",
+    "m": 5,
+    "t": "both",
+    "q": "At nine weeks of a twin pregnancy, a woman has persistent vomiting and palpitations. TSH is suppressed and free T4 is slightly above the pregnancy-specific range. She was well before pregnancy, has no goitre or eye signs and has negative TSH-receptor antibodies. Which mechanism best explains why routine PTU is unnecessary?",
+    "o": [
+      [
+        "Antibodies drive sustained thyroid growth",
+        "That would favour Graves disease. Overt Graves hyperthyroidism needs active treatment in pregnancy."
+      ],
+      [
+        "Increased binding globulin fully explains overt hormone excess",
+        "Increased binding capacity can raise total T4. Alone it does not explain elevated free T4 with suppressed TSH."
+      ],
+      [
+        "Placental hCG temporarily stimulates the TSH receptor",
+        "The time course, vomiting and absent Graves clues favour gestational transient thyrotoxicosis. Treat dehydration and vomiting, reassess thyroid function and avoid routine antithyroid medication."
+      ],
+      [
+        "Lymphocytes permanently destroy the thyroid",
+        "Permanent loss of functional tissue eventually lowers free T4 and raises TSH in an intact axis."
+      ],
+      [
+        "Pituitary infarction removes the TSH signal",
+        "Central thyroid failure should reduce free T4. It does not explain the current pattern."
+      ]
+    ],
+    "a": 2,
+    "e": "ATA Pregnancy 2026, Tables 2 and 15 · Katzung 16e ch. 38, Thyroid physiology"
+  },
+  {
+    "id": "q126",
+    "m": 5,
+    "t": "both",
+    "q": "A pregnant patient had a total thyroidectomy for Graves disease several years ago. She takes levothyroxine and her thyroid tests are normal. Stimulating TSH-receptor antibodies remain markedly elevated. Which fetal change is the reason for additional surveillance?",
+    "o": [
+      [
+        "Reduced thyroid signalling from maternal TSH crossing the placenta",
+        "Maternal TSH is not the driver of this risk. The important transferable signal is maternal antibody."
+      ],
+      [
+        "Absent fetal TSH receptors caused by maternal surgery",
+        "Surgery affected the mother’s gland. It did not change fetal receptor development."
+      ],
+      [
+        "Suppressed hormone synthesis from transplacental methimazole",
+        "Maternal thioamides can reduce fetal thyroid function, but she is taking only levothyroxine."
+      ],
+      [
+        "Loss of iodine trapping from maternal absence of thyroid tissue",
+        "Fetal follicles develop their own iodide transport system."
+      ],
+      [
+        "Excess thyroid hormone production driven by maternal IgG",
+        "Stimulating antibodies can persist after thyroidectomy and cross the placenta. They activate the fetal gland independently of maternal hormone replacement."
+      ]
+    ],
+    "a": 4,
+    "e": "ATA Pregnancy 2026, Table 16 · Katzung 16e ch. 38, Neonatal Graves disease"
+  },
+  {
+    "id": "q127",
+    "m": 10,
+    "t": "both",
+    "q": "A patient on ritonavir develops easy bruising, facial rounding and proximal weakness after starting inhaled fluticasone. The morning serum cortisol is low. What combination of events explains these apparently contradictory findings?",
+    "o": [
+      [
+        "Increased steroid clearance and a rise in ACTH",
+        "Faster clearance would decrease tissue exposure. It would not account for the combination of glucocorticoid excess and low endogenous output."
+      ],
+      [
+        "An adrenal tumour producing cortisol independently of ACTH",
+        "Autonomous cortisol production should raise the measured endogenous hormone."
+      ],
+      [
+        "Inhibited CYP3A4 clearance and suppression of ACTH",
+        "Ritonavir slows steroid clearance. Fluticasone reaching the blood activates glucocorticoid receptors and suppresses endogenous cortisol through feedback. Review the interaction and adrenal risk before withdrawal."
+      ],
+      [
+        "Blockade of glucocorticoid receptors with increased cortisol synthesis",
+        "This predicts higher measured cortisol and weaker receptor activity."
+      ],
+      [
+        "Selective loss of aldosterone production",
+        "Salt wasting alone cannot explain the progressive features of excess glucocorticoid action."
+      ]
+    ],
+    "a": 2,
+    "e": "Golan 4e p. 532 · MHRA, Ritonavir and corticosteroids · ESE/ES 2024 R2.9"
+  },
+  {
+    "id": "q128",
+    "m": 11,
+    "t": "both",
+    "q": "After prolonged treatment for inflammatory disease, a stable patient has reached physiological hydrocortisone dosing. A morning cortisol taken shortly after the usual tablet is above the suggested recovery range. Why is that result insufficient to establish recovery?",
+    "o": [
+      [
+        "The replacement molecule contributes directly to measured cortisol",
+        "Hydrocortisone is cortisol. The sample cannot separate the swallowed dose from adrenal secretion. Arrange correctly timed reassessment under clinical supervision."
+      ],
+      [
+        "Oral hydrocortisone cannot enter the bloodstream",
+        "Oral replacement works by entering the systemic circulation."
+      ],
+      [
+        "Every normal cortisol rules out suppression only at midnight",
+        "Cortisol is normally low near habitual sleep. A midnight level is not the standard withdrawal recovery test."
+      ],
+      [
+        "A single tablet permanently restores adrenal size",
+        "Recovery from loss of ACTH stimulation can take time. A transient blood level cannot establish adrenal reserve."
+      ],
+      [
+        "Hydrocortisone acts only at renal mineralocorticoid receptors",
+        "It also activates the glucocorticoid receptor and feeds back on ACTH."
+      ]
+    ],
+    "a": 0,
+    "e": "ESE and Endocrine Society 2024, glucocorticoid-induced adrenal insufficiency, R2.7"
+  },
+  {
+    "id": "q129",
+    "m": 12,
+    "t": "both",
+    "q": "A patient with persistent hypertension and low potassium takes a concentrated liquorice preparation daily. Both renin and aldosterone are suppressed. Which renal change best explains why this resembles an aldosterone-producing adenoma?",
+    "o": [
+      [
+        "Increased conversion of cortisol into cortisone",
+        "That would protect the mineralocorticoid receptor from activation by abundant cortisol."
+      ],
+      [
+        "Failure of sodium uptake through ENaC",
+        "Sodium loss would tend to lower blood pressure and raise renin."
+      ],
+      [
+        "Increased angiotensin II following a rise in renin",
+        "Renin is suppressed. An active renin drive would usually stimulate aldosterone."
+      ],
+      [
+        "Reduced inactivation of cortisol near the mineralocorticoid receptor",
+        "Inhibition of 11β-HSD2 permits cortisol to activate MR. Sodium retention expands volume and suppresses renin and aldosterone, while potassium is lost."
+      ],
+      [
+        "Autonomous aldosterone release from both adrenal glands",
+        "Aldosterone would be inappropriately high for the suppressed renin. Here another molecule supplies the receptor signal."
+      ]
+    ],
+    "a": 3,
+    "e": "Boron 3e ch. 50, mineralocorticoid action · First Aid 2026 p. 354 · PMC8109973"
+  },
+  {
+    "id": "q130",
+    "m": 13,
+    "t": "both",
+    "q": "A patient with progressive muscle weakness and wide purple striae takes an oral oestrogen preparation. Serum total cortisol remains high after overnight dexamethasone, but two correctly collected urinary free cortisol results are normal. Which change could cause this discrepancy without autonomous cortisol secretion?",
+    "o": [
+      [
+        "Lower cortisol-binding globulin",
+        "Less carrier tends to lower total serum cortisol for the same free concentration."
+      ],
+      [
+        "Higher cortisol-binding globulin",
+        "Oral oestrogen increases carrier protein. Total serum cortisol can remain high despite appropriate suppression of the free fraction. Review confounders and seek further evaluation when findings disagree."
+      ],
+      [
+        "Faster filtration as the sole cause of low urinary cortisol",
+        "Impaired filtration is the concern when urinary free cortisol is spuriously low."
+      ],
+      [
+        "An increase in thyroid-binding globulin alone",
+        "This changes the interpretation of total thyroid hormone measurements. Cortisol has a different principal carrier."
+      ],
+      [
+        "Complete glucocorticoid receptor blockade by dexamethasone",
+        "Dexamethasone activates the glucocorticoid receptor and should suppress ACTH. It does not block that receptor."
+      ]
+    ],
+    "a": 1,
+    "e": "Endocrine Society, Diagnosis of Cushing’s Syndrome §§3.4–3.9 · PMC2605410"
   }
 ];
 const CARDS = [
@@ -9428,7 +9764,7 @@ const textAt=(x,y,s)=>`<text x="${x}" y="${y}" text-anchor="middle">${s}</text>`
 const route=(name,d)=>`<g class="route" data-route="${name}"><path d="${d}" fill="none" stroke="currentColor" stroke-width="1.5"/><circle r="5" fill="currentColor"/><path class="stop" d="M-7 -7L7 7M-7 7L7 -7" stroke="var(--signal-danger)" stroke-width="4"/></g>`;
 const ductSVG=()=>`
  ${bouton(98,72)}
- ${textAt(96,47,'Posterior lobe')}${textAt(101,233,'ADH')}${textAt(101,314,'Blood')}
+ ${textAt(96,47,'Posterior lobe')}${textAt(65,173,'ADH')}${textAt(101,314,'Blood')}
  ${textAt(416,47,'Collecting duct cell')}${textAt(739,47,'Urine')}
  ${membrane(220,77,329,[[178,21],[275,21]])}${membrane(625,77,329,[[275,21]])}<g data-seal>${membrane(625,254,296,[])}</g>
  ${protein('v2',220,178)}${protein('exit',220,275)}
@@ -9436,6 +9772,7 @@ const ductSVG=()=>`
  <ellipse cx="387" cy="130" rx="64" ry="36" fill="url(#ductFill)" stroke="var(--violet)" stroke-width="2"/>
  ${textAt(387,136,'cAMP')}${textAt(272,138,'V₂')}${textAt(536,208,'AQP2')}${textAt(402,314,'Water to blood')}
  ${route('adh','M98 145 Q134 178 196 178')}${route('signal','M245 178 Q287 178 316 141')}
+ <g data-ddavp>${textAt(95,219,'DDAVP')}${route('ddavp','M147 213 Q169 213 196 187')}</g>
  ${route('insert','M460 132 Q592 128 623 249')}${route('water','M786 275 H63')}
  <path d="M76 268L62 275L76 282" fill="none" stroke="var(--flow)" stroke-width="2"/>
 `;
@@ -9481,9 +9818,9 @@ const adrenalSVG=()=>`
  <ellipse data-landmark="pit" cx="121" cy="201" rx="58" ry="28" stroke="var(--violet)" fill="url(#adrenalFill)" stroke-width="2"/>
  ${textAt(125,263,'Pituitary')}${textAt(146,296,'POMC → ACTH')}
  ${route('acth','M182 202 Q300 201 399 232')}
- <path d="M372 288 Q310 185 445 114 Q529 47 557 168 L592 293 Q529 267 471 291 Q410 313 372 288Z" fill="url(#adrenalFill)" stroke="var(--flow)" stroke-width="2"/>
- <path d="M397 268 Q352 203 457 144 Q514 99 534 179 L556 260 Q509 237 462 264 Q424 281 397 268Z" fill="url(#adrenalFill)" stroke="var(--flow)" stroke-width="2"/>
- <path d="M422 244 Q401 206 463 179 Q494 158 516 228 Q475 220 444 246Z" fill="var(--wash)" stroke="var(--violet)" stroke-width="2"/>
+ <path data-landmark="glom" d="M372 288 Q310 185 445 114 Q529 47 557 168 L592 293 Q529 267 471 291 Q410 313 372 288Z" fill="url(#adrenalFill)" stroke="var(--flow)" stroke-width="2"/>
+ <path data-landmark="fasc" d="M397 268 Q352 203 457 144 Q514 99 534 179 L556 260 Q509 237 462 264 Q424 281 397 268Z" fill="url(#adrenalFill)" stroke="var(--flow)" stroke-width="2"/>
+ <path data-landmark="ret" d="M422 244 Q401 206 463 179 Q494 158 516 228 Q475 220 444 246Z" fill="var(--wash)" stroke="var(--violet)" stroke-width="2"/>
  <path d="M455 219Q477 190 489 213L462 225Z" fill="var(--violet)"/>
  ${textAt(454,50,'Angiotensin II + K⁺')}${route('raas','M454 64 V101')}
  ${route('aldo','M542 115 H791')}${route('cort','M538 194 H791')}${route('androgen','M493 230 Q571 268 620 268 H791')}
@@ -9503,7 +9840,7 @@ function mountStage(fig){
  <div class="pan" tabindex="0" aria-label="Scrollable model"><svg role="group" aria-label="${spec.title}" viewBox="0 0 840 380" width="100%">
  <defs><linearGradient id="${id}Fill" x2="1" y2="1"><stop stop-color="var(--flow)" stop-opacity=".06"/><stop offset="1" stop-color="var(--flow)" stop-opacity=".25"/></linearGradient></defs>
  ${({duct:ductSVG,follicle:follicleSVG,adrenal:adrenalSVG})[id]()}
- ${parts.map(([k,p])=>`<g class="pin" role="button" tabindex="0" aria-label="${p.title}" data-pin="${k}" transform="translate(${p.xy.join(' ')})"><circle r="22" fill="transparent"/><circle class="ring" r="12"/><circle r="4" fill="var(--paper)"/></g>`).join('')}</svg></div>
+ ${parts.map(([k,p])=>`<g class="pin" role="button" tabindex="0" aria-label="${p.title}" data-pin="${k}" transform="translate(${p.xy.join(' ')})"><circle r="26" fill="transparent"/><circle class="ring" r="12"/><circle r="4" fill="var(--paper)"/></g>`).join('')}</svg></div>
  <div class="tools dock"><button data-play>Play</button><button data-step>Step</button><button data-reset>Reset</button><button data-recall>Recall</button></div>
  <div class="metrics" aria-live="polite"></div><div class="tools landmarks">${parts.map(([k,p],i)=>btn(p.title,'data-pin="'+k+'" data-index="'+(i+1)+'"')).join('')}</div>
  <p class="read"></p><div class="structure" hidden></div>
@@ -9541,15 +9878,17 @@ function mountStage(fig){
    const mode=select.selectedIndex,dd=pressed(0),tol=pressed(1),active=!tol&&mode!==2&&(dd||mode===1);
    const sample=mode===1?(tol?['129 ↑','150 ↓']:['124 ↓','560 ↑']):active?['142 ↓','550 ↑']:['150 ↑','90 ↓'];
    values=[['Serum Na⁺',sample[0]+' mmol/L'],['Urine',sample[1]+' mOsm/kg'],['Apical AQP2',active?'Inserted':'Withdrawn'],['GH',pressed(2)?'↓':'Baseline'],['Prolactin',pressed(3)?'↓':'Baseline']];
-   rates={adh:dd||mode===1||mode===2?1:0,signal:+active,insert:+active,water:+active};
+   // Replacement reaches the receptor from blood even if the posterior lobe releases no ADH.
+   $('[data-ddavp]',svg).style.display=dd?'':'none';
+   rates={adh:mode===0?0:1,ddavp:+dd,signal:+active,insert:+active,water:+active};
    origin=pore;goal=active?625:525;
    note=(mode===2?'Complete nephrogenic resistance prevents the V₂ response.':tol?'V₂ blockade reduces water uptake. Avoid further water loss in DI.':mode===1?(dd?'Further antidiuresis can worsen hyponatraemia.':'Persistent ADH retains water despite dilute plasma.'):dd?'Desmopressin restores V₂ signalling in central DI.':'The kidney lacks an ADH signal. Free water escapes.')+
-   (pressed(2)?' Octreotide reduces GH secretion.':'')+(pressed(3)?' Cabergoline stimulates D₂ and reduces prolactin.':'')+' Illustrative paired samples with assumed water intake, not predicted changes, correction targets or treatment combinations.';
+   (dd?' DDAVP supplies a separate signal from blood. It does not restore pituitary release.':'')+(pressed(2)?' Octreotide reduces GH secretion.':'')+(pressed(3)?' Cabergoline stimulates D₂ and reduces prolactin.':'')+' Illustrative paired samples with assumed water intake, not predicted changes, correction targets or treatment combinations.';
   }else if(id==='follicle'){
    const [per,ptu,mmi,iod,rai,prop,dex]=spec.keys.map((_,i)=>pressed(i)),entry=!per&&!rai,synth=entry&&!ptu&&!mmi&&!iod,release=!iod&&!rai,slow=ptu||dex||prop;
    rates={trap:+entry,oxid:+synth,couple:+synth,release:+release,convert:slow?.35:1};
    $('.tissue',svg).style.opacity=rai?.25:1;
-   values=[['NIS',entry?'Trapping':'Blocked'],['New T3 / T4',synth?'Forming':'Suppressed'],['Store release',release?'Continues':'Suppressed'],['Peripheral T3',slow?'Reduced rate':'Usual rate']];
+   values=[['NIS',rai?'Tissue lost':per?'Blocked':'Trapping'],['New T3 / T4',synth?'Forming':'Suppressed'],['Store release',release?'Continues':'Suppressed'],['Peripheral T3',slow?'Reduced rate':'Usual rate']];
    note=spec.notes.filter((_,i)=>pressed(i)).join(' ')||'Follow the upper route from plasma into the colloid. The return route releases hormone from an existing store.';
    note+=' Conversion shows enzyme capacity with circulating T4 still available.';
   }else{
@@ -9603,29 +9942,37 @@ function showPart(k){
  const pan=$('.pan',fig);pan.scrollLeft=pin.getBoundingClientRect().left-pan.getBoundingClientRect().left+pan.scrollLeft-pan.clientWidth/2;
 }
 function stormUI(el){
- const labels=['Propranolol','PTU','Wait 1 hour','Lugol’s iodide','Hydrocortisone','Acetaminophen','Aspirin'];
- let step=0,cool=false;
+ const labels=['Propranolol','PTU','Advance 1 hour','Lugol’s iodide','Hydrocortisone','Acetaminophen','Aspirin'];
+ const given=new Set();
  el.innerHTML=`<div class="mono">Emergency drill · 03 / 05</div><h4>Graves disease in crisis</h4>
  <div class="monitor"><span>HR <b>156</b> bpm</span><span>Temp <b>40.4</b> °C</span><span>Delirium</span></div>
- <p>Admission observations · Adequate perfusion, no heart failure or bronchospasm. ICU support and external cooling have begun. Rehearse the exam sequence and select a fever treatment.</p>
+ <p>Admission findings · Mira has adequate perfusion and no evidence of heart failure, bronchospasm or liver dysfunction. The ICU team has started support, cooling and treatment of the trigger. Choose the early medicines in parallel, then advance the clock from the PTU dose.</p>
  <div class="tools">${labels.map((s,i)=>`<button data-dose="${i}">${s}</button>`).join('')}</div>
- <div class="feedback" role="alert"></div><ol></ol><button data-restart>Reset case</button>`;
+ <div class="feedback" role="status" aria-live="polite" aria-atomic="true"></div><ul aria-label="Actions in this exercise"></ul><button data-restart>Reset case</button><figcaption class="src">ATA Hyperthyroidism 2016, Table 5 · Endotext, Thyroid Storm, Therapy</figcaption>`;
  const fb=$('.feedback',el),drugs=$$('[data-dose]',el);
- const help=['Control adrenergic effects in this stable circulation.','Block new synthesis and reduce peripheral conversion.','Allow the thioamide to act. Start supportive treatments in parallel.','One simulated hour has elapsed since PTU. Now block release.','Add glucocorticoid cover in this drill. Real treatment can start earlier.','Select a suitable antipyretic.'];
+ const effects=['Reduced adrenergic drive after checking perfusion','TPO and peripheral conversion inhibited. Timer started','At least 60 simulated minutes since PTU','Thyroid hormone release inhibited','Early glucocorticoid cover and reduced T4 to T3 conversion','Fever treatment alongside external cooling'];
  function draw(error){
-  drugs.forEach((b,i)=>{b.disabled=i<5?i<step:i===5&&cool;b.setAttribute('aria-pressed',b.disabled)});
-  fb.classList.toggle('danger',!!error);fb.textContent=error||(step===5&&cool?'Sequence complete. Reassess perfusion, rhythm, temperature, mental state and the trigger. This does not establish recovery.':help[step]);
+  drugs.forEach((b,i)=>{b.disabled=given.has(i);b.setAttribute('aria-pressed',String(b.disabled))});
+  let hint='Choose a treatment for fever.';
+  if(!given.has(1))hint='Which drug blocks new synthesis and slows T4 to T3 conversion? Start steroid cover and symptom control in parallel.';
+  else if(!given.has(4))hint='The interval before iodide has begun. Give glucocorticoid cover now.';
+  else if(!given.has(0))hint='Mira is still well perfused. Which drug can reduce adrenergic symptoms while PTU takes effect?';
+  else if(!given.has(2))hint='Early treatment is under way. Advance the clock to one hour after PTU when ready.';
+  else if(!given.has(3))hint='One simulated hour has elapsed since PTU. Which drug can now block release?';
+  else if(given.has(5))hint='Sequence complete. Reassess perfusion, rhythm, temperature, mental state and the trigger. This does not establish recovery.';
+  fb.classList.toggle('danger',!!error);fb.textContent=error||hint;
  }
  el.onclick=e=>{
   const b=e.target.closest('button');if(!b)return;
-  if(b.hasAttribute('data-restart')){step=0;cool=false;$('ol',el).replaceChildren();return draw()}
+  if(b.hasAttribute('data-restart')){given.clear();$('ul',el).replaceChildren();return draw()}
   const k=+b.dataset.dose;
   if(k===6)return draw('STOP · Aspirin displaces T4 from TBG and can increase free hormone. Choose acetaminophen when appropriate.');
-  if(k===3&&step<3)return draw(step<2?'STOP · Iodide before PTU can fuel new synthesis. Block TPO first.':'STOP · Wait at least one hour after PTU before giving iodide.');
-  if(k===5)cool=true;
-  else if(k===step)step++;
-  else return draw(k===4?'Early steroid cover is appropriate in care. For this ordered drill, complete the preceding steps first.':help[step]);
-  const li=document.createElement('li');li.textContent=labels[k]+(k===1?' · timer starts':k===2?' · +60 min after PTU':'');$('ol',el).append(li);draw();
+  if(k===3&&!given.has(2))return draw(!given.has(1)?'STOP · Iodide before PTU can fuel new synthesis. Block TPO first.':'STOP · Wait at least one hour after PTU before giving iodide.');
+  if(k===2&&!given.has(1))return draw('The interval starts with PTU. No thioamide has been given yet.');
+  if(k===2&&!given.has(4))return draw('Give hydrocortisone during early care before advancing the case. There is no required delay after PTU for steroid cover.');
+  if(k===2&&!given.has(0))return draw('Before advancing this case, address Mira’s severe tachycardia. Her circulation was assessed and remains stable.');
+  given.add(k);
+  const li=document.createElement('li');li.textContent=labels[k]+' · '+effects[k];$('ul',el).append(li);draw();
  };draw();
 }
 function steroidUI(el){
@@ -9640,16 +9987,19 @@ function steroidUI(el){
  const from=$('#from'),to=$('#to'),dose=$('#dose'),weeks=$('#weeks'),out=$('#results');
  function draw(){
   const a=STEROIDS[from.value],b=STEROIDS[to.value],x=dose.valueAsNumber,w=+weeks.value;
-  $('#weeksOut').textContent=w+' weeks';
+  $('#weeksOut').textContent=w+(w===1?' week':' weeks');
   if(!Number.isFinite(x)||x<=0||x>10000){out.textContent='Enter a positive finite dose up to the display limit of 10,000 mg, or reset.';return}
-  const hc=x*20/a[1],flud=[a,b].includes(STEROIDS[8]),dex=+from.value===6;
+  const flud=[a,b].includes(STEROIDS[8]);
+  // Use agent-specific guideline ranges when available. Anti-inflammatory equivalents are approximate.
+  const ranges={0:[15,25],2:[4,6],3:[4,6],4:[3,5],6:[0.25,0.5]};
+  const [low,high]=ranges[from.value]||[15*a[1]/20,25*a[1]/20];
   const control=$('#control').selectedIndex;
-  const risk=control===2?'Permanent adrenal insufficiency requires continued replacement and a stress plan. Do not taper to zero.':control===1?'The original indication still requires treatment. Address ongoing disease before attempting withdrawal.':w<3?'A single short course usually needs no HPA taper. Review repeated exposure and disease control.':w===3?'At the 3–4 week boundary, review cumulative exposure and agent duration.':(dex?x>.5:hc>25)?'Above the guideline risk range. Assess suppression and disease control. If no longer needed, taper towards physiological exposure, then slow down.':(dex?x>=.25:hc>=15)?'Near the physiological range. Review prior higher doses and recovery before considering withdrawal.':'Below typical replacement exposure. This cannot confirm axis recovery or safe withdrawal.';
+  const risk=control===2?'Permanent adrenal insufficiency requires continued replacement and a stress plan. Do not taper to zero.':control===1?'The original indication still requires treatment. Address ongoing disease before attempting withdrawal.':w<3?'A single short course usually needs no HPA taper. Review repeated exposure and disease control.':w===3?'At the 3–4 week boundary, review cumulative exposure and agent duration.':x>high?'Above the approximate physiological range. Assess suppression and disease control. If no longer needed, taper towards physiological exposure, then slow down.':x>=low?'Near the physiological range. Review prior higher doses and recovery before considering withdrawal.':'Below typical replacement exposure. This cannot confirm axis recovery or safe withdrawal.';
   const fmt=n=>Number(n.toPrecision(4));
   out.innerHTML=`<p class="result">${fmt(x)} mg ${a[0]} ≈ ${fmt(x*b[1]/a[1])} mg ${b[0]}</p>
   ${flud?'<p class="danger">Theoretical comparison only. Fludrocortisone has profound salt activity. Do not substitute it for systemic anti-inflammatory therapy or use this calculation for replacement.</p>':''}
   <div class="pair">${[a,b].map(r=>`<div><b>${r[0]}</b><p>GR : MR activity · ${r[2]} : ${r[3]}<br>Biological half-life · ${r[4]} h</p><p>${r[5]}</p></div>`).join('')}</div>
-  <p><b>HPA assessment</b> · ${+from.value===8?'Mineralocorticoid replacement requires separate assessment. Do not taper by this table.':risk}</p><p>Long-acting agents sustain feedback. Equal anti-inflammatory doses do not ensure equal suppression. ${dex?'The 2024 risk guide uses 0.25–0.5 mg/day for dexamethasone.':'The guide uses about 15–25 mg/day hydrocortisone equivalent.'}</p>`;
+  <p><b>HPA assessment</b> · ${+from.value===8?'Mineralocorticoid replacement requires separate assessment. Do not taper by this table.':risk}</p><p>${+from.value===8?'':(ranges[from.value]?'Guideline range':'Rough equivalent range')+' for physiological exposure to '+a[0]+': '+fmt(low)+'–'+fmt(high)+' mg/day. '}Long-acting agents sustain feedback. Equal anti-inflammatory doses do not ensure equal suppression.</p>`;
  }
  function reset(){from.value='2';to.value='0';dose.value=5;weeks.value=6;$('#control').selectedIndex=0;draw()}
  el.oninput=draw;$('[data-default]',el).onclick=reset;reset();
@@ -10046,7 +10396,12 @@ function cardsUI() {
     el.insertAdjacentHTML('beforeend','<p class="export-hint">Anki CSV includes all 120 cards plus flagged SBAs and viva steps. Shaky CSV includes only flagged items. Choose comma separation in Anki, skip the header and map Front, Back and Tags.</p>');
     icons();
   }
-  const save = () => store.set(K.cards, JSON.stringify([...shaky])), mvCard = d => { const n = pool().length || 1; i = (i + d + n) % n; flip = false; draw(); };
+  window.mbbsChapterCards = { key: K.cards, refresh() {
+    const id = pool()[i]?.id; shaky = flagsFor(K.cards,'fc');
+    if (f === 'shaky') { const at = pool().findIndex(c => c.id === id); if (at >= 0) i = at; else flip = false; }
+    draw();
+  } };
+  const save = id => { store.set(K.cards, JSON.stringify([...shaky])); window.mbbsCardReview?.changed(K.cards,id); }, mvCard = d => { const n = pool().length || 1; i = (i + d + n) % n; flip = false; draw(); };
   const turn = () => { flip = !flip; const b = $('.fc-in', el); if (!b) return; b.classList.toggle('flip', flip); const c = pool()[i]; if (c) b.setAttribute('aria-label', strip((flip ? 'Answer: ' + c.b : 'Question: ' + c.f))); };
   cardKey = k => { if (!pool().length) return false; if (k === ' ') { turn(); return true; } if (k === 'ArrowRight' || k === 'ArrowLeft') { mvCard(k === 'ArrowRight' ? 1 : -1); return true; } return false; };
   el.onclick = e => {
@@ -10056,8 +10411,8 @@ function cardsUI() {
     if (x === 'flip') turn();
     else if (x === 'prev') mvCard(-1);
     else if (x === 'clear') { f = 'all'; m = '0'; i = 0; draw(); }
-    else if (x === 'known' && c) { const had = shaky.delete(c.id); save(); had && f === 'shaky' ? (flip = false, draw()) : mvCard(1); }
-    else if (x === 'shaky' && c) { shaky.has(c.id) ? shaky.delete(c.id) : shaky.add(c.id); save(); draw(); }
+    else if (x === 'known' && c) { const had = shaky.delete(c.id); save(c.id); had && f === 'shaky' ? (flip = false, draw()) : mvCard(1); }
+    else if (x === 'shaky' && c) { shaky.has(c.id) ? shaky.delete(c.id) : shaky.add(c.id); save(c.id); draw(); }
     else if (x === 'shuf') { order = new Map(CARDS.map(c => [c.id, Math.random()])); i = 0; flip = false; draw(); }
     else if (x === 'csv' || x === 'weakcsv') csv(x === 'weakcsv');
     else if (x === 'next') mvCard(1);
@@ -10278,8 +10633,6 @@ document.addEventListener('keydown',e=>{
 $('#search input').oninput=e=>search(e.target.value);
 $('#p-exam').insertAdjacentHTML('afterend','<div id="history" hidden></div>');
 function setHistory(){$('#history').hidden=room!=='exam'}
-const themeName=()=>$('.themeName').textContent=({dark:'NYC',arrakis:'Arrakis'})[root.dataset.theme];
-new MutationObserver(themeName).observe(root,{attributes:true,attributeFilter:['data-theme']});themeName();
 addEventListener('hashchange',()=>{go(location.hash.slice(1));setHistory()});
 addEventListener('scroll',hair,{passive:true});
 addEventListener('storage',e=>{if(e.key===K.mods||!e.key){completed=new Set(store.arr(K.mods));progress()}});

@@ -3,10 +3,10 @@
   width:min(840px,calc(100% - 24px));height:min(88vh,980px);height:min(90dvh,980px);
   max-width:none;max-height:none;margin:auto;padding:0;overflow:auto;overscroll-behavior:contain;
   background:var(--paper);color:var(--ink-primary);border:1px solid var(--rd-line);
-  border-radius:24px;box-shadow:0 18px 64px #0006;scrollbar-gutter:stable;
+  border-radius:var(--tool-panel,24px);box-shadow:var(--tool-shadow,0 18px 64px #0006);scrollbar-gutter:stable;
   --eh-pad:clamp(16px,4vw,36px);overflow-wrap:anywhere;
 }
-#exam-history::backdrop {background:#050709ab}
+#exam-history::backdrop {background:var(--tool-backdrop,#050709ab)}
 #exam-history .eh-head {
   display:flex;align-items:center;justify-content:space-between;gap:10px;
   padding:16px var(--eh-pad);position:sticky;top:0;z-index:2;border-bottom:1px solid var(--rd-line);
@@ -21,7 +21,7 @@
 #exam-history > .eh-note:not(:empty) {padding:12px var(--eh-pad) 0}
 #exam-history :is(button,a,input,select,summary),#exam-markup button {
   min-width:44px;min-height:44px;padding:10px 14px;max-width:100%;white-space:normal;
-  font:500 14px/1.4 var(--sans);text-transform:none;letter-spacing:0;border-radius:14px;
+  font:500 14px/1.4 var(--sans);text-transform:none;letter-spacing:0;border-radius:var(--tool-control,14px);
 }
 #exam-history button[aria-pressed=true],#exam-markup button[aria-pressed=true] {background:var(--ink-primary);color:var(--paper)}
 #exam-history .eh-row {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -31,7 +31,7 @@
 #exam-history .eh-fields label {font:500 14px/2 var(--sans);color:var(--ink-secondary)}
 #exam-history :is(input,select),#exam-note {
   font:400 16px/1.45 var(--sans);color:var(--ink-primary);background:var(--canvas-bg);
-  border:1px solid var(--rd-line);border-radius:12px;padding:10px;min-width:0;width:100%;max-width:100%;
+  border:1px solid var(--rd-line);border-radius:var(--tool-field,12px);padding:10px;min-width:0;width:100%;max-width:100%;
 }
 #exam-history details {border-block-start:1px solid var(--rd-line);margin:0;min-width:0}
 #exam-history details > :not(summary) {margin-block:8px}
@@ -48,7 +48,7 @@
 #exam-history .eh-score {text-align:right}
 #exam-history .eh-score strong {font:400 30px/1.2 var(--disp)}
 #exam-history .eh-grade {font:400 70px/1.1 var(--disp)}
-#exam-history .eh-line progress {grid-column:1/-1;height:6px;width:100%;accent-color:var(--positive)}
+#exam-history .eh-line progress {grid-column:1/-1;height:6px;width:100%;accent-color:var(--teal-glass,var(--positive))}
 #exam-history .eh-calendar {display:grid;grid-template-columns:repeat(7,minmax(44px,1fr));gap:3px;overflow-x:auto;padding:4px;text-align:center}
 #exam-history .eh-calendar button {display:grid;place-items:center;gap:0;padding:5px 0;min-height:56px;font:500 16px var(--sans)}
 #exam-history .eh-calendar small {font:500 12px var(--mono)}
@@ -56,12 +56,16 @@
 #exam-history .eh-chart {display:flex;gap:4px;overflow-x:auto;padding:6px 4px 14px;background:linear-gradient(var(--rd-line) 1px,transparent 1px) center / 100% 25%}
 #exam-history .eh-bar {display:grid;gap:5px;min-width:60px;flex:1;padding:4px;font:500 13px var(--mono);border:0;background:var(--paper)}
 .eh-column {height:120px;display:flex;align-items:flex-end;justify-content:center;border-bottom:1px solid var(--rd-line)}
-.eh-column i {width:18px;background:var(--positive);border-radius:6px 6px 0 0}
+.eh-column i {width:18px;background:var(--positive);border-radius:var(--tool-control,6px) var(--tool-control,6px) 0 0}
 .eh-delete {padding:12px 0;border-top:1px solid var(--negative)}
 #exam-markup {padding:20px 0}
 #exam-markup label {display:block;margin:14px 0 8px;font-weight:500}
 #exam-note {resize:vertical}
-#exam-warning {position:fixed;bottom:12px;left:4%;width:92%;z-index:10;background:var(--paper);color:var(--negative);padding:14px;border-radius:14px}
+html[data-theme=arrakis] :is(#exam-history input,#exam-note)::placeholder {color:var(--rd-dim);opacity:1}
+#exam-warning {position:fixed;bottom:12px;left:4%;width:92%;z-index:10;background:var(--paper);color:var(--negative);padding:14px;border-radius:var(--tool-control,14px)}
+html[data-theme=arrakis] :is(#exam-history,#exam-markup) button[aria-pressed=true] {
+  background:var(--crimson);color:var(--cta-ink);
+}
 @media(hover:hover) {
   #exam-history button:is(.eh-attempt,.eh-line,.eh-question,.eh-bar):hover {background:color-mix(in srgb,var(--ink-primary) 6%,transparent)}
 }

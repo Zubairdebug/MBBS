@@ -1,0 +1,222 @@
+# MED RESURRECTION study features
+
+This guide covers the features implemented during the study-app review, starting with AnKing. It describes the local project. The [release checklist](beta-release.md) covers publication and live account testing. For chapter construction, use [AGENTS.md](../AGENTS.md) and the [chapter blueprint](chapter_blueprint.md).
+
+## How the parts work together
+
+Students can read, practise and revise in this app without another study app or an account. A private AnKing pack adds related cards. Chapter flashcards, personal flashcards and missed questions remain usable without it.
+
+| Starting point | What the student can do | Main files |
+| --- | --- | --- |
+| Home | Explore subjects, chapters and modules in the Arrakis orrery. Use the arrows or chooser to navigate. Resume a chapter, open a module or use Lab report for chapter details and the 3D book. The Evidence Board, Case Archive, search, Unresolved, QBank and review remain available. | `index.html`, `assets/dune-orrery.js`, `assets/desk-theme.js` |
+| Chapter | Learn the mechanism, use the visual model, ask why, practise a viva or open a scoped QBank session. | Subject HTML, `assets/reading.js`, `brain/practice.js` |
+| Evidence map | Explore terms, explanations, connections, paths, recall and weak spots. | `brain/index.html`, `brain/web.js`, `brain/bridges.js` |
+| QBank map | See tested questions and accuracy, find gaps, practise linked topics and replay a submitted block. | `qbmap.html`, `brain/qbmap*.js` |
+| Review | Revisit shaky cards, retry mistakes, work through a daily queue or open a custom deck. | `brain/card-review.js`, `brain/mistakedeck.js`, `brain/daily.js`, `brain/decks.js` |
+
+## AnKing and revision
+
+### Last-night revision
+
+Open **Home → Unresolved → Last-night revision** for the full collection, or use the link beside a chapter’s print controls for just that chapter. In Physiology, look beside **All cards**. The original sheets and their print buttons stay available.
+
+The sheet groups prompts by lesson. Topics with repeated misses or a miss after a correct answer appear first. Other misses, flagged questions, shaky cards and corrected repeats follow. Topics with more unresolved prompts take precedence within each group. A single corrected miss drops out unless you flagged it separately. Tap a prompt to hide or reveal its answer. **Open lesson** leads to the source module.
+
+The exam selector starts with the QBank preference. Changing the sheet leaves that preference alone. **Customize sheet** can show just the top prompt per topic, omit corrected repeats or include shaky personal highlights. Highlights and their notes are private by default. **Print / Save PDF** includes the selected prompts and their answers, including hidden answers and any personal material you opted in to show.
+
+`brain/revision.js` reads submitted, current-edition attempts and additional synced mistakes through the QBank map helpers. It uses existing chapter flags and card difficulty labels. It writes no scores or schedules and requires no AnKing pack. Run `node scripts/check_revision.js` and `node scripts/check_offline.js` after changes.
+
+### Chapter, question and inline links
+
+* On integrated chapters, the reader offers module counts, Study AnKing, review-state filters and a chapter fallback when a module has no match. Keep unmatched cards accessible in the pack. Topic matching is approximate.
+* In QBank, rank matches for the stem, correct option and chosen distractor. Explain the match, show review status and allow previews and bookmarks. Tutor can show the explanation after an answer. Timed and Gom Jabbar blocks keep answer material hidden until submission.
+* Inline teaching drawers link passages, tables and diagram stages to relevant cards. Keep them compact and collapsible. Recall masks the drawers. Students can correct links, add cards to decks and rate them inside the app. Preview, search and bookmark actions leave due dates unchanged.
+* Keep the optional pack and its media in the browser. Require the same pack on each device for matching. A card keeps its identity and schedule when reached from another lesson, deck, question or map.
+
+The reader and matching logic live in `brain/anki.js`, `brain/ankimatch.js` and `brain/teaching.js`. The [chapter setup instructions](chapter_blueprint.md#inline-anking-teaching-cards) describe the loader and markup.
+
+### Daily Review and scheduling
+
+Daily Review prioritises overdue work, mistakes, learning and new cards. Keep the plan, time estimates, exam countdown, short timed sessions, resume checkpoint, forecast, streaks, activity heatmap and chapter breakdown. New plans start at 20 new cards and 100 reviews per day. Student settings take precedence.
+
+`brain/fsrs.js` adapts the bundled FSRS-6 library. Preserve Again, Hard, Good and Easy ratings, memory estimates, sibling burying, leech detection, workload controls, exam-aware scheduling and rollback to Classic. Defaults include 90% target retention, 1- and 10-minute learning steps, a 10-minute relearning step and an eight-lapse leech threshold. Later-day recall adjusts an interval multiplier. Keep Classic history available when changing scheduler settings.
+
+### Deck Library and Analytics
+
+Deck Library supports folders, favourites, recent sessions, manual selection, smart decks, weak areas, mistake sets and exam countdowns. Keep subject, chapter, module, topic and hierarchical tags available for filtering. Preserve AND, OR and NOT rules, previews, deck summaries, import and export. A saved deck definition can refer to a pack without redistributing its contents.
+
+Analytics has six views. **Overview** summarises progress, **Activity** covers time and streaks, **Memory** covers recall and leeches, **Mastery** groups material by subject and topic, **Forecast** estimates future workload and **Compare** contrasts periods or decks. Preserve interactive filters and PDF, CSV and JSON exports. Label forecasts as estimates. Detailed local review events start when logging became available. Never manufacture earlier events from aggregates.
+
+## Practice and history
+
+### One bank, optional exam filter
+
+QBank, the QBank map and Mistake Review share one exam selector. A fresh profile opens on **Both exams**. MBBS Prof and USMLE Step 1 narrow the view. Shared questions appear under either filter and count once in the combined view. Show a small cue from the question's own tag. A filtered view never creates a second question, answer history or card schedule.
+
+Use the [tag and filter table](chapter_blueprint.md#one-question-bank). A chapter can supply a one-time exam, chapter and module scope. Keep the return point and the student's saved preference. Timed, Tutor and Gom Jabbar practice, flags, sticky navigation and Stillsuit stay available. Keep chapter-specific Ask Why, oral, written, practical and OSPE exercises in place.
+
+**Gom Jabbar** is the timed weak-topic challenge. It prioritizes weak spots and gives the block 60 seconds per question. Choose an answer and tap **Next**. You cannot go back during the challenge. Explanations appear after submission.
+
+**Stillsuit** is distraction-free mode. Tap it or press **S** during a block to hide the header and navigator. The timer stays visible in timed blocks. Tap **Exit Stillsuit** or press **S** again to restore the usual view.
+
+**Practice** beside a module title preselects that module for SBA exams, flashcards and mistake review. Choose another module or **Whole chapter** from the same menu. The return link takes you to the passage you started from. Chapter-wide shortcuts keep their wider scope. In Physiology, **Practise in QBank** carries the active lesson and exam. **All cards** covers the chapter with the selected exam filter.
+
+When an exam filter leaves no matches, **Show both exams here** keeps the module and the saved exam preference. When the module has no assigned questions or built-in cards, **Use whole chapter** keeps the chapter and exam. Neither fallback starts a block automatically.
+
+### One disease, every subject
+
+Open **Case Archive → Tuberculosis across subjects** or search for `TB` or `one disease`. The [first case](../diseases/tuberculosis.html) follows Farah from physiology to follow-up. Use the subject list or the small-screen dropdown to jump between subjects. Open the questions for explanations and follow the subject links for the full chapters. Bangladesh guidance has a separate section.
+
+**Practice** launches the existing clinical case or opens the central questions and flashcards for Antimicrobials Part 2, module 2. The QBank keeps the saved exam filter. **Return to tuberculosis** returns to Practice. This page has no duplicate question bank, scores or module completion keys. Register new destinations in search and the offline library, and only accept known return destinations in `brain/practice.js`.
+
+### Universal prescription practice
+
+Open [Prescription practice](../tools/prescription.html) in the Case Archive, search for `Rx`, or use **Practice** in a chapter. In Human Physiology it is beside **All cards**. The return link preserves the starting chapter even if you pick cases from another subject.
+
+* **Free writing** checks which fields contain an entry. Use fictional information. You can add orders and switch exercises without losing drafts. Reloading the page clears them. Nothing is added to backups, history or exam scores.
+* **Chapter cases** uses the chapter’s wording. A structured exercise compares each line in chapter order. Differences, alternatives and condition-dependent steps need review. A narrative order stays intact for self-assessment. Matching text cannot establish that an order is appropriate for a patient.
+* **BD Practice** has its own selection and source notes. Keep cases that refer to a local protocol here. Preserve the original chapter wording and make corrections at the source.
+
+After changing a chapter exercise, run `node scripts/build_prescriptions.js`. Use `node scripts/build_prescriptions.js --check` and `node scripts/check_prescriptions.js` to compare the generated cases with the originals and check the interface logic. Review protocol labels when adding cases. These commands do not validate the underlying medical advice.
+
+### Clinical case simulator
+
+Open **Practice → Clinical case** in a linked module. Choose **Whole chapter** to see all the patients for that chapter. You can also start from a linked ward lab or beside **Practise in QBank** in a matching Physiology lesson.
+
+Across the [12 fictional cases](clinical_cases.md), you can ask questions in any order and reopen **Patient notes** as you go. Each decision gives feedback. Only your first choice counts toward the score, and the final review explains every option. Close and reopen a case on the same page to resume. Reloading clears the session. Your QBank history stays unchanged.
+
+### Adaptive viva
+
+Open a viva case in a Pharmacology or Pathology chapter. Answer aloud, then use the existing choices or compare your response with the model. The app uses your selection or self-rating. It does not record speech.
+
+* A correct choice invites you to defend it. Consecutive correct choices can lead to a comparison of two alternatives. **Practise this again** saves the reasoning prompt for this round.
+* A miss brings up a shorter foundation check based on the same model answer. Repeated misses move that step up the revision list. In spoken rounds, rate your own response before moving on.
+* **Retry missed only** covers the original answers while you recall them. Choose **Still unsure** to keep a question for another pass or follow the link to its lesson. First-attempt scores, manual shaky marks and flashcard schedules stay independent.
+
+The retry list lasts for the current exercise. Use the chapter’s shaky flag to keep a case for later. Local Bangladesh Prof rounds stay in their own section. Physiology's standalone viva cards keep their existing review flow.
+
+### Custom mixed blocks
+
+Open **QBank → Advanced filters → Mix chapters**. Select chapters across subjects or open **Topics** to choose individual modules. For example, combine Cardiovascular Part 1, Hemodynamic Disorders and the Physiology module on valves and ECG. A chapter or module you already chose is selected when you enter the mixer.
+
+Search narrows the list without changing your picks. Counts follow the exam filter. Tap a selection below the list to remove that chapter. **Clear mix** leaves the exam filter in place. **Exit mix** returns to the single selectors. Flashcards and Mistake Review have their own filters.
+
+Timed and Tutor spread questions across eligible chapters and rotate through their topics. If one runs out, the others fill the remaining slots. Gom Jabbar applies the same approach within each weak-spot priority. No question appears twice in a block. **New block** keeps your mix on the current page. History saves the questions drawn for an attempt.
+
+### Saved exams
+
+`brain/exams.js` and `brain/exam-history.js` save unfinished and completed blocks, original options and explanations, selected answers, flags, strikes, notes, bookmarks and time spent. Preserve search, calendar, folders, summaries, repeated-error analysis, retries, score comparisons and PDF, CSV and JSON exports. A retry creates a related attempt. Changing a filter or rebuilding the bank must leave earlier snapshots readable. Account sync for exam history needs its own opt-in.
+
+### Mistakes and shaky cards
+
+| Collection | How an item enters | What clears or advances it |
+| --- | --- | --- |
+| Mistake Review questions | Incorrect Tutor answer or submitted exam miss | Correct retry clears the automatic unresolved mark. Attempt history stays available. |
+| Mistake Review linked cards | An optional pack matches the question, correct choice or mistaken choice | Rate the shared card. Keep learning, mastery, suspend, remove, restore and undo controls. |
+| Shaky flashcards | Student marks a built-in card or a card made from a highlight | Remove the mark in the chapter or choose Got it in QBank. Clearing the mark removes its optional difficulty reason. |
+| Chapter viva and written practice | Student uses the chapter's own exercise | Keep its own completion, marks and self-assessment records. |
+
+Mistake Review groups repeated misses, identifies confused options and keeps the original question available for retry even if no card matches. Classic follow-ups use 1, 3, 7, 14 and 30 days. Adaptive reviews use shared FSRS records. When a card links to multiple questions, filter its visible history, count and explanation together. Retain the original card reference and latest miss for scheduling.
+
+**Explain my mistake** appears for a wrong Tutor answer immediately and for a wrong exam answer after submission. It compares the two choices using the question’s own explanations. When options share a rationale, the comparison shows it once. In Mistake Review, expand the question for the latest miss or open its answer history for other choices.
+
+**Mistake Review → Questions → Repeated wrong choices** appears when you’ve picked the same wrong answer in place of the same correct one at least twice within a chapter. It matches full answer text, so the letters can differ between questions. The most frequent pairs come first. Both the count and the examples follow the exam, subject, chapter, topic and status filters. Questions still hidden in the current block are excluded.
+
+Open a pair to compare the choices and their explanations, revisit the lesson or retry the displayed question. If the pair occurs in several questions, choose a question to see its exact wording and reasoning. “2 of 3 misses here” means you chose this option twice among three wrong answers to that question. Successful retries change the status and keep earlier misses in the history. Viewing a comparison leaves scores, retest reminders and card schedules unchanged.
+
+**Relearn in context** uses the teaching index in the same module. The excerpt lets you judge the match before opening the passage or a nearby diagram. If no close passage is available, open the module instead. Passage and retest matches use shared terms and can be approximate.
+
+**Retest tomorrow** adds an optional reminder for the next local calendar day. Open **Mistake Review → Retests** and choose **Try related question**. It uses a different stem in the same module that fits the saved and current exam filters. Unrevealed questions in an active block stay out of the suggestions. Without a close match, retry the original. Answering a related question consumes the reminder and leaves the original miss intact. A correct original retry still clears that miss. Retests work without an AnKing pack.
+
+The matcher lives in `brain/mistake-help.js`. Reminder records use `t/<chapter>/<question>` inside the existing mistakes store. Preserve the timestamp, edition, answer key, due day and filter code in sync and backup merges. A zero due day cancels an earlier reminder.
+
+Open **Unresolved → Review shaky flashcards** or **QBank → Flashcards → Shaky only**. This collection has its own optional exam, subject, chapter, module and difficulty filters. Reasons cover recall, understanding, confusing similar topics, details and applying a concept. Preserve legacy flags, including both Physiology aliases. The [card integration checklist](chapter_blueprint.md#one-shaky-card-collection) explains how.
+
+## Reading, search and visuals
+
+| Feature | Behaviour to preserve | Implementation |
+| --- | --- | --- |
+| Reading controls | Text size, spacing, line width, Focus, keyboard access, table navigation, diagram enlargement, Recall and Full Forms where available | `assets/reading.js`, `assets/study.css` |
+| Resume | Remember the passage, module, open sections and depth. Restore after practice, search or revision. Starting over preserves module completion. | `brain/resume.js` |
+| Highlights and My notebook | Four colours, notes, exam tags, visibility control, filters, return to the passage, personal cards and PDF export | `brain/notebook.js` |
+| Unified search | Search lessons, tables, questions, eligible oral and practical material, notes, highlights and a loaded pack. Preserve synonyms, abbreviations, typo help, grouped previews, filters, saved and recent queries, and direct navigation. | `brain/search.js`, `brain/build-search.js` |
+| Pronunciation | Speaker controls, selected terms, normal and slow speeds, local corrections and reset. Offline speech depends on installed voices. | `brain/pronounce.js` |
+| Cross-chapter preview | Read linked prose, diagrams, tables and references without losing the source passage. Open the full lesson for annotations. Prevent nested previews. Prefer exact anchors over topic matching. | `brain/chapter-preview.js` |
+| Medical dictionary | Offer definitions, distinct meanings, expansions, roots, clinical context, related terms, pronunciation and source links where available. Fall back to library search. | `brain/dictionary.js`, `brain/build-dictionary.js` |
+
+### Search and study tools
+
+Open library search or press **Ctrl+K** or **⌘K**. Type a tool name such as `mistake review`, `shaky cards`, `exam history` or `revision sheets`. Type `>` to browse the tool list. Select a result by touch or use the arrow keys and Enter. Escape closes search. The palette stays out of active QBank blocks.
+
+Choose **Feature guide** in an empty library search, or type `guide` and press Enter. Search by task, for example `review wrong answers`, `mixed test` or `larger text`. Each entry explains what to do. Select it to open the tool or start a focused search. You can also type `help pronunciation` or `how do I create a deck?` directly in library search. Use **Library search** to return to the usual results.
+
+Reading options and Chapter practice use the current module when available. From elsewhere, choose a Pharmacology or Pathology chapter. Human Physiology keeps its own reading and practice controls. For diagrams, tables and oral, written or practical prompts, choose the entry and type a topic. The guide stays available when the textbook index fails to load. Topic searches and the chapter picker need that index, and offline links need a saved destination.
+
+Maintain feature names, task keywords, explanations and destinations together in `brain/search.js`. Reuse existing controls and checked local paths. Keep guide searches out of recent medical searches. Run `node scripts/check_search.js` and the [release checks](beta-release.md#local-regression-checks) after changes.
+
+On the maps and the Physiology hub, the local search box still filters that view. Type `>` there for study tools. In a Human Physiology lesson, **Find → Search library & tools** carries your text into library search.
+
+| Search example | Result |
+| --- | --- |
+| `chapter renal 2` | Jump directly to another chapter, even while reading a different one. |
+| `diagram nephron` | Find a diagram by title or lesson. Selecting one opens the model in its module. |
+| `notes renal` | Search saved passages, private notes and prompts. |
+| `flashcards renal` | Look through built-in cards and cards made from highlights. Reveal the answer in the preview. |
+
+Diagram links in sections flagged for local guidance appear under **BD Practice**. Private notes, personal cards, recent searches and installed packs stay outside the generated search index. If the index cannot load, tool shortcuts remain available. Destinations still need to be saved for offline use.
+
+Choose **Look up in dictionary** after typing in library search or Physiology Find. The chapter selection toolbar also offers **Look up**. When a term has multiple meanings, the reader uses the chapter context or asks which one you mean. The speaker beside the full form reads the expanded term. Normal and slow playback depend on device voices.
+
+The first 24 plain-language entries credit their sources. These include the [NCI Dictionary of Cancer Terms](https://www.cancer.gov/publications/dictionaries/cancer-terms/def/acetylcholine), NHLBI’s explanations of [heart attack](https://www.nhlbi.nih.gov/health/heart-attack) and [heart failure](https://www.nhlbi.nih.gov/health/heart-failure), and [MedlinePlus on anaphylaxis](https://medlineplus.gov/ency/article/000844.htm). Other terms use available chapter definitions, map descriptions or labelled passages.
+
+**Clinical examples** shows selected excerpts from teaching chapters. Open the source passage for context. **Nearby diagram** goes to a model beside the cited text. Examples and diagram links depend on the indexed material. Keep the original wording and section credits attached to each excerpt.
+
+Preserve the Arrakis desk, each reader's supported themes, offline typefaces and licences. Use Instrument Serif for display, Newsreader for introductions and questions, Inter for reading and JetBrains Mono for quantities and sources. Keep the diagram upgrades in `assets/diagrams.js`, `assets/diagrams.css`, `assets/typography.css` and `assets/notation.js`. Check labels, contrast, playback, reduced motion, scrolling cues and two-way structure pins with the [visual standards](chapter_blueprint.md#visual-and-svg-animation-standards). A geometry check cannot establish anatomical accuracy.
+
+## Phase 1 Physiology
+
+The [Physiology hub](../physiology/index.html) links to [Human Physiology](../physiology/human_physiology.html) and relevant Pharmacology teaching. Keep overlapping lessons accessible from both subjects and reuse their original progress identifiers. The first edition covers 47 syllabus items and ten extensions across 57 theory modules, with practical and viva preparation, cases and interactive models.
+
+* [Cellular Physiology](../physiology/index.html#cells) expands the first five lessons from basic chemistry through muscle contraction. Preserve the linked explanations, models, calculators and practice.
+* [Blood Physiology](../physiology/index.html#blood) expands lessons 6–10. Preserve the additional Step 1 cases, MBBS oral material, worked models and source tags, including Hoffbrand's Essential Haematology 9e alongside Costanzo and Boron.
+* All 57 lessons use the shared AnKing matcher. With a pack installed, the count below the title covers the module. Open a collapsed **AnKing** row and choose **Preview** to see the matches for that passage, table or module. **Study AnKing** opens the module session controls. The **Cards** tab keeps the built-in flashcards accessible. A card can match several lessons and counts once in the chapter total.
+* Keep other systems available at their existing depth. Further expert-level expansions were postponed. The standalone reader has different hooks from the older chapters. Check each shared tool before describing it as available throughout Physiology.
+
+## Storage and maintenance
+
+| Data | Existing key or store | Boundary |
+| --- | --- | --- |
+| Chapter progress and marks | Root `CHAPTERS` keys and registered shaky prefixes | Preserve existing IDs, aliases and edition rules. |
+| Exam filter and card reasons | `mbbs_qbank_filter_v1`, `mbbs_card_reasons_v1` | A filter changes the view. Reasons are keyed by chapter, source type and card ID. |
+| Attempts | `MBBS_QBANK_HISTORY_V1`, `mbbs_qbank_block_v1`, `mbbs_exam_sync_v1` | IndexedDB history, current tab session and separate account consent. |
+| Review | `mbbs_anking_srs_v1`, `mbbs_anking_daily_v1`, `mbbs_anking_mistakes_v1`, `mbbs_anking_decks_v1` | Merge schedules, review events, controls and deck definitions with the existing helpers in `sync.js`. |
+| Reading and notebook | `mbbs_reading_v1`, `mbbs_reading_places_v1`, `mbbs_annotations_v1` | Preserve reading preferences, return points and annotation deletion records. Keep divergent local practice out of shared exports. |
+| Private content | `MBBS_ANKING_V1`, pack bookmarks, pronunciation corrections, detailed analytics events | Keep private content on the device. Exclude textbook PDFs, credentials, account session data and pack media from the repository and student backups. |
+
+### Touch controls
+
+The shared reader styles in `assets/study.css` keep the numbered ANS question buttons and strike-out controls at least 44 px wide. The QBank leaves a gap between selecting an answer and striking it out. Tapping the gap leaves the current answer unchanged. In the QBank map, a direct hit on a node or label takes priority over the larger touch area of a nearby item. See the [browser checks](beta-release.md#touch-controls).
+
+### Offline reading and practice
+
+Open the installed app or Android hub online and let the library download before disconnecting. A regular browser tab saves shared study tools and the chapters you visit, even if you start from a chapter bookmark. When the connection returns, the installed hub retries missing files first. Reopen the hub online if you left it during a download or cleared site storage.
+
+Chapters use local fonts, icons and controls. The maps, dictionary, built-in cards and QBank use saved data. MBBS and USMLE remain optional filters in the same bank. Imported AnKing packs stay on the device. Sign-in and cross-device sync need a connection. Opening a file from disk does not install the service worker.
+
+Keep relative paths and register shared resources in `sw.js`. Preserve opt-in progress sync, account ownership checks and root backup combine, restore and undo. Run the [release checks](beta-release.md) with synthetic progress.
+
+## Coverage and deferred decisions
+
+* **Selected features.** One disease, every subject (first case added), universal prescription practice, page transitions and a [report-only link check](study_link_audit.md). Keep fixes to reported links pending until the user chooses them. Revisit postponed items one at a time and ask about customisation before applying each change.
+* **Permanently skipped.** Leave the proposed Today’s Session panel, passage verification flags, custom keyboard shortcuts, reading ruler, broader Undo feature, advanced clinical table upgrades, section-level exam indicators, automatic backup history, simplified settings and additional touch gestures off future review lists. Keep the existing Daily Review, keyboard shortcuts, Undo controls, clinical tables, optional exam filters, backup and restore tools, settings layout and touch controls.
+* **Revisited.** The user removed the Medical Atlas and skipped the proposed Physiology-only expansion. Keep the existing chapter diagrams, Physiology lessons and practice links.
+* **Skipped in the partial review.** Timed OSPE stations, typed diagram annotations, remembering the exact animation step, iPad split view and extra reading preferences.
+* **Skipped in the remaining list.** Confidence ratings, exam error categories, a general study planner, an expanded exam countdown, the university past-paper explorer, Bangla explanations, an offline download manager, medical correction history, screenshot regression tests and expanded automated accessibility checks. Preserve existing functionality and routine testing.
+
+The [quality review](quality_review.md) counted 25 chapters and 410 modules. The Archive includes 3,124 SBAs and 3,238 built-in flashcards. Central practice includes 3,089 questions and 3,237 cards. The remaining 35 questions and one card stay in BD Practice within lessons. All 25 chapters use the shared AnKing loader. Derive future totals from the registry and the generated practice data. Private packs and personal highlights are additional.
+
+* **Open checks.** The chapter verifier lists `.deep` locations for [teaching depth review](chapter_blueprint.md#reviewing-teaching-depth). Check adequacy against the sources and learning objectives. No block count determines whether a chapter passes.
+* **Audit follow-up.** Repeat the home screen and touch checks on physical devices, especially for terms embedded in text and landmarks inside diagrams. The earlier diagram sampling and coverage audit did not verify every medical claim or every anatomical landmark.
+* **Deliberately skipped.** Keep study inside the app. The review excluded two-way Anki Desktop sync, a split study workspace, a separate MBBS exam manager and handwritten annotations. The existing Focus, diagram enlargement, Stillsuit and backup undo controls remain available.
+* **Implemented.** The searchable Feature guide is part of library search.
+* **Reviewed.** See the [app quality review](quality_review.md) for confirmed issues, fixes, test coverage and remaining device checks.

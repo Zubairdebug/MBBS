@@ -535,13 +535,8 @@
       }))));
   };
   $('close').onclick=()=>panel.close();
-  $('theme').onclick=()=>{
-    document.querySelector('#btn-theme button[value="'+(document.documentElement.dataset.theme==='dark'?'arrakis':'dark')+'"]').click();
-    theme();
-  };
-  function theme() {$('theme').textContent=document.documentElement.dataset.theme==='dark'?'Arrakis':'NYC';}
   function openPage() {
-    page.showModal();page.scrollTop=0;theme();message('Reading study history…');
+    page.showModal();page.scrollTop=0;message('Reading study history…');
     $('back').textContent=document.getElementById('daily-review')?.open?'← Daily review':'← Study hub';
     load();
   }
@@ -576,7 +571,6 @@
   });
   addEventListener('storage',e=>{
     if(!page.open)return;
-    if(e.key==='pharma_theme')theme();
     if(e.key?.startsWith('mbbs_anking_'))load();
   });
   route();

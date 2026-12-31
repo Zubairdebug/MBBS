@@ -15,6 +15,8 @@
   const STORE = 'https://firestore.googleapis.com/v1';
   // Names starting with "hubsync" are left out of backups and of sync itself.
   const SESSION = 'hubsync_session', BASE = 'hubsync_base', KEYS = 'hubsync_prefixes';
+  // The chapters share one local notebook. Keep its owner even after sign-out.
+  const OWNER = 'hubsync_owner';
   // These chapters wipe progress that arrives without their edition marker, or with an older one.
   const EDITIONS = [['nsaid_', 'nsaid_build_version'], ['diabetes_', 'diabetes_ch08_build']];
   const OPEN = 'mbbs-chapter';
@@ -32,6 +34,9 @@
   // ── What is synced ──────────────────────────────────────────────────
   const PLACES = 'mbbs_reading_places_v1';
   const NOTES = 'mbbs_annotations_v1';
+  const CARD_REASONS = 'mbbs_card_reasons_v1';
+  const cardKey = key => key === CARD_REASONS || key.endsWith('_shaky_cards') ||
+    key === 'physio_ch01_shaky_viva' || /^ans_p[12]_known$/.test(key);
   const SRS = 'mbbs_anking_srs_v1';
   const MISTAKES = 'mbbs_anking_mistakes_v1';
   const DAILY = 'mbbs_anking_daily_v1';
@@ -50,7 +55,8 @@
     'path_ch04_v1', 'path_ch04_shaky_sbas', 'path_ch04_shaky_cards', 'path_ch04_shaky_viva',
     'path_ch04_mistakes', 'path_ch04_seen', 'path_ch04_forms', 'path_ch04_prof'
   ]);
-  const synced = (key, prefixes) => key.startsWith('path_ch03_') ? hemodynamicsKeys.has(key) :
+  const synced = (key, prefixes) => key === 'mbbs_exam_sync_v1' ? false :
+    key.startsWith('path_ch03_') ? hemodynamicsKeys.has(key) :
     key.startsWith('path_ch04_') ? immunopathologyKeys.has(key) :
     key.startsWith('resp_ch09b_') ? respiratoryKeys.has(key) : key === PLACES || key === NOTES || key === SRS || key === MISTAKES || key === DAILY || key === DECKS || (!key.startsWith('mbbs_anking_') &&
     /^[\w-]{1,80}$/.test(key) && !/_theme$/.test(key) && prefixes.includes(key.split('_')[0]));
@@ -178,6 +184,8 @@
         if (!Array.isArray(row) || !row.every(n => Number.isSafeInteger(n) && n >= 0)) continue;
         if (/^q\/[\w-]{1,80}\/[\w-]{1,80}\/[\w-]{1,64}$/.test(id)) {
           if (row.length !== 4 || row[1] > 10 || row[2] > 10) continue;
+        } else if (/^t\/[\w-]{1,80}\/[\w-]{1,80}$/.test(id)) {
+          if (row.length !== 5 || row[1] > 4294967295 || row[2] > 10 || row[3] > 1000000 || row[4] > 2) continue;
         } else if (/^[rs]\/[\w.:+-]{1,100}\/\d+$/.test(id)) {
           if (id[0] === 's' ? row.length !== 2 || row[1] > 2 :
               row.length !== 4 || row[1] > 6 || row[2] > 1000000) continue;
@@ -346,32 +354,85 @@
     if (!response.ok) {
       const error = body.error || {};
       // Auth puts its code in "message", Firestore in "status".
-      throw Object.assign(fail(error.status || String(error.message || response.status).split(' ')[0]), { http: response.status });
+      const code = url.startsWith(STORE) ? error.status : error.message;
+      throw Object.assign(fail(String(code || error.message || response.status).split(/[ :]/)[0]), { http: response.status });
     }
     return body;
   }
   const post = (url, body) => call(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
 
-  async function enter(how, proof) {
-    const r = await post(`${AUTH}:${how}?key=${CONFIG.apiKey}`, { ...proof, returnSecureToken: true });
-    if (!r.idToken) throw fail('EMAIL_EXISTS');
-    write(BASE, null);
-    if (!write(SESSION, JSON.stringify({ uid: r.localId, email: r.email, name: r.displayName || '', photo: r.photoUrl || '', provider: how === 'signInWithIdp' ? 'google' : 'password', id: r.idToken, refresh: r.refreshToken, until: Date.now() + (r.expiresIn - 60) * 1000 }))) throw fail('STORAGE');
+  const owner = () => read(OWNER) || json(SESSION)?.uid || json(BASE)?.uid;
+  function checkOwner(uid) {
+    if (!uid || owner() !== uid || json(SESSION)?.uid !== uid) throw fail('SIGNED_OUT');
+  }
+  // Preserve the identity of an existing installation before the first sign-out.
+  if (on && !read(OWNER) && owner()) write(OWNER, owner());
+  let pending = null, attemptId = 0;
+  function cancelLink() { pending = null; attemptId++; }
+  async function link() {
+    const candidate = pending;
+    if (!candidate) throw fail('SIGNED_OUT');
+    const commit = () => {
+      if (pending !== candidate) throw fail('SIGNED_OUT');
+      cancelLink();
+      const uid = owner();
+      if (uid && uid !== candidate.uid) throw fail('OTHER_OWNER');
+      if (!uid && !write(OWNER, candidate.uid)) throw fail('STORAGE');
+      if (!write(SESSION, JSON.stringify(candidate))) {
+        if (!uid && !json(SESSION)) write(OWNER, null);
+        throw fail('STORAGE');
+      }
+      api.error = null;
+    };
+    if (navigator.locks?.request) await navigator.locks.request('mbbs-link', commit);
+    else commit();
     await run();
   }
-  function signOut() { write(SESSION, null); write(BASE, null); tell('status'); }
+  async function enter(how, proof) {
+    cancelLink();
+    const attempt = attemptId;
+    if (how === 'signUp' && owner()) throw fail('OTHER_OWNER');
+    const r = await post(`${AUTH}:${how}?key=${CONFIG.apiKey}`, { ...proof, returnSecureToken: true });
+    if (attempt !== attemptId) throw fail('SIGNED_OUT');
+    if (!r.idToken) throw fail('EMAIL_EXISTS');
+    if (!r.localId) throw fail('SIGNED_OUT');
+    const uid = owner();
+    if (uid && uid !== r.localId) throw fail('OTHER_OWNER');
+    pending = { uid: r.localId, email: r.email || proof.email || '', name: r.displayName || '', photo: r.photoUrl || '', provider: how === 'signInWithIdp' ? 'google' : 'password', id: r.idToken, refresh: r.refreshToken, until: Date.now() + (r.expiresIn - 60) * 1000 };
+    // No session or progress transfer until the student confirms the account.
+    if (!uid) return { confirmEmail: pending.email };
+    await link();
+  }
+  function signOut() {
+    cancelLink();
+    const uid = owner();
+    // Clear the redundant baseline first to free space on older installations.
+    write(BASE, null);
+    if (uid && !read(OWNER) && !write(OWNER, uid)) throw fail('STORAGE');
+    if (!write(SESSION, null)) throw fail('STORAGE');
+    api.at = 0;
+    api.error = null;
+    tell('status');
+  }
 
   async function token() {
     const s = json(SESSION);
     if (!s) throw fail('SIGNED_OUT');
+    checkOwner(s.uid);
     if (Date.now() < s.until) return s.id;
     try {
       const r = await call(`${TOKEN}?key=${CONFIG.apiKey}`, { method: 'POST', body: new URLSearchParams({ grant_type: 'refresh_token', refresh_token: s.refresh }) });
-      write(SESSION, JSON.stringify({ ...s, id: r.id_token, refresh: r.refresh_token, until: Date.now() + (r.expires_in - 60) * 1000 }));
+      checkOwner(s.uid);
+      const latest = json(SESSION);
+      if (latest?.refresh !== s.refresh) {
+        if (latest?.uid === s.uid && Date.now() < latest.until) return latest.id;
+        throw fail('BUSY');
+      }
+      if (!write(SESSION, JSON.stringify({ ...s, id: r.id_token, refresh: r.refresh_token, until: Date.now() + (r.expires_in - 60) * 1000 }))) throw fail('STORAGE');
       return r.id_token;
     } catch (error) {
       // A changed password or a removed account ends the sign-in.
-      if (['TOKEN_EXPIRED', 'USER_DISABLED', 'USER_NOT_FOUND', 'INVALID_REFRESH_TOKEN', 'INVALID_ARGUMENT'].includes(error.code)) signOut();
+      if (json(SESSION)?.refresh === s.refresh && ['TOKEN_EXPIRED', 'USER_DISABLED', 'USER_NOT_FOUND', 'INVALID_REFRESH_TOKEN', 'INVALID_ARGUMENT'].includes(error.code)) signOut();
       throw error;
     }
   }
@@ -424,20 +485,42 @@
 
   const chapterOpen = async () => Boolean(navigator.locks) && (await navigator.locks.query()).held.some((lock) => lock.name === OPEN);
 
+  // Open lessons can redraw card flags without resetting the student's place.
+  // Keep the cloud baseline separate from any edits made during the upload.
+  function applyCards(mine, merged) {
+    const keys = [...new Set([...Object.keys(mine), ...Object.keys(merged)])].filter(cardKey);
+    if (!keys.some(key => mine[key] !== merged[key])) return;
+    const now = snapshot(), next = combine(mine, now, merged), changed = [];
+    for (const key of keys) {
+      const edition = EDITIONS.find(([prefix]) => key.startsWith(prefix));
+      if (edition && now[edition[1]] !== merged[edition[1]]) continue;
+      if (next[key] !== now[key]) {
+        if (!write(key, next[key] ?? null)) throw fail('STORAGE');
+        changed.push(key);
+      }
+      if (merged[key] === undefined) delete mine[key];
+      else mine[key] = merged[key];
+    }
+    if (changed.length) dispatchEvent(new CustomEvent('hubsync:cards', { detail: changed }));
+  }
+
   async function once() {
     const uid = json(SESSION)?.uid;
     if (!uid) return;
     const auth = { Authorization: `Bearer ${await token()}` };
     for (let attempt = 0; attempt < 4; attempt++) {
+      checkOwner(uid);
       const remote = await pull(uid, auth);
+      checkOwner(uid);
       const mine = snapshot(), last = json(BASE);
       // With nothing agreed before, or nothing in the account, nothing can count as removed.
       const base = remote.at && last?.uid === uid ? last.state : {};
       const merged = combine(base, mine, remote.state);
       const wire = wireState(merged);
       if (!same(wire, remote.state) && !(await push(uid, auth, remote.at, wire))) continue;
-      if (json(SESSION)?.uid !== uid) return;
-      if (isHub && !(await chapterOpen())) {
+      const apply = isHub && !(await chapterOpen());
+      checkOwner(uid);
+      if (apply) {
         // Keep anything that changed here while the upload was running.
         const now = snapshot(), next = combine(mine, now, merged);
         let changed = false;
@@ -466,9 +549,11 @@
             tell('annotations');
           }
         }
+        applyCards(mine, merged);
         saveBase(uid, mine);
       }
       api.at = Date.now();
+      api.deferred = !apply;
       return;
     }
     throw fail('BUSY');
@@ -480,9 +565,10 @@
     if (running) { again = true; return running; }
     running = (async () => {
       try { do { again = false; await once(); } while (again); api.error = null; }
-      catch (error) { api.error = error.code || 'UNKNOWN'; throw error; }
+      catch (error) { api.error = json(SESSION) ? error.code || 'UNKNOWN' : null; throw error; }
       finally { running = null; tell('status'); }
     })();
+    tell('status');
     return running;
   }
   const quietly = () => { run().catch(() => { /* shown in the sync panel; tried again later */ }); };
@@ -491,7 +577,7 @@
   // document. Only download snapshots whose short revision has changed.
   function exams() {
     const uid=on && json(SESSION)?.uid;
-    if (!uid) return null;
+    if (!uid || owner() !== uid) return null;
     async function request(suffix,options={}) {
       if (json(SESSION)?.uid!==uid) throw fail('SIGNED_OUT');
       const auth=await token();
@@ -540,7 +626,8 @@
     };
   }
   const api = window.hubSync = {
-    exams,
+    exams, link, cancelLink, linked: () => Boolean(owner()),
+    get busy() { return Boolean(running); },
     on, at: 0, error: null, run, mergePlaces, mergeAnnotations, mergeSchedule, mergeMistakes, mergeDaily, mergeDecks, validDeck,
     user: () => json(SESSION)?.email || null,
     profile() {
@@ -580,6 +667,18 @@
     }
   };
 
+  addEventListener('storage', (e) => {
+    if (e.key !== null && e.key !== SESSION) return;
+    if (e.key && e.oldValue && e.newValue) {
+      try { if (JSON.parse(e.oldValue).uid === JSON.parse(e.newValue).uid) return; } catch {}
+    }
+    cancelLink();
+    api.at = 0;
+    api.error = null;
+    tell('status');
+    if (isHub && json(SESSION)) quietly();
+  });
+
   // Batch ratings during a sitting. Failed uploads never block local review.
   let reviewTimer;
   const flushReviews = () => {
@@ -592,9 +691,11 @@
     if (!reviewTimer && json(SESSION)) reviewTimer = setTimeout(flushReviews, 15000);
   });
   addEventListener('anking:pause', flushReviews);
-  addEventListener('annotations:changed', () => {
-    if (!reviewTimer && json(SESSION)) reviewTimer = setTimeout(flushReviews, 2500);
-  });
+  const queueReview = () => {
+    if (on && !reviewTimer && json(SESSION)) reviewTimer = setTimeout(flushReviews, 2500);
+  };
+  addEventListener('annotations:changed', queueReview);
+  addEventListener('cards:changed', queueReview);
   addEventListener('mistakes:changed', () => {
     if (!reviewTimer && json(SESSION)) reviewTimer = setTimeout(flushReviews, 15000);
   });

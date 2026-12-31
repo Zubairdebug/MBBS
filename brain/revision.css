@@ -1,0 +1,113 @@
+@import url("../assets/actions.css") screen;
+
+/* The screen is a reader. The printout keeps complete questions and answers. */
+:root {
+  color-scheme:dark;
+  --paper:#0c0e10;--ink:#f5f3ee;--muted:#b7bdc4;--accent:#88c8bc;
+  --panel:#181b1f;--rule:#393e42;--control:#24292e;
+}
+html[data-theme=light] {
+  color-scheme:light;
+  --paper:#f4f2ec;--ink:#201f1d;--muted:#545550;--accent:#145e57;
+  --panel:#fffcf7;--rule:#cfcdc5;--control:#eeece6;
+}
+* {box-sizing:border-box}
+[hidden],#scope {display:none!important}
+body {margin:0;color:var(--ink);background:var(--paper);line-height:1.6;overflow-wrap:anywhere}
+nav,main {margin-inline:auto;width:min(920px,92%)}
+h1,h2,p,fieldset {margin:0}
+button,select,a {font:inherit;color:inherit;cursor:pointer}
+button {background:none;border:none;padding:0}
+a {text-underline-offset:4px}
+a:hover,button:hover {color:var(--accent)}
+:focus-visible {outline:2px solid var(--accent);outline-offset:3px}
+@media screen {
+  html[data-theme=arrakis] {
+    --paper:var(--rd-canvas);--panel:var(--rd-paper);--control:var(--rd-soft);
+    --ink:var(--rd-fg);--muted:var(--rd-dim);--rule:var(--rd-line);--accent:var(--rd-accent);
+  }
+  nav,#actions,.topic-head {display:flex;align-items:center;justify-content:space-between;gap:12px}
+  nav {padding:18px 0;border-bottom:1px solid var(--rule);flex-wrap:wrap}
+  nav a,.theme-switch {font-size:.85rem;font-weight:600}
+  nav a {text-decoration:none;gap:8px}
+  a,button,summary,details label {min-width:44px;min-height:44px}
+  a,details label {display:inline-flex;align-items:center}
+  .theme-switch {display:flex;gap:2px}
+  .theme-switch button,#reset,#print {padding:0 15px;border-radius:var(--tool-control,26px)}
+  .theme-switch button[aria-pressed=true],#reset {background:var(--control)}
+  .intro {margin:clamp(22px,3.3vw,46px) 0 22px}
+  .meta,.eyebrow,#summary {font:500 .81rem/1.65 var(--type-data);color:var(--muted)}
+  .eyebrow {text-transform:uppercase;letter-spacing:.09em;color:var(--accent)}
+  h1 {font:400 clamp(3rem,7vw,5.1rem)/1.02 var(--type-display);letter-spacing:-.025em;margin:7px 0 12px}
+  h2 {font:460 clamp(1.6rem,3.6vw,2.25rem)/1.16 var(--type-story);letter-spacing:-.02em;margin-top:7px;text-wrap:balance}
+  .guide,#empty p {color:var(--muted);max-width:65ch;line-height:1.72}
+  .guide {font-size:.95rem}
+  fieldset {border:none;background:var(--panel);border-radius:var(--tool-panel,20px);padding:20px 22px 6px;min-width:0}
+  .controls {display:grid;grid-template-columns:minmax(0,1fr) minmax(168px,.58fr) auto;gap:14px;align-items:end}
+  .controls label {min-width:0;color:var(--muted);font-size:.84rem;font-weight:600}
+  select {display:block;max-width:100%;width:100%;font-size:1rem;font-weight:450;margin-top:5px;height:48px;
+    padding:0 10px;border:1px solid var(--rule);border-radius:var(--tool-control,10px);background:var(--control);color:var(--ink);text-overflow:ellipsis}
+  #print {background:var(--ink);color:var(--paper);min-height:48px;padding:0 22px;font-weight:630}
+  #print:disabled {opacity:.55;cursor:default}
+  html[data-theme=arrakis] .theme-switch button[aria-pressed=true] {background:var(--crimson);color:var(--rd-canvas)}
+  details,footer,#warning,#loading,#privacy {font-size:.9rem;color:var(--muted);margin:7px 0}
+  summary {cursor:pointer;width:fit-content;padding:10px 0}
+  details label {display:flex;gap:10px;color:var(--ink);padding-block:6px}
+  input {width:20px;height:20px;margin:0;flex:none;accent-color:var(--accent)}
+  details p {max-width:68ch;margin:10px 0;line-height:1.7}
+  #warning,#privacy {margin:18px 0;color:var(--accent)}
+  #actions {margin:12px 0 6px}
+  #fold,.lesson,#empty a {font-weight:600;font-size:.92rem}
+  #fold,.lesson {text-decoration:underline;text-underline-offset:4px}
+  #empty {padding:40px 0}
+  #empty p {margin:12px 0}
+  #reset {margin-right:12px}
+  .topic {border-top:1px solid var(--muted);margin:0 0 40px}
+  .topic-head {padding:24px 0 20px}
+  .lesson {flex:none}
+  .prompt {border-top:1px solid var(--rule);padding:22px 0 25px}
+  .cue {display:flex;text-align:left;justify-content:space-between;align-items:center;gap:18px;width:100%;
+    padding:6px 0;font:480 clamp(1.22rem,2.5vw,1.53rem)/1.38 var(--type-story);white-space:pre-line}
+  .cue::after {content:'−';font:400 1.35rem var(--type-copy);color:var(--accent);align-self:flex-start}
+  .cue[aria-expanded=false]::after {content:'+'}
+  .cue[aria-expanded=false]+.answer {display:none}
+  .answer {border-left:2px solid var(--accent);padding-left:16px;margin-top:9px;max-width:68ch;line-height:1.75;white-space:pre-line}
+  .key {display:block;color:var(--accent);font-weight:620}
+  footer {padding:18px 0 32px;border-top:1px solid var(--rule)}
+}
+@media screen and (max-width:680px) {
+  nav {padding:8px 0;gap:4px;--wordmark-width:min(206px,92vw - 150px)}
+  nav a,.theme-switch {font-size:.77rem}
+  .theme-switch button {padding:0 8px}
+  fieldset {padding:14px 14px 1px}
+  .controls {grid-template-columns:minmax(0,1fr) auto;gap:12px 8px}
+  .controls label:first-child {grid-column:1/-1}
+  #print {padding-inline:12px;font-size:.9rem}
+  .topic-head {align-items:flex-start;flex-direction:column;gap:0;padding-bottom:5px}
+  .meta,.eyebrow,#summary {font-size:.75rem}
+  #actions {gap:4px}
+  #fold {font-size:.83rem}
+  .cue {gap:8px}
+}
+@media screen and (max-width:360px) {
+  .controls {grid-template-columns:minmax(0,1fr)}
+  #actions {flex-wrap:wrap}
+}
+@page {size:A4;margin:13mm 12mm}
+@media print {
+  :root,html[data-theme] {background:white;color-scheme:light}
+  html[data-study] body,main {font:10pt/1.32 Georgia,serif;color:black;background:white;width:auto}
+  nav,fieldset,.guide,#actions,footer,.lesson,#empty,#privacy,#loading {display:none!important}
+  #scope {display:block!important}
+  .intro {padding-bottom:8pt}
+  h1 {font:normal 24pt/1.1 Georgia,serif;margin:4pt 0}
+  #topics {columns:2;column-gap:8mm;column-rule:.5pt solid #aaa}
+  .topic-head {border-top:1pt solid black;padding-top:5pt;break-after:avoid}
+  h2 {font:bold 13pt/1.16 Georgia,serif;margin:3pt 0;break-after:avoid}
+  .eyebrow,.meta,#scope {font:8pt/1.35 Arial,sans-serif}
+  .prompt {padding:5pt 0 8pt;break-inside:avoid}
+  .meta,.cue {break-after:avoid}
+  .cue {display:block;text-align:left;font-weight:bold;margin:2pt 0;white-space:pre-line}
+  .answer {white-space:pre-line;orphans:3;widows:3;border-left:.6pt solid #888;padding-left:5pt}
+  .key {display:block}
+}

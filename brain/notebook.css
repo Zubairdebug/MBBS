@@ -8,21 +8,21 @@ html :is(.nb-dialog,.nb-toast,.nb-palette,.nb-access,.nb-layer) {
 html:is([data-theme=dark],[data-theme=arrakis]) :is(.nb-dialog,.nb-toast,.nb-palette,.nb-access,.nb-layer) {
   --nb-paper:#191c1e;--nb-ink:#f8f6ef;--nb-muted:#c1c8c7;--nb-line:#464a4c;--nb-soft:#282d30;color-scheme:dark;
 }
-html[data-theme=arrakis] :is(.nb-dialog,.nb-toast,.nb-palette,.nb-access) {
-  --nb-paper:#241d17;--nb-ink:#fff2dc;--nb-soft:#34291f;--nb-muted:#ded0bb;--nb-line:#58493d;
+html[data-theme=arrakis] :is(.nb-dialog,.nb-toast,.nb-palette,.nb-access,.nb-layer) {
+  --nb-paper:var(--rd-paper);--nb-ink:var(--rd-fg);--nb-soft:var(--rd-soft);--nb-muted:var(--rd-dim);--nb-line:var(--rd-line);
 }
 html :is(.nb-dialog,.nb-toast,.nb-palette) {
-  background:var(--nb-paper);border:0;box-shadow:0 18px 60px #0003;
-  border-radius:24px;box-sizing:border-box;
+  background:var(--nb-paper);border:0;box-shadow:var(--tool-shadow,0 18px 60px #0003);
+  border-radius:var(--tool-panel,24px);box-sizing:border-box;
 }
 html dialog.nb-dialog:not([open]),html .nb-palette[hidden],html .nb-toast[hidden] {display:none!important}
 html dialog.nb-dialog[open] {
-  position:fixed;display:block;inset:0;margin:auto;width:min(700px,calc(100% - 24px));height:fit-content;
+  border:var(--tool-frame,0);position:fixed;display:block;inset:0;margin:auto;width:min(700px,calc(100% - 24px));height:fit-content;
   max-width:none;max-height:88vh;max-height:90dvh;padding:clamp(16px,4vw,32px);
   overflow:auto;overscroll-behavior:contain;scroll-padding:24px;transform:none;
 }
 html #nb-editor[open] {width:min(526px,calc(100% - 24px))}
-.nb-dialog::backdrop {background:#080b0f73}
+.nb-dialog::backdrop {background:var(--tool-backdrop,#080b0f73)}
 html .nb-dialog :is(h2,h3,p,blockquote,details,article,form,summary,label) {
   display:block;position:static;margin:0;padding:0;background:none;color:inherit;
   text-transform:none;letter-spacing:normal;line-height:1.5;box-shadow:none;border:0;
@@ -39,17 +39,18 @@ html :is(.nb-dialog,.nb-access,.nb-palette) :is(button,input,textarea,select,a) 
   font:500 14px/1.4 var(--nb-font);color:var(--nb-ink);background:var(--nb-soft);
   padding:9px 14px;min-width:44px;min-height:44px;max-width:100%;height:auto;margin:0;
   text-transform:none;letter-spacing:normal;text-decoration:none;border:0;box-shadow:none;
-  border-radius:24px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;
-  box-sizing:border-box;white-space:normal;transition:opacity .2s;
+  border-radius:var(--tool-control,24px);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;
+  box-sizing:border-box;white-space:normal;
 }
 html :is(.nb-dialog,.nb-access,.nb-palette) :focus-visible {outline:2px solid var(--nb-ink);outline-offset:2px}
 html :is(.nb-dialog,.nb-palette) .nb-primary {background:var(--nb-ink);color:var(--nb-paper)}
 html .nb-dialog button:disabled {opacity:.5;cursor:default}
 html .nb-dialog :is(input,textarea,select) {
-  display:block;width:100%;border-radius:12px;cursor:auto;font-size:16px;font-weight:400;
+  display:block;width:100%;border-radius:var(--tool-field,12px);cursor:auto;font-size:16px;font-weight:400;
   resize:vertical;line-height:1.5;text-overflow:ellipsis;appearance:auto;
 }
 html .nb-dialog select {cursor:pointer}
+html[data-theme=arrakis] .nb-dialog :is(input,textarea)::placeholder {color:var(--nb-muted);opacity:1}
 html .nb-dialog .nb-row select {width:auto;max-width:100%}
 html .nb-dialog :is(.nb-help,.nb-meta,.nb-field) {font:500 14px/1.5 var(--nb-font);color:var(--nb-muted);margin:12px 0 4px}
 html .nb-dialog .nb-meta {font:500 13px/1.55 'JetBrains Mono','Geist Mono',monospace;margin-top:0}
@@ -69,10 +70,11 @@ html .nb-dialog .nb-note {white-space:pre-wrap;font:400 16px/1.6 var(--nb-font)}
 html .nb-dialog .nb-help:empty {display:none}
 html .nb-toast,html .nb-palette {position:fixed;z-index:2147483646;max-width:calc(100vw - 16px)}
 html .nb-toast {bottom:max(20px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:max-content;pointer-events:none;font-size:14px;padding:12px 18px}
-html .nb-palette {padding:5px;gap:3px;border-radius:28px;flex-wrap:nowrap}
+html .nb-palette {padding:5px;gap:3px;border-radius:var(--nb-palette-radius,28px);flex-wrap:nowrap}
+html[data-theme=arrakis] .nb-palette {--nb-palette-radius:var(--tool-control)}
 html :is(.nb-dialog,.nb-palette) .nb-swatches {gap:0;flex-wrap:nowrap}
 html :is(.nb-dialog,.nb-palette) button.nb-swatch {width:44px;padding:0;background:none}
-html :is(.nb-dialog,.nb-palette) .nb-swatch::before {content:'';display:block;width:25px;height:25px;border-radius:50%;background:var(--shade);box-shadow:0 0 0 1px #0002}
+html :is(.nb-dialog,.nb-palette) .nb-swatch::before {content:'';display:block;width:25px;height:25px;border-radius:var(--tool-control,50%);background:var(--shade);box-shadow:0 0 0 1px var(--nb-line)}
 html .nb-dialog .nb-swatch[aria-pressed=true]::before {outline:2px solid var(--nb-ink);outline-offset:3px}
 :is(.nb-dialog,.nb-palette,.nb-layer) [data-color=gold] {--shade:#e7b440}
 :is(.nb-dialog,.nb-palette,.nb-layer) [data-color=mint] {--shade:#48b69a}

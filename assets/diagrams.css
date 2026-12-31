@@ -1,0 +1,117 @@
+/* Chapter diagrams only. Preserve embedded SVGs, diagnostic colours and
+   chapter-specific zoom and Recall behaviour. */
+html[data-study=chapter] .stage[data-model] {
+  --model-quiet:var(--rd-dim);
+  --model-ink:var(--ink-primary,var(--rd-fg));
+  --model-paper:var(--rd-paper);
+  --model-accent:var(--sys,var(--rd-accent));
+  min-inline-size:0;
+}
+html[data-study=chapter] .stage .read-visual {align-items:center;gap:18px}
+html[data-study=chapter] .read-pan-hint {
+  display:block;position:relative;flex:1;min-width:36px;max-width:13rem;
+  background:var(--rd-line);height:3px;border-radius:4px;overflow:hidden;
+}
+html[data-study=chapter] .read-pan-hint[hidden]{display:none!important}
+html[data-study=chapter] .read-pan-thumb {
+  display:block;height:100%;background:var(--model-quiet);border-radius:inherit;
+}
+html[data-study=chapter] .stage .model-window {
+  position:relative;max-width:100%;min-width:0;overflow-x:auto;
+  overscroll-behavior-x:contain;scrollbar-width:thin;
+  scrollbar-color:color-mix(in srgb,var(--model-ink) 30%,transparent) transparent;
+  scroll-padding-inline:22px;
+}
+html[data-study=chapter] .stage .model-window.read-viewport.read-fit > svg {
+  width:100%!important;min-width:0!important;max-width:100%!important;height:auto!important;
+}
+html[data-study=chapter] .stage .model-window svg text {font-kerning:normal}
+html[data-study=chapter]:not([data-recall="1"]) .stage[data-model] .model-window svg text:is(.tm,.ts) {
+  font-weight:500;fill:var(--model-quiet);
+}
+html[data-study=chapter] .stage[data-model] .model-window svg text:is(.tn,.num,.tm) {
+  font-variant-numeric:tabular-nums;
+}
+html[data-study=chapter] .stage[data-model] .model-window svg text:focus-visible {
+  outline:2px solid currentColor;outline-offset:3px;
+}
+html[data-study=chapter] .stage[data-model] :is(.structure,.anat-copy,.anat-inspector,.stage-inspector,.inspect) {
+  min-inline-size:0;max-inline-size:100%;overflow-wrap:anywhere;scroll-margin-block-start:100px;
+}
+html[data-study=chapter] .stage[data-model] :is(.structure,.anat-copy,.inspect) p {
+  max-width:min(100%,var(--read-width,64ch));line-height:var(--read-line,1.8);
+}
+html[data-study=chapter] .stage[data-model] :is(.landmarks,.pinlist,.anat-picker,.st-b,.st-l,.keys) {
+  flex-wrap:wrap;min-width:0;row-gap:6px;
+}
+html[data-study=chapter] .stage[data-model] :is(.landmarks,.pinlist,.anat-picker,.st-b,.st-l,.keys) button,
+html[data-study=chapter] .stage[data-model] button:is([data-pin],[data-structure],[data-anat],[data-player],[data-a],[data-play],[data-step],[data-reset]) {
+  min-width:44px;min-height:44px;max-width:100%;height:auto;white-space:normal;
+  line-height:1.35;overflow-wrap:anywhere;
+}
+html[data-study=chapter] .stage[data-model] :is(.landmarks,.pinlist,.anat-picker) button[aria-pressed=true]{
+  text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px;
+}
+html[data-study=chapter] .stage[data-model] svg :is([data-pin],[data-anat],[data-structure],[data-set]):focus-visible {
+  outline:2px solid var(--model-ink);outline-offset:3px;
+}
+/* Fallback symbols for legacy controls when the icon library is offline. */
+html[data-study=chapter] .stage :is(.st-b,.keys) [data-a] > i[data-lucide]:empty {
+  display:inline-flex;align-items:center;justify-content:center;font:500 21px/1 var(--rd-sans);
+}
+html[data-study=chapter] .stage [data-a=prev] > i[data-lucide]:empty::before {content:'‹'}
+html[data-study=chapter] .stage [data-a=next] > i[data-lucide]:empty::before {content:'›'}
+html[data-study=chapter] .stage [data-a=play] > i[data-lucide=play]:empty::before {content:'▶';font-size:15px}
+html[data-study=chapter] .stage [data-a=play] > i[data-lucide=pause]:empty::before {content:'Ⅱ';font-size:16px}
+html[data-study=chapter] .stage [data-a=reset] > i[data-lucide]:empty::before {content:'↺'}
+html[data-study=chapter] .stage[data-model] .model-window > button.model-pin {
+  position:absolute;display:grid;place-items:center;width:44px;height:44px;
+  transform:translate(-50%,-50%);margin:0;padding:0;border:0;box-shadow:none;
+  color:var(--model-ink);background:none;border-radius:50%;cursor:pointer;z-index:2;
+  /* Chapter button transitions must never tween a landmark's coordinates. */
+  transition:none!important;
+}
+html[data-study=chapter] .model-pin::before {
+  content:'';background:var(--model-accent);width:10px;height:10px;border:2px solid var(--model-paper);
+  box-shadow:0 0 0 1px var(--model-ink);border-radius:50%;
+}
+html[data-study=chapter] .model-pin:is([aria-pressed=true],:focus-visible)::after {
+  position:absolute;content:'';width:27px;height:27px;border:2px solid var(--model-ink);
+  box-shadow:0 0 0 2px var(--model-paper),inset 0 0 0 1px var(--model-paper);border-radius:50%;
+}
+html[data-study=chapter] .model-pin[aria-pressed=true]::after {animation:model-select 260ms ease-out}
+@keyframes model-select {from{transform:scale(1.35)}to{transform:scale(1)}}
+html[data-study=chapter] .mod .model-term {
+  color:inherit;font:inherit;cursor:pointer;text-decoration:underline dotted;
+  text-underline-offset:.23em;text-decoration-color:var(--rd-dim);
+}
+html[data-study=chapter] .stage .model-card {
+  padding-block:18px;margin-block:14px;color:var(--model-ink);
+  border-block:1px solid var(--rd-line);scroll-margin-top:100px;
+}
+html[data-study=chapter] .model-card .model-head {display:flex;align-items:center;gap:16px;justify-content:space-between}
+html[data-study=chapter] .model-card .model-head h4 {
+  margin:0;letter-spacing:0;text-transform:none;font:500 25px/1.2 var(--type-story);overflow-wrap:anywhere;
+}
+html[data-study=chapter] .stage .model-card p {
+  font:var(--type-weight) var(--read-size,17px)/var(--read-line,1.8) var(--type-copy);
+  max-width:min(100%,var(--read-width,64ch));margin:.66em 0;overflow-wrap:anywhere;
+}
+html[data-study=chapter] .stage .model-card .src {display:block;color:var(--model-quiet)}
+html[data-study=chapter] .stage[data-model] .model-card[hidden],
+html[data-study=chapter][data-recall="1"] .stage :is(.model-card,.model-pin){display:none!important}
+html[data-study=chapter][data-recall="1"] .mod .model-term {text-decoration:none;cursor:text}
+html[data-study=chapter] .stage[data-model][data-motion=paused] .model-window svg *,
+html[data-study=chapter] .stage[data-model][data-play="0"] .model-window svg * {animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){
+  html[data-study=chapter] .stage[data-model] :is(.model-window svg *,.model-pin::after){
+    animation:none!important;transition:none!important;
+  }
+}
+@media(max-width:680px){
+  html[data-study=chapter] .stage[data-model] :is(.st-h,.st-b,.landmarks,.pinlist,.anat-picker) {flex-wrap:wrap;column-gap:6px}
+  html[data-study=chapter] .stage[data-model] .st-h > * {max-width:100%;overflow-wrap:anywhere}
+  html[data-study=chapter] .stage .model-window.read-viewport:not(.read-fit,.read-large) > svg {
+    height:auto;max-width:none;
+  }
+}

@@ -73,8 +73,142 @@
     }
     return {add,query,suggest};
   }
-  if(typeof module!=='undefined' && module.exports){module.exports={fold,plain,vocabulary,distance,equivalents};return;}
+  // Only these named destinations can be launched. A query can never supply
+  // a URL, a CSS selector or an operation that changes study progress.
+  // Keep instructions and destinations together. The guide also covers actions
+  // inside the reader and the library that have no standalone page.
+  const features=[];
+  function group(section,rows){
+    for(const [id,title,aliases,tip,page,selector] of rows){
+      const terms=[fold(title),...aliases.split('|').map(fold)];
+      features.push({id,title,terms,tip,page,selector,section,
+        names:terms.join(' ').split(' '),words:fold([...terms,tip].join(' ')).split(' ')});
+    }
+  }
+  group('Practice questions',[
+    ['bank','QBank','question bank|practice questions|sba exam|q bank|start a test|build a block',
+      'Pick a mode and question count. Use Advanced filters for one subject, chapter or module, then choose Start block.','qbank.html'],
+    ['mix','Mix chapters','mixed test|custom mixed block|mix topics|multiple chapters|combine subjects|make a mixed test|mixed questions',
+      'In QBank, select whole chapters or open Topics to combine individual modules. Check the question count before starting.','qbank.html','#mixToggle'],
+    ['history','Exam history','test history|previous exams|exam results|saved blocks|unfinished tests|retry a block|score comparison|export exams',
+      'Find a saved block by date or topic. Resume an unfinished exam, compare scores or retry a completed block as a new attempt.','qbank.html','[data-exams]'],
+    ['exam','Exam filter','both exams|mbbs prof filter|usmle step 1 filter|switch exams|switch between mbbs and usmle|change exam|choose an exam|exam track',
+      'Choose Both exams, MBBS Prof or USMLE Step 1. The QBank map and Mistake Review share your choice and history.','qbank.html','#examFilter'],
+    ['modes','Timed exam, Tutor and Gom Jabbar','tutor mode|gom jabbar|timed mode|weak topic challenge|stillsuit|distraction free exam|strike out|flag questions',
+      'Choose Tutor for feedback after each answer. Timed exam and the one-way Gom Jabbar challenge show explanations after submission. Use Stillsuit during a block to hide distractions.','qbank.html','#modeChoices'],
+    ['qbmap','QBank map','question map|question bank map|weak topics|question coverage|replay block',
+      'Choose a topic to see accuracy and untested questions. Practise that topic or replay a submitted block.','qbmap.html']
+  ]);
+  group('Review and remember',[
+    ['mistakes','Mistake Review','mistakes|mistake review deck|wrong answers|review mistakes|missed questions|repeated wrong choices|distractor analysis|retests|review wrong answers|relearn in context|explain my mistake|retry incorrect questions',
+      'Open Questions to compare your answer with the correct one. Retry the question or choose Retest tomorrow and return to Retests for a related question.','qbank.html'],
+    ['revision','Last-night revision','last night|revision sheet|revision sheets|last night revision sheets|personal revision|cheat sheet|print revision|revision pdf|quick revision',
+      'Review missed questions and shaky cards by lesson. Tap a prompt to check the answer. Use Customize sheet before printing or saving a PDF.','revision.html'],
+    ['cards','Flashcards','cards|review cards|flash cards|personal flashcards|built in cards',
+      'Choose a collection and filters. Recall the answer, select Show answer, then mark the card Shaky or Got it.','qbank.html'],
+    ['shaky','Shaky flashcards','shaky cards|review shaky flashcards|shaky only|difficulty reasons|mark a card shaky',
+      'Filter cards you marked Shaky by chapter or difficulty. Choose Got it after recall to clear the mark.','qbank.html'],
+    ['daily','Daily review','daily anking review|anking review|due cards|study plan|fsrs|spaced repetition|review schedule|exam countdown|set exam date|learning steps|retention',
+      'Load an AnKing pack, check due cards and set daily limits. Rate each answer from Again to Easy to schedule the next review.','index.html','#daily-open'],
+    ['anking','AnKing pack','anking|load anking pack|import anking|load cards|linked cards|study anking',
+      'Load your pack on this device. In a chapter, expand a matching card preview or use Study AnKing to review. Previews leave due dates unchanged.','index.html','[data-anki-settings]'],
+    ['decks','Deck library','decks|custom decks|anking decks|smart decks|make a deck|create a deck|folders|organize cards',
+      'Select AnKing cards by hand or build a smart deck with topic and tag rules. Preview the selection before saving it.','index.html','[data-deck-open]'],
+    ['analytics','Analytics','study analytics|progress analytics|statistics|streaks|activity heatmap|mastery|forecast|leeches|workload|compare decks',
+      'Check Activity for streaks, Memory for difficult cards and Forecast for upcoming reviews. Use Compare to see two periods or decks side by side.','index.html#analytics']
+  ]);
+  group('Read and explore',[
+    ['archive','Case Archive','archive|library index|all subjects|browse lessons|find a module|case archive',
+      'Search by chapter or lesson, or filter by progress. Open a chapter to resume reading or practise a particular module.','index.html#archive'],
+    ['resume','Resume reading','continue studying|last opened|resume chapter|return to my place|remember where i left off',
+      'Follow the home screen’s Resume link to your saved reading position. On a new profile, it opens the suggested starting chapter.','index.html','#cue'],
+    ['reading','Reading options','text size|line width|line spacing|font size|change font|focus mode|bigger text|larger text|increase font size|reading settings|distraction free reading',
+      'Open Reading beside a module heading to adjust text size, spacing and line width. The nearby Focus button hides navigation while you read.'],
+    ['dictionary','Medical dictionary','dictionary|definition|meaning|pronunciation|pronounce words|abbreviations|full forms|clinical examples|word roots|look up a word|read aloud',
+      'Enter a term to see its meaning, examples and related lessons. Use the speaker for pronunciation when a voice is available.'],
+    ['diagrams','Diagrams and Recall','diagram search|animations|models|recall mode|hide labels|structure pins|enlarge diagrams|zoom',
+      'Search by topic and open a model in its lesson. Use Recall to hide labels and select a pin to check the structure where supported.'],
+    ['tables','Clinical tables','compare drugs|table search|comparison tables',
+      'Search for a topic or drug, expand a table result, then choose Open passage to read the comparison in context.'],
+    ['notebook','My notebook','notes|notebook|my notes|highlights|personal notes|make flashcards|highlight text|export notes|print notes|notes pdf',
+      'Select lesson text to highlight it, add a note or write a flashcard prompt. In My notebook, filter saved passages and jump back to the source.','index.html','[data-notebook]'],
+    ['map','Evidence map','study map|brain map|connections|map|path finder|related terms',
+      'Search for a term and select it to follow connections. Read the linked passage to see why two terms appear together.','brain/index.html#map'],
+    ['leads','Active Leads','weak spots|unfinished modules|weak chapters',
+      'Find unfinished modules and shaky items on the Evidence Map, then select a lesson to revisit it.','brain/index.html#weak'],
+    ['quiz','Map self-test','test yourself|map quiz|evidence map quiz',
+      'Fill in a missing term from a chapter sentence, then reveal the answer and rate your recall.','brain/index.html#test'],
+    ['unresolved','Unresolved','unresolved cases|flagged chapters|shaky chapters',
+      'Open the archive with the unresolved filter applied. Choose a chapter or jump to shaky cards and last-night revision.','index.html','#to-shaky']
+  ]);
+  group('Cases and exam skills',[
+    ['practice','Chapter practice','practice menu|practise a module|module practice|whole chapter|oral exam|chapter tools',
+      'Use Practice beside a module heading for questions, cards and mistakes. Switch to Whole chapter to include all modules or see the available cases.'],
+    ['case','Clinical case simulator','patient simulator|patient cases|clinical cases|patient notes|simulated patient|case practice',
+      'Try Clinical case in the tuberculosis lesson. Ask about the history, make decisions and check the feedback. Find other patients in chapter Practice menus.','diseases/tuberculosis.html#practice'],
+    ['prescription','Prescription practice','rx|prescriptions|write a prescription|learn to write a prescription|prescribing|ospe prescription|free writing',
+      'Write a fictional order in Free writing or select Chapter cases for feedback. Use the separate BD Practice selection for local protocols.','tools/prescription.html'],
+    ['viva','Viva practice','adaptive viva|oral questions|prof viva|spoken answers|retry missed only',
+      'Find an oral question by topic. Answer aloud before revealing the model. For adaptive follow-ups, open Viva in a Pharmacology or Pathology chapter.'],
+    ['written','Written questions','written exam|short answers|saq',
+      'Look up a written prompt by topic, sketch your answer and use Show answer to compare it with the model.'],
+    ['ospe','OSPE and spotters','practical exam|spotter practice|practical questions',
+      'Search for a topic, identify the finding or describe the practical step, then reveal the answer to check it.'],
+    ['tuberculosis','Tuberculosis across subjects','tb|pulmonary tuberculosis|one disease every subject|disease study|tuberculosis',
+      'Follow one patient across subjects. Use the subject menu to jump to a lesson, then open Practice for cases, questions and cards.','diseases/tuberculosis.html'],
+    ['biostats','Biostatistics','biostats|screening test|case control|rct',
+      'Select a study design in the lab and change the numbers in the table to explore the calculations. Try the practice questions afterwards.','tools/biostats.html'],
+    ['ethics','Ethics','medical ethics|rulebook|ethics scenarios',
+      'Review a rule, then choose Practice to apply it in patient scenarios and check the reasoning.','tools/ethics.html']
+  ]);
+  group('Library and accounts',[
+    ['search','Library search','save search|saved searches|recent searches|search filters|keyboard shortcuts|find a lesson|chapter search|search tips',
+      'Press Ctrl+K or ⌘K. Enter a topic, narrow it with Filters and choose Save search. Reopen search with an empty field to see saved and recent searches.'],
+    ['backup','Back up progress','backup|export progress|restore progress|import a backup|move devices|save progress|restore backup',
+      'Export a JSON file before clearing browser data. On another device, use Import a backup and review the changes. AnKing media stays on the original device.','index.html','#btn-backup'],
+    ['account','Account and sync','sync devices|sign in|sign out|sync across devices|cross device sync|exam history sync|account settings',
+      'Open the account panel to sign in and choose whether to link this browser. Exam history sync has its own setting.','index.html','#beta-account']
+  ]);
+  const tools=features.filter(t=>t.page);
+  function guideQuery(text){
+    const m=/^\s*>?\s*(\?|(?:feature guide|guide|help|how (?:do i|can i|to))(?=$|[\s:]))[\s:]*(.*)$/i.exec(text);
+    if(!m)return null;
+    // A question about medical content still belongs in library search.
+    if(/^how/i.test(m[1]) && m[2] && !findFeatures(m[2]).length)return null;
+    return m[2];
+  }
+  function findFeatures(text){
+    const term=fold(text);
+    const words=term.split(' ').filter(w=>w&&!/^(?:a|an|the|do|i|me|my|to|for|of|and|on|in|can|how|is|where|when|are|use|with|from|it|please|find|make|open|show)$/.test(w));
+    if(!words.length)return term ? [] : features;
+    const matches=[];
+    for(const feature of features){
+      const rank=feature.terms.includes(term)?0:feature.terms.some(t=>t.startsWith(term))?1:
+        words.every(w=>feature.names.some(s=>s.startsWith(w)))?2:
+        words.every(w=>feature.words.some(s=>s.startsWith(w)))?3:4;
+      if(rank<4)matches.push({feature,rank});
+    }
+    return matches.sort((a,b)=>a.rank-b.rank).map(m=>m.feature);
+  }
+  function findTools(text) {
+    const term=fold(text).replace(/^(?:open|go to|show|launch) /,'');
+    const all=String(text).trimStart().startsWith('>');
+    if(!all && term.length<3 && !['tb','rx'].includes(term))return [];
+    return tools.filter(t=>t.terms.some(s=>s.startsWith(term)))
+      .sort((a,b)=>Number(b.terms.includes(term))-Number(a.terms.includes(term)));
+  }
+  function targetQuery(text){
+    const raw=text.trim();
+    if(raw.startsWith('>'))return {kind:'Study tools',text:raw.slice(1).trim()};
+    const match=/^(?:open\s+)?(diagrams?|animations?|figures?|flashcards?|notes?|chapters?)(?:\s*:\s*|\s+)(.+)$/i.exec(raw);
+    if(!match)return {text:raw};
+    const key=match[1].toLowerCase().replace(/s$/,'');
+    return {kind:({flashcard:'Flashcards',note:'Notes',chapter:'Chapters'})[key]||'Diagrams',text:match[2]};
+  }
+  if(typeof module!=='undefined' && module.exports){module.exports={fold,plain,vocabulary,distance,equivalents,findTools,targetQuery,guideQuery,findFeatures};return;}
   const owner=document.currentScript, current=owner.dataset.chapter, subject=owner.dataset.subject;
+  const nativeReader=owner.hasAttribute('data-native-reader');
+  const localFilter=owner.dataset.localFilter && document.getElementById(owner.dataset.localFilter);
   const file=path=>new URL(path,owner.src).href;
   const chapterLink=c=>new URL('../'+c.path,owner.src);
   const el=(tag,cls='',text='')=>{const n=document.createElement(tag);n.className=cls;n.textContent=text;return n;};
@@ -88,6 +222,7 @@
     if(!loading.has(key)) loading.set(key,new Promise((resolve,reject)=>{
       const script=el('script');
       script.src=file(name+'.js');
+      if(name==='dictionary' && current)script.dataset.chapter=current;
       script.onload=()=>resolve(window[key]);
       script.onerror=()=>{loading.delete(key);reject(Error('Could not load '+name));};
       document.head.append(script);
@@ -95,7 +230,25 @@
     return loading.get(key);
   }
   const clean=s=>' '+fold(s)+' ';
-  const categories=['Chapters','Modules','Textbook','Tables','SBA','Viva','Written','OSPE','Flashcards','Notes','AnKing','Map'];
+  async function lookUp(term,control){
+    if(!term || control.disabled)return;
+    const host=control.closest('dialog');
+    control.disabled=true;
+    try{
+      const [dictionary]=await Promise.all([load('dictionary','studyDictionary'),
+        load('pronounce','studyPronunciation').catch(()=>null)]);
+      // A background pack scan can redraw the results while scripts load.
+      if(host?.open && host.querySelector('input[type=search]')?.value.trim()===term)dictionary.open(term);
+    }catch{
+      control.textContent='Retry dictionary';
+    }finally{control.disabled=false;}
+  }
+  function dictionaryButton(input){
+    const b=btn('Look up in dictionary',()=>lookUp(input.value.trim(),b),'us-lookup');
+    b.setAttribute('aria-haspopup','dialog');
+    return b;
+  }
+  const categories=['Study tools','Chapters','Diagrams','Modules','Textbook','Tables','SBA','Viva','Written','OSPE','Flashcards','Notes','AnKing','Map'];
   let library,lexicon,ready,pending,failed=false;
   const records=[],byChapter=new Map();
   function entry(kind,c,title,body='',track='Both',extra={}){
@@ -123,6 +276,12 @@
         byChapter.set(c.id,c);
         records.push(entry('Chapters',c,c.title,c.subject+' · '+c.code+' · '+c.short));
       }
+      for(const [ci,m,figure,title,anchor,track] of data.figures||[]){
+        const c=chapters[ci],topic=c.topics[m];
+        const r=entry('Diagrams',c,title,topic,track,{m,figure});
+        r.text+=clean(anchor.replace(/^m\d+-/,'')+' '+figure);
+        records.push(r);
+      }
       for(const dest of window.searchDestinations?.items||[]){
         const c=chapters.find(c=>c.title===dest.title);
         if(c){records.find(r=>r.c===c).text+=clean(dest.words);continue;}
@@ -131,13 +290,22 @@
       for(const [title,also,def] of terms){
         records.push(entry('Map',null,title,[also.join(' · '),def].filter(Boolean).join(' — ')));
       }
+      // Physiology repeats some oral prompts in the lesson and card deck.
+      // Show one answer in All, but retain the passage and card in their filters.
+      const vivaPrompts=new Map();
+      const promptKey=r=>JSON.stringify([r.c.id,r.m,r.title]);
       const pause=()=>new Promise(resolve=>setTimeout(resolve,0));
       for(let i=0;i<rows.length;i++){
         const [ci,m,kind,anchor,title,body,track]=rows[i];
         const r=entry(kind,chapters[ci],title,body,track,{m,anchor,index:i});
+        if(kind==='Viva' && r.c.id==='physio_ch01' && track==='MBBS')vivaPrompts.set(promptKey(r),body);
         records.push(r);
         if(kind==='Textbook'||kind==='Modules')lexicon.add(title);
         if(i%1800===1799) await pause();
+      }
+      for(const r of records){
+        if(r.kind==='Textbook' && r.c.id==='physio_ch01' && !r.body && r.track==='Both')
+          r.alsoViva=vivaPrompts.has(promptKey(r));
       }
       const ids=new Set();
       for(const q of [...(base?.items||[]),...(more?.prof||[])]){
@@ -149,7 +317,9 @@
       }
       for(const [id,cards] of Object.entries(more?.flashcards||{})){
         for(const card of cards){
-          records.push(flashcard(card,byChapter.get(id)));
+          const r=flashcard(card,byChapter.get(id));
+          if(id==='physio_ch01' && r.track==='MBBS')r.alsoViva=vivaPrompts.get(promptKey(r))===r.body;
+          records.push(r);
         }
         await pause();
       }
@@ -158,12 +328,17 @@
     })().catch(e=>{pending=null;throw e;});
     return pending;
   }
-  function privateNotes(){
+  function privateNotes(cardsOnly=false){
     try{
       const data=JSON.parse(localStorage.getItem('mbbs_annotations_v1')||'{}');
       return Object.entries(data).filter(([id,r])=>/^n[a-z0-9-]+$/.test(id) && r && !r.deleted &&
-        typeof r.quote==='string' && byChapter.has(r.chapter) && Number.isInteger(r.m)).map(([id,r])=>
-          entry('Notes',byChapter.get(r.chapter),r.quote,[r.note,r.prompt].filter(Boolean).join('\n'),r.track,{m:r.m,note:id}));
+        typeof r.quote==='string' && byChapter.has(r.chapter) && Number.isInteger(r.m) &&
+        (!cardsOnly || (r.prompt && r.track!=='BD Practice'))).map(([id,r])=>{
+          const c=byChapter.get(r.chapter);
+          return cardsOnly ? entry('Flashcards',c,r.prompt,[r.quote,r.note].filter(Boolean).join('\n'),r.track,
+            {m:r.m,note:id,topic:'My highlights'}) :
+            entry('Notes',c,r.quote,[r.note,r.prompt].filter(Boolean).join('\n'),r.track,{m:r.m,note:id});
+        });
     }catch{return [];}
   }
   // The search dialog lives outside lesson forms and never grades a question.
@@ -172,7 +347,8 @@
   dialog.setAttribute('aria-label','Search study library');
   const top=el('div','us-top'), input=el('input');
   input.type='search';input.setAttribute('aria-label','Search library');
-  input.placeholder='Find a topic, question or note';input.autocomplete='off';
+  const defaultPlaceholder='Find a topic or tool';
+  input.placeholder=defaultPlaceholder;input.autocomplete='off';
   input.spellcheck=false;input.maxLength=180;
   const close=btn('Close',()=>dialog.close());
   top.append(input,close);
@@ -188,18 +364,114 @@
   const area=dropdown('Subject',['All subjects']),chapter=dropdown('Chapter',['All chapters']),
     track=dropdown('Exam',['Both tracks','MBBS','USMLE','BD Practice']),kind=dropdown('Content',['All content',...categories]);
   const notice=el('p','us-status'),results=el('div','us-body'),helper=el('div','us-help');
+  const guideBar=el('div','us-guide-bar');
+  guideBar.hidden=true;
   notice.setAttribute('role','status');
   const save=btn('Save search',bookmark);
   const reset=btn('Reset',()=>resetAll());
   bar.append(save,reset);
   grid.append(bar);
   filters.append(summary,grid);
-  dialog.append(top,filters,notice,helper,results);
+  dialog.append(top,filters,guideBar,notice,helper,results);
   document.body.append(dialog);
   let timer,serial=0,active=-1,buttons=[],packRows=[],packState='',opened=false;
   const historyKey='mbbs.search.v1';
-  const criteria=()=>({q:input.value.trim(),s:area.value,c:chapter.value,t:track.value,k:kind.value});
+  const criteria=()=>({q:input.value.trim(),s:area.value,c:opened?chapter.value:current||'',t:track.value,k:kind.value});
   const fields=[area,chapter,track,kind];
+  const onPage=tool=>location.pathname.replace(/\/$/,'/index.html')===new URL(file('../'+tool.page)).pathname;
+  const hasPanel=tool=>tool.selector || ['mistakes','cards','shaky'].includes(tool.id);
+  function showControl(control){
+    if(!control?.getClientRects().length)return false;
+    control.scrollIntoView({block:'center',behavior:'instant'});
+    control.focus({preventScroll:true});
+    return true;
+  }
+  function openPanel(tool){
+    if(tool.id==='mistakes' && window.openMistakeDeck){
+      const scope=window.studyPractice?.scope();
+      window.openMistakeDeck(scope?.chapter,scope?.module);
+      return true;
+    }
+    if(['cards','shaky'].includes(tool.id) && window.studyPractice?.openCards && !document.getElementById('flashcards')?.disabled){
+      window.studyPractice.openCards(tool.id==='shaky'?'shaky':'chapter');
+      return true;
+    }
+    const control=tool.selector && document.querySelector(tool.selector);
+    if(!control || control.disabled || control.hidden)return false;
+    // Reveal setup controls without starting a block, changing the exam
+    // preference or toggling an existing mix off.
+    if(tool.id==='exam')return showControl(control);
+    if(tool.id==='modes')return showControl(control.querySelector('input:checked'));
+    if(tool.id==='mix'){
+      control.closest('details').open=true;
+      if(control.getAttribute('aria-expanded')!=='true')control.click();
+      return showControl(document.getElementById('mixSearch'));
+    }
+    control.click();
+    return true;
+  }
+  function unavailable(tool){
+    open('> '+tool.title);
+    pending?.then(()=>{
+      if(dialog.open)notice.textContent=tool.title+' is unavailable. Reconnect and reload to try again.';
+    }).catch(()=>{});
+  }
+  function launch(tool){
+    if(!guideMode && guideQuery(input.value)===null)remember();
+    const v=criteria();
+    dialog.close();
+    if(tool.id==='anking' && document.querySelector('[data-anki-settings]')){
+      openPanel(tool);
+      return;
+    }
+    const localScope=window.studyPractice?.scope();
+    const rescope=tool.page==='qbank.html' && (v.c && v.c!==localScope?.chapter || ['MBBS','USMLE'].includes(v.t));
+    if(onPage(tool) && !rescope && !tool.page.includes('#')){
+      if(!hasPanel(tool))return;
+      if(!openPanel(tool))unavailable(tool);
+      return;
+    }
+    if(tool.id==='notebook' && window.mbbsNotebook?.open){
+      window.mbbsNotebook.open();
+      return;
+    }
+    const url=new URL(file('../'+tool.page));
+    const scoped=['mistakes','cards','shaky','bank','mix','modes','exam','revision','prescription'].includes(tool.id);
+    if(scoped && v.c)url.searchParams.set('chapter',v.c);
+    if((scoped || tool.id==='qbmap') && ['MBBS','USMLE'].includes(v.t))
+      url.searchParams.set('track',v.t==='MBBS'?'mbbs':'us');
+    if(hasPanel(tool))url.searchParams.set('studyTool',tool.id);
+    // Use the same return token as chapter practice. A new launch must not
+    // replace a saved exam or accidentally resume it behind a tool.
+    const token=Date.now().toString(36);
+    const place=current && window.readingResume?.remember(token);
+    if(tool.page==='qbank.html'){
+      url.searchParams.set('from',token);
+      if(place && v.c===current)url.searchParams.set('reading',place.m);
+    }else if(tool.id==='prescription' && v.c===current){
+      if(place) {
+        url.searchParams.set('from',token);
+        url.searchParams.set('reading',place.m);
+      } else if(nativeReader && /^#m\d+$/.test(location.hash)) url.searchParams.set('reading',location.hash.slice(2));
+    }else if(tool.id==='revision' && place && v.c===current){
+      url.searchParams.set('from',place.m);
+      url.searchParams.set('resume',token);
+    }else if(place && tool.page==='index.html')url.searchParams.set('backread',token);
+    location.assign(url.href);
+  }
+  function incoming(){
+    const url=new URL(location.href);
+    const id=url.searchParams.get('studyTool');
+    const reader=current && !nativeReader && (id==='reading'||id==='practice');
+    const tool=tools.find(t=>t.id===id && onPage(t) && hasPanel(t));
+    if(!tool && !reader)return;
+    url.searchParams.delete('studyTool');
+    history.replaceState(history.state,'',url);
+    if(document.querySelector('dialog[open]') || document.getElementById('workspace')?.hidden===false)return;
+    if(reader){openReader(id);return;}
+    if(!openPanel(tool))unavailable(tool);
+  }
+  if(new URLSearchParams(location.search).has('studyTool'))addEventListener('load',incoming,{once:true});
   function remembered(){
     const empty={saved:[],recent:[]};
     try{
@@ -227,7 +499,8 @@
     const v=criteria();
     save.disabled=!v.q;
     save.textContent=remembered().saved.some(x=>same(x,v))?'Unsave search':'Save search';
-    const parts=[byChapter.get(v.c)?.short||v.s,v.t,v.k].filter(Boolean);
+    const target=targetQuery(v.q).kind;
+    const parts=[target==='Chapters'?'':byChapter.get(v.c)?.short||v.s,v.t,target||v.k].filter(Boolean);
     summary.textContent='Filters'+(parts.length?' · '+parts.join(' · '):'');
   }
   function chapters(){
@@ -241,9 +514,121 @@
     run();
   }
   function resetAll(){set({});input.focus();}
+  // This is a view of the same dialog. No guide query is stored as a
+  // recent medical search, and the chapter and exam filters stay intact.
+  let guideMode='',guideTerm='';
+  const contentKinds={diagrams:'Diagrams',tables:'Tables',viva:'Viva',written:'Written',ospe:'OSPE'};
+  function homeActions(){
+    const actions=el('div','us-actions');
+    actions.append(btn('Browse study tools',browse,'us-browse'),btn('Feature guide',()=>changeView('guide'),'us-browse'));
+    return actions;
+  }
+  function changeView(mode,value=''){
+    guideMode=mode;
+    input.value=value;
+    run();
+    input.focus();
+  }
+  function openReader(id){
+    // The reader creates these controls per module. Prefer the module
+    // currently on screen, including when only one module is visible.
+    const controls=[...document.querySelectorAll(id==='reading'
+      ? '.read-bar [aria-controls="reading-options"]' : '.read-bar button:last-child[aria-haspopup="dialog"]')]
+      .filter(b=>b.getClientRects().length);
+    const distance=b=>Math.abs(b.closest('.mod').getBoundingClientRect().top-innerHeight*.2);
+    const visible=controls.filter(b=>b.closest('.mod').getBoundingClientRect().bottom>0);
+    const control=(visible.length?visible:controls).sort((a,b)=>distance(a)-distance(b))[0];
+    if(control){
+      control.click();
+      return;
+    }
+    open('guide '+(id==='reading'?'reading options':'chapter practice'));
+    changeView(id);
+  }
+  function useFeature(feature){
+    if(feature.page){launch(feature);return;}
+    const id=feature.id;
+    if(id==='dictionary'){changeView(id);return;}
+    if(id==='reading'||id==='practice'){
+      if(current && !nativeReader){
+        dialog.close();
+        openReader(id);
+      }else changeView(id);
+      return;
+    }
+    if(!ready)return;
+    guideMode='';
+    set({...criteria(),q:'',k:contentKinds[id]||''});
+    if(id==='search')filters.open=true;
+    input.focus();
+  }
+  function guideRow(title,tip,action,feature){
+    const line=el('div','us-line'),b=btn('',action,'us-result us-jump us-feature');
+    const label=el('span'),arrow=el('span','us-arrow','→');
+    label.append(el('span','us-headline',title),el('span','us-step',tip));
+    arrow.setAttribute('aria-hidden','true');
+    b.append(label,arrow);
+    if(feature)b.dataset.feature=feature.id;
+    b.disabled=!!feature && !ready && (feature.id==='search'||!!contentKinds[feature.id]);
+    line.append(b);
+    buttons.push(b);
+    return line;
+  }
+  function showGuide(view,term){
+    const list=view==='guide',dict=view==='dictionary';
+    const heading=list?'Feature guide':dict?'Medical dictionary':view==='practice'?'Chapter practice':'Reading options';
+    const back=btn(list?'← Library search':'← Feature guide',()=>list?changeView(''):changeView('guide',guideTerm));
+    guideBar.replaceChildren(back,el('h3','',heading));
+    guideBar.hidden=false;
+    filters.hidden=true;
+    input.placeholder=list?'Search by feature or task':dict?'Enter a medical term':'Find a chapter';
+    input.setAttribute('aria-label',input.placeholder);
+    results.scrollTop=0;
+    if(dict){
+      notice.textContent='Type a term and press Enter, or choose Look up in dictionary.';
+      const lookup=dictionaryButton(input);
+      lookup.disabled=!term.trim();
+      results.append(lookup);
+      buttons.push(lookup);
+      return;
+    }
+    if(!list){
+      if(!ready){
+        notice.textContent=pending?'Loading chapters…':'Reconnect and reload to see the chapters.';
+        return;
+      }
+      const choices=library.chapters.filter(c=>c.id!=='physio_ch01' &&
+        fold(c.subject+' '+c.title+' '+c.short).includes(fold(term)));
+      notice.textContent='Choose a Pharmacology or Pathology chapter. Physiology has its own reading and practice controls.';
+      for(const c of choices)results.append(guideRow(c.title,c.subject+' · '+c.code,()=>{
+        const url=chapterLink(c);
+        url.searchParams.set('studyTool',view);
+        location.assign(url.href);
+      }));
+    }else{
+      guideTerm=term;
+      const matches=findFeatures(term);
+      notice.textContent=term.trim()?matches.length+' matching feature'+(matches.length===1?'':'s'):
+        'Select a feature to open it. Try “wrong answers” or “mixed test”.';
+      if(!ready)notice.textContent+=pending?' · Loading library…':' · Reconnect to use library filters.';
+      let section='';
+      for(const feature of matches){
+        if(!term.trim() && section!==feature.section){
+          section=feature.section;
+          results.append(el('h3','us-section',section));
+        }
+        results.append(guideRow(feature.title,feature.tip,()=>useFeature(feature),feature));
+      }
+    }
+    if(!buttons.length){
+      results.append(el('p','us-hint',list?'No matching features. Try “cards”, “cases” or “backup”.':'No matching chapters. Try a subject or chapter name.'),
+        btn(list?'Show all features':'Show all chapters',()=>changeView(view)));
+    }
+  }
   function home(){
     const h=remembered();
-    notice.textContent='Search your study library';
+    notice.textContent=kind.value?'Type a topic to search '+kind.value+'.':'Search your library or type > for study tools';
+    results.append(homeActions());
     for(const [key,label] of [['saved','Saved searches'],['recent','Recent searches']]){
       if(!h[key].length)continue;
       const head=el('div','us-heading');head.append(el('h3','',label));
@@ -262,7 +647,7 @@
       }
     }
     if(!h.saved.length && !h.recent.length){
-      results.append(el('p','us-hint','Try a drug, an abbreviation like MI, or a phrase from your notes. Select a result to preview it here.'));
+      results.append(el('p','us-hint','Try “diagram nephron”, “chapter renal” or “mistake review”. You can also search for words from your notes or cards.'));
     }
     if(current || subject==='Pharmacology'){
       const local=document.querySelector('#b-gloss,#b-find,button#find,[data-dialog="search"][aria-label],button#search[data-act],#btn-search');
@@ -275,11 +660,13 @@
     if (!r.c) return;
     const dest=chapterLink(r.c);
     if(r.m) dest.hash='m'+r.m;
-    if(r.cardId!=null)dest.searchParams.set('studycard',r.cardId);
+    if(r.figure)dest.searchParams.set('figure',r.figure);
+    else if(r.cardId!=null)dest.searchParams.set('studycard',r.cardId);
     else if(r.note)dest.searchParams.set('annotation',r.note);
     else if(Number.isInteger(r.index)){
       dest.searchParams.set('passage',r.index);
       dest.searchParams.set('check',fingerprint(r.title));
+      if(r.diagram)dest.searchParams.set('diagram',r.diagram);
     }
     return dest.href;
   }
@@ -329,7 +716,7 @@
           p.append(link('Open question',url.href));
         }else{
           const direct=['Textbook','Tables','Modules','Notes'].includes(r.kind);
-          p.append(link(direct?'Open passage':r.kind==='Chapters'?'Open chapter':'Open in chapter',locate(r)));
+          p.append(link(direct||r.note?'Open passage':r.kind==='Chapters'?'Open chapter':'Open in chapter',locate(r)));
         }
       }
     }
@@ -337,6 +724,25 @@
   }
   function item(r,group,query){
     const box=el('div','us-line');
+    if(r.tool || r.figure || (r.kind==='Chapters' && r.c)){
+      const b=r.tool ? btn('',()=>useFeature(r.tool)) : link('',locate(r));
+      b.className='us-result us-jump';
+      b.record=r;
+      const scope=byChapter.get(chapter.value);
+      const meta=r.figure ? r.c.short+' · Module '+r.m+(r.track==='BD Practice'?' · BD Practice':'') :
+        r.c ? r.c.subject+' · '+r.c.code :
+        scope && ['mistakes','revision','cards','shaky','bank'].includes(r.tool.id) ? scope.short : '';
+      const label=el('span');
+      if(meta)label.append(el('span','us-meta',meta));
+      label.append(el('span','us-headline',r.title));
+      if(r.tool && !input.value.trimStart().startsWith('>') && r.tool.terms.includes(fold(input.value)))
+        label.append(el('span','us-step',r.tool.tip));
+      const arrow=el('span','us-arrow','→');
+      arrow.setAttribute('aria-hidden','true');
+      b.append(label,arrow);
+      box.append(b);group.append(box);
+      return;
+    }
     const b=btn('',()=>{
       const visible=b.getAttribute('aria-expanded')==='true';
       box.querySelector('.us-preview')?.remove();
@@ -380,30 +786,53 @@
           group.append(more);
         }
       }
-      append(sorted.length===1?10:3);
+      append(name==='Study tools'?hits.length:sorted.length===1?10:3);
       results.append(group);
     }
     buttons=[...results.querySelectorAll('.us-result')];
     results.scrollTop=0;
     active=-1;
   }
-  function match(query){
-    const {s,c,t,k}=criteria(),groups=new Map();
+  function toolHits(text){
+    const hits=findTools(text);
+    // Exact names also reach in-dialog actions. Keep broad medical searches
+    // and the compact ">" list free of extra matches from the guide text.
+    if(ready && !hits.length && !text.trimStart().startsWith('>')){
+      const term=fold(text).replace(/^(?:open|go to|show|launch) /,'');
+      const action=features.find(t=>!t.page && t.terms.includes(term));
+      if(action)hits.push(action);
+    }
+    return hits.map(tool=>({rank:-3,r:{kind:'Study tools',title:tool.title,tool}}));
+  }
+  function match(query,target){
+    const filters=criteria(),groups=new Map();
+    const k=target.kind || filters.k, t=filters.t;
+    const s=target.kind==='Chapters'?'':filters.s,c=target.kind==='Chapters'?'':filters.c;
     let count=0;
     function consider(r){
       if(k && r.kind!==k)return;
+      if(!k && r.alsoViva && (!t || t==='MBBS'))return;
       if(r.track==='BD Practice'?t!=='BD Practice':t==='BD Practice'||(t&&r.track!=='Both'&&r.track!==t))return;
       if(c && r.c?.id!==c && !r.members?.includes(c))return;
       if(s && r.c?.subject!==s && !r.members?.some(id=>byChapter.get(id)?.subject===s))return;
       const score=query.score(r.text);
       if(score<0)return;
       const fragment=r.kind==='Textbook' && r.title.length<24 && score>0;
-      const rank=score+(r.kind==='Chapters'?-1:0)+(r.c?.id===current?-.25:0)+(fragment?2:0);
+      const titleMatch=r.figure && query.score(clean(r.title))>=0;
+      const rank=score+(r.kind==='Chapters'||titleMatch?-1:0)+(r.c?.id===current?-.25:0)+(fragment?2:0);
       if(!groups.has(r.kind))groups.set(r.kind,[]);
       groups.get(r.kind).push({r,rank});count++;
     }
+    if(k==='Study tools' || !target.kind && (!k || k==='SBA' && document.getElementById('setup'))){
+      const actions=toolHits(k==='Study tools'?'> '+target.text:filters.q);
+      if(actions.length){
+        groups.set('Study tools',actions);
+        count+=actions.length;
+      }
+      if(k==='Study tools')return {groups,count};
+    }
     for(const r of records)consider(r);
-    if(!k || k==='Notes')for(const r of privateNotes())consider(r);
+    if(!k || k==='Notes' || k==='Flashcards')for(const r of privateNotes(k==='Flashcards'))consider(r);
     if(!k || k==='AnKing')for(const r of packRows)consider(r);
     for(const hits of groups.values())hits.sort((a,b)=>a.rank-b.rank||a.r.title.length-b.r.title.length);
     return {groups,count};
@@ -426,14 +855,19 @@
       packRows=rows;
       packState=found?'ready':'empty';
     }catch{if(serial!==generation)return;packState='failed';}
-    if(dialog.open && input.value.trim()){
+    if(dialog.open && input.value.trim() && !guideMode && guideQuery(input.value)===null){
       // Don't close a preview if a large local pack finishes scanning
       // while the student is reading it.
       const expanded=[...results.querySelectorAll('.us-result[aria-expanded=true]')].map(b=>b.record);
+      const selected=buttons[active]?.record;
       const y=results.scrollTop;
       run();
       for(const b of buttons){
-        if(!expanded.includes(b.record))continue;
+        if(selected && (b.record===selected || selected.tool && b.record.tool===selected.tool)){
+          active=buttons.indexOf(b);
+          b.dataset.active='';
+        }
+        if(!expanded.includes(b.record) && !(b.record.note && expanded.some(r=>r.note===b.record.note)))continue;
         b.setAttribute('aria-expanded','true');
         preview(b.record,b.parentElement);
       }
@@ -442,18 +876,46 @@
   }
   function run(){
     clearTimeout(timer);timer=null;
-    if(!ready || !dialog.open)return;
+    if(!dialog.open)return;
     helper.replaceChildren();results.replaceChildren();buttons=[];active=-1;
+    const requested=guideQuery(input.value);
+    if(guideMode || requested!==null){
+      showGuide(guideMode||'guide',guideMode?input.value:requested);
+      return;
+    }
+    guideBar.hidden=true;
+    input.placeholder=defaultPlaceholder;
+    input.setAttribute('aria-label','Search library');
+    filters.hidden=!ready;
+    // The shortcuts do not need the large textbook or question indexes.
+    if(!ready){
+      const actions=toolHits(input.value);
+      if(actions.length)render(new Map([['Study tools',actions]]));
+      else results.append(homeActions());
+      if(!pending)results.append(btn('Retry library',()=>{
+        const term=input.value;
+        dialog.addEventListener('close',()=>open(term),{once:true});
+        dialog.close();
+      }));
+      return;
+    }
     labels();
-    const q=lexicon.query(input.value);
-    if(!q.q){home();return;}
-    if((!kind.value || kind.value==='AnKing') && (!track.value || track.value==='USMLE'))indexPack();
-    let {groups,count}=match(q),used=q;
+    const target=targetQuery(input.value);
+    const q=lexicon.query(target.text);
+    const selectedKind=target.kind || kind.value;
+    if(!q.q && selectedKind!=='Study tools'){home();return;}
+    if(selectedKind==='Study tools'){
+      helper.append(btn('Feature guide',()=>changeView('guide',target.text),'us-browse'));
+    }
+    if((!selectedKind || selectedKind==='AnKing') && (!track.value || track.value==='USMLE'))indexPack();
+    let {groups,count}=match(q,target),used=q;
+    if(!target.kind && selectedKind!=='Study tools' && (!groups.has('Study tools') || groups.size>1))
+      helper.append(dictionaryButton(input));
     if(q.full.length)helper.append(el('span','','Also matching '+q.full.slice(0,3).join(', ')));
-    if(q.words.length<=7 && !q.full.length && count<4){
+    if(q.words.length<=7 && !q.full.length && count<4 && selectedKind!=='Study tools' && !groups.has('Study tools')){
       const revised=q.words.map(w=>lexicon.suggest(w)||w).join(' ');
       if(revised!==q.q){
-        const alt=lexicon.query(revised),other=match(alt);
+        const alt=lexicon.query(revised),other=match(alt,target);
         if(other.count){
           helper.append(btn((count?'Try ':'Showing matches for ')+revised,()=>{input.value=revised;run();input.focus();}));
           if(!count){groups=other.groups;count=other.count;used=alt;}
@@ -471,6 +933,7 @@
       }));
     }else render(groups,used);
   }
+  function browse(){input.value='>';run();input.focus();}
   function open(initial=''){
     if(typeof initial!=='string')initial='';
     if(dialog.open){
@@ -478,11 +941,14 @@
       return;
     }
     dialog.showModal();
+    guideMode='';guideTerm='';
     input.value=initial;input.focus();
-    helper.replaceChildren();results.replaceChildren();
+    helper.replaceChildren();results.replaceChildren();buttons=[];active=-1;
     notice.textContent='Opening search…';
     filters.open=false;filters.hidden=true;
-    build().then(()=>{
+    const loadingIndex=build();
+    if(!ready)run();
+    loadingIndex.then(()=>{
       if(!dialog.open)return;
       if(!opened){
         for(const name of new Set(library.chapters.map(c=>c.subject)))area.add(new Option(name,name));
@@ -491,8 +957,9 @@
       filters.hidden=false;
       set(initial?{q:input.value}:{s:subject,c:current,k:document.getElementById('setup')?'SBA':'',q:input.value});
     }).catch(()=>{
-      notice.textContent='Search files unavailable. Reconnect and reload to save them for offline use.';
-      results.append(btn('Retry',()=>{dialog.close();open();}));
+      if(!dialog.open)return;
+      notice.textContent='Study tools are available. Reconnect to search the library.';
+      run();
     });
   }
   for(const s of fields)s.onchange=()=>{if(s===area)chapters();run();};
@@ -500,9 +967,11 @@
   input.onkeydown=e=>{
     if(e.isComposing)return;
     if(e.key==='Escape'){e.preventDefault();dialog.close();return;}
+    if(timer && ['Enter','ArrowDown','ArrowUp'].includes(e.key))run();
     if(e.key==='Enter'){
       e.preventDefault();
-      if(timer && active<0)run();
+      if(active<0 && !guideMode && guideQuery(input.value)===''){changeView('guide');return;}
+      if(active<0 && guideMode && !input.value.trim())return;
       buttons[Math.max(0,active)]?.click();return;
     }
     if(!buttons.length || !['ArrowDown','ArrowUp'].includes(e.key))return;
@@ -515,20 +984,50 @@
   };
   dialog.addEventListener('keydown',e=>e.stopPropagation());
   dialog.addEventListener('close',()=>{
+    if(dialog.open)return;
     serial++;clearTimeout(timer);packRows=[];packState='';buttons=[];results.replaceChildren();input.value='';
   });
   window.studySearch={open,fold,equivalents,
     library:()=>load('search-data','MBBS_SEARCH_DATA'),
-    passage:(c,m,index,title)=>locate({c,m,index,title})
+    passage:(c,m,index,title,diagram)=>locate({c,m,index,title,diagram})
   };
+  if(nativeReader){
+    const field=document.querySelector('#drawer #query');
+    if(field){
+      const b=dictionaryButton(field);
+      const all=btn('Search library & tools',()=>{
+        field.closest('dialog').close();
+        open(field.value);
+      },'us-lookup');
+      field.after(all,b);
+      const update=()=>{b.hidden=!field.value.trim();};
+      field.addEventListener('input',update);
+      field.closest('dialog').addEventListener('click',update);
+      document.getElementById('find')?.addEventListener('click',update);
+      update();
+    }
+  }
+  // Preserve the maps' and Physiology hub's own inline searches. The palette
+  // shares their keyboard shortcut and can be reached by touch with '>'.
+  if(localFilter){
+    localFilter.title='Type > for study tools';
+    localFilter.addEventListener('input',e=>{
+      if(e.isComposing || !localFilter.value.startsWith('>'))return;
+      e.stopImmediatePropagation();
+      const q=localFilter.value;
+      localFilter.value='';
+      localFilter.dispatchEvent(new Event('input',{bubbles:true}));
+      open(q);
+    },true);
+  }
   const trigger='[data-study-find],#btn-search,button#b-gloss,button#b-find,button#find,button[data-dialog="search"][aria-label],button#search[data-act="search"]';
   document.addEventListener('click',e=>{
-    if(!e.target.closest(trigger) || dialog.open || e.target.closest('dialog'))return;
+    if(nativeReader || !e.target.closest(trigger) || dialog.open || e.target.closest('dialog'))return;
     if(e.target.closest(trigger).dataset.native==='yes')return;
     e.preventDefault();e.stopImmediatePropagation();open();
   },true);
   window.addEventListener('keydown',e=>{
-    if(dialog.open || e.isComposing || e.altKey || document.querySelector('dialog[open]'))return;
+    if(((nativeReader || localFilter) && !(e.ctrlKey || e.metaKey)) || dialog.open || e.isComposing || e.altKey || document.querySelector('dialog[open]'))return;
     if(document.getElementById('workspace') && !document.getElementById('workspace').hidden)return;
     const typing=e.target.closest('input,textarea,select,[contenteditable]');
     if((e.key==='/' && !typing && !e.ctrlKey && !e.metaKey) || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase()==='k')){
@@ -596,10 +1095,21 @@
     view.showModal();
     dispatchEvent(new Event('study:preview'));
   }
+  function focusDiagram(module,name){
+    const target=[...module.querySelectorAll('figure[data-stage],.cell-wrap[data-cell]')]
+      .find(n=>(n.dataset.stage||n.dataset.cell)===name);
+    if(!target)return false;
+    for(let n=target.parentElement;n;n=n.parentElement)if(n.tagName==='DETAILS')n.open=true;
+    if(!target.getClientRects().length)return false;
+    if(!target.hasAttribute('tabindex'))target.tabIndex=-1;
+    target.focus({preventScroll:true});
+    target.scrollIntoView({block:'center',behavior:'instant'});
+    return true;
+  }
   async function jump(){
     const params=new URLSearchParams(location.search);
     if(!chapterPage() && !(params.has('lookup') && document.getElementById('setup')))return;
-    function chapterPage(){return current && (params.has('passage') || params.has('studycard'));}
+    function chapterPage(){return current && (params.has('passage') || params.has('studycard') || params.has('figure'));}
     try{
       await document.fonts.ready;
       if(params.has('lookup')){
@@ -616,7 +1126,13 @@
         else showRecord({kind:'Flashcards',title:'This card is unavailable in this edition.',track:''});
         return;
       }
-      const {rows,chapters}=await load('search-data','MBBS_SEARCH_DATA');
+      if(params.has('figure')){
+        const module=document.getElementById(location.hash.slice(1));
+        if(module && /^m\d+$/.test(module.id) && focusDiagram(module,params.get('figure')))return;
+        showRecord({kind:'Diagrams',title:'This diagram is unavailable in the current view. Open the full lesson or search for its title again.',track:''});
+        return;
+      }
+      const {rows,chapters,dictionary}=await load('search-data','MBBS_SEARCH_DATA');
       const row=rows[Number(params.get('passage'))];
       if(!row || !chapters[row[0]] || chapters[row[0]].id!==current || fingerprint(row[4])!==params.get('check')){
         showRecord({kind:'Updated chapter',title:'This passage has changed. Search again to find its new location.',track:''});
@@ -628,6 +1144,8 @@
       const module=document.getElementById('m'+m);
       const section=document.getElementById(anchor);
       if(module){
+        const diagram=params.get('diagram');
+        if(diagram && diagram===dictionary?.diagrams?.[params.get('passage')] && focusDiagram(module,diagram))return;
         let range;
         if(section && section!==module && module.contains(section)){
           for(let n=section;n && !range;n=n.nextElementSibling)range=rangeOf(n,title);

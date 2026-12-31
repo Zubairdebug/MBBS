@@ -1,0 +1,141 @@
+/* Shared tools also run on standalone pages without desk.css or study.css.
+   Keep these defaults below the host's own reader and desk tokens. */
+:where(html[data-theme=arrakis]) {
+  --rd-canvas: var(--canvas-bg, #16120F);
+  --rd-paper: #201A15;
+  --rd-fg: var(--ink-primary, #F2E6D0);
+  --rd-dim: var(--ink-secondary, #C4B094);
+  --rd-line: var(--hairline, rgba(234, 219, 194, .14));
+  --rd-accent: var(--brand-red, #E88932);
+  --rd-soft: #2A221C;
+  --rd-glass: color-mix(in srgb, var(--rd-paper) 96%, transparent);
+  --scrim: rgba(10, 6, 3, .68);
+  --positive: #60A5FA;
+  --negative: #F26B5B;
+  --gold: #F0C46B;
+  --crimson: #D97724;
+  --r-sm: 2px;
+  --r-md: 3px;
+  --r-lg: 4px;
+  --ease: cubic-bezier(.22, 1, .36, 1);
+  --rd-silk: 380ms var(--ease);
+}
+
+/* Start, continue and resume share one visual treatment. Correctness colours,
+   flags, timers, diagram controls and destructive actions stay page-specific. */
+:root {
+  --action-fill: #202529;
+  --action-text: #fffdf7;
+  --action-edge: rgb(20 25 29 / .20);
+  --action-relief: inset 0 1px rgb(255 255 255 / .16), inset 0 -2px rgb(0 0 0 / .13), 0 3px 9px -5px rgb(0 0 0 / .38);
+  --action-hover: var(--action-relief), inset 0 0 0 1px rgb(255 255 255 / .25);
+  --action-press: inset 0 2px 4px rgb(0 0 0 / .18);
+  --action-radius: 10px;
+}
+html[data-theme=dark] {
+  --action-fill: #c31e2d;
+  --action-edge: rgb(242 239 233 / .21);
+}
+html[data-study=chapter] { --action-radius: 24px; }
+html[data-theme=arrakis] {
+  --tool-control: var(--action-radius);
+  --tool-field: var(--r-md);
+  --tool-panel: var(--r-lg);
+  --tool-frame: 1px solid var(--rd-line);
+  --tool-shadow: 0 18px 50px -18px var(--scrim);
+  --tool-backdrop: var(--scrim);
+  --action-fill: #e38a38;
+  --action-text: #21140c;
+  --action-edge: rgb(242 212 173 / .24);
+  --action-radius: 2px;
+  --action-relief: none;
+  --action-hover: inset 0 0 0 1px #3B82F6, 0 0 12px rgba(59, 130, 246, .36);
+  --action-press: inset 0 0 0 2px #E88932;
+}
+html[data-study=chapter][data-theme=arrakis] { --action-radius: 2px; }
+
+/* The native Physiology reader and prescription editor have their own layouts. */
+html[data-theme=arrakis] :is(.btn,.actions button,.wrap > header.glass button,.wrap > header.glass select),
+html[data-study=prescription][data-theme=arrakis] :is(button,input,textarea,select) {
+  border-radius: var(--action-radius);
+}
+html[data-theme=arrakis] .wrap > header.glass .theme-switch,
+html[data-theme=arrakis] .mod :is(.primer.glass,.question,.flash),
+html[data-study=prescription][data-theme=arrakis] :is(.paper,.theme-switch,dialog) { border-radius: 4px; }
+/* Both Physiology headers set a pill radius with !important at mobile widths. */
+html[data-theme=arrakis] .wrap > header.glass { border-radius: 4px !important; }
+
+html body :is(#cue, #dune-go, #dr-go, #catalogue .ctl.solid, #dossier a.solid),
+html[data-theme=arrakis] :is(#chapter-preview .cp-open, #term-dictionary .td-search,
+    #say-term [data-save], .nb-primary, .ce-dialog .ce-primary, .us-preview > :is(a,button),
+    .ak-nav .ak-main, .ak-review > .ak-main, .ak-plan .ak-main, .ak .ak-row > .ak-main:only-child,
+    #details .pill.primary, #print),
+html[data-theme=arrakis] :is(.ctl.solid, .subject a.pill-ink, .btn.strong#resume, .btn.strong#next),
+html[data-study=desk][data-theme=arrakis] button.primary,
+html[data-study=prescription][data-theme=arrakis] #review.primary,
+html[data-study=desk] :is(#setup #start, #controls #next, #review.primary, #cardFlip, #exam-history .primary, .hero a.pill-ink),
+html[data-study=chapter] :is(.hero #start, .hero #resume, .hero #b-start, #begin.primary, #startBlock.primary,
+    .pill-ink[data-s=exam], .pill-ink[data-s=practice], button.read-btn.read-primary),
+html body .rp-prompt button:first-of-type:not(:last-of-type) {
+  min-height: 44px;
+  font-family: var(--type-copy, Inter, system-ui, sans-serif);
+  font-weight: 630;
+  border-radius: var(--action-radius);
+  color: var(--action-text);
+  background: var(--action-fill);
+  border-color: transparent;
+  box-shadow: var(--action-relief);
+  &:where([data-theme=arrakis] *) { border: 1px solid var(--action-edge); }
+  /* Keep disabled buttons visibly distinct even when a page overrides .primary. */
+  &:is(:disabled,[aria-disabled=true]) {
+    color: var(--ink-muted, var(--rd-dim, var(--muted, var(--sub))));
+    background: transparent;
+    border-color: var(--action-edge);
+    box-shadow: none;
+    cursor: default;
+  }
+  &:focus-visible:not(.ak *) { outline: 2px solid var(--ink-primary, var(--rd-fg, var(--ink))); outline-offset: 3px; }
+  @media (hover: hover) {
+    &:not(:disabled,[aria-disabled=true]):hover {
+      box-shadow: var(--action-hover);
+    }
+  }
+  &:not(:disabled,[aria-disabled=true]):active {
+    opacity: 1;
+    box-shadow: var(--action-press);
+  }
+}
+
+/* Keep the larger full-width controls and exam start target. */
+html[data-theme=arrakis] :is(#details .pill.primary, #controls #print) { min-height: 48px; }
+html[data-study=desk] #setup button#start { min-height: 52px; font-size: 1rem; gap: 16px; }
+html[data-study=desk] #controls button:is(#next,#prev) { min-height: 46px; border-radius: var(--action-radius); }
+html body :is(#dune-go, #dune-report) { min-height: 46px; font-size: clamp(11px, 1vw, 13px); }
+html body :is(#dune-report, #deck-shelf .ctl, footer .ctl.br),
+html[data-study=desk] #controls #prev {
+  border: 1px solid var(--action-edge);
+  border-radius: var(--action-radius);
+  color: var(--ink-primary);
+  background: color-mix(in srgb, var(--paper) 68%, transparent);
+}
+
+/* Transform only the pressed surface. Keep the click target in its layout slot. */
+@media (prefers-reduced-motion: no-preference) {
+  html body :is(#hub-header .ctl, #hub-menu button, #desk-tabs .ctl, #tabs button,
+      #cue, #dune-go, #dune-report, #dr-go, #dossier a.solid,
+      #catalogue .ctl, #deck-shelf .ctl, footer .ctl.br, .rp-prompt button),
+  html[data-study=desk] :is(#setup #start, #controls button, .primary),
+  html[data-theme=arrakis] :is(#chapter-preview .cp-open, #term-dictionary .td-search,
+      #say-term [data-save], .nb-primary, .ce-dialog .ce-primary, .us-preview > :is(a,button),
+      .ak-nav .ak-main, .ak-review > .ak-main, .ak-plan .ak-main, .ak .ak-row > .ak-main:only-child,
+      #details .pill.primary, #print),
+  html[data-theme=arrakis] :is(.ctl.solid, .subject a.pill-ink, .btn.strong#resume, .btn.strong#next),
+  html[data-study=prescription][data-theme=arrakis] #review.primary,
+  html[data-study=chapter] :is(.hero .primary, .hero .pill-ink, #startBlock, #begin, button.read-btn) {
+    --press-ease: var(--ease, cubic-bezier(0.22, 1, 0.36, 1));
+    transition: scale 130ms var(--press-ease), box-shadow 150ms var(--press-ease),
+      background-color 180ms var(--press-ease), color 180ms var(--press-ease),
+      transform var(--silk, 260ms var(--press-ease));
+    &:not(:disabled,[aria-disabled=true]):active { scale: .98; transition-duration: 70ms; }
+  }
+}

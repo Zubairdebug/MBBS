@@ -4,8 +4,17 @@ const assert=require('node:assert/strict');
 const X=require('../brain/exams');
 global.window={};
 require('../brain/qbank');
-const bank=window.MBBS_QBANK;
+require('../brain/practice-data');
+const bank={...window.MBBS_QBANK,items:window.MBBS_QBANK.items.concat(window.MBBS_PRACTICE.prof)};
 for(const q of bank.items)assert(X.valid(X.start(bank.built,'timed',[{q}])),q.id);
+const mixed=X.start(bank.built,'tutor',['bd','us','both'].map(t=>{
+  const index=bank.items.findIndex(q=>q.t===t);
+  return {index,q:bank.items[index]};
+}));
+mixed.track='all';
+const restored=X.fromSession(structuredClone(mixed),bank);
+assert.equal(restored.track,'all');
+assert.deepEqual(restored.entries.map(e=>e.q.t),['bd','us','both']);
 const entries=bank.items.slice(0,3).map((q,index)=>({index,q}));
 const first=X.start(bank.built,'tutor',entries);
 first.entries[0].answer=entries[0].q.a;

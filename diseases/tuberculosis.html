@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en" data-theme="arrakis" data-study="disease">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#16120F">
+  <title>Pulmonary tuberculosis · One disease, every subject | MED RESURRECTION</title>
+  <link rel="icon" type="image/svg+xml" href="../icons/mark.svg">
+  <script src="../assets/desk-theme.js" data-light="#F4F2EC"></script>
+  <style data-page-transition>@media screen and (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } ::view-transition-group(root), ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 160ms; animation-timing-function: ease-out; } }</style>
+  <link rel="stylesheet" href="../assets/typography.css">
+  <link rel="stylesheet" href="../assets/actions.css" media="screen">
+  <style>
+    :root {
+      color-scheme:dark;
+      --paper:#0c0e10; --ink:#f5f3ee; --muted:#b7bdc4; --accent:#88c8bc;
+      --panel:#181b1f; --rule:#393e42;
+      --display:"Instrument Serif",Georgia,serif; --story:Newsreader,Georgia,serif;
+      --mono:"JetBrains Mono",monospace;
+    }
+    html[data-theme=arrakis] {
+      --paper:#16120f; --ink:#faebd7; --muted:#d4bea1; --accent:#eeb16d;
+      --panel:#231d18; --rule:#504136;
+    }
+    html[data-theme=light] {
+      color-scheme:light;
+      --paper:#f4f2ec; --ink:#201f1d; --muted:#545550; --accent:#145e57;
+      --panel:#fffcf7; --rule:#cfcdc5;
+    }
+    * {box-sizing:border-box}
+    html {scroll-padding-top:92px}
+    body {margin:0;background:var(--paper);color:var(--ink);font:16px/1.75 Inter,system-ui,sans-serif}
+    .wrap {width:min(1120px,91%);margin-inline:auto}
+    a,button,summary,select {color:inherit;font:inherit;cursor:pointer}
+    a,button,select {display:inline-flex;align-items:center;min-height:44px;min-width:44px}
+    button,select {background:none;border:0;padding:0 12px}
+    a {text-decoration:none}
+    a:hover,summary:hover {text-decoration:underline;text-underline-offset:4px}
+    :focus-visible {outline:3px solid var(--accent);outline-offset:3px}
+    .bar {position:sticky;top:0;z-index:2;background:color-mix(in srgb,var(--paper) 90%,transparent);
+      -webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-bottom:1px solid var(--rule)}
+    .bar .wrap,.actions,.theme-switch,.links {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .bar .wrap {justify-content:space-between;padding-block:9px}
+    .bar,.links {font-size:14px}
+    .home,.label,.source,footer {font:500 12px/1.6 var(--mono);letter-spacing:.07em}
+    .home,.label,footer {text-transform:uppercase}
+    .theme-switch {gap:0;background:var(--panel);border-radius:30px}
+    .theme-switch button {border-radius:24px}
+    .theme-switch [aria-pressed=true],.primary {background:var(--ink);color:var(--paper)}
+    .label {color:var(--accent);margin:0 0 14px}
+    .cover,.layout {display:grid;gap:clamp(32px,6vw,86px);align-items:start}
+    .cover {grid-template-columns:1.12fr 1fr;padding:clamp(44px,6vw,88px) 0;align-items:center}
+    h1,h2,h3,p,dl,dd {margin:0}
+    h1,h2 {font:400 clamp(42px,4.8vw,64px)/1.05 var(--display);text-wrap:balance}
+    h1 {font-size:clamp(60px,8vw,106px);line-height:.94;letter-spacing:-.025em}
+    h1 em {display:block;color:var(--accent)}
+    .case {padding:clamp(22px,3.1vw,44px);background:var(--panel);border-radius:22px}
+    .case p:not(.label),.question {font:400 clamp(22px,2.1vw,28px)/1.38 var(--story)}
+    .case .links {margin-top:22px}
+    .links a,#practice .ce-launch {min-height:46px;padding:9px 18px;border-radius:30px;
+      font:550 14px/1.35 Inter,system-ui,sans-serif;border:1px solid var(--rule);margin:0}
+    #practice .ce-launch {color:var(--ink);background:transparent}
+    .layout {grid-template-columns:minmax(188px,1fr) minmax(0,3fr);border-top:1px solid var(--rule)}
+    .contents {position:sticky;top:94px;align-self:start;margin-top:44px;padding-bottom:22px}
+    .contents a {display:flex;font-size:14px;gap:10px;color:var(--muted)}
+    .contents a::before {content:attr(data-index);font:12px var(--mono)}
+    .contents [aria-current] {color:var(--accent);font-weight:650}
+    .jump {display:none}
+    article {max-width:68ch}
+    article section {padding:44px 0 52px}
+    article section+section {border-top:1px solid var(--rule)}
+    article p:not(.label),article dl,article .links {margin-top:18px}
+    article h3 {font:550 24px/1.25 var(--story);margin-top:32px}
+    article dt {font-weight:650;margin-top:16px}
+    article dd {margin-top:2px}
+    article .question {margin-top:30px;padding-left:18px;border-left:2px solid var(--accent)}
+    article details {border-bottom:1px solid var(--rule)}
+    article .question+details,article .source+details {margin-top:12px}
+    article summary {min-height:48px;padding:12px 0;font-weight:550;color:var(--accent)}
+    article details p:not(.label) {margin:0 0 18px}
+    .source {color:var(--muted);letter-spacing:0}
+    .source a {text-decoration:underline;text-underline-offset:3px}
+    .lesson {color:var(--accent);font-weight:550;font-size:14px;margin-top:6px;line-height:1.5}
+    #bangladesh h2 {font-size:clamp(34px,4vw,48px)}
+    footer {display:flex;align-items:center;justify-content:space-between;gap:12px;padding:28px 0;border-top:1px solid var(--rule);color:var(--muted)}
+    @media(max-width:860px),(max-height:590px) {
+      html {scroll-padding-top:132px}
+      .layout {display:block}
+      .contents {display:none}
+      .jump {display:block;width:100%;background:var(--panel);color:var(--ink);border-radius:10px;font-size:16px}
+      .bar .wrap {padding-block:6px}
+      .cover {gap:24px}
+      .case {padding:22px}
+      article {margin-inline:auto}
+    }
+    @media(max-width:700px) {
+      .cover {grid-template-columns:1fr;padding:32px 0}
+      h1 {font-size:clamp(56px,14vw,82px)}
+      .bar button {padding-inline:7px;font-size:12px}
+      .home {font-size:11px;letter-spacing:.01em}
+      .actions {gap:4px;margin-left:auto}
+      .bar .wrap {gap:4px}
+      .links a,#practice .ce-launch {padding-inline:14px}
+      article section {padding-block:32px}
+      .case .links {margin-top:16px}
+    }
+    @media(max-width:400px) {
+      .bar .wrap {width:96%}
+      .home {font-size:10px}
+      .bar button {padding-inline:5px}
+      .theme-switch button[value=arrakis] {letter-spacing:-.03em}
+    }
+    @media(max-width:345px) {.home {max-width:84px}}
+    @media print {
+      :root,html[data-theme] {--paper:white;--ink:black;--accent:black;--muted:#333;--panel:white}
+      .bar,.contents,.links,.lesson,footer {display:none}
+      .cover,.layout {display:block}
+      .cover,article section {padding:12px 0}
+    }
+  </style>
+  <script defer src="../sync.js"></script>
+  <script defer src="../brain/search.js"></script>
+  <script defer src="../brain/encounters.js" data-chapter="abx_part2"></script>
+</head>
+<body id="top">
+  <header class="bar">
+    <div class="wrap">
+      <a class="home" href="../index.html#archive" aria-label="MED RESURRECTION, back to Case Archive">← MED RESURRECTION</a>
+      <div class="actions">
+        <button type="button" data-study-find aria-haspopup="dialog">Find</button>
+        <div class="theme-switch" role="group" aria-label="Theme">
+          <button type="button" value="light">Light</button>
+          
+          <button type="button" value="arrakis">Arrakis</button>
+        </div>
+      </div>
+      <select class="jump" aria-label="Jump to a subject"><option value="top">One disease, every subject</option></select>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="cover">
+      <div>
+        <p class="label">One disease, every subject &nbsp; / &nbsp; 01</p>
+        <h1>Pulmonary <em>tuberculosis</em></h1>
+      </div>
+      <div class="case">
+        <p class="label">The patient &nbsp; / &nbsp; Fictional case</p>
+        <p>Farah, 26, has been coughing for weeks. She is losing weight and wakes up with damp bedsheets. A blood test for tuberculosis came back positive. Does that explain her cough?</p>
+        <div class="links"><a class="primary" href="#physiology">Follow Farah’s case ↓</a><a href="#practice">Practice</a></div>
+      </div>
+    </div>
+    <div class="layout">
+      <nav class="contents" aria-label="Follow the case">
+        <p class="label">In this case</p>
+        <a href="#physiology" data-index="01">Physiology</a>
+        <a href="#microbiology" data-index="02">Microbiology</a>
+        <a href="#immunity" data-index="03">Immunology</a>
+        <a href="#pathology" data-index="04">Pathology</a>
+        <a href="#medicine" data-index="05">Clinical medicine</a>
+        <a href="#pharmacology" data-index="06">Pharmacology</a>
+        <a href="#ward" data-index="07">Follow-up</a>
+        <a href="#bangladesh" data-index="08">Bangladesh practice</a>
+        <a href="#practice" data-index="09">Practice</a>
+      </nav>
+      <article aria-label="Farah’s case">
+        <section id="physiology">
+          <p class="label">01 &nbsp; / &nbsp; Physiology</p>
+          <h2>Where air meets blood</h2>
+          <p>Picture the end of a small airway. It opens into tiny air sacs called <strong>alveoli</strong>. A network of fine blood vessels wraps around them. Oxygen crosses a thin wall into the blood because its partial pressure, the part of the pressure due to oxygen, is higher in fresh alveolar air than in the incoming blood.</p>
+          <p>Two things have to happen together. Ventilation brings air to the sac. Perfusion brings blood past it. If a patch of lung fills with inflammatory material, less fresh air reaches that patch. Blood still passing through it can leave carrying less oxygen.</p>
+          <p class="question">Would a small patch of disease always make Farah short of breath?</p>
+          <details>
+            <summary>Explain the difference between local and whole-lung function</summary>
+            <p>No. Other regions may still exchange gas well. A local lesion and the patient’s overall ability to oxygenate blood answer different questions. The absence of breathlessness alone cannot settle the cause of her cough.</p>
+          </details>
+          <p class="source">Costanzo 7e pp. 190, 211–213 · Robbins 11e pp. 336–337</p>
+          <a class="lesson" href="../physiology/human_physiology.html#m18">Physiology · Match air to blood →</a>
+        </section>
+
+        <section id="microbiology">
+          <p class="label">02 &nbsp; / &nbsp; Microbiology</p>
+          <h2>What reaches the air sac?</h2>
+          <p>Farah now remembers that someone she lived with had pulmonary tuberculosis (TB). Breathing in airborne particles carrying <i>Mycobacterium tuberculosis</i> can bring these bacteria into the alveoli. A resident immune cell called a <strong>macrophage</strong>, literally a large eater, engulfs them.</p>
+          <p>Normally the cell encloses a microbe in a small compartment and joins it to a second compartment full of digestive enzymes. The TB bacterium can interfere with this process. Being swallowed and being destroyed are separate events.</p>
+          <details>
+            <summary>What does “acid-fast” tell you?</summary>
+            <p>It describes how a bacterium holds on to a stain despite an acid wash. A microscope can reveal acid-fast rods. Several species share this property, so that appearance alone cannot identify the species causing Farah’s illness.</p>
+          </details>
+          <p class="source">Robbins 11e pp. 334–335 · First Aid 2026 p. 138 · <a href="https://www.cdc.gov/tb/hcp/testing-diagnosis/clinical-and-laboratory-diagnosis.html">CDC · Bacteriologic examination</a></p>
+          <a class="lesson" href="../pathology/gen_02_inflammation_repair.html#m7">Inflammation · How a cell digests a microbe →</a>
+        </section>
+
+        <section id="immunity">
+          <p class="label">03 &nbsp; / &nbsp; Immunology</p>
+          <h2>How the immune system builds a wall</h2>
+          <p>Immune cells carry fragments of the bacterium to a draining lymph node. There, signals including interleukin-12 help train a group of helper T cells called <strong>Th1 cells</strong>. They release interferon gamma (IFN-γ), a message that helps macrophages kill the organisms they have taken up.</p>
+          <p>Activated macrophages gather around the persistent stimulus. Some grow plump and resemble lining cells, which is why a pathologist calls them <strong>epithelioid</strong>. Some fuse into giant cells. This organised collection is a <strong>granuloma</strong>. It can contain infection while the inflammation itself injures nearby tissue.</p>
+          <p class="question">Farah’s blood test measured interferon gamma. What exactly did it detect?</p>
+          <details>
+            <summary>Reveal what a positive IGRA means</summary>
+            <p>An interferon-gamma release assay (IGRA) asks whether her immune cells recognise TB antigens. A positive result supports TB infection. It cannot distinguish an infection held in check from active disease. An asymptomatic person with a positive test still needs an evaluation to exclude disease before the infection is called latent.</p>
+          </details>
+          <p class="source">Robbins 11e pp. 335–337, fig. 8.26 · <a href="https://www.cdc.gov/tb/hcp/testing-diagnosis/clinical-and-laboratory-diagnosis.html">CDC · Tests for TB infection</a></p>
+          <a class="lesson" href="../pathology/gen_02_inflammation_repair.html#m16">Pathology · Explore granulomas →</a>
+        </section>
+
+        <section id="pathology">
+          <p class="label">04 &nbsp; / &nbsp; Pathology</p>
+          <h2>From a pale centre to a cavity</h2>
+          <p>Farah’s chest X-ray shows a cavity near the top of one lung. To understand how it could have formed, first picture a solid patch of inflamed tissue.</p>
+          <dl>
+            <dt>At the microscope</dt>
+            <dd>The centre of a typical TB granuloma may lose its normal cell outlines and become granular debris. A rim of epithelioid macrophages and lymphocytes surrounds it.</dd>
+            <dt>In the lung</dt>
+            <dd>Dead tissue can look pale and crumbly to the naked eye. The name <strong>caseous necrosis</strong> comes from its cheese-like appearance. If the centre breaks into an airway and its contents drain away, the space left behind is a cavity. Erosion into a vessel can cause coughing up blood, or haemoptysis.</dd>
+          </dl>
+          <details>
+            <summary>Compare the classic primary and post-primary patterns</summary>
+            <p>A primary lung focus is called a Ghon focus. Involvement of its draining lymph nodes along with that focus forms a Ghon complex. Post-primary disease often affects an upper lung apex and may cavitate. These patterns guide reasoning. An X-ray alone cannot establish the organism or prove reactivation.</p>
+          </details>
+          <p class="source">Robbins 11e pp. 336–338, figs. 8.28–8.29 · First Aid 2026 p. 138</p>
+          <a class="lesson" href="../pathology/gen_01_cell_injury.html#m11">Cell injury · Compare patterns of necrosis →</a>
+        </section>
+
+        <section id="medicine">
+          <p class="label">05 &nbsp; / &nbsp; Clinical medicine</p>
+          <h2>What explains Farah’s cough?</h2>
+          <p>Her persistent cough, weight loss, night sweats, exposure history and cavity make pulmonary TB a serious possibility. Other lung infections can also cause cavities. The team takes airborne precautions while investigating. It is important to look for evidence from the affected organ, even if an immune test comes back negative.</p>
+          <p class="question">Which result would tie the suspected infection more directly to her lungs?</p>
+          <details>
+            <summary>Read her chest film again</summary>
+            <p>The film localises the abnormality and shows its extent. It still cannot name the organism. The next question is what the respiratory specimen shows.</p>
+          </details>
+          <details>
+            <summary>Repeat the immune test</summary>
+            <p>This asks the same question about immune recognition. Waiting for another blood or skin test would delay evaluation of someone who already has symptoms.</p>
+          </details>
+          <details>
+            <summary>Review the molecular result from sputum</summary>
+            <p>Farah’s sputum, mucus coughed up from the airways, tests positive for <i>M. tuberculosis</i> complex. A nucleic acid amplification test (NAAT) looks for genetic material from the organism. This result, her symptoms and her film together strongly support pulmonary TB.</p>
+            <p>The team also requests culture and drug susceptibility testing. Culture can confirm the organism. Susceptibility results help the team decide which drugs are likely to work. A negative smear alone would not rule out TB.</p>
+          </details>
+          <p class="source">Robbins 11e pp. 337–338 · <a href="https://www.cdc.gov/tb/hcp/testing-diagnosis/clinical-and-laboratory-diagnosis.html">CDC · Clinical and laboratory diagnosis</a></p>
+        </section>
+
+        <section id="pharmacology">
+          <p class="label">06 &nbsp; / &nbsp; Pharmacology</p>
+          <h2>Why use several medicines?</h2>
+          <p>Farah’s team treats active TB and reviews her results as they arrive. The organism is susceptible to first-line drugs. With a single drug, bacteria that happen to resist it can survive while their neighbours die. Several effective drugs acting in different ways make that escape less likely.</p>
+          <p>One established initial combination for drug-susceptible pulmonary TB is <strong>HRZE</strong>. Open each letter to connect it to its job. The appropriate regimen depends on susceptibility, other medicines and individual clinical circumstances.</p>
+          <details><summary>H · Isoniazid</summary>
+            <p>After activation inside the bacterium, isoniazid blocks production of mycolic acids. These long fatty molecules help form the protective cell wall. A growing organism needs them to build new wall.</p>
+          </details>
+          <details><summary>R · Rifampicin (rifampin)</summary>
+            <p>Rifampicin blocks bacterial RNA polymerase, the enzyme that copies instructions from DNA into RNA. It also speeds up the body’s clearance of some other medicines. That is why Farah’s team asks about every medicine she uses, including hormonal contraception.</p>
+          </details>
+          <details><summary>Z · Pyrazinamide</summary>
+            <p>The bacterium converts the drug into pyrazinoic acid. Its activity in acidic environments helps explain why it complements the other medicines early in treatment.</p>
+          </details>
+          <details><summary>E · Ethambutol</summary>
+            <p>Ethambutol blocks enzymes called arabinosyl transferases. These enzymes join sugars to build a supporting part of the bacterial wall. Ask about blurred vision or a change in colour vision because the drug can injure the optic nerve.</p>
+          </details>
+          <p class="source">Katzung 16e ch. 47 · Antimycobacterial drugs, individual agents · <a href="https://www.cdc.gov/tb/hcp/treatment/tuberculosis-disease.html">CDC · Drug-susceptible TB</a></p>
+          <a class="lesson" href="../pharma/antimicrobials_part2.html#m2-first-line-drugs-one-by-one">Pharmacology · Explore the four medicines →</a>
+        </section>
+
+        <section id="ward">
+          <p class="label">07 &nbsp; / &nbsp; Follow-up</p>
+          <h2>What changes the next decision?</h2>
+          <p>Farah’s cough improves. At follow-up she asks about orange urine. Rifampicin can colour body fluids orange. Now change one detail in the story.</p>
+          <details>
+            <summary>What if she also has yellow eyes and poor appetite?</summary>
+            <p>Yellow eyes suggest jaundice. With loss of appetite or brown urine this raises concern for liver injury. She needs immediate medical assessment. Reassurance about harmless colour change would miss a serious adverse reaction.</p>
+          </details>
+          <details>
+            <summary>What if the cough gets worse again?</summary>
+            <p>Reassess her symptoms and examination, review follow-up sputum findings and drug susceptibility, and ask about missed doses, access problems and poor absorption. A worsening course calls for a fresh clinical assessment before changing treatment.</p>
+          </details>
+          <h3>On the ward</h3>
+          <p>Ask what has improved, what has changed and what makes treatment hard to finish. Examine for breathing difficulty and jaundice. Review the laboratory reports and medication list with the patient.</p>
+          <p>Farah has no additional warning signs. She completes supervised treatment and the team documents her recovery. Her original blood test showed immune recognition. The respiratory results explained why she was ill.</p>
+          <p class="source"><a href="https://www.cdc.gov/tb/hcp/treatment/adverse-events.html">CDC · Adverse events</a> · <a href="https://www.cdc.gov/tb/hcp/treatment/tuberculosis-disease.html">CDC · Treatment monitoring</a></p>
+        </section>
+
+        <section id="bangladesh">
+          <p class="label">08 &nbsp; / &nbsp; [BD Practice]</p>
+          <h2>Bangladesh Clinical Practice (Divergent from USMLE)</h2>
+          <p><strong>What does the local handover require?</strong> Under the Bangladesh National Tuberculosis Control Programme (NTP) manual, individual providers refer people with suspected TB for testing. For a diagnosed patient like Farah, the provider also arranges notification and referral to the NTP and its local implementing partners.</p>
+          <p>For a local ward discussion, explain who will receive the referral and how you will confirm follow-up. Check the current programme instructions at your placement. This handover is specific to Bangladesh and sits outside the shared exam questions.</p>
+          <p class="source"><a href="https://www.ntp.gov.bd/guideline/national-guide-lines-tb-6th-ed/">Bangladesh NTP · 6e, October 2021, pp. 81–82</a> · Individual provider responsibilities</p>
+          <a class="lesson" href="../pharma/antimicrobials_part2.html#m2-treating-a-patient-in-bangladesh">[BD Practice] Open the local TB guidance →</a>
+        </section>
+
+        <section id="practice">
+          <p class="label">09 &nbsp; / &nbsp; Practice</p>
+          <h2>Try a second patient</h2>
+          <p>Work through a new patient’s symptoms during TB treatment, or practise the tuberculosis module in your usual QBank. Your saved exam filter still applies.</p>
+          <div class="links">
+            <a data-disease-patient="jaundice" href="../pharma/antimicrobials_part2.html#m2">Clinical case in Pharmacology</a>
+            <a class="primary" href="../qbank.html?practice=exam&amp;chapter=abx_part2&amp;module=2&amp;disease=tuberculosis">TB questions →</a>
+            <a href="../qbank.html?practice=cards&amp;chapter=abx_part2&amp;module=2&amp;disease=tuberculosis">TB flashcards</a>
+          </div>
+        </section>
+      </article>
+    </div>
+  </main>
+  <footer class="wrap"><span>© 2026 MBBS · By Zubairdebug</span><a href="#top">Back to top ↑</a></footer>
+  <script>
+    const jump = document.querySelector('.jump');
+    const links = [...document.querySelectorAll('.contents a')];
+    const sections = links.map(link => {
+      jump.add(new Option(link.dataset.index + ' · ' + link.textContent, link.hash.slice(1)));
+      return document.getElementById(link.hash.slice(1));
+    });
+    jump.addEventListener('change', () => { location.hash = jump.value; });
+    let current, pending = false;
+    function locate() {
+      pending = false;
+      const end = Math.ceil(scrollY + innerHeight) >= document.documentElement.scrollHeight;
+      const top = document.querySelector('.bar').getBoundingClientRect().bottom + 68;
+      let index = sections.length - 1;
+      while (!end && index >= 0 && sections[index].getBoundingClientRect().top > top) index--;
+      if (index === current) return;
+      if (links[current]) links[current].removeAttribute('aria-current');
+      current = index;
+      if (links[current]) links[current].setAttribute('aria-current', 'location');
+      jump.value = sections[current]?.id || 'top';
+    }
+    function schedule() {
+      if (!pending) requestAnimationFrame(locate);
+      pending = true;
+    }
+    addEventListener('scroll', schedule, {passive:true});
+    addEventListener('resize', schedule);
+    addEventListener('pageshow', schedule);
+    document.addEventListener('toggle', schedule, true);
+    locate();
+  </script>
+</body>
+</html>

@@ -159,7 +159,7 @@
   let passage;
   function launch(action,part=''){
     const token=Date.now().toString(36);
-    const link=new URL('../qbank.html',location.href);
+    const link=new URL(action==='prescription'?'../tools/prescription.html':'../qbank.html',location.href);
     const place=window.readingResume?.remember(token,passage);
     const reading=String(place?.m || passage?.id.slice(1) || '');
     const y=Math.max(0,Math.round(scrollY));
@@ -176,6 +176,7 @@
   for(const [id,name] of [['exam','SBA exam'],['cards','Flashcards'],['mistakes','Review mistakes']]){
     links.append(button(name,()=>launch(id,scope.value),id==='exam'?'read-btn read-primary':'read-btn'));
   }
+  links.append(button('Prescription practice',()=>launch('prescription'),'read-btn'));
   practice.append(header,scope,links);
   // Reuse each chapter's own navigation for the local exam formats.
   const local=node('div','read-local');
@@ -207,7 +208,10 @@
     if(target) legacy.append(button(name,()=>localLink(target)));
   }
   if(legacy.childElementCount){ tools.append(legacy); practice.append(tools); }
-  if(chapter) document.body.append(practice);
+  if(chapter) {
+    document.body.append(practice);
+    dispatchEvent(new Event('chapter:practice-ready'));
+  }
   function restorePassage(){
     const url=new URL(location.href);
     if(!url.searchParams.has('readY')) return;
@@ -243,7 +247,7 @@
   // Dedicated shortcuts share the same destination. Keep the chapter's
   // original panels, exam-room anchors, teaching checks and export tools.
   const routes={'p-exam':'exam','p-cards':'cards','p-mis':'mistakes','m7 sba':'exam','m7 cards':'cards','m7 mistakes':'mistakes',
-    '#m13-question-bank':'exam','#m13-cards':'cards','#m13-misses':'mistakes'};
+    '#m13-question-bank':'exam','#m13-cards':'cards','#m13-misses':'mistakes','#m13-mistakes':'mistakes'};
   if(chapter) document.addEventListener('click',e=>{
     if(e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
     const trigger=e.target.closest('[data-jump],[data-room],[data-tab],a[href^="#m13-"]');
@@ -251,7 +255,7 @@
     let action=routes[trigger.dataset.jump || trigger.getAttribute('href')];
     const label=trigger.textContent.trim();
     if(trigger.matches('[data-room],[data-tab]')){
-      if(/^SBAs?$/i.test(label)) action='exam';
+      if(/^SBAs?$/i.test(label) || (trigger.dataset.room==='exam' && /^Practice$/i.test(label))) action='exam';
       if(/^Flashcards$/i.test(label)) action='cards';
       if(/^Mistakes$/i.test(label)) action='mistakes';
     }
@@ -277,7 +281,9 @@
     if(chapter){
       const start=button('Practice',()=>{
         passage=m;
-        scope.value='';
+        // This control belongs to the module. Header shortcuts still call
+        // launch without a module, and the student can choose Whole chapter.
+        scope.value=m.id.slice(1);
         for(const option of scope.options){
           if(!option.value) continue;
           const label=option.text.replace(/^Current · /,'');
@@ -318,24 +324,49 @@
   function stageTools(fig){
     const viewport=fig.querySelector('.st-v,.scroller,.pan,.screen');
     if(!viewport || !viewport.querySelector('svg[viewBox]')) return false;
-    if(fig.querySelector('.read-zoom,[data-a="zoom"],[data-act="zoom"],[aria-label*="zoom" i]')) return true;
+    if(fig.querySelector('.read-zoom,[data-a="zoom"],[data-act="zoom"],[data-player="zoom"],[data-a="fit"],[data-fit],[aria-label*="zoom" i]')) return true;
     const tools=node('div','read-visual');
+    const guide=node('span','read-pan-hint');
+    guide.setAttribute('aria-hidden','true');
+    const thumb=node('span','read-pan-thumb');
+    guide.append(thumb);
+    function update(){
+      const width=viewport.clientWidth,full=viewport.scrollWidth;
+      const cropped=full>width+2;
+      guide.hidden=!cropped || !width;
+      if(!width)return;
+      if(cropped){
+        thumb.style.width=(100*width/full)+'%';
+        thumb.style.transform='translateX('+(100*viewport.scrollLeft/width)+'%)';
+      }
+      const name=cropped?'Fit diagram':'Enlarge diagram';
+      if(zoom.textContent!==name)zoom.textContent=name;
+      zoom.setAttribute('aria-pressed',String(cropped));
+    }
     const zoom=button('Enlarge diagram',()=>{
-      const large=viewport.classList.toggle('read-large');
-      zoom.textContent=large?'Original size':'Enlarge diagram';
-      zoom.setAttribute('aria-pressed',String(large));
-      if(!large) viewport.scrollLeft=0;
+      const center=viewport.scrollWidth?(viewport.scrollLeft+viewport.clientWidth/2)/viewport.scrollWidth:.5;
+      const large=viewport.scrollWidth<=viewport.clientWidth+2;
+      viewport.classList.toggle('read-large',large);
+      viewport.classList.toggle('read-fit',!large);
+      viewport.scrollLeft=large?center*viewport.scrollWidth-viewport.clientWidth/2:0;
+      update();
     },'read-btn read-zoom');
     zoom.setAttribute('aria-pressed','false');
     viewport.classList.add('read-viewport');
     if(!viewport.hasAttribute('tabindex')) viewport.tabIndex=0;
     if(!viewport.hasAttribute('role')) viewport.setAttribute('role','group');
     if(!viewport.hasAttribute('aria-label')) viewport.setAttribute('aria-label','Scrollable diagram');
-    tools.append(zoom);
+    tools.append(guide,zoom);
     viewport.before(tools);
+    const resizeStage=new ResizeObserver(update);
+    resizeStage.observe(viewport);
+    resizeStage.observe(viewport.querySelector('svg[viewBox]'));
+    viewport.addEventListener('scroll',update,{passive:true});
+    // ResizeObserver measures the first visible frame. Measuring each figure
+    // here would flush layout between consecutive DOM insertions.
     return true;
   }
-  const stages=document.querySelectorAll('.mod figure[data-stage],.mod figure.stage');
+  const stages=document.querySelectorAll('.mod figure[data-stage],.mod figure.stage,.mod .stage[data-stage]');
   for(const fig of stages) {
     if(stageTools(fig)) continue;
     const observer=new MutationObserver(()=>{if(stageTools(fig))observer.disconnect();});

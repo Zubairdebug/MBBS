@@ -3,8 +3,15 @@
 (function(root) {
   'use strict';
   function rank(text, find, terms, moduleIds) {
+    return rankTerms(find(text),terms,moduleIds);
+  }
+  function moduleMatches(topic,terms,ids) {
+    const hits=topic.split('|').filter(term=>terms.has(term));
+    return rankTerms(hits,terms,ids).filter(row=>row.local);
+  }
+  function rankTerms(hits,terms,moduleIds) {
     const rows = new Map();
-    for (const term of find(text)) {
+    for (const term of hits) {
       const {ids,focus} = terms.get(term);
       const phrase = term.includes(' ');
       for (const id of ids) {
@@ -80,7 +87,7 @@
     for (const ch of value) hash=Math.imul(hash ^ ch.charCodeAt(0),16777619);
     return (hash>>>0).toString(36);
   }
-  function collect(section,find,terms,ids) {
+  function collect(section,find,terms,ids,nativeReader) {
     const groups = new Map(), keys = new Map();
     function source(container,kind,node,text,label,identity=text) {
       text = clean(text);
@@ -94,6 +101,9 @@
       group.sources.push({key,group,node,label:short(label || text),matches:rank(text,find,terms,ids)});
     }
     for (const el of section.querySelectorAll('p,table,[data-stage]')) {
+      // These live models are rebuilt on navigation. Their changing readouts
+      // cannot serve as stable targets for a saved link.
+      if (nativeReader && el.closest('.lab,.cell-wrap')) continue;
       if (el.closest('.ak,.src,.checks,.finish,.done-row,.bd,.bd-practice,[data-bd],[data-local-practice],#bd-practice,.quiz,.exam,.sba,.flashcard,nav,dialog,form,[hidden]:not(.mod),[data-chk],.quizbox,.sba-box')) continue;
       if (el.matches('[data-stage]')) {
         // Models are available even before lazy figures have mounted. Never
@@ -141,7 +151,7 @@
       return node;
     };
     const style = el('style',`
-      .ak.ak-teach,.ak.ak-teach-settings {box-sizing:border-box; width:100%; max-width:68ch; min-width:0; margin:12px 0 20px; padding:0 14px; border-radius:16px; background:var(--glass-surface,var(--ak-bg)); scroll-margin-top:142px; grid-column:1/-1}
+      .ak.ak-teach,.ak.ak-teach-settings {box-sizing:border-box; width:100%; max-width:68ch; min-width:0; margin:12px 0 20px; padding:0 14px; border-radius:var(--tool-panel,16px); background:var(--rd-soft,var(--glass-surface,var(--ak-bg))); scroll-margin-top:142px; grid-column:1/-1}
       .ak.ak-teach-settings {flex:1 0 100%; padding:14px; margin:0}
       .ak.ak-teach[hidden],.ak.ak-teach-settings[hidden],.recall .ak-teach,[data-recall="1"] .ak-teach,.recall .ak-teach-settings,[data-recall="1"] .ak-teach-settings {display:none!important}
       .ak.ak-teach[open] {background:var(--ak-bg); padding-bottom:14px}
@@ -149,7 +159,7 @@
       .ak.ak-teach[data-weak] > summary {color:var(--signal-caution,var(--ak-fg))}
       .ak-teach .ak-row,.ak-teach-settings .ak-row {margin:8px 0; align-items:center}
       .ak-teach .ak-meta,.ak-teach-settings .ak-meta {margin:8px 0}
-      .ak-teach input,.ak-teach-settings input {width:100%; padding:10px; border-radius:10px; min-height:44px; font:inherit; background:var(--ak-bg); color:var(--ak-fg); border:1px solid var(--ak-line)}
+      .ak-teach input,.ak-teach-settings input {width:100%; padding:10px; border-radius:var(--tool-field,10px); min-height:44px; font:inherit; background:var(--ak-bg); color:var(--ak-fg); border:1px solid var(--ak-line)}
       .ak-teach :is(input,button,select),.ak-teach-settings :is(input,button,select) {box-sizing:border-box; min-width:0; max-width:100%; font-size:16px}
       .ak-teach button,.ak-teach-settings button {min-width:44px; font-size:14px}
       .ak-teach :focus-visible,.ak-teach-settings :focus-visible {outline:3px solid var(--ak-mark);outline-offset:2px}
@@ -474,7 +484,20 @@
       if (!section.querySelector('.ak-module') || (topics && !topics[n])) continue;
       const heading=titleOf(section.querySelector('h2'));
       if (localOnly.test(heading+' '+titleOf(section.querySelector('.kicker,.marker'))) || /^(exam room|revision|recall:|practice room)/i.test(heading)) continue;
-      const groups=collect(section,find,pack.terms,new Set(pack.modules[chapter]?.[n]));
+      const ids=new Set(pack.modules[chapter]?.[n]);
+      const groups=collect(section,find,pack.terms,ids,api.nativeReader);
+      // A plain-language lesson may use the technical term only in a closed
+      // primer. Offer its actual module matches without claiming a prose hit.
+      if (api.nativeReader && ids.size && topics?.[n] && !groups.some(g=>
+          !g.container.closest('details,.prof') && g.sources.some(s=>s.matches.length))) {
+        const matches=moduleMatches(topics[n],pack.terms,ids);
+        const node=section.querySelector('h2');
+        if (node && matches.length) {
+          const group={container:section.querySelector('.primer') || node,kind:'Module',sources:[]};
+          group.sources.push({key:section.id+'-module',group,node,label:heading,matches});
+          groups.push(group);
+        }
+      }
       if (groups.length) setup(section,groups);
     }
     // Use a read-only range to resolve taps on prose. The existing term
@@ -590,6 +613,6 @@
       return source && (()=>jump(source));
     }};
   }
-  if (typeof module!=='undefined') module.exports={rank,correct,combine,stats,queue};
+  if (typeof module!=='undefined') module.exports={rank,moduleMatches,correct,combine,stats,queue};
   else root.ankingTeaching={mount};
 })(globalThis);

@@ -1,0 +1,92 @@
+/* Chapter-local clinical cases. The native Physiology reader has its own tokens. */
+#chapter-practice button[hidden] {display:none!important}
+html .ce-dialog,html .ce-launch {
+  --ce-paper:var(--rd-paper,#fcfbf8);--ce-ink:var(--rd-fg,#191a18);
+  --ce-muted:var(--rd-dim,#50534f);--ce-rule:var(--rd-line,#24292730);
+  --ce-ok:#10675c;--ce-warn:#9c391b;
+  color:var(--ce-ink);background:var(--ce-paper);
+  font:400 16px/1.6 var(--rd-sans,Inter,system-ui,sans-serif);
+  text-align:left;letter-spacing:normal;overflow-wrap:anywhere;
+}
+html[data-theme=dark] :is(.ce-dialog,.ce-launch) {
+  --ce-paper:var(--rd-paper,#191b1e);--ce-ink:var(--rd-fg,#f4f3ee);
+  --ce-muted:var(--rd-dim,#c4c6c7);--ce-rule:var(--rd-line,#ffffff30);
+  --ce-ok:#65ddd0;--ce-warn:#ffb489;
+}
+html[data-theme=arrakis] :is(.ce-dialog,.ce-launch) {
+  --ce-ok:var(--positive);--ce-warn:var(--rd-accent);
+}
+html dialog.ce-dialog:not([open]) {display:none!important}
+html dialog.ce-dialog[open] {
+  position:fixed;inset:0;margin:auto;display:block;padding:0;
+  width:min(640px,calc(100% - 24px));max-width:none;height:fit-content;
+  max-height:90vh;max-height:90dvh;overflow:auto;overscroll-behavior:contain;
+  border:1px solid var(--ce-rule);border-radius:var(--tool-panel,24px);
+  box-shadow:var(--tool-shadow,0 28px 90px #0003);scroll-padding-block:92px 18px;
+}
+html dialog.ce-dialog::backdrop {background:var(--tool-backdrop,rgb(16 19 22 / .63))}
+html .ce-dialog * {box-sizing:border-box}
+html .ce-dialog .ce-head {
+  position:sticky;top:0;z-index:2;display:flex;gap:10px;align-items:center;
+  justify-content:space-between;background:var(--ce-paper);color:var(--ce-ink);
+  border:0;border-bottom:1px solid var(--ce-rule);border-radius:0;
+  margin:0;width:100%;height:auto;padding:10px clamp(16px,4vw,32px);
+}
+html .ce-dialog .ce-body {padding:clamp(18px,4vw,32px)}
+html .ce-dialog h2,html .ce-dialog h3 {
+  text-transform:none;color:inherit;font:400 clamp(2rem,5vw,2.75rem)/1.06 var(--rd-serif,Title,Georgia,serif);
+  letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance;
+}
+html .ce-dialog h3 {font:550 1.12rem/1.4 var(--rd-sans,Inter,system-ui,sans-serif);margin:20px 0 10px}
+html .ce-dialog p {font:inherit;color:inherit;line-height:1.65;margin:8px 0 14px}
+html .ce-dialog .ce-stem {font:450 1.18rem/1.5 Newsreader,Georgia,serif}
+html .ce-dialog .ce-caption {display:block;color:var(--ce-muted);font:400 .9rem/1.55 var(--rd-sans,Inter,system-ui,sans-serif);margin:6px 0}
+html .ce-dialog .ce-label,html .ce-dialog .ce-source {
+  font:500 13px/1.5 var(--rd-mono,'JetBrains Mono',monospace);color:var(--ce-muted);
+}
+html .ce-dialog .ce-label {letter-spacing:.04em;text-transform:uppercase}
+html .ce-dialog .ce-source {margin:20px 0 8px}
+html .ce-dialog :is(button,summary,a),html button.ce-launch {
+  display:inline-flex;align-items:center;justify-content:center;
+  cursor:pointer;min-height:44px;min-width:44px;max-width:100%;padding:9px 16px;
+  margin:0;border-radius:var(--tool-control,28px);border:1px solid var(--ce-rule);box-shadow:none;
+  background:var(--ce-paper);color:var(--ce-ink);touch-action:manipulation;
+  font:550 15px/1.4 var(--rd-sans,Inter,system-ui,sans-serif);
+  white-space:normal;text-transform:none;letter-spacing:normal;text-align:center;
+}
+html .ce-dialog :is(button,summary,a):focus-visible,html button.ce-launch:focus-visible {
+  outline:2px solid var(--ce-ink);outline-offset:3px;
+}
+html .ce-dialog h2:focus {outline:none}
+html button.ce-launch {margin-block:8px 14px}
+html[data-theme=arrakis] #practice button.ce-launch {border-radius:var(--tool-control)}
+html .ce-dialog .ce-primary {
+  display:flex;width:100%;background:var(--ce-ink);color:var(--ce-paper);margin:18px 0 12px;
+}
+html .ce-dialog .ce-primary:disabled {color:var(--ce-muted);background:transparent;cursor:default}
+html .ce-dialog .ce-choice {
+  display:block;width:100%;text-align:left;border-radius:var(--tool-field,14px);
+  padding:14px 16px;margin:10px 0;font-size:1rem;font-weight:500;
+}
+html .ce-dialog .ce-choice:disabled {cursor:default;opacity:1;color:var(--ce-muted)}
+html .ce-dialog .ce-choice[data-result] {color:var(--ce-warn);border-color:currentColor}
+html .ce-dialog .ce-choice[data-result="Best choice"] {color:var(--ce-ok)}
+html .ce-dialog .ce-choice[data-result]::before {
+  display:block;content:attr(data-result);font:550 13px/1.6 var(--rd-mono,monospace);
+}
+html .ce-dialog details {margin:8px 0;padding:0;background:none;border:0;border-top:1px solid var(--ce-rule);border-radius:0;box-shadow:none}
+html .ce-dialog summary {width:100%;list-style:none;gap:14px;text-align:left;justify-content:space-between;border:0;padding:10px 2px}
+html .ce-dialog summary::-webkit-details-marker {display:none}
+html .ce-dialog summary::after {content:'+';font-size:1.2rem}
+html .ce-dialog details[open] summary::after {content:'−'}
+html .ce-dialog .ce-question p,html .ce-dialog .ce-finding {margin:6px 0 16px;padding-left:14px;border-left:2px solid var(--ce-rule)}
+html .ce-dialog .ce-chart strong {display:block;margin-top:12px}
+html .ce-dialog .ce-feedback:not(:empty) {margin:16px 0;padding:14px 0 0;border-top:1px solid var(--ce-rule)}
+html .ce-dialog .ce-feedback strong {color:var(--ce-warn)}
+html .ce-dialog .ce-feedback[data-correct=true] strong {color:var(--ce-ok)}
+html .ce-dialog .ce-note {color:var(--ce-muted);font-size:.94rem}
+html .ce-dialog a {text-decoration:underline;text-underline-offset:4px;border:none}
+@media (hover: hover) {
+  html .ce-dialog button:enabled:hover,html button.ce-launch:hover {border-color:var(--ce-ink)}
+}
+@media print {html dialog.ce-dialog,html button.ce-launch {display:none!important}}

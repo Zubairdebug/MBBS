@@ -1,70 +1,23 @@
 <!DOCTYPE html>
-<html lang="en" data-study="desk">
+<html lang="en" data-theme="arrakis" data-study="desk">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Evidence Map | MED RESURRECTION</title>
   <meta name="description" content="Test yourself on the names in your chapters, trace connections on the Evidence Map and review your active leads." />
-  <meta name="theme-color" content="#0C0E10" />
+  <meta name="theme-color" content="#16120F" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="MED RESURRECTION" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <link rel="manifest" href="../manifest.webmanifest" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png" />
   <link rel="icon" type="image/svg+xml" href="../icons/mark.svg" />
+  <script src="../assets/desk-theme.js"></script>
   <script>
-    // Inline so the saved theme and browser chrome are ready before the first stylesheet.
-    const deskTheme = (() => {
-      const colors = { dark: '#0C0E10', arrakis: '#16120F' };
-      const valid = value => typeof value === 'string' && Object.hasOwn(colors, value);
-      const root = document.documentElement;
-      let preference;
-      function applyTheme(value) {
-        const mode = valid(value) ? value : 'dark';
-        preference = mode;
-        if (root.dataset.theme !== mode) root.dataset.theme = mode;
-        document.querySelector('meta[name="theme-color"]').content = colors[mode];
-        document.querySelectorAll('.theme-switch button').forEach(button => {
-          button.setAttribute('aria-pressed', button.value === mode);
-        });
-      }
-      function save(value) {
-        try {
-          localStorage.setItem('pharma_theme', value);
-          localStorage.setItem('mbbs_theme', value);
-        } catch { /* The control still works without storage. */ }
-      }
-      function syncTheme(event) {
-        let primary, mirror;
-        try {
-          primary = localStorage.getItem('pharma_theme');
-          mirror = localStorage.getItem('mbbs_theme');
-        } catch { applyTheme(preference); return; }
-        // The primary wins on boot. Also accept a live change from a mirror-only tab.
-        const mirrored = event?.key === 'mbbs_theme' && event.newValue === mirror && valid(mirror);
-        applyTheme(mirrored || !primary ? mirror : primary);
-        // Migrate on load without overriding a live light-mode choice in a classic chapter.
-        if (event && !valid(event.newValue)) return;
-        if (primary !== preference || mirror !== preference) save(preference);
-      }
-      syncTheme();
-      addEventListener('DOMContentLoaded', () => {
-        applyTheme(preference);
-        document.querySelector('.theme-switch').addEventListener('click', event => {
-          const button = event.target.closest('button');
-          if (!button) return;
-          applyTheme(button.value);
-          save(button.value);
-        });
-      });
-      addEventListener('storage', event => {
-        if (event.key === 'pharma_theme' || event.key === 'mbbs_theme' || event.key === null) syncTheme(event);
-      });
-      addEventListener('pageshow', event => { if (event.persisted) syncTheme(); });
-      return { applyTheme, valid };
-    })();
+    if (location.protocol !== 'file:') {
+      document.head.append(Object.assign(document.createElement('link'), { rel: 'manifest', href: '../manifest.webmanifest' }));
+    }
   </script>
-  <link rel="stylesheet" href="../assets/nyc.css">
+  <style data-page-transition>@media screen and (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } ::view-transition-group(root), ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 160ms; animation-timing-function: ease-out; } }</style>
   <style>
     /* Local Latin subsets from Fontsource. Licences are alongside the fonts. */
     @font-face { font-family: 'Instrument Serif'; font-style: normal; font-weight: 400; font-display: swap; src: url('../fonts/instrument-serif-latin-400-normal.woff2') format('woff2'); }
@@ -75,7 +28,7 @@
 
     /* The map shares the hub’s theme tokens. */
     :root {
-      color-scheme: dark;
+      color-scheme: light;
       --canvas-bg: #0C0E10; --paper: #F4F5F2;
       --r-sm: 6px; --r-md: 8px; --r-lg: 10px;
       --ink-primary: #1A2226; --ink-secondary: #445158; --ink-muted: #55636B;
@@ -94,17 +47,9 @@
       --mono: 'Geist Mono', ui-monospace, 'SFMono-Regular', Consolas, monospace;
       --silk: 260ms var(--ease);
     }
-    html[data-theme="dark"] {
-      color-scheme: dark;
-      --canvas-bg: #0C0E10; --paper: #12161A;
-      --ink-primary: #F2EFE9; --ink-secondary: #B8B5AD; --ink-muted: #959EA7;
-      --hairline: #1F2429; --cta-bg: var(--crimson); --cta-ink: #F7F5F0;
-      --cast: rgba(0, 0, 0, 0.8); --scrim: rgba(0, 0, 0, 0.6);
-      --crimson: #C81E2B; --brand-red: #F0444F; --teal-glass: #0F766E; --gold: #E2AC46;
-      --positive: #68C4B8; --negative: #FF747C;
-    }
     html[data-theme="arrakis"] {
       color-scheme: dark;
+      --r-sm: 2px; --r-md: 3px; --r-lg: 4px;
       --canvas-bg: #16120F;
       --paper: #201A15;
       --ink-primary: #F2E6D0;
@@ -114,11 +59,11 @@
       --crimson: #D97724;
       --brand-red: #E88932;
       --gold: #F0C46B;
-      --cta-bg: #D97724;
-      --cta-ink: #16120F;
+      --cta-bg: var(--crimson);
+      --cta-ink: var(--canvas-bg);
       --negative: #F26B5B;
-      --flag: #F0C46B;
-      --mark: #F0C46B;
+      --flag: var(--gold);
+      --mark: var(--gold);
       --teal-glass: #3B82F6;
       --positive: #60A5FA;
       --scrim: rgba(10, 6, 3, .68);
@@ -135,7 +80,6 @@
     * { margin: 0; }
     html { background: var(--canvas-bg); -webkit-text-size-adjust: 100%; scrollbar-gutter: stable; overflow-x: clip; scroll-padding-top: calc(var(--mast-height) + env(safe-area-inset-top) + 12px); }
     body { isolation: isolate; min-height: 100vh; overflow-x: clip; color: var(--ink-primary); font: 400 16px/1.65 var(--sans); -webkit-font-smoothing: antialiased; }
-    html:not([data-theme="dark"]) .nyc, html:not([data-theme="arrakis"]) .arrakis { display: none; }
     html[data-theme="arrakis"] .pane { background: var(--canvas-bg); }
     html[data-theme="arrakis"] .bar { overflow: visible; }
     html[data-theme="arrakis"] .bar::after, html[data-theme="arrakis"] .track .yes { background: var(--teal-glass); box-shadow: var(--ibad-glow); }
@@ -146,10 +90,6 @@
       z-index: -1;
       background: radial-gradient(ellipse 72% 76% at 56% 0%, rgba(14, 110, 106, 0.095), transparent),
                   radial-gradient(ellipse 64% 72% at 18% 74%, rgba(42, 92, 104, 0.055), transparent);
-    }
-    html[data-theme="dark"] .ambience-layer {
-      background: radial-gradient(ellipse 72% 76% at 56% 0%, rgba(32, 72, 86, 0.22), transparent),
-                  radial-gradient(ellipse 64% 72% at 18% 74%, rgba(18, 36, 46, 0.16), transparent);
     }
 
     /* Desert sunset. The near ridge occludes the bottom of the sun at dusk. */
@@ -176,9 +116,9 @@
       html[data-theme="arrakis"] .ambience-layer::before { transition: top 850ms var(--ease); }
     }
     html[data-theme="arrakis"] footer { color: var(--ink-secondary); }
-    html[data-theme="arrakis"] .mast { --ink-muted: #C4B094; box-shadow: inset 0 1px 0 var(--hairline); }
+    html[data-theme="arrakis"] .mast { --ink-muted: var(--ink-secondary); box-shadow: inset 0 1px 0 var(--hairline); }
     html[data-theme="arrakis"] .ecg::before { background: rgba(217, 119, 36, 0.34); }
-    html[data-theme="arrakis"] .ecg::after { background: #E88932; filter: drop-shadow(0 0 3px rgba(232, 137, 50, .42)); }
+    html[data-theme="arrakis"] .ecg::after { background: var(--brand-red); filter: drop-shadow(0 0 3px color-mix(in srgb, var(--brand-red) 42%, transparent)); }
     h1, h2, h3 { font-weight: 400; text-wrap: balance; }
     ul, ol { padding: 0; list-style: none; }
     a { color: inherit; text-decoration: none; }
@@ -229,7 +169,6 @@
       -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
     }
-    html[data-theme="dark"] .mast { --ink-muted: #969EA7; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06); }
     .mast-in, .map-nav, .map-tools { display: flex; align-items: center; }
     .mast-in { justify-content: space-between; gap: 16px; min-height: var(--mast-height); max-width: none; padding-bottom: 3px; }
     .map-nav { gap: clamp(16px, 4vw, 68px); }
@@ -244,8 +183,6 @@
     }
     .ecg::before { background: rgba(200, 30, 43, 0.34); }
     .ecg::after { background: var(--brand-red); clip-path: inset(0 var(--remaining, 100%) 0 0); transition: clip-path 700ms var(--ease); }
-    html[data-theme="dark"] .ecg::before { background: rgba(240, 68, 79, 0.38); }
-    html[data-theme="dark"] .ecg::after { filter: drop-shadow(0 0 3px rgba(240, 68, 79, 0.55)); }
     .home { gap: 14px; min-width: 0; color: var(--ink-secondary); }
     .back { flex: none; width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
     .wordmark { display: block; min-width: 0; width: clamp(206px, 18vw, 264px); height: auto; }
@@ -263,27 +200,6 @@
     .views a[aria-current]::after { transform: scaleX(1); }
     @media (hover: hover) { .views a:hover::after { transform: scaleX(1); } .home:hover { color: var(--brand-red); } }
     .mast [data-anki-settings] { padding-inline: 10px; }
-    .mast .theme-switch {
-      display: inline-flex; flex: none; align-items: stretch; background: color-mix(in srgb, var(--paper) 80%, transparent);
-      box-shadow: inset 0 0 0 1px var(--hairline); border-radius: var(--r-sm);
-      font: 600 11px/1 var(--mono); letter-spacing: .02em; text-transform: none; color: var(--ink-secondary);
-    }
-    .theme-switch button {
-      display: grid; place-items: center; min-width: 44px; min-height: 44px; padding: 0 6px;
-      font: inherit; color: inherit; letter-spacing: inherit; cursor: pointer;
-      border: 3px solid transparent; border-radius: 7px; background: transparent padding-box;
-    }
-    .theme-switch button:focus-visible { outline-offset: -2px; }
-    html[data-theme="dark"] .switch-nyc { background-color: #C81E2B; color: #F7F5F0; }
-    html[data-theme="arrakis"] .switch-arrakis { background-color: #D97724; color: #16120F; }
-    @media (hover: hover) {
-      .theme-switch button[aria-pressed="false"]:hover { color: var(--ink-primary); background-color: var(--hairline); }
-    }
-    @media (max-width: 480px) {
-      .theme-switch button { padding: 0; }
-      .theme-switch [data-short] span { display: none; }
-      .theme-switch [data-short]::after { content: attr(data-short); }
-    }
     .desert-mark { display: none; }
     html[data-theme="arrakis"] .mast .wordmark { display: none; }
     html[data-theme="arrakis"] .desert-mark {
@@ -396,7 +312,7 @@
     .tree input { position: sticky; z-index: 1; top: 0; display: block; width: calc(100% - 20px); height: 44px; margin: 0 10px 8px; padding: 0 12px; border: 1px solid var(--hairline); background: var(--canvas-bg); box-shadow: 0 0 0 10px var(--paper); font-size: 16px; }
     .tree input::placeholder, .route input::placeholder { color: var(--ink-secondary); opacity: 1; }
     .tree ol { margin: 0 0 8px; }
-    .tree ol:not([hidden]) { animation: rise 280ms cubic-bezier(0.22, 1, 0.36, 1); }
+    .tree ol:not([hidden]) { animation: rise var(--rd-silk, var(--silk)); }
     .tree button { transition: background-color var(--silk), box-shadow var(--silk); }
     .tree .bk span { display: block; }
     .bar { display: block; height: 3px; margin-top: 6px; background: color-mix(in srgb, var(--tone) 20%, transparent); overflow: hidden; }
@@ -406,9 +322,7 @@
     .dotty { display: inline-block; width: 7px; height: 7px; margin-right: 5px; border-radius: 50%; background: var(--brand-red); }
     .tree .none { padding: 8px 14px; color: var(--ink-secondary); }
     .pane { background-color: color-mix(in srgb, var(--tint, var(--paper)) 5%, var(--paper)); transition: background-color var(--silk); }
-    .pane canvas.back, .map-geo, .map-coords { pointer-events: none; }
-    .map-geo { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
-    .map-geo.nyc { color: var(--positive); opacity: 0.08; }
+    .pane canvas.back, .map-coords { pointer-events: none; }
     .map-coords { position: absolute; right: 14px; bottom: 20px; padding: 2px 5px; background: var(--paper); font-size: 11px; letter-spacing: .06em; }
     /* The small glass tabs keep the colour of the corresponding volume. */
     .shelf-name { display: flex; align-items: baseline; justify-content: space-between; margin: 12px 14px 4px; padding-bottom: 4px; border-bottom: 1px solid var(--tone); font: 400 23px/1.1 var(--disp); }
@@ -468,7 +382,9 @@
     .mentat-list li { padding-block: 6px; border-top: 1px solid var(--hairline); }
     .mentat-list button { min-width: 44px; min-height: 44px; font-size: 14px; }
     .mentat-list .ln { display: inline-block; margin: 0 6px; vertical-align: middle; width: 16px; }
-    .peek.in { animation: rise 280ms cubic-bezier(0.22, 1, 0.36, 1); }
+    @media (prefers-reduced-motion: no-preference) {
+      .peek.in { animation: rise var(--rd-silk, var(--silk)); }
+    }
     @keyframes rise { from { opacity: 0; transform: translateY(10px); } }
     .peek h3 { margin: 18px 0 2px; font: 500 12px/1.4 var(--mono); text-transform: uppercase; color: var(--ink-secondary); }
     .pane canvas.over { pointer-events: none; }
@@ -486,7 +402,7 @@
     .chain { margin-top: 14px; counter-reset: step; }
     .chain li { position: relative; padding: 9px 0 9px 32px; border-bottom: 1px solid var(--hairline); font-size: 15px; line-height: 1.5; counter-increment: step; }
     .chain li::before { content: counter(step, decimal-leading-zero); position: absolute; left: 0; top: 12px; font: 500 11px/1.4 var(--mono); color: color-mix(in srgb, var(--ty) 90%, var(--ink-primary)); }
-    .chain li, .pearl { animation: rise 360ms cubic-bezier(0.22, 1, 0.36, 1) backwards; animation-delay: calc(var(--i) * 110ms); }
+    .chain li, .pearl { animation: rise var(--rd-silk, var(--silk)) backwards; animation-delay: calc(var(--i) * 110ms); }
     .pearl { margin-top: 14px; padding: 2px 0 2px 14px; border-left: 3px solid var(--ty); font-size: 15px; line-height: 1.5; }
     .taught a { display: inline-flex; align-items: center; min-height: 44px; margin-right: 16px; font: 400 13px/1.3 var(--mono); text-decoration: underline; text-underline-offset: 4px; }
     .hops li { border-bottom: 1px solid var(--hairline); }
@@ -632,6 +548,7 @@
   </style>
   <script src="../assets/spice.js" defer></script>
   <script src="../sync.js" defer></script>
+  <script src="./search.js" data-local-filter="q" defer></script>
   <link rel="stylesheet" href="../assets/study.css">
 </head>
 <body>
@@ -685,10 +602,6 @@
         <ul class="hits" id="hits" role="listbox" aria-label="Names" hidden></ul>
       </div>
       <button type="button" class="ctl br" data-anki-settings aria-haspopup="dialog" aria-label="Load AnKing Pack">AnKing</button>
-      <div class="theme-switch" id="theme" role="group" aria-label="Theme">
-        <button type="button" class="switch-nyc" value="dark" aria-label="NYC" title="NYC · Dark">NYC</button>
-        <button type="button" class="switch-arrakis" value="arrakis" aria-label="Arrakis" title="Arrakis · Desert dusk" data-short="ARR"><span>Arrakis</span></button>
-      </div>
     </div>
   </div><div class="ecg" id="session-pulse" aria-hidden="true"></div></header>
 
@@ -829,7 +742,7 @@
     let web = null;
     function drawMap() {
       view.innerHTML = `<header class="title">
-        <div><span class="mono sector"><span class="nyc">NYC PRECINCT</span><span class="arrakis">ARRAKIS</span> · SECTOR GRAPH</span><h1>Evidence <em>Map</em></h1></div>
+        <div><span class="mono sector">ARRAKIS · SECTOR GRAPH</span><h1>Evidence <em>Map</em></h1></div>
         <dl class="stats">${[[vols.length, 'books'], [names.length, 'names'], [bridges.length, 'explained'], [`${Math.round(done.size / mods.length * 100)}%`, 'finished']].map(([n, t]) => `<div><dt>${t}</dt><dd>${typeof n === 'number' ? count(n) : n}</dd></div>`).join('')}</dl>
       </header><div id="web"></div>`;
       web = window.brainWeb($('web'), { names, vols, chs, mods, ties: tieList, bridges, texts: T, byName, done, shaky, progress, esc, to, hrefOf, quote });
@@ -1040,7 +953,7 @@
     if ('serviceWorker' in navigator && location.protocol !== 'file:') addEventListener('load', async () => {
       const firstVisit = !navigator.serviceWorker.controller;
       try {
-        await navigator.serviceWorker.register('../sw.js');
+        await navigator.serviceWorker.register('../sw.js', { updateViaCache: 'none' });
         if (firstVisit) (await navigator.serviceWorker.ready).active?.postMessage({ save: ['brain/index.html', 'brain/web.js', 'brain/graph.js', 'brain/bridges.js', 'brain/sentences.js'] });
       } catch { /* Local study still works without service workers. */ }
     });

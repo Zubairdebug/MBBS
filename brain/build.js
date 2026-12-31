@@ -63,7 +63,7 @@ function readMarkup(html, only) {
     // A bold label set on its own line has no space after it in the markup.
     .replace(/<(b|strong)([^>]*)>([^<]+)<\/\1>(?=[A-Z])/g, '$3. ');
   const tags = /<(\/?)([a-zA-Z][\w-]*)((?:[^>"']|"[^"]*"|'[^']*')*)>|([^<]+|<)/g;
-  const modules = only ? [only] : [], sentences = [];
+  const modules = only ? [only] : [], sentences = [], models = new Map();
   // The map historically associates trailing print sheets with the last
   // module. Search needs a real module boundary for passage links.
   let searchDepth = 0;
@@ -118,11 +118,31 @@ function readMarkup(html, only) {
       continue;
     }
     if (!close && /^m\d+-/.test(id) && /^h[234]$/.test(tag)) { flush(); anchor = id; }
+    // Keep an exact model target for the dictionary. A figure belongs only
+    // to the section where it appears, even if another module reuses its ID.
+    if (!close && module && (only || searchDepth) && (tag === 'figure' || /\bcell-wrap\b/.test(cls))) {
+      const model = /\bdata-(?:stage|cell)="([\w-]+)"/.exec(attrs)?.[1];
+      if (model && !/\b(?:data-bd|BD Practice|Bangladesh)\b/i.test(attrs)) {
+        const key = module.m + '/' + anchor;
+        if (!models.has(key)) models.set(key, []);
+        models.get(key).push({ model, at: sentences.length });
+        // Index the actual target even if no nearby sentence mentions it.
+        const caption = /^\s*<figcaption\b[^>]*>([\s\S]*?)<\/figcaption>/i.exec(html.slice(tags.lastIndex,tags.lastIndex+1200));
+        (module.figures ||= []).push({model,anchor,caption:caption?.[1]});
+      }
+    }
     if (tag === 'td' || tag === 'th') { if (close) buffer += ' · '; continue; }
     if (BLOCK.has(tag)) flush(close ? tag : undefined); else if (tag === 'br') buffer += ' ';
     if (searchDepth && /^(section|article)$/.test(tag)) searchDepth += close ? -1 : 1;
   }
   flush();
+  sentences.forEach((s, i) => {
+    const nearby = models.get(s.module.m + '/' + s.anchor);
+    if (!nearby || s.outside) return;
+    const distance = item => Math.abs(item.at - i - 0.5);
+    const closest = nearby.reduce((a, b) => distance(a) <= distance(b) ? a : b);
+    if (distance(closest) < (s.anchor === s.module.anchor ? 6 : 10)) s.diagram = closest.model;
+  });
   return { modules, sentences };
 }
 

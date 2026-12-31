@@ -2,8 +2,29 @@
 ((root) => {
   'use strict';
   const ref = q => q.chapter.id + '/' + q.id;
-  const eligible = (q, track) => q.t === 'both' ||
-    (track === 'us' ? q.t === 'us' : track === 'mbbs' && ['bd','prof'].includes(q.t));
+  // "all" is a view of the complete catalogue. "both" is a tag on one question.
+  const filterKey = 'mbbs_qbank_filter_v1';
+  const validFilter = value => ['all','mbbs','us'].includes(value);
+  function readFilter(requested) {
+    if (validFilter(requested)) return requested;
+    try {
+      const saved = root.localStorage.getItem(filterKey);
+      if (validFilter(saved)) return saved;
+    } catch { /* The links also carry the selection when storage is off. */ }
+    return 'all';
+  }
+  function rememberFilter(value) {
+    if (!validFilter(value)) return;
+    try { root.localStorage.setItem(filterKey,value); } catch {}
+  }
+  function questionExam(q) {
+    if (q.t === 'both') return 'Both exams';
+    if (q.t === 'us') return 'USMLE Step 1';
+    if (q.t === 'bd' || q.t === 'prof') return 'MBBS Prof';
+    return '';
+  }
+  const eligible = (q, track) => validFilter(track) && (q.t === 'both' ||
+    (track !== 'mbbs' && q.t === 'us') || (track !== 'us' && (q.t === 'bd' || q.t === 'prof')));
   const words = s => s.normalize('NFKC').toLowerCase().match(/[\p{L}\p{N}]+/gu) || [];
 
   // Index the vocabulary by first word so switching tracks needs no text search.
@@ -62,7 +83,7 @@
     const answers=new Map(), practised=new Map();
     for(let i=0;i<end;i++) {
       const {block:b,answers:entries}=history[i];
-      if(b.track===track && b.mapFocus && b.mapPeer && typeof b.mapTerm==='string') {
+      if((track==='all' || b.track===track || b.track==='all') && b.mapFocus && b.mapPeer && typeof b.mapTerm==='string') {
         practised.set([b.mapFocus,b.mapPeer].sort().join('/'),b.mapTerm);
       }
       for(const [id,choice] of entries) {
@@ -447,12 +468,13 @@
     return ids;
   }
   function resolve(items,track,ids) {
-    if (!['us','mbbs'].includes(track) || !ids.length || ids.length > 40 || new Set(ids).size !== ids.length) return [];
+    if (!validFilter(track) || !ids.length || ids.length > 40 || new Set(ids).size !== ids.length) return [];
     const index = new Map(items.map((q,i) => [ref(q),i]));
     const indices = ids.map(id => index.get(id));
     return indices.every(i => i != null && eligible(items[i],track)) ? indices : [];
   }
-  const api = {clinicalIndex,clinicalLinks,sharedLinks,sharedChoice,confusions,moves,clean,day,timeline,measure,reviewIndex,extraMistakes,ref,catalogue,progress,summary,links,drill,resolve};
+  const api = {filterKey,validFilter,readFilter,rememberFilter,questionExam,eligible,
+    clinicalIndex,clinicalLinks,sharedLinks,sharedChoice,confusions,moves,clean,day,timeline,measure,reviewIndex,extraMistakes,ref,catalogue,progress,summary,links,drill,resolve};
   if (typeof module !== 'undefined') module.exports = api;
   else root.qbMapModel = api;
 })(globalThis);

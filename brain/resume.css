@@ -4,21 +4,21 @@ html body .rp-prompt,html body .rp-warning {
   position:fixed;inset:auto auto max(16px,env(safe-area-inset-bottom)) 50%;z-index:1100;
   transform:translateX(-50%);box-sizing:border-box;display:flex;align-items:center;
   justify-content:center;gap:6px;flex-wrap:wrap;
-  width:max-content;max-width:calc(100vw - 20px);margin:0;padding:7px;border:0;border-radius:28px;
-  background:var(--rp-paper);color:var(--rp-ink);box-shadow:0 6px 28px #0002,0 1px 4px #0002;
+  width:max-content;max-width:calc(100vw - 20px);margin:0;padding:7px;border:var(--tool-frame,0);border-radius:var(--tool-panel,28px);
+  background:var(--rp-paper);color:var(--rp-ink);box-shadow:var(--tool-shadow,0 6px 28px #0002,0 1px 4px #0002);
   font:500 14px/1.45 Inter,system-ui,sans-serif;letter-spacing:normal;text-transform:none;
 }
-html:is([data-theme=dark],[data-theme=arrakis]) body :is(.rp-prompt,.rp-warning) {
+html[data-theme=dark] body :is(.rp-prompt,.rp-warning) {
   --rp-paper:#222528;--rp-ink:#f7f5ef;--rp-soft:#363b3d;
 }
 html[data-theme=arrakis] body :is(.rp-prompt,.rp-warning) {
-  --rp-paper:#2d241c;--rp-ink:#fff3df;--rp-soft:#483929;
+  --rp-paper:var(--rd-paper);--rp-ink:var(--rd-fg);--rp-soft:var(--rd-soft);
 }
 html body .rp-prompt[hidden] {display:none!important}
 html body .rp-prompt span {padding-inline:10px;font:500 13px/1.4 'JetBrains Mono',monospace;color:inherit}
 html body .rp-prompt button {
   appearance:none;display:inline-flex;align-items:center;justify-content:center;
-  min-height:44px;min-width:44px;width:auto;margin:0;padding:8px 14px;border-radius:24px;
+  min-height:44px;min-width:44px;width:auto;margin:0;padding:8px 14px;border-radius:var(--tool-control,24px);
   cursor:pointer;box-shadow:none;border:0;color:var(--rp-ink);background:var(--rp-soft);
   font:inherit;letter-spacing:normal;text-transform:none;
 }
