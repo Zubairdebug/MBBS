@@ -5,7 +5,7 @@
 body a.atlas-link {
   display: inline-flex; align-items: center; justify-content: center; gap: 10px;
   position: relative; isolation: isolate; overflow: hidden;
-  min-height: 46px; padding: 0 16px; border-radius: 3px;
+  min-height: 46px; padding: 0 16px; border-radius: var(--r-sm);
   font: 600 12px/1.2 var(--mono); text-transform: uppercase; letter-spacing: .065em;
   background: #382713; color: #ffdc95; text-decoration: none; white-space: nowrap;
 }

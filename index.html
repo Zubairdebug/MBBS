@@ -36,9 +36,6 @@
       color-scheme: light;
       --canvas-bg: #0C0E10;
       --paper: #F4F5F2;
-      --r-sm: 6px;
-      --r-md: 8px;
-      --r-lg: 10px;
       --ink-primary: #1A2226;
       --ink-secondary: #445158;
       --ink-muted: #55636B;
@@ -78,9 +75,6 @@
     }
     html[data-theme="arrakis"] {
       color-scheme: dark;
-      --r-sm: 2px;
-      --r-md: 3px;
-      --r-lg: 4px;
       --canvas-bg: #16120F;
       --paper: #201A15;
       --ink-primary: #F2E6D0;
@@ -259,12 +253,12 @@
     .desk-bar, .study-bar, #desk-tabs, .desk-actions, .desk-routes { display: flex; align-items: center; }
     .desk-bar, .study-bar { grid-area: bar; justify-self: center; }
     .desk-bar {
-      padding: 3px; gap: 4px; border: 1px solid var(--hairline); border-radius: 4px;
+      padding: 3px; gap: 4px; border: 1px solid var(--hairline); border-radius: var(--r-md);
       background: color-mix(in srgb, var(--paper) 86%, var(--canvas-bg));
     }
     .tools .ctl {
       min-height: 44px; font-size: 12px; letter-spacing: .055em; padding-inline: 12px;
-      border-radius: 2px; gap: 7px;
+      border-radius: var(--r-sm); gap: 7px;
     }
     .study-bar .ctl:is(:hover, :focus-visible) { color: var(--gold); background: #f0c46b0b; }
     #btn-search { padding: 0; flex: none; }
@@ -293,14 +287,12 @@
     .cue i { font: 400 17px/1 var(--mono); }
     html[data-keys] .mast .tools :focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
 
-    /* Cut corners, an open book at sunrise and the Guild Atlas compass. */
+    /* An open book at sunrise and the Guild Atlas compass. */
     .desk-routes { grid-area: routes; justify-self: end; gap: 8px; }
     .tools .desk-routes a {
-      --cut: 8px;
       position: relative; isolation: isolate; overflow: hidden;
       display: inline-flex; align-items: center; justify-content: center;
-      min-width: 44px; min-height: 48px; padding-inline: 13px; gap: 8px; border-radius: 0;
-      clip-path: polygon(var(--cut) 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%,0 var(--cut));
+      min-width: 44px; min-height: 48px; padding-inline: 13px; gap: 8px; border-radius: var(--r-sm);
       font: 600 12px/1 var(--mono); letter-spacing: .085em; text-transform: uppercase; white-space: nowrap;
     }
     .desk-routes .qbank-link { color: #211409; background: #e39b50; }
@@ -338,7 +330,7 @@
       .tools { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "brand cue routes" "bar bar bar"; }
       .desk-bar { display: contents; }
       .study-bar {
-        width: 100%; padding: 2px; border: 1px solid var(--hairline); border-radius: 4px; background: var(--paper);
+        width: 100%; padding: 2px; border: 1px solid var(--hairline); border-radius: var(--r-md); background: var(--paper);
       }
       #desk-tabs { flex: 1; }
       #desk-tabs .ctl { flex: 1; }
@@ -417,7 +409,7 @@
     #dune-open { display: none; }
     html[data-theme="arrakis"] #dune-open {
       display: grid; place-items: center; flex: none; width: 44px; height: 44px; color: var(--gold);
-      border: 1px solid var(--hairline); border-radius: 2px;
+      border: 1px solid var(--hairline); border-radius: var(--r-sm);
     }
     html[data-theme="arrakis"] #dune-open:hover { background: var(--paper); }
     .desk-quote .excerpt {
@@ -510,7 +502,7 @@
     }
     .tabs { display: flex; align-items: center; font: 500 13px/1 var(--mono); text-transform: uppercase; }
     .tabs button {
-      white-space: nowrap; min-width: 44px; min-height: 44px; padding: 0 11px; border-radius: 5px;
+      white-space: nowrap; min-width: 44px; min-height: 44px; padding: 0 11px; border-radius: var(--r-sm);
       color: color-mix(in srgb, var(--ink-muted) 88%, var(--ink-primary)); text-transform: inherit;
       transition: color var(--silk), background-color var(--silk), box-shadow var(--silk);
     }
@@ -745,7 +737,7 @@
     .conn-why { color: var(--ink-secondary); max-width: 68ch; line-height: 1.55; }
     .conn-book {
       display: inline-flex; align-items: center; justify-content: space-between; gap: 10px; max-width: 100%;
-      min-height: 44px; padding: 8px 12px; border: 1px solid var(--hairline); border-radius: 7px;
+      min-height: 44px; padding: 8px 12px; border: 1px solid var(--hairline); border-radius: var(--r-sm);
       font: 500 14px/1.3 var(--sans); transition: border-color var(--silk), background-color var(--silk);
     }
     .conn-card .conn-book {
@@ -875,7 +867,7 @@
     .ch .t { color: var(--ink-primary); font: 500 16px/1.35 var(--sans); text-wrap: balance; overflow-wrap: anywhere; }
     .ch-status { display: grid; grid-template-columns: 66px 5.2ch; align-items: center; gap: 12px; }
     .cleared {
-      justify-self: center; padding: 3px 5px; transform: rotate(-3deg); border: 1px solid currentColor; border-radius: 3px;
+      justify-self: center; padding: 3px 5px; transform: rotate(-3deg); border: 1px solid currentColor; border-radius: var(--r-xs);
       color: var(--sys); font: 600 11px/1 var(--mono); letter-spacing: .055em;
     }
     .ch .amb { display: inline-block; width: 8px; height: 8px; margin-left: 9px; border-radius: 50%; background: #D97706; vertical-align: 1px; }
@@ -1273,7 +1265,7 @@
     }
     #dune-hover {
       position: absolute; top: 0; left: 0; pointer-events: none; width: max-content;
-      max-width: min(340px, 100% - 16px); padding: 8px 14px 10px; border-radius: 6px;
+      max-width: min(340px, 100% - 16px); padding: 8px 14px 10px; border-radius: var(--r-sm);
       color: #fff1d8; background: #16110efa; box-shadow: 0 6px 18px #0006;
       font: 400 21px/1.12 var(--disp); text-align: center; text-wrap: balance; overflow-wrap: anywhere;
     }

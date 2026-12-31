@@ -30,7 +30,6 @@
     :root {
       color-scheme: light;
       --canvas-bg: #0C0E10; --paper: #F4F5F2;
-      --r-sm: 6px; --r-md: 8px; --r-lg: 10px;
       --ink-primary: #1A2226; --ink-secondary: #445158; --ink-muted: #55636B;
       --hairline: rgba(26, 34, 38, 0.16); --cta-bg: #1A2226; --cta-ink: var(--paper);
       --cast: rgba(26, 54, 56, 0.26); --scrim: rgba(12, 14, 16, 0.36);
@@ -49,7 +48,6 @@
     }
     html[data-theme="arrakis"] {
       color-scheme: dark;
-      --r-sm: 2px; --r-md: 3px; --r-lg: 4px;
       --canvas-bg: #16120F;
       --paper: #201A15;
       --ink-primary: #F2E6D0;
@@ -232,7 +230,7 @@
     .slash {
       position: absolute; right: 8px; padding: 2px 5px; font: 500 10.5px/1.2 var(--mono);
       color: var(--ink-secondary); background: var(--canvas-bg); border: 1px solid var(--hairline);
-      border-radius: 4px; pointer-events: none;
+      border-radius: var(--r-xs); pointer-events: none;
     }
     .find:focus-within .slash { opacity: 0; }
     #q {
@@ -324,7 +322,7 @@
     .leaf.on { background-color: color-mix(in srgb, var(--tone) 5%, transparent); }
     .tree .bk { gap: 12px; min-height: 58px; padding: 6px 10px 6px 8px; font-size: 16px; }
     .mini {
-      display: grid; place-items: center; flex: none; width: 32px; height: 42px; border-radius: 1px;
+      display: grid; place-items: center; flex: none; width: 32px; height: 42px; border-radius: var(--r-xs);
       border: 1px solid var(--hairline); border-top: 5px solid var(--cloth);
       background: linear-gradient(120deg, color-mix(in srgb, var(--tone) 14%, transparent), transparent 65%), var(--canvas-bg);
       color: var(--ink-primary); font: 550 15px/1 var(--mono); letter-spacing: -.06em;

@@ -14,11 +14,19 @@
   --negative: #F26B5B;
   --gold: #F0C46B;
   --crimson: #D97724;
-  --r-sm: 2px;
-  --r-md: 3px;
-  --r-lg: 4px;
   --ease: cubic-bezier(.22, 1, .36, 1);
   --rd-silk: 380ms var(--ease);
+}
+
+/* Screen geometry shared by all themes. A 3px inset and 1px border
+   keep a grouped control's outer and inner curves concentric. */
+html:root {
+  --r-xs: 8px;
+  --r-sm: 16px;
+  --r-md: 20px;
+  --r-lg: 28px;
+  --action-radius: var(--r-sm);
+  --tool-panel: var(--r-lg);
 }
 
 /* Start, continue and resume share one visual treatment. Correctness colours,
@@ -30,29 +38,25 @@
   --action-relief: inset 0 1px rgb(255 255 255 / .16), inset 0 -2px rgb(0 0 0 / .13), 0 3px 9px -5px rgb(0 0 0 / .38);
   --action-hover: var(--action-relief), inset 0 0 0 1px rgb(255 255 255 / .25);
   --action-press: inset 0 2px 4px rgb(0 0 0 / .18);
-  --action-radius: 10px;
 }
 html[data-theme=dark] {
   --action-fill: #c31e2d;
   --action-edge: rgb(242 239 233 / .21);
 }
-html[data-study=chapter] { --action-radius: 24px; }
+html[data-study=chapter] { --action-radius: var(--r-lg); }
 html[data-theme=arrakis] {
   --tool-control: var(--action-radius);
   --tool-field: var(--r-md);
-  --tool-panel: var(--r-lg);
   --tool-frame: 1px solid var(--rd-line);
   --tool-shadow: 0 18px 50px -18px var(--scrim);
   --tool-backdrop: var(--scrim);
   --action-fill: #e38a38;
   --action-text: #21140c;
   --action-edge: rgb(242 212 173 / .24);
-  --action-radius: 2px;
   --action-relief: none;
   --action-hover: inset 0 0 0 1px #3B82F6, 0 0 12px rgba(59, 130, 246, .36);
   --action-press: inset 0 0 0 2px #E88932;
 }
-html[data-study=chapter][data-theme=arrakis] { --action-radius: 2px; }
 
 /* The native Physiology reader and prescription editor have their own layouts. */
 html[data-theme=arrakis] :is(.btn,.actions button,.wrap > header.glass button,.wrap > header.glass select),
@@ -60,10 +64,11 @@ html[data-study=prescription][data-theme=arrakis] :is(button,input,textarea,sele
   border-radius: var(--action-radius);
 }
 html[data-theme=arrakis] .wrap > header.glass .theme-switch,
+html[data-study=prescription][data-theme=arrakis] .theme-switch { border-radius: var(--r-md); }
 html[data-theme=arrakis] .mod :is(.primer.glass,.question,.flash),
-html[data-study=prescription][data-theme=arrakis] :is(.paper,.theme-switch,dialog) { border-radius: 4px; }
-/* Both Physiology headers set a pill radius with !important at mobile widths. */
-html[data-theme=arrakis] .wrap > header.glass { border-radius: 4px !important; }
+html[data-study=disease] .case,
+html[data-study=prescription] :is(.paper,dialog) { border-radius: var(--r-lg); }
+html[data-study=disease] .jump { border-radius: var(--r-sm); }
 
 html body :is(#cue, #dune-go, #dr-go, #catalogue .ctl.solid, #dossier a.solid),
 html[data-theme=arrakis] :is(#chapter-preview .cp-open, #term-dictionary .td-search,
