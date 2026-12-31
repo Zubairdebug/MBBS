@@ -2,6 +2,8 @@
 
 Use **Practice → Clinical case** in a linked module. Selecting **Whole chapter** lists the chapter’s patients. Ward labs also have a direct entry. In Human Physiology, look beside **Practise in QBank** in a linked lesson.
 
+The shared [chapter loader](architecture.md#page-themes-and-reading) adds encounters to both conventional chapters and Human Physiology without a private pack. The [tuberculosis study page](../diseases/tuberculosis.html) can also open an existing encounter. Its central QBank questions follow the separate [practice rules](study_features.md#qbank-navigation). Keep the encounter, the chapter's recurring patient narrative and the cross-subject page distinct when checking progress.
+
 Each encounter is a fictional extension of a teaching scenario. Students can interview the patient or accompanying team, choose an examination and investigation, interpret the findings and decide on treatment and follow-up. **Patient notes** keeps the findings and lets students ask questions they skipped. Emergency cases replay decisions that take place in parallel. The simulator provides no dosing instructions and does not replace local protocols.
 
 The five decisions count first choices. Asking questions is ungraded. A missed choice opens an explanation and allows correction. The final review shows every alternative, the outcome, sources and links back to lessons. Closing a case keeps the session on that page. Reloading the page clears it. No account, answer upload, QBank history entry or flashcard rating is involved.
@@ -28,5 +30,7 @@ The patients and outcomes are fictional. The references below support the interp
 ## Maintaining the cases
 
 Edit `brain/patients.js` for content, `brain/encounters.js` for navigation and scoring and `brain/encounters.css` for presentation. Keep source files in the service worker study list. Map a patient only to relevant module numbers. The first option in each source list is the key. Each attempt shuffles the display order independently. Keep management choices within the existing clinical authority rules and exclude divergent Bangladesh protocols from shared encounters.
+
+Preserve each patient's stable `id`, `title`, `setting`, `stem`, `history` question/reply pairs, `decisions`, `outcome` and `sources`. The `lessons` map uses root `CHAPTERS` IDs and module numbers. Check every destination against the actual `#mN` and matching `data-chapter`. When changing cases, update the source notes above, the feature guide and relevant [chapter checks](chapter_checklist.md). Follow [AGENTS.md](../AGENTS.md) for source order, printed pages, clinical disagreements and separation of local practice. Keep the simulator dose-free.
 
 Run `node scripts/check_encounters.js` and `node scripts/check_offline.js`. The automated checks validate structure, response handling and lesson targets. Review clinical content against the sources when editing a case. Check the module, whole chapter, ward and native reader launchers, offline access, hidden answers, keyboard and touch controls, a corrected decision, resume, reset and lesson return.

@@ -1,10 +1,15 @@
 # MED RESURRECTION study features
 
-This guide covers the features implemented during the study-app review, starting with AnKing. It describes the local project. The [release checklist](beta-release.md) covers publication and live account testing. For chapter construction, use [AGENTS.md](../AGENTS.md) and the [chapter blueprint](chapter_blueprint.md).
+This guide describes student workflows in the local app. See [architecture](architecture.md) for file ownership and data flow, [release checks](beta-release.md) for publication and live account testing, and the [chapter checklist](chapter_checklist.md) for new teaching. Follow [AGENTS.md](../AGENTS.md) and the [chapter blueprint](chapter_blueprint.md) when authoring.
 
 ## How the parts work together
 
-Students can read, practise and revise in this app without another study app or an account. New QBank question blocks and retries require a private AnKing pack on this device. Saved blocks, answer history, chapter flashcards and personal flashcards remain accessible without it.
+Students can study without another app or an account. A pack can be imported locally or restored from Google Drive.
+
+| Available without a pack | Requires a loaded private AnKing pack |
+| --- | --- |
+| Chapters, built-in exercises, viva, notes, Flashcards, saved question blocks, answer history, mistake explanations, reminders and revision | Starting Learn, Unified, Exam or Weak-topic challenge, including new map drills, retries and retests. Unified also needs the original pack to continue its private prompts. |
+| Browsing the library and maps and replaying submitted answers | Private card study, matched previews, ratings and Daily Review. A QBank question can have zero matches. |
 
 | Starting point | What the student can do | Main files |
 | --- | --- | --- |
@@ -15,6 +20,7 @@ Students can read, practise and revise in this app without another study app or 
 | Guild Atlas · Concepts | Explore terms, explanations, connections, paths and recall. Open Weak concepts for weak spots. Switch to Progress to see question coverage. | `brain/index.html`, `brain/web.js`, `brain/bridges.js` |
 | Guild Atlas · Progress | See tested questions and accuracy, find gaps, practise linked topics and replay a submitted block. The atlas loads this view on demand and keeps it open across switches. Direct QBank map links still work. | `brain/index.html#qbank`, `qbmap.html`, `brain/qbmap*.js` |
 | Review | Revisit shaky cards, retry mistakes, work through a daily queue or open a custom deck. | `brain/card-review.js`, `brain/mistakedeck.js`, `brain/daily.js`, `brain/decks.js` |
+| Standalone tools | Open Biostatistics, Ethics or Prescription practice from the Chapter list. Their exercises do not increase central QBank totals. | `tools/biostats.html`, `tools/ethics.html`, `tools/prescription.html` |
 
 On phones, Browse and both Guild Atlas maps use `assets/object-history.js`. Back returns to the previous object, then to the full view. If only one object has been visited, Back goes straight to the full view. Panning and zooming do not add steps between objects. These locations live in the browser’s session history.
 
@@ -34,6 +40,8 @@ The exam selector starts with the QBank preference. Changing the sheet leaves th
 
 On the website, open **Account → Sign in with Google Drive** and confirm the Google account. Choose the study pack once on your computer and keep the tab open during upload. On a phone, open the website in the browser and sign in with the same Google account. The hub restores cards and progress automatically. Original images download as needed and stay cached on that device. Previously viewed images work offline. If Google access expires, use **Reconnect Google Drive**. A local file import remains available under **AnKing → Pack settings**.
 
+Drive authorization is available in a web browser. Choose **Save installed decks to Drive** or **Choose collection for Drive** when no collection is present. The **Existing Firebase account · Progress only** section preserves Firebase sign-in and the Android picker. Exam history upload has separate consent. A progress backup excludes collection content. Signing out leaves local data on this browser. See [Drive and account checks](beta-release.md#private-google-drive-sync).
+
 **Original Anki decks** lists the populated study decks with their subdeck names. A card may also appear under several subjects and chapters. **Unsorted** holds every card without a chapter match. The original Anki collection and the app have independent schedules. The full pack provides existing Anki intervals, due dates, repetitions and lapses as defaults. The app prioritises its own reviews. The source collection stays unchanged, including suspension flags. Cards suspended in Anki remain available for practice in this app.
 
 Prepare the upload with `python scripts/mobile_collection.py private/anking_all.mbbs private/anking_study.mbbs`. This excludes Instructions and Getting Started decks, retains original image quality and reserves the retired card numbers. Older installed collections skip these same numbers when building indexes. Keep the complete original pack as the base for future imports.
@@ -45,7 +53,7 @@ A curriculum update on its own requires **no pack rebuild**. After adding a subj
 ### Chapter, question and inline links
 
 * On integrated chapters, the reader offers module counts, Study AnKing, review-state filters and a chapter fallback when a module has no match. Keep unmatched cards accessible in the pack. Topic matching is approximate.
-* In QBank, rank matches for the stem, correct option and chosen distractor. Explain the match, show review status and allow previews and bookmarks. Learn can show the explanation after an answer. Timed and Gom Jabbar blocks keep answer material hidden until submission.
+* In QBank, rank matches for the stem, correct option and chosen distractor. Explain the match, show review status and allow previews and bookmarks. Learn can show the explanation after an answer. Exam and Weak-topic challenge blocks keep answer material hidden until submission.
 * Inline teaching drawers link passages, tables and diagram stages to relevant cards. Keep them compact and collapsible. Recall masks the drawers. Students can correct links, add cards to decks and rate them inside the app. Preview, search and bookmark actions leave due dates unchanged.
 * The private pack stays in the browser until the student requests a Drive upload. The app restores the same pack for matching across devices. A card keeps its identity and schedule when reached from another lesson, deck, question or map.
 
@@ -73,23 +81,23 @@ Analytics has six views. **Overview** summarises progress, **Activity** covers t
 
 ### QBank navigation
 
-* **AnKing** must be loaded once per browser before a new block, map drill or retry. Check for the installed pack before creating an attempt or starting a timer. Keep a requested drill intact through setup. Removing the pack leaves active blocks, saved attempts, mistake history and answer review accessible.
+* **AnKing** must be available on this device before starting a new block, map drill, retry or retest. Check before creating an attempt or starting a timer. Keep a requested drill intact through setup. Removing the pack leaves ordinary active question blocks, saved attempts, mistake history and answer review accessible. Unified stores references to private cards and needs the same pack to continue.
 * **Learn** starts with ten multiple-choice questions. Answers lock immediately. Read the explanation, then choose Next for a matching new or due AnKing card when available. Rating the card advances the session. After submission, review outstanding matches and remaining due cards in the selected topics.
 * **Unified** shuffles standalone questions and text clozes into a single recall queue. Both use the same prompt, reveal and ratings. The results identify each source. Aim for an even mix and fill from the other source when needed. Skip option-dependent questions and cards requiring media. A queue needs at least one of each source. The tab saves question snapshots, card references and ratings, with no private card text. Self-ratings never count as exam answers. AnKing ratings use the shared Classic or FSRS schedule.
 * **Exam** allows 90 seconds per question across the block. Matching cards and due review wait for submission. Choose a chapter to see its modules. A module with up to 40 available questions offers the whole set and any smaller presets. Advanced options contains the weak-topic challenge, chapter mixer and search.
 * **Mistakes** opens on the original questions. Retry one or start a Learn block of up to 40 pending questions. **Retry wrong & skipped** on results and in history includes skips from that particular attempt. Skips alone never create an unresolved mistake. Passing an original retry clears the automatic mark independently of manual Shaky marks and linked AnKing reviews.
-* **AnKing** on the home desk opens a separate tab at `qbank.html#anking`. Start or resume daily review, study a chapter or a custom deck, find cards, review saved and mistake cards, or open the daily plan, analytics and pack settings. All entry points share one schedule. The live progress map shows QBank coverage and accuracy alongside AnKing cards reviewed and due. Studying cards can put a topic into Learning without creating any exam answers. Replays use historical QBank answers only. Use the same site and browser for both pages. Opening HTML files directly can isolate their storage.
+* **AnKing** on the home desk opens the QBank study tab at `qbank.html#anking`. Start or resume daily review, study a chapter or a custom deck, find cards, review saved and mistake cards, or open the daily plan, analytics and pack settings. All entry points share one schedule. The live progress map shows QBank coverage and accuracy alongside AnKing cards reviewed and due. Studying cards can put a topic into Learning without creating any exam answers. Replays use historical QBank answers only. Use the same site and browser for both pages. Opening HTML files directly can isolate their storage.
 * **Flashcards** includes Built-in cards, Shaky only and My cards from highlights. It starts with the current exam and single-topic selection. A submitted exam or a revealed Learn answer offers related cards when a pack is installed. Previewing a card leaves its schedule unchanged.
 
 Starting a configured block saves the mode, preferred size and regular topic or custom mix locally in `mbbs_qbank_setup_v1`. A chapter or map link overrides the topic without replacing the regular choice. Exam selection stays in `mbbs_qbank_filter_v1`. A new block keeps the current setup. The exam history and progress map remain accessible below it.
 
-General mixed blocks rotate through subjects, then chapters and topics. A custom mix gives each selected chapter equal weight. The setup count groups equivalent stems with the same answer and option texts even when their order differs. Chapter-specific practice, history, original retries and the progress map retain each source ID and option order. There are currently 3,070 distinct questions in 3,089 source records. Use `node scripts/check_practice.js` to check distribution, duplicate handling and original indices.
+General mixed blocks rotate through subjects, then chapters and topics. A custom mix gives each selected chapter equal weight. The setup count groups equivalent stems with the same answer and option texts even when their order differs. Chapter-specific practice, history, original retries and the progress map retain each source ID and option order. See the [audited counts](quality_review.md#library-counts) for the distinction between chapter totals, eligible source records and unique draws. Use `node scripts/check_practice.js` to check distribution, duplicate handling and original indices.
 
 ### One bank, optional exam filter
 
 QBank, the QBank map and Mistake Review share one exam selector. A fresh profile opens on **Both exams**. MBBS Prof and USMLE Step 1 narrow the view. Shared questions appear under either filter and count once in the combined view. Show a small cue from the question's own tag. A filtered view never creates a second question, answer history or card schedule.
 
-Use the [tag and filter table](chapter_blueprint.md#one-question-bank). A chapter can supply a one-time exam, chapter and module scope. Keep the return point and the student's saved preference. Timed, Tutor and Gom Jabbar practice, flags, sticky navigation and Stillsuit stay available. Keep chapter-specific Ask Why, oral, written, practical and OSPE exercises in place.
+Use the [tag and filter table](chapter_blueprint.md#one-question-bank). A chapter can supply a one-time exam, chapter and module scope. Keep the return point and the student's saved preference. Learn (`tutor`), Exam (`timed`) and Weak-topic challenge (`gom`) retain flags, sticky navigation and Focus mode (Stillsuit). Unified has a separate recall session. Keep chapter-specific Ask Why, oral, written, practical and OSPE exercises in place.
 
 **Advanced options → Weak-topic challenge** (Gom Jabbar) starts a timed exam. It prioritizes weak spots and gives the block 60 seconds per question. Choose an answer and tap **Next**. You cannot go back during the challenge. Explanations appear after submission.
 
@@ -113,7 +121,7 @@ Open [Prescription practice](../tools/prescription.html) in the Sietch Library, 
 * **Chapter cases** uses the chapter’s wording. A structured exercise compares each line in chapter order. Differences, alternatives and condition-dependent steps need review. A narrative order stays intact for self-assessment. Matching text cannot establish that an order is appropriate for a patient.
 * **BD Practice** has its own selection and source notes. Keep cases that refer to a local protocol here. Preserve the original chapter wording and make corrections at the source.
 
-After changing a chapter exercise, run `node scripts/build_prescriptions.js`. Use `node scripts/build_prescriptions.js --check` and `node scripts/check_prescriptions.js` to compare the generated cases with the originals and check the interface logic. Review protocol labels when adding cases. These commands do not validate the underlying medical advice.
+After changing a chapter prescription exercise, regenerate `brain/prescription-data.js` using `node scripts/build_prescriptions.js` where available. Use `node scripts/build_prescriptions.js --check` for freshness and `node scripts/check_prescriptions.js` for structure, labels and comparison logic. The builder is [absent from a clean checkout of the audited revision](architecture.md#generated-data). Report any missing comparison. Check protocol labels and medical content against opened sources separately.
 
 ### Clinical case simulator
 
@@ -207,7 +215,7 @@ The first 24 plain-language entries credit their sources. These include the [NCI
 
 **Clinical examples** shows selected excerpts from teaching chapters. Open the source passage for context. **Nearby diagram** goes to a model beside the cited text. Examples and diagram links depend on the indexed material. Keep the original wording and section credits attached to each excerpt.
 
-Preserve the Arrakis desk, each reader's supported themes, offline typefaces and licences. Keep Dune Rise for landmarks, Instrument Serif for display, introductions and navigation, Newsreader for reading and questions, Inter for compact text and JetBrains Mono for quantities and sources. Keep the diagram upgrades in `assets/diagrams.js`, `assets/diagrams.css`, `assets/typography.css` and `assets/notation.js`. Check labels, contrast, playback, reduced motion, scrolling cues and two-way structure pins with the [visual standards](chapter_blueprint.md#visual-and-svg-animation-standards). A geometry check cannot establish anatomical accuracy.
+Preserve the Arrakis desk, each reader's supported themes, offline typefaces and licences. Keep Dune Rise for landmarks, Space Grotesk for desk navigation, Instrument Serif for display, Newsreader for extended reading and questions, Inter for compact text and JetBrains Mono for quantities and sources. Keep the diagram upgrades in `assets/diagrams.js`, `assets/diagrams.css`, `assets/typography.css` and `assets/notation.js`. Check labels, contrast, playback, reduced motion, scrolling cues and two-way structure pins with the [visual standards](chapter_blueprint.md#visual-and-svg-animation-standards). A geometry check cannot establish anatomical accuracy.
 
 ## Phase 1 Physiology
 
@@ -223,7 +231,8 @@ The [Physiology hub](../physiology/index.html) links to [Human Physiology](../ph
 | Data | Existing key or store | Boundary |
 | --- | --- | --- |
 | Chapter progress and marks | Root `CHAPTERS` keys and registered shaky prefixes | Preserve existing IDs, aliases and edition rules. |
-| Exam filter and card reasons | `mbbs_qbank_filter_v1`, `mbbs_card_reasons_v1` | A filter changes the view. Reasons are keyed by chapter, source type and card ID. |
+| Exam selection, setup and card reasons | `mbbs_qbank_filter_v1`, `mbbs_qbank_setup_v1`, `mbbs_card_reasons_v1` | Temporary scopes leave the regular setup intact. Reasons are keyed by chapter, source type and card ID. |
+| Return and Unified recall | `mbbs_practice_return`, `mbbs_qbank_unified_v1` | Tab storage for returning to the passage and resuming recall. Exclude private card text from the queue. |
 | Attempts | `MBBS_QBANK_HISTORY_V1`, `mbbs_qbank_block_v1`, `mbbs_exam_sync_v1` | IndexedDB history, current tab session and separate account consent. |
 | Review | `mbbs_anking_srs_v1`, `mbbs_anking_daily_v1`, `mbbs_anking_mistakes_v1`, `mbbs_anking_decks_v1` | Merge schedules, review events, controls and deck definitions with the existing helpers in `sync.js`. |
 | Reading and notebook | `mbbs_reading_v1`, `mbbs_reading_places_v1`, `mbbs_annotations_v1` | Preserve reading preferences, return points and annotation deletion records. Keep divergent local practice out of shared exports. |
@@ -237,19 +246,19 @@ The shared reader styles in `assets/study.css` keep the numbered ANS question bu
 
 Open the installed app or Android hub online and let the library download before disconnecting. A regular browser tab saves shared study tools and the chapters you visit, even if you start from a chapter bookmark. When the connection returns, the installed hub retries missing files first. Reopen the hub online if you left it during a download or cleared site storage.
 
-Chapters use local fonts, icons and controls. The maps, dictionary, built-in cards and QBank use saved data. MBBS and USMLE remain optional filters in the same bank. Local imports include the whole pack. Drive restores need a connection for uncached images, sign-in and sync. Opening a file from disk does not install the service worker.
+Chapters use local fonts, icons and controls. The maps, dictionary, built-in cards and QBank use saved data. MBBS and USMLE remain optional filters in the same bank. For offline new blocks, load a pack before disconnecting. A local file import includes the pack's own media. Drive restores need a connection for uncached images, sign-in and sync. Opening a file from disk does not install the service worker.
 
 Keep relative paths and register shared resources in `sw.js`. Preserve opt-in progress sync, account ownership checks and root backup combine, restore and undo. Run the [release checks](beta-release.md) with synthetic progress.
 
 ## Coverage and deferred decisions
 
-* **Selected features.** One disease, every subject (first case added), universal prescription practice, page transitions and a [report-only link check](study_link_audit.md). Keep fixes to reported links pending until the user chooses them. Revisit postponed items one at a time and ask about customisation before applying each change.
+* **Implemented.** One disease, every subject (first case added), universal prescription practice, page transitions and a [report-only link check](quality_review.md#link-check). Keep fixes to reported links pending until the user chooses them. Revisit postponed items one at a time and ask about customisation before applying each change.
 * **Permanently skipped.** Leave the proposed Today’s Session panel, passage verification flags, custom keyboard shortcuts, reading ruler, broader Undo feature, advanced clinical table upgrades, section-level exam indicators, automatic backup history, simplified settings and additional touch gestures off future review lists. Keep the existing Daily Review, keyboard shortcuts, Undo controls, clinical tables, optional exam filters, backup and restore tools, settings layout and touch controls.
 * **Revisited.** The user removed the Medical Atlas and skipped the proposed Physiology-only expansion. Keep the existing chapter diagrams, Physiology lessons and practice links.
 * **Skipped in the partial review.** Timed OSPE stations, typed diagram annotations, remembering the exact animation step, iPad split view and extra reading preferences.
 * **Skipped in the remaining list.** Confidence ratings, exam error categories, a general study planner, an expanded exam countdown, the university past-paper explorer, Bangla explanations, an offline download manager, medical correction history, screenshot regression tests and expanded automated accessibility checks. Preserve existing functionality and routine testing.
 
-The [quality review](quality_review.md) counted 25 chapters and 410 modules. The Sietch Library includes 3,124 SBAs and 3,238 built-in flashcards. Central practice includes 3,089 questions and 3,237 cards. The remaining 35 questions and one card stay in BD Practice within lessons. All 25 chapters use the shared AnKing loader. Derive future totals from the registry and the generated practice data. Private packs and personal highlights are additional.
+The [library counts](quality_review.md#library-counts) distinguish all lesson items, central practice and distinct question draws. Derive future totals from the registry and generated practice data. Private packs and personal highlights are additional.
 
 * **Open checks.** The chapter verifier lists `.deep` locations for [teaching depth review](chapter_blueprint.md#reviewing-teaching-depth). Check adequacy against the sources and learning objectives. No block count determines whether a chapter passes.
 * **Audit follow-up.** Repeat the home screen and touch checks on physical devices, especially for terms embedded in text and landmarks inside diagrams. The earlier diagram sampling and coverage audit did not verify every medical claim or every anatomical landmark.

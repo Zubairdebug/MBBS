@@ -1,29 +1,21 @@
-# MED RESURRECTION — Chapter Creation Blueprint & `AGENTS.md` Style Anchor
+# MED RESURRECTION chapter blueprint
 
-Use the existing offline chapter engine and PWA shell. For chapter typography, colour, anatomy and motion, follow [Visual and SVG animation standards](#visual-and-svg-animation-standards). These rules apply to every subject and leave the hub designs independent.
+Use [AGENTS.md](../AGENTS.md) for the subject hierarchy, syllabus audit, teaching ladder, clinical safeguards and required features. Start with the [chapter prompt](chapter_prompt.md). Use the [architecture guide](architecture.md) to find dependencies, the [study feature guide](study_features.md) for student workflows and the [chapter checklist](chapter_checklist.md) for delivery. This blueprint describes the implementation. Apply it to all subjects while preserving the native Physiology reader.
 
----
-
-## Part 1 — Drop-In `AGENTS.md` Style-Anchor Block
-
-Use the [study feature guide](study_features.md) for existing student workflows, storage ownership and known gaps. Include the following guidance when handing a chapter to another author.
-
-```markdown
-## MED RESURRECTION Chapter Architecture & Style Anchor
+## Part 1 — Chapter shell and teaching standards
 
 ### 1. File & Runtime Shell (Offline-First v2 + PWA Sync)
-- Every chapter is a **single self-contained HTML file** (`<html lang="en" data-depth="deep">`).
-- **Zero external UI CDNs**: Do NOT load Tailwind CDN or Lucide CDN. Inline all CSS and put all needed Lucide SVG paths in `const ICON = { ... }` (following `cns_part1.html`) so the Android TWA works 100% offline.
-- Embed Instrument Serif regular and italic for display titles, Newsreader for introductions and questions, Inter for prose and labels, and JetBrains Mono for technical metadata. Include the licences and test both themes offline.
-- **Mandatory shell hooks**:
-  - Pre-paint theme boot IIFE reading `pharma_theme` (mirrored to `mbbs_theme`), setting `document.documentElement.dataset.theme`, writing `pharma_hub_last_opened`, and syncing `pageshow` + `storage`.
-  - PWA `<link rel="manifest">`, Apple meta tags, `<script src="../sync.js" defer></script>`, and `../sw.js` service-worker registration.
+- Keep one HTML file per lesson (`<html lang="en" data-depth="deep">`). Inline chapter-specific CSS, SVG, data, scripts and the `ICON` map as in `pharma/cns_part1.html`. Use shared local resources where applicable. Keep the underlying lesson available independently of network services.
+- Use licensed offline fonts and local icons. Avoid UI CDNs. Preserve the [visual and SVG standards](#visual-and-svg-animation-standards) and test every supported theme offline.
+- **Mandatory shell hooks**
+  - Before styles, read `pharma_theme` with `mbbs_theme` fallback and preserve mirroring, `storage` and `pageshow` handling. Use the compatible classic boot or `../assets/desk-theme.js` with `data-light` for an Arrakis/Light reader. Write `pharma_hub_last_opened` with the stable chapter ID, including when a shared helper handles the theme. Match the page's `spice.js` setup. See [page themes](architecture.md#page-themes-and-reading).
+  - Include `<link rel="manifest" href="../manifest.webmanifest">`, Apple meta tags, one `<script src="../sync.js" defer></script>` and `../sw.js` registration on supported origins. Keep page-specific `data-local-only` where present. Only the root hub sets `data-role="hub"`.
   - Load `<script src="../brain/card-review.js" defer></script>` for shared flashcard ratings. Keep the chapter's original card IDs and storage keys. Follow “Central practice and flashcards” below.
-  - Use the chapter reader entry point described under “Inline AnKing teaching cards”. Verify that reading, notes, search, vocabulary tools, in-chapter practice and return navigation work without importing cards. New central QBank blocks require AnKing.
+  - Use the [chapter reader entry point](#inline-anking-teaching-cards). Verify reading, notes, search, vocabulary tools, in-chapter exercises and return navigation without a pack. New central QBank blocks, drills, retries and retests require a loaded pack.
 - **Visual tokens**:
   - `--canvas-bg`: `#F1F0EC` (light) / `#0A0A0C` (dark), with 3 subtle radial washes on `body::before`.
   - Per-chapter accent (`--sys` light / dark): Pharmacology chapters get a distinct system hue (e.g., `#1D4ED8`/`#60A5FA` cobalt for CNS, `#C2410C`/`#FB923C` terracotta for Endocrine); Pathology chapters use `#9F1239`/`#FB7185` crimson plus the histology stain palette (`--he`, `--eo`, `--eo-d`, `--tis`, `--pale`, `--chz`, `--fatt`, `--rim`, `--muc`).
-  - Fixed pill header (`.top.glass`) with breadcrumbs (`../index.html` MED RESURRECTION / `./index.html` subject hub), center quick-jump `<nav>` (`data-jump`), and right tools (`Full depth`/`Core review` `D`, `Recall` `R`, `Search /`, `Night`/`Day`, `Shortcuts ?`).
+  - Fixed pill header (`.top.glass`) with breadcrumbs (`../index.html` MED RESURRECTION / `./index.html` subject hub), center quick-jump `<nav>` (`data-jump`), and right tools (`Full depth`/`Core review` `D`, `Recall` `R`, `Search /`, theme selector appropriate to the reader, `Shortcuts ?`).
   - Every new chapter should include a chapter-specific `const ABBR` dictionary covering prose and SVG labels.
     Wrap whole abbreviations in `<main>` for hover, focus and tap, and use native `<title>` elements in SVGs.
     Add a persistent `Full Forms` toggle to the header that expands terms inline once and restores the original text when off.
@@ -42,8 +34,8 @@ Use the [study feature guide](study_features.md) for existing student workflows,
   7. **Strict Separation of Divergent Bangladesh Guidelines**. Whenever a Bangladesh clinical guideline (DGHS, NTP, BMU, icddr,b, BADAS, BDNF) diverges from USMLE Step 1 / standard textbook protocols, **never** mix it inline inside the main USMLE/textbook modules or USMLE SBA stems/answers. Move all divergent Bangladesh protocols into a **dedicated separate section** titled **"Bangladesh Clinical Practice (Divergent from USMLE)"** and tag any Bangladesh-specific ward/OSPE cards clearly as `[BD Practice]`.
      Keep all divergent schedules, local simulator doses and the full textbook/guideline/Bangladesh comparison with Prof, Step 1 and ward verdicts inside that separate section. Check the issuing authority and status. Keep divergent content out of shared revision sheets, answer explanations and mixed-track items.
   8. Tag supplementary explanations with `class="deep"` where useful. Keep the reasoning needed for a coherent Core Review visible. Use the [teaching depth review](#reviewing-teaching-depth) to decide when a topic needs more explanation.
-  9. End each core module with a 2-question inline `CHK` checkpoint (`p-chkN`).
-- **Source honesty**: Include a penultimate/audit module (`"Can I close the book?"`) listing the source map, a disagreements/errata table (flagging known textbook typos), and honest gaps. Never fabricate doses, trial names, or guideline years—mark unverified doses explicitly or omit them.
+  9. End each core module with two or three inline `CHK` questions (`p-chkN`), including a prediction. Require a choice before explaining the result. Keep these outside the counted SBA and flashcard banks.
+- **Source honesty.** Include a penultimate audit module ("Can I close the book?") listing opened sources, printed pages, teaching locations, disagreements, verdicts, errata and honest gaps with reading directions. Keep divergent comparisons in the dedicated section. Never fabricate doses, trial names or guideline years. Omit any dose that cannot be verified. Apply AGENTS.md §1.7 to other unsupported facts.
 - **USMLE Step 1 vignettes (all subjects).** Every `us`-tagged SBA must require 2nd- or 3rd-order reasoning. The same rule applies to `both` because those items appear in the Step 1 filter. The student must infer a diagnosis or pathway from clinical findings, then use that inference to identify a downstream mechanism, rate-limiting enzyme, histologic finding, or drug toxicity. For 3rd-order reasoning, require an additional causal inference before the final answer. Show the full chain in the correct-answer rationale.
 - **Ban 1st-order recall** in `us` and `both` SBAs, including "What receptor does X block?" and "Which drug causes Y?" Remove the clinical clues as a check. If the remaining stem and options still give away the answer through direct recall, rewrite it or move it to the `prof`-tagged track (Bangladesh Prof only, stored as `t: "bd"` in the chapter schema) or `CARDS`. Reserve direct recall for those two formats.
 
@@ -54,8 +46,7 @@ Use the [study feature guide](study_features.md) for existing student workflows,
 4. **Balanced SBA answer key**: Every 5-option `SBA` bank must have an even A–E distribution (e.g., 16/16/16/16/16 for 80 questions), and every distractor must explain *why* it is wrong.
 5. **Deduplicated `GLOSS`**: Case- and hyphen-insensitive unique terms only.
 6. **Unique `localStorage` keys (`K`)**: Use a unique chapter prefix (`mods`, `sbas`, `cards`, `viva`, `mis`), keeping `theme: 'pharma_theme'` shared across all chapters.
-7. Run `python scripts/verify_chapter.py <chapter.html>` after each chapter edit. Verify every rendered stage, pin, card and player in both themes using the browser checks in the blueprint.
-```
+7. Run `python scripts/verify_chapter.py <chapter.html>` after each chapter edit. Verify every rendered stage, pin, card and player in all supported themes using the [browser checks](#verification-after-each-chapter-edit).
 
 ---
 
@@ -72,7 +63,7 @@ These standards apply to every subject. Use `pharma/cns_part3.html` as a referen
 | Clinical prose, controls, tables and SVG labels | Inter, with a 68ch measure and 1.75 line height for prose. |
 | Chapter and layer numbers, provenance, doses, units, timers and axis ticks | JetBrains Mono with tabular numerals. Keep capitals for short navigation or metadata. |
 
-Embed licensed WOFF2 faces with their notices in the chapter. Keep fallback fonts and test Unicode symbols and superscripts. Let headings wrap naturally. Keep critical clinical text in high-contrast ink. Use the chapter accent for orientation. Add supporting colours consistently across the hero, prose cues, model, legend and chart.
+Keep these base roles in the standalone lesson. Preserve the shared screen styles in `assets/typography.css`, including Newsreader for extended reading, Inter for compact copy, JetBrains Mono for data and Dune Rise for Arrakis landmarks. Respect reader size, spacing and width preferences. Use licensed local or embedded faces with notices. Test fallback fonts, Unicode symbols and superscripts. Let headings wrap naturally. Keep critical clinical text in high-contrast ink. Use the chapter accent for orientation. Add supporting colours consistently across the hero, prose cues, model, legend and chart.
 
 The shared reader loads `assets/typography.css` through `assets/study.css` and runs `assets/notation.js` through the chapter’s existing `brain/anki.js` entry point. Use a single `.hero h1` with a short `<em>` phrase, a following introductory paragraph, `.mod-head > h2` and `.src` for sources. Keep teaching prose inside `.body` or `.ly` and let the reading controls set its size, line spacing and width. Avoid fixed heights on headings and paragraphs.
 
@@ -103,7 +94,7 @@ For new chapters use an inline `figure.stage[data-stage]` with one scrollable `.
 - Register anatomical structures in the chapter’s own `ANAT` map. Anchor the pin to the painted object, never the caption. When the model moves, update its pin and selection ring from the same state. The shared reader’s extra coordinates are for older fixed drawings only.
 - Use elapsed time from `requestAnimationFrame` for continuous motion. Limit the time advance after a missed frame and cancel playback when the model goes out of view. Keep each discrete step meaningful under reduced motion. Draw the caption, trace, readout and moving objects together.
 - Test every step and the extremes of sliders after fonts load. Check labels against the arrows, axes, pins and legend. For curves that converge, use a separate keyed legend. Keep molecular symbols away from each other in both bound and free positions.
-- At 375, 820 and 1280 px in both themes, verify that Fit shows the entire drawing, Enlarge preserves the selected region, and only the model scrolls sideways. Select a pin with keyboard and touch, return from the card, toggle Recall and Full Forms, then repeat with the app offline.
+- At 375, 820 and 1280 px in every supported theme, verify that Fit shows the entire drawing, Enlarge preserves the selected region, and only the model scrolls sideways. Select a pin with keyboard and touch, return from the card, toggle Recall and Full Forms, then repeat with the app offline.
 
 ### Reusable geometry
 
@@ -162,7 +153,7 @@ Use quantitative readouts only where the sources or an explicitly labelled illus
 ### Verification after each chapter edit
 
 - Run `python scripts/verify_chapter.py <chapter.html>`. Confirm that every inline script passed `node --check`. Check browser console errors separately. Static checks alone cannot verify generated SVGs.
-- Load each module so lazy stages mount. Wait for `document.fonts.ready`. Inspect both themes at 375, 820 and 1280 px, including phone Fit and enlarged views. Keep the page free of horizontal overflow and retain 44 × 44 px hit areas. Check each step, preset, slider extreme and the transition between states. Look for clipping, overlap, crossed leaders, detached moving parts and visible flow through a closed gate.
+- Load each module so lazy stages mount. Wait for `document.fonts.ready`. Inspect all supported themes at 375, 820 and 1280 px, including phone Fit and enlarged views. Keep the page free of horizontal overflow and retain 44 × 44 px hit areas. Check each step, preset, slider extreme and the transition between states. Look for clipping, overlap, crossed leaders, detached moving parts and visible flow through a closed gate.
 - Verify every on-model `ANAT[id].xy` and stage-specific `extras` override against the actual target in every diagram that uses it. Test prose → Show on model → pin and pin → card, keyboard selection, Full Forms, Recall masking and Reveal All / Hide All. Verify the selected ring stays attached after redraws.
 - Exercise Play, Pause, Step, Reset, legend isolation, reduced motion and offline use. Check that every plotted value follows its cursor. Report the themes, widths, stages and pins actually checked, plus any remaining exceptions.
 
@@ -209,42 +200,22 @@ Keep the decoder, data, styles, icons, and fonts available offline with zero ext
 
 ---
 
-## Part 2 — Reusable Master Chapter Creation Prompt
+## Part 2 — Authoring and integration
 
-Copy this prompt into **Antigravity** or **Claude**, fill in the `[BRACKETED]` header block, and run it in two clean phases (or all at once for shorter chapters).
+Use the [copy-paste chapter prompt](chapter_prompt.md) for the brief. The author should determine the target file, registry ID, `K` prefix, `--sys` palette, source locations, module map and live clinical bridges from the brief and repository. Preserve every shipped identifier. Use `pharma/cns_part3.html` as the visual reference and inspect only the relevant snippets.
 
-### Recommended Antigravity Model Split
-| Phase | Best Model in Antigravity | Scope |
-| :--- | :--- | :--- |
-| **Phase 1 — Shell, SVGs & Scaffolding** | **Gemini 4 Carbon** | Single-file HTML/CSS shell, inline `ICON` map, `#hero-art`, `MODS` skeleton, interactive `STAGES` SVG morph definitions, panel renderers, and `verify_chapter.py` setup. |
-| **Phase 2 — Clinical Prose & Exam Banks** | **Claude** | All module `.ly` prose, `.primer`, `.why`, `.vs` (Textbook / Guideline / Bangladesh), `.drug` / morphology cards, `CHK`, `SBA` (80 Qs), `CARDS` (80–90), `VIVA` (8–12 chains), `WRITE`, `RXC`, `ORDERS`, or Pathology `SPOT`/`TWINS`/`LES`. |
-| **Phase 3 — Audit, Sync & Hub Wiring** | **Gemini 4 Carbon** | Run `verify_chapter.py`, fix any SVG/JS/key issues, test light/dark/mobile/print, update subject `index.html`, and run `node brain/build.js`. |
+### Before implementation
 
-### Copy-Paste Master Prompt
-
-```markdown
-Build a self-contained MED RESURRECTION chapter following `AGENTS.md`. Read “Visual and SVG animation standards” in `docs/chapter_blueprint.md` before drawing. Use `pharma/cns_part3.html` as the visual reference. Carry the four type roles and meaningful theme-aware colours through the reading, practice and exam modules. Preserve subject-specific accents and pathology stains.
-
-For every anatomical, histological, or pathway SVG, apply the Structure Decoder & Model Correlator (`ANAT`) section of docs/chapter_blueprint.md and verify both interaction directions offline.
-
-### Chapter Parameters
-- **Subject** [Physiology | Pharmacology | Pathology]
-- **Target file** `[physiology/<slug>.html | pharma/<slug>.html | pathology/<slug>.html]`
-- **Chapter title** [Full title and subject]
-- **Accent Palette (`--sys`)**: `[#HEX_LIGHT]` (light) / `[#HEX_DARK]` (dark)
-- **`localStorage` Prefix (`K`)**: `[e.g., cvs1 / path_ch03]` (keep `theme: 'pharma_theme'`)
-- **Primary Sources**:
-  - Pharmacology: `[e.g., Katzung 16e ch XX, Golan 4e, Blueprint Vol. X, DGHS / BADAS / NICE / AHA guideline]`
-  - Pathology: `[e.g., Robbins & Cotran 10e ch XX, Arif Pathology (DU Prof), Pathoma, WebPath Utah]`
-- **Cross-Chapter Bridges**: `[List 3–5 chapters to link via .bridge]`
-- **Target Scope**: `[List the core topics / drugs / lesions to include, and explicitly list anything OUT of scope for Part 2]`
+1. Map scope, companion parts and prerequisite teaching. Identify one recurring patient per major condition. Show the sequence from normal function to disease, clinical reasoning and the ward. Plan diagrams, controls, two-way `ANAT` landmarks, checkpoints and exam coverage by learning objective.
+2. Follow the subject hierarchy in AGENTS.md §§1 and 8. For Pharmacology, open the relevant primary books and map the complete Blueprint™ syllabus before the `pharmaproff` cross-check. For Pathology, start with Robbins & Cotran 11e, use Pathoma, First Aid and Janeway as specified, then check Prof Viva and Arif. For Physiology, establish normal mechanisms from the relevant physiology references and preserve the original lesson links.
+3. Record printed pages or permitted section/figure references, guideline authority, status, disagreements, gaps and proposed resolutions. Follow missing-source rules before coding. Size each bank and exercise set by coverage and quality. A previous chapter's totals do not set a quota.
 
 ### Required Module Progression
 **Strict Separation of Divergent Bangladesh Guidelines**. Whenever a Bangladesh clinical guideline (DGHS, NTP, BMU, icddr,b, BADAS, BDNF) diverges from USMLE Step 1 / standard textbook protocols, **never** mix it inline inside the main USMLE/textbook modules or USMLE SBA stems/answers. Move all divergent Bangladesh protocols into a **dedicated separate section** titled **"Bangladesh Clinical Practice (Divergent from USMLE)"** and tag any Bangladesh-specific ward/OSPE cards clearly as `[BD Practice]`.
 
 1. **Core Teaching Modules (Modules 1 to N)**:
-   - Open Module 1 with 3–4 recurring clinical/patient anchors (*"People we will follow"*) referenced across the chapter.
-   - Every core module includes: `<details class="primer glass">`, numbered `.ly` layers with `.src` citations, `<dfn>` + `.gl-in` inline etymology, at least one `.why.glass` Socratic chain ending in `<li class="trapli">`, `.note.bd` / `.note.trap` / `.note.fix`, `.vs.glass` textbook comparisons with divergent Bangladesh guidance confined to its separate section, `.bridge` links, and a 2-question inline `CHK` panel (`p-chkN`).
+   - Introduce the recurring fictional patient in Module 1. For unrelated major conditions use one patient per condition. Return to each patient throughout the chapter.
+   - Every core module includes: `<details class="primer glass">`, numbered `.ly` layers with `.src` citations, `<dfn>` + `.gl-in` inline etymology, at least one `.why.glass` Socratic chain ending in `<li class="trapli">`, `.note.bd` / `.note.trap` / `.note.fix`, `.vs.glass` textbook comparisons with divergent Bangladesh guidance confined to its separate section, `.bridge` links, and a `CHK` panel with two or three questions including a prediction (`p-chkN`).
    - Build as many interactive `STAGES` as the material needs. Choose a mechanism and a visible consequence for each. Use the declarative `morph(svg, parse(S.draw(st)))` player with `ctrls`, `sl`, `steps`, `read(st)`, `say(st)`, `key`, Play/Pause/Step/Reset and Recall. Use an 840 × 380 viewBox with 24 px margins, ≥10 px label clearance, uncrossed leaders, `mirror(cx, halfSvg)` where anatomically correct, and gapped membranes. Keep motion, plots and readouts in sync.
 2. **Subject-specific practice in the chapter**
    - **Physiology** — Explain normal function first. Link mechanisms to clinical cases, practical interpretation and oral questions. Keep related Pharmacology lessons reachable in both subjects. Preserve a single source for each shared lesson and its marks.
@@ -252,30 +223,34 @@ For every anatomical, histological, or pathway SVG, apply the Structure Decoder 
      - Drug/Spectrum Explorer (`p-spec`, `PF` table with filter pills)
      - Side-by-Side Drug Comparator (`p-cmp`)
      - INN Stem & Word-Root Decoder (`p-decoder`)
-     - [BD Practice] Bangladesh Ward Prescription Cards in the dedicated section (`p-rx`, 8–11 `RXC` cards — only verified doses)
-     - Clinical Sequence Trainer (`p-order`, 4–6 `ORDERS` emergency/ward sequences)
+     - [BD Practice] Bangladesh Ward Prescription Cards in the dedicated section (`p-rx`, `RXC` cards — only verified doses)
+     - Clinical Sequence Trainer (`p-order`, `ORDERS` emergency/ward sequences)
      - Interactive Ward / Case Lab (`p-ward` — or bespoke PK/regimen/ICU simulator if high-yield)
-     - Written Exam Answer Trainer (`p-write`, 6–10 DU Prof short-note / SAQ prompts with model HTML + self-marking rubric)
+     - Written Exam Answer Trainer (`p-write`, DU Prof short-note / SAQ prompts with model HTML + self-marking checklist, without invented marks)
    - **If Pathology**:
      - Paired **Gross / Microscopic** SVG schematic switchers inside `STAGES` using the histology CSS palette (`--he`, `--eo`, `--tis`, `--pale`, `--chz`, `--fatt`, `--rim`, `--muc`)
-     - OSPE Spotter Room (`p-spot`, 12–14 unlabeled SVG `SPOT` specimens with tap-to-reveal Identification / Two points in favor / Cause or complication / Likely next viva question)
+     - OSPE Spotter Room (`p-spot`, unlabeled SVG `SPOT` specimens with tap-to-reveal Identification / Two points in favor / Cause or complication / Likely next viva question)
      - Biopsy & Lab Reasoning (`p-lab`, interactive differential eliminator)
      - Viva Comparison Tables (`p-tabs`, with Cover Left / Cover Right / Cover Both)
      - External Atlas Links (`p-atlas`, WebPath Utah + PathologyOutlines)
      - Word-Root & CD-Marker Decoder (`p-decoder`) + Lesion Comparator (`p-cmp` using `TWINS` + `LES`)
 3. **Source Audit Module (`"Can I close the book?"`)**:
    - Source coverage map, textbook-vs-guideline disagreements & errata table, and honest gaps list.
-4. **Final Exam Room & Printable Sheet**:
-   - Viva Oral Defense (`p-viva`, 8–12 `VIVA` chains with shuffled options and *"Say your answer aloud before you look"* gate)
+4. **Final Exam Room & Printable Sheet**
+   - Include the written-answer trainer in every subject. Use model answers, verifiable source labels, self-checks and no invented examiner marking schemes. Label past questions only with opened evidence.
+   - Viva Oral Defense (`p-viva`, `VIVA` chains with shuffled options and a "Say your answer aloud before you look" gate). Follow AGENTS.md §5.12 for escalating follow-ups. Include all relevant Prof Viva material in the teaching and tagged cards.
    - SBA exam bank (`p-exam`, `SBA` questions tagged `'bd' | 'us' | 'both'`, balanced A–E answer distribution and a specific explanation for every distractor). Let the syllabus determine the count.
      - **USMLE Step 1 vignettes (all subjects).** Every `us`-tagged SBA must require 2nd- or 3rd-order reasoning. The same rule applies to `both` because those items appear in the Step 1 filter. The student must infer a diagnosis or pathway from clinical findings, then use that inference to identify a downstream mechanism, rate-limiting enzyme, histologic finding, or drug toxicity. For 3rd-order reasoning, require an additional causal inference before the final answer. Show the full chain in the correct-answer rationale.
      - **Ban 1st-order recall** in `us` and `both` SBAs, including "What receptor does X block?" and "Which drug causes Y?" Remove the clinical clues as a check. If the remaining stem and options still give away the answer through direct recall, rewrite it or move it to the `prof`-tagged track (Bangladesh Prof only, stored as `t: "bd"` in the chapter schema) or `CARDS`. Reserve direct recall for those two formats.
-   - Flashcards (`p-cards`, `CARDS` with shared shaky marks and optional UTF-8 BOM Anki CSV export). Keep the full set usable inside the app.
+   - Flashcards (`p-cards`, `CARDS` with shared shaky marks and one-click UTF-8 BOM Anki CSV export of eligible cards only). Keep the full set usable inside the app.
    - Mistake Notebook (`p-mis`, `misUI` with `unknown` / `confused` / `misread` tags persisted in `K.mis`)
    - Print-only 3-column monochrome A4 cheat sheet (`#cheat` inside `p-cheat`)
 
-### Exact JavaScript Data Schemas (Match Verbatim)
-- `K`: `{ mods:'<prefix>_completed', sbas:'<prefix>_shaky_sbas', cards:'<prefix>_shaky_cards', viva:'<prefix>_shaky_viva', mis:'<prefix>_mistakes', theme:'pharma_theme' }`
+### JavaScript data schemas
+
+Use literal arrays for new banks. These examples show the common chapter format. Match the corresponding renderer and preserve legacy adapters, tags, topic fields and source metadata. See [generated data](architecture.md#generated-data) before changing a schema. Keep source references visible on question feedback, cards and major teaching blocks. Verify keys and distractors against opened pages.
+
+- `K` uses the registered completion key and shaky prefix. A Pathology example is `{ mods:'path_ch04_v1', sbas:'path_ch04_shaky_sbas', cards:'path_ch04_shaky_cards', viva:'path_ch04_shaky_viva', mis:'path_ch04_mistakes', theme:'pharma_theme' }`. Preserve other fields such as `seen` and `forms`. Allocate fresh keys for a new chapter. Existing Pharmacology completion suffixes vary.
 - `MODS`: `[{ n: 1, k: "Short eyebrow", t: "Module title", s: [["m1-slug", "Section label"], ...], min: "18" }, ...]`
 - `CHK`: `[{ id: "ck1-1", m: 1, t: "chk", q: "...", o: [["Opt A","Why"],["Opt B","Why"],["Opt C","Why"]], a: 0, e: "Takeaway" }]`
 - `SBA`: `[{ id: "q1", m: 1, t: "bd"|"us"|"both", q: "Vignette...", o: [["A","why"],["B","why"],["C","why"],["D","why"],["E","why"]], a: 0..4, e: "Core rule" }]`
@@ -283,8 +258,8 @@ For every anatomical, histological, or pathway SVG, apply the Structure Decoder 
 - `VIVA`: `[{ id: "v1", m: 1, t: "Table title", st: "Examiner setup stem", s: [{ q: "Prompt", o: [["Best answer","Examiner reply"], ...4], a: 0, w: "Why it matters" }] }]`
 - `GLOSS`: `[["Term", "Etymology or crisp definition"], ...]` (sorted, zero duplicates)
 - **Pharmacology extras**:
-  - `WRITE`: `[{ t: "DU Prof prompt", k: "Verb tag", m: "Exact textbook pages", a: "<p>Model structured HTML answer...</p>" }]`
-  - `RXC`: `[{ t: "Indication", p: "Patient stem", g: "em|ward|opd", l: [["Drug","Dose","Route","Freq","Duration"], ...] }]`
+  - `WRITE` uses `[{ t: "DU Prof prompt", k: "Verb tag", m: "Exact textbook pages", a: "<p>Model structured HTML answer...</p>", c: ["Self-check point"] }]`.
+  - `RXC` uses `[{ t: "Indication", p: "Patient stem", g: "em|ward|opd", l: [["Drug","Dose","Route","Freq","Duration"]], w: "Rationale", m: "Monitoring", c: "Patient advice", s: "Verified source and location" }]`. Preserve an applicable alternative (`a`) and review classification in the [prescription tool](study_features.md#universal-prescription-practice).
   - `ORDERS`: `[{ t: "Scenario title", p: "Patient stem", s: ["Step 1", "Step 2", ...], w: "Why this sequence" }]`
   - `PF`: `{ key: ["Drug","Class","Target/MOA","Routes","Half-life","Key AEs","filter tags"] }`
 - **Pathology extras**:
@@ -292,15 +267,15 @@ For every anatomical, histological, or pathway SVG, apply the Structure Decoder 
   - `LES`: `{ key: ["Lesion","Cause","Gross","Microscopy","Membrane","Inflammation","Reversible?","Architecture"] }`
   - `TWINS`: `[["Title", "Prompt", ["Entity A","Entity B","Entity C"], [["Feature","Val A","Val B","Val C"], ...]]]`
 
-### Delivery & Verification
-Run `python scripts/verify_chapter.py <file.html>` after editing. Complete “Verification after each chapter edit” in `docs/chapter_blueprint.md`, including every stage, `ANAT` pin and `extras` placement in both themes. Resolve issues and report what was checked, any limits and the final counts for modules, stages, SBAs with A–E split, cards, vivas, `.deep` blocks and glossary terms.
-```
+### Delivery and verification
+
+Run `python scripts/verify_chapter.py <file.html>` after editing. Complete [rendered verification](#verification-after-each-chapter-edit), including every stage, `ANAT` pin and `extras` placement in every supported theme. Resolve issues and follow the [chapter checklist](chapter_checklist.md). Report what was checked, limits and final counts for modules, stages, SBAs with A–E split, cards, vivas, `.deep` blocks and glossary terms.
 
 ---
 
 ### Central practice and flashcards
 
-Keep explanations, Ask Why, local flashcards, viva chains and practical exercises in the chapter. Use the shared Practice menu in `assets/reading.js` for scoped SBA blocks, cards and mistake review. Preserve the chapter ID, module selection, reading position and return link. Opening practice should never require an imported deck or an account.
+Keep explanations, Ask Why, local flashcards, viva chains and practical exercises in the chapter. Use the shared Practice menu in `assets/reading.js` for scoped SBA blocks, cards and mistake review. Preserve chapter ID, module selection, reading position and return link. Opening setup, reviewing saved answers and studying built-in cards require neither an imported pack nor an account. Before starting a new central block, drill, retry or retest, require a loaded pack. Keep local import available. A question needs no matching card.
 
 #### Clinical cases
 
@@ -328,6 +303,7 @@ Author a question once. Use a stable chapter ID, question ID and module number. 
 * Run `node scripts/build_qbank.js --check` to compare each source question and card with the generated files, including the order and module assignments. Run `node scripts/check_practice.js` to verify IDs, return links and exam eligibility.
 * Keep `reading` independent of `module`. The former identifies the return lesson. The latter limits the practice pool and is absent on whole-chapter launches. Pass the requested subject and chapter through to the setup fields, and preserve an explicit one-time `track` on reload. Offer a targeted reset when the selected pool is empty.
 * In **Advanced options → Mix chapters**, `brain/question-mix.js` groups original question indices by chapter ID and module number. Apply the shared exam filter to the selected topics only. Treat search as a visibility filter. Draw across chapters and topics without replacement, within each priority tier for Gom Jabbar. Keep the same history, retry and review paths as other blocks. Run `node scripts/check_practice.js` for distribution and index checks.
+* Keep Learn (`tutor`), Exam (`timed`), Weak-topic challenge (`gom`) and Unified distinct. Learn locks an answer before feedback. Timed modes wait until submission. Unified uses eligible standalone questions and text clozes, persists card references and keeps self-ratings out of exam scores. See [QBank navigation](study_features.md#qbank-navigation).
 
 #### History, mistakes and linked cards
 
@@ -349,6 +325,9 @@ After changing the chapter registry or teaching data, run `node brain/build.js` 
 
 ```sh
 node brain/build.js --check
+node scripts/build_qbank.js --check
+node scripts/check_links.js
+node scripts/check_offline.js
 node scripts/check_practice.js
 node scripts/check_qbmap.js
 node scripts/check_exams.js
@@ -358,7 +337,7 @@ node scripts/check_mistake_help.js
 node scripts/check_annotations.js
 ```
 
-Test the combined view, each filter, a chapter shortcut, a targeted map drill, a resumed block and a replay. Open a chapter and QBank in two tabs. Mark and clear a card in each direction, save an optional reason, then check **Unresolved → Review shaky flashcards**. Verify offline use, backup combine and restore, and the empty state with Reset filters.
+Test the combined view, each filter, a chapter shortcut, a targeted map drill, a resumed block and a replay. Open a chapter and QBank in two tabs. Mark and clear a card in each direction, save an optional reason, then check **Unresolved → Review shaky flashcards**. Verify offline use, backup combine and restore, and the empty state with Reset filters. Check the [release matrix](beta-release.md#regression-checks-across-the-app) for topic selection, shared schedules, offline packs, reset handling, account ownership and optional exam sync. Use disposable data for destructive tests.
 
 ### Shared reading interface
 
@@ -375,7 +354,7 @@ The shared chapter loader in `brain/anki.js` attaches the reader utilities using
 
 Keep personal highlight prompts, wrong answers, manually flagged cards and oral chains identifiable as separate records. Resetting one must leave unrelated progress intact. See the [storage boundaries](study_features.md#storage-and-maintenance) before changing any key or backup format.
 
-The deferred chapter entry point below also loads `assets/study.css` and `assets/reading.js` without requiring an AnKing pack. Keep an `h2` in each numbered `.mod` and use `.top` or `.mast` on the navigation header. Use `.scroll` around wide tables and `.st-v` around the interactive SVG in a `figure.stage`. Leave native diagram controls available. Reading preferences use `mbbs_reading_v1` on this device. Focus mode lasts for the current page.
+For conventional chapters, the deferred chapter entry point below also loads `assets/study.css` and `assets/reading.js` without requiring an AnKing pack. Keep an `h2` in each numbered `.mod` and use `.top` or `.mast` on the navigation header. Use `.scroll` around wide tables and `.st-v` around the interactive SVG in a `figure.stage`. Leave native diagram controls available. Reading preferences use `mbbs_reading_v1` on this device. Focus mode lasts for the current page.
 
 Check the Reading preview and reset, Focus and Escape, native Recall and Full Forms, table scroll buttons, enlarged diagram controls and printable sheet. Test at 375, 820 and 1280 px with normal and reduced motion. Keep the standalone chapter usable when the shared scripts are unavailable.
 
@@ -405,7 +384,7 @@ Check **ACh** from search and a chapter selection. Verify all three subjects, th
 
 ### Inline AnKing teaching cards
 
-Load `<script src="../brain/anki.js" data-chapter="ans_part1" defer></script>` in the chapter head alongside `sync.js`. Replace `ans_part1` with the stable chapter registry ID. The reader loads `brain/teaching.js` when the student has installed a local pack.
+Load `<script src="../brain/anki.js" data-chapter="ans_part1" defer></script>` once alongside `sync.js`. Replace `ans_part1` with the stable chapter registry ID. The reader loads `brain/teaching.js` when the student has installed a local pack.
 
 Human Physiology uses `<script src="../brain/anki.js" data-chapter="physio_ch01" data-native-reader defer></script>`. This keeps its own reading controls and search. Preserve the module heading, primer, `.exam` slot and movable `#examUI` with its built-in `#cards`. Place the AnKing controls before the exam slot. Keep changing model readouts out of saved passage links. When a module has matches but none in the main text, show a collapsible **Module** preview after the primer. Use the indexed module IDs and matching terms so a student can see why a card appeared.
 
