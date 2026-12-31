@@ -11,7 +11,6 @@ html[data-theme="arrakis"] {
   --rule: color-mix(in srgb, var(--ink-secondary) 36%, transparent);
   --leaf: "Grenze Gotisch", var(--disp);
   --script: "Pinyon Script", var(--disp);
-  --grain: .065;
 }
 #ties, #catalogue {
   padding-block: clamp(18px, 2.5vw, 42px) clamp(48px, 6vw, 94px);
@@ -23,48 +22,17 @@ html body #ties .conn-modes button {
   text-transform: none;
   letter-spacing: .005em;
 }
-#catalogue #archive-study .archive-actions .solid {
-  border-color: transparent; box-shadow: none;
-}
-#catalogue #archive-study .archive-actions .solid:hover { background: var(--gold); }
 
-/* A fine, double-ruled band for the primary navigation. */
-#hub-header .desk-bar {
-  border-color: var(--rule);
-  border-radius: 100px;
-  padding-inline: 7px;
-  outline: 1px solid #decfb12e;
-  outline-offset: 3px;
-}
-#hub-header #desk-tabs::before, #hub-header #desk-tabs::after { height: 13px; }
+/* Preserve the live type and spacing. The desk supplies the original control shapes and states. */
+#hub-header .desk-bar { padding-inline: 7px; }
 html body #hub-header .tools .ctl, #hub-header .desk-routes a,
 html body #slide-tray :is(#dune-path, .dune-choose, #dune-go, #dune-report, #tabs button) {
   font: 400 clamp(19px, 1.62vw, 24px)/1.1 var(--disp);
   letter-spacing: .005em;
   text-transform: none;
 }
-#hub-header .study-bar .ctl { border-radius: 0; }
-#hub-header .study-bar .ctl:is(:hover, :focus-visible) { color: var(--gold); background: transparent; }
-#hub-header #desk-tabs .ctl[aria-selected="true"] {
-  background: none;
-  box-shadow: none;
-  text-decoration: underline wavy var(--brand-red) 1px;
-  text-underline-offset: 6px;
-}
-#hub-header #desk-tabs #tab-tray {
-  text-shadow: 0 0 10px #ffb8686b;
-  color: var(--gold);
-  background-image: none;
-}
-#hub-header #cue, #hub-header .desk-routes a { border-radius: 40px; }
-#slide-tray #dune-go {
-  border: none; border-radius: 30px; box-shadow: none;
-}
-#slide-tray #dune-report {
-  border: 1px solid var(--rule); border-radius: 30px;
-}
-#slide-tray #dune-go:is(:hover,:focus-visible) { background: var(--gold); }
-#slide-tray #dune-report:is(:hover,:focus-visible) { background: var(--paper); border-color: var(--ink-secondary); }
+/* Draw these edges inside the controls without moving the text. */
+#slide-tray #dune-go { border: 0; box-shadow: inset 0 0 0 1px var(--action-edge); }
 #slide-tray #dune-path button { font: inherit; }
 #slide-tray .dune-links { margin-top: clamp(8px, 1.6vh, 18px); }
 #slide-tray #dune-meta, #slide-tray #dune-context { letter-spacing: .065em; }
@@ -72,13 +40,9 @@ html body #slide-tray :is(#dune-path, .dune-choose, #dune-go, #dune-report, #tab
   html body #hub-header .tools .ctl, #hub-header .desk-routes a { font-size: 18px; }
 }
 @media (max-width: 680px) {
-  #hub-header .study-bar {
-    border-radius: 60px;
-    outline: 1px solid #decfb12e; outline-offset: 2px;
-  }
   html body #hub-header .tools .ctl, #hub-header .desk-routes a { font-size: 17px; }
   html body #slide-tray :is(#dune-path, .dune-choose, #dune-go, #dune-report, #tabs button) { font-size: 18px; }
-  #hub-header .tools #cue { border: 0; padding-inline: 3px; }
+  #hub-header .tools #cue { border: 0; padding-inline: 3px; box-shadow: inset 0 0 0 1px #78502b; }
   #hub-header .tools { row-gap: 10px; }
   #slide-tray .dune-links > * { padding-inline: 12px; }
 }
@@ -112,9 +76,8 @@ html[data-theme="arrakis"] .quote-colophon {
 #desk-quote .line { justify-items: center; width: 100%; gap: 14px; }
 #desk-quote small { font: 400 14px/1.25 var(--sans); letter-spacing: .055em; text-transform: none; }
 #desk-quote small::before, #desk-quote small::after {
-  content: ""; height: 1px; width: 20px; background: var(--rule);
+  content: ""; height: 1px; width: 20px; background: var(--crimson);
 }
-html[data-theme="arrakis"] .quote-colophon #dune-open { border-radius: 50%; }
 #desk-footer { --note-size: clamp(19px,1.75vw,26px); padding-bottom: calc(48px + env(safe-area-inset-bottom)); }
 #desk-footer :is(a,button), #desk-imprint a { color: inherit; }
 #desk-footer :is(a,button):is(:hover,:focus-visible), #desk-imprint a:hover { color: var(--gold); }
@@ -131,6 +94,12 @@ html[data-theme="arrakis"] .quote-colophon #dune-open { border-radius: 50%; }
   font: 400 var(--note-size)/1.2 var(--disp);
   letter-spacing: .005em; padding: 14px 16px;
 }
+.desk-tools :is(a,button) {
+  border-radius: var(--action-radius);
+  box-shadow: inset 0 0 0 1px var(--action-edge);
+  background: color-mix(in srgb, var(--paper) 68%, transparent);
+}
+.desk-tools :is(a,button):is(:hover,:focus-visible) { box-shadow: inset 0 0 0 1px var(--crimson); }
 .desk-tools :is(a,button), .desk-imprint button {
   display: inline-flex; align-items: center; justify-content: center; gap: .5em;
   font: inherit; min-height: 44px; min-width: 44px;
@@ -177,7 +146,8 @@ html[data-theme="arrakis"] .quote-colophon #dune-open { border-radius: 50%; }
   color: #c5ab87; touch-action: manipulation;
 }
 .desk-window svg { width: 100%; height: auto; display: block; }
-.plate { opacity: 0; }
+/* The 3D book also has a .plate. Fade only the illustrations in this window. */
+.desk-window .plate { opacity: 0; }
 [data-show="sand"] .plate-sand, [data-show="library"] .plate-library,
 [data-show="stars"] .plate-stars, [data-show="cards"] .plate-cards { opacity: 1; }
 #plate-name { font: 400 clamp(22px,2vw,32px)/1.25 var(--script); white-space: nowrap; color: var(--ink-primary); }
@@ -244,7 +214,7 @@ html[data-theme="arrakis"] .quote-colophon #dune-open { border-radius: 50%; }
   #desk-imprint { width: calc(100% - 26px); }
 }
 @media (hover:hover) {
-  #desk-footer :is(.desk-tools,.desk-imprint) :is(a,button):hover {
+  #desk-footer .desk-imprint button:hover {
     text-decoration: underline wavy var(--ink-secondary) 1px; text-underline-offset: .25em;
   }
 }
