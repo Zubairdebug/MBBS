@@ -113,7 +113,7 @@
     ['anking-tab','Study AnKing','study anking|anking tab|study cards|anking cards',
       'Start or resume your daily reviews, study a chapter or custom deck and check your progress.','qbank.html#anking'],
     ['anking','AnKing pack','anking|load anking pack|import anking|load cards|linked cards',
-      'Load anking_pack.mbbs on each device before starting new QBank blocks or retries. Previews leave due dates unchanged.','index.html','[data-anki-settings]'],
+      'Restore your collection with Google Drive or open a local pack before starting new QBank blocks or retries. Previews leave due dates unchanged.','index.html','[data-anki-settings]'],
     ['decks','Deck library','decks|custom decks|anking decks|smart decks|make a deck|create a deck|folders|organize cards',
       'Select AnKing cards by hand or build a smart deck with topic and tag rules. Preview the selection before saving it.','index.html','[data-deck-open]'],
     ['analytics','Analytics','study analytics|progress analytics|statistics|streaks|activity heatmap|mastery|forecast|leeches|workload|compare decks',

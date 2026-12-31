@@ -1,4 +1,4 @@
-/* Cross-device sync, over the Firebase REST API (Google or email sign-in, one Firestore
+/* Cross-device sync via private Google Drive or the original Firebase REST API (one Firestore
    document per account). Off until CONFIG is filled in. A Firebase web key is not a secret:
    firestore.rules is what keeps each account to its own document.
 
@@ -22,8 +22,10 @@
   const OPEN = 'mbbs-chapter';
 
   // Local-only readers leave uploads to the hub, including for signed-in accounts.
-  const on = !document.currentScript?.hasAttribute?.('data-local-only') && Boolean(CONFIG.apiKey && CONFIG.projectId);
+  const on = !document.currentScript?.hasAttribute?.('data-local-only') && Boolean(CONFIG.google || (CONFIG.apiKey && CONFIG.projectId));
   const isHub = document.currentScript?.dataset.role === 'hub';
+  const scriptURL = document.currentScript?.src;
+  const DRIVE_OWNER = 'hubsync_drive_owner', DRIVE_TOKEN = 'hubsync_drive_token';
 
   const read = (key) => { try { return localStorage.getItem(key); } catch (e) { return null; } };
   const json = (key) => { try { return JSON.parse(read(key)); } catch (e) { return null; } };
@@ -244,6 +246,8 @@
         if (!Array.isArray(r) || !integer(r[0])) continue;
         if (/^deckstats\/[\w-]{1,64}\/[\w-]{1,48}$/.test(k)) {
           if (r.length!==4 || !r.every(integer) || r[3]>r[2] || r[2]>r[1]) continue;
+        } else if (/^bookmark\/[\w-]{1,100}\/\d{1,10}$/.test(k)) {
+          if (r.length!==2 || ![0,1].includes(r[1])) continue;
         } else if (k === 'teaching') {
           if (r.length!==2 || !['compact','expanded','auto','hidden'].includes(r[1])) continue;
         } else if (/^teach\/[\w-]{1,100}\/[\w-]{1,80}\/[\w-]{1,80}\/\d{1,10}$/.test(k)) {
@@ -365,19 +369,76 @@
   function checkOwner(uid) {
     if (!uid || owner() !== uid || json(SESSION)?.uid !== uid) throw fail('SIGNED_OUT');
   }
+  let loadingDrive, pendingToken;
+  function loadDrive() {
+    if (window.studyDrive) return Promise.resolve(window.studyDrive);
+    return loadingDrive ||= new Promise((resolve,reject)=>{
+      const s=document.createElement('script');
+      s.src=new URL('brain/account-decks.js',scriptURL).href;
+      s.onload=()=>resolve(window.studyDrive);
+      s.onerror=()=>{loadingDrive=null; reject(fail('OFFLINE'));};
+      document.head.append(s);
+    });
+  }
+  function driveClient(s=json(SESSION)) {
+    if (!on || s?.provider!=='drive' || !window.studyDrive) return null;
+    function check() {
+      checkOwner(s.uid);
+      if (json(SESSION)?.driveId!==s.driveId || read(DRIVE_OWNER)!==s.driveId) throw fail('SIGNED_OUT');
+    }
+    return window.studyDrive.client(s.uid,check,()=>{
+      check();
+      const t=JSON.parse(sessionStorage.getItem(DRIVE_TOKEN)||'null');
+      if (t?.sub!==s.driveId || !t.id || !(t.until>Date.now())) throw fail('DRIVE_EXPIRED');
+      return t.id;
+    });
+  }
+  // Existing Firebase notebooks can migrate only while the original account
+  // is signed in, with a verified matching Google identity. Keep the old UID
+  // as the local owner so its saved exam snapshots remain accessible.
+  function sameGoogle(s,t) {
+    if(!s?.id || !s.email || s.email.toLowerCase()!==t.email.toLowerCase())return false;
+    try {
+      const raw=s.id.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');
+      const claims=JSON.parse(atob(raw.padEnd(Math.ceil(raw.length/4)*4,'=')));
+      const ids=claims.firebase?.identities?.['google.com'];
+      return claims.sub===s.uid && claims.email_verified===true &&
+        claims.email?.toLowerCase()===t.email.toLowerCase() && (!ids || ids.includes(t.sub));
+    }catch{return false;}
+  }
+  async function signInDrive() {
+    if(!isHub || !on || !window.studyDrive)throw fail('DRIVE_SETUP');
+    cancelLink();
+    const attempt=attemptId, session=json(SESSION), linked=read(DRIVE_OWNER);
+    const t=await window.studyDrive.authorize(CONFIG.google,linked?session?.email:null);
+    if(attempt!==attemptId)throw fail('SIGNED_OUT');
+    const uid=owner();
+    if(linked ? linked!==t.sub : uid && (session?.uid!==uid || !sameGoogle(session,t)))throw fail('OTHER_OWNER');
+    pending={uid:uid || 'drive-'+t.sub,email:t.email,driveId:t.sub,provider:'drive'};
+    pendingToken=t;
+    if(!linked || session?.provider!=='drive')return {confirmEmail:t.email,drive:true};
+    await link();
+  }
   // Preserve the identity of an existing installation before the first sign-out.
   if (on && !read(OWNER) && owner()) write(OWNER, owner());
   let pending = null, attemptId = 0;
-  function cancelLink() { pending = null; attemptId++; }
+  function cancelLink() { pending = pendingToken = null; attemptId++; }
   async function link() {
     const candidate = pending;
     if (!candidate) throw fail('SIGNED_OUT');
     const commit = () => {
       if (pending !== candidate) throw fail('SIGNED_OUT');
-      cancelLink();
       const uid = owner();
       if (uid && uid !== candidate.uid) throw fail('OTHER_OWNER');
+      if (candidate.provider==='drive') {
+        const linked=read(DRIVE_OWNER);
+        if (linked && candidate.driveId!==linked) throw fail('OTHER_OWNER');
+        sessionStorage.setItem(DRIVE_TOKEN,JSON.stringify(pendingToken));
+        if (!write(DRIVE_OWNER,candidate.driveId)) throw fail('STORAGE');
+      }
+      cancelLink();
       if (!uid && !write(OWNER, candidate.uid)) throw fail('STORAGE');
+      if (json(SESSION)?.provider!==candidate.provider) write(BASE,null);
       if (!write(SESSION, JSON.stringify(candidate))) {
         if (!uid && !json(SESSION)) write(OWNER, null);
         throw fail('STORAGE');
@@ -409,7 +470,12 @@
     // Clear the redundant baseline first to free space on older installations.
     write(BASE, null);
     if (uid && !read(OWNER) && !write(OWNER, uid)) throw fail('STORAGE');
+    if (json(SESSION)?.provider==='drive') {
+      sessionStorage.removeItem(DRIVE_TOKEN);
+      sessionStorage.removeItem('hubsync_drive_upload');
+    }
     if (!write(SESSION, null)) throw fail('STORAGE');
+    api.libraryStatus='';
     api.at = 0;
     api.error = null;
     tell('status');
@@ -417,7 +483,7 @@
 
   async function token() {
     const s = json(SESSION);
-    if (!s) throw fail('SIGNED_OUT');
+    if (!s || s.provider==='drive') throw fail('SIGNED_OUT');
     checkOwner(s.uid);
     if (Date.now() < s.until) return s.id;
     try {
@@ -505,21 +571,32 @@
   }
 
   async function once() {
-    const uid = json(SESSION)?.uid;
+    const session=json(SESSION), uid=session?.uid;
     if (!uid) return;
-    const auth = { Authorization: `Bearer ${await token()}` };
+    if (session.provider==='drive') await loadDrive();
+    const drive=driveClient(session);
+    const auth = drive ? null : { Authorization: `Bearer ${await token()}` };
+    const verify=()=>{
+      checkOwner(uid);
+      if(json(SESSION)?.provider!==session.provider)throw fail('SIGNED_OUT');
+      drive?.check();
+    };
     for (let attempt = 0; attempt < 4; attempt++) {
-      checkOwner(uid);
-      const remote = await pull(uid, auth);
-      checkOwner(uid);
+      verify();
+      let remote;
+      try {remote = drive ? await drive.pull(combine) : await pull(uid, auth);}
+      catch(error){if(drive && error.code==='NOT_FOUND')continue;throw error;}
+      verify();
       const mine = snapshot(), last = json(BASE);
       // With nothing agreed before, or nothing in the account, nothing can count as removed.
       const base = remote.at && last?.uid === uid ? last.state : {};
       const merged = combine(base, mine, remote.state);
       const wire = wireState(merged);
-      if (!same(wire, remote.state) && !(await push(uid, auth, remote.at, wire))) continue;
+      if (drive) {
+        if (!same(merged,remote.state) || remote.at?.length>1) await drive.push(remote.at,merged);
+      } else if (!same(wire, remote.state) && !(await push(uid, auth, remote.at, wire))) continue;
       const apply = isHub && !(await chapterOpen());
-      checkOwner(uid);
+      verify();
       if (apply) {
         // Keep anything that changed here while the upload was running.
         const now = snapshot(), next = combine(mine, now, merged);
@@ -554,6 +631,7 @@
       }
       api.at = Date.now();
       api.deferred = !apply;
+      if (drive && isHub && !api.libraryBusy) await syncLibrary(drive);
       return;
     }
     throw fail('BUSY');
@@ -573,13 +651,45 @@
   }
   const quietly = () => { run().catch(() => { /* shown in the sync panel; tried again later */ }); };
 
+  function libraryStatus(message) {
+    api.libraryStatus=message;
+    tell('status');
+  }
+  async function syncLibrary(drive,upload=false) {
+    if(!drive || !isHub || !window.ankingDaily?.drivePack || api.libraryBusy)return;
+    api.libraryBusy=true;
+    try {
+      libraryStatus('Checking your decks…');
+      const current=await drive.latest();
+      const message=await window.ankingDaily.drivePack(drive,current,upload,libraryStatus);
+      drive.check();
+      libraryStatus(message);
+    } catch(error) {
+      libraryStatus(upload ? 'No collection saved here yet. Choose the same file to retry.' : '');
+      throw error.code && typeof error.code==='string'?error:fail('DRIVE_PACK');
+    } finally {
+      api.libraryBusy=false;
+      tell('status');
+    }
+  }
+
   // Store each exam separately so large histories do not fill the progress
   // document. Only download snapshots whose short revision has changed.
   function exams() {
     const uid=on && json(SESSION)?.uid;
     if (!uid || owner() !== uid) return null;
+    if (json(SESSION).provider==='drive') {
+      // Keep the owner visible even while the offline script is loading.
+      const callDrive=async (method,args)=>{
+        await loadDrive();
+        const drive=driveClient();
+        if(!drive || drive.uid!==uid)throw fail('SIGNED_OUT');
+        return drive.exams[method](...args);
+      };
+      return {uid,...Object.fromEntries(['list','get','revision','put'].map(k=>[k,(...args)=>callDrive(k,args)]))};
+    }
     async function request(suffix,options={}) {
-      if (json(SESSION)?.uid!==uid) throw fail('SIGNED_OUT');
+      if (json(SESSION)?.uid!==uid || json(SESSION)?.provider==='drive') throw fail('SIGNED_OUT');
       const auth=await token();
       if (json(SESSION)?.uid!==uid) throw fail('SIGNED_OUT');
       return call(where(uid)+'/exams'+suffix,{cache:'no-store',...options,headers:{
@@ -627,6 +737,19 @@
   }
   const api = window.hubSync = {
     exams, link, cancelLink, linked: () => Boolean(owner()),
+    loadDrive,signInDrive,libraryStatus:'',libraryBusy:false,
+    async uploadDecks(file){
+      await loadDrive();
+      if (!driveClient())throw fail('SIGNED_OUT');
+      await syncLibrary(driveClient(),file || true);
+    },
+    async driveImage(file,start,end){
+      if(!on || json(SESSION)?.provider!=='drive')throw fail('SIGNED_OUT');
+      await loadDrive();
+      const client=driveClient();
+      if(!client)throw fail('SIGNED_OUT');
+      return client.range(file,start,end);
+    },
     get busy() { return Boolean(running); },
     on, at: 0, error: null, run, mergePlaces, mergeAnnotations, mergeSchedule, mergeMistakes, mergeDaily, mergeDecks, validDeck,
     user: () => json(SESSION)?.email || null,
@@ -670,7 +793,10 @@
   addEventListener('storage', (e) => {
     if (e.key !== null && e.key !== SESSION) return;
     if (e.key && e.oldValue && e.newValue) {
-      try { if (JSON.parse(e.oldValue).uid === JSON.parse(e.newValue).uid) return; } catch {}
+      try {
+        const before=JSON.parse(e.oldValue),after=JSON.parse(e.newValue);
+        if (before.uid===after.uid && before.provider===after.provider) return;
+      } catch {}
     }
     cancelLink();
     api.at = 0;

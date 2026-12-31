@@ -691,12 +691,12 @@
         </section>
         <div id="akCollection" hidden>
           <div class="row spread">
-            <h2>Study by chapter</h2>
+            <h2>Subjects and decks</h2>
             <button type="button" id="akTopic" hidden>Study selected topic</button>
           </div>
           <div class="ak-list-head"><span>Deck</span><span>New</span><span>Learning</span><span>Due</span></div>
           <div id="akDeckRows"></div>
-          <p class="soft ak-note">Counts show cards before daily limits. A card can appear in several chapters and keeps one schedule.</p>
+          <p class="soft ak-note">Counts are before daily limits. Cards can match several subjects and keep one schedule. Unsorted cards stay available when new chapters are added.</p>
         </div>
         <div class="row spread review-tools">
           <span class="soft" id="akProgress"></span>
@@ -1189,7 +1189,7 @@
     const mode = pendingDrill ? 'tutor' : setupMode();
     const button = $('start');
     $('packStatus').textContent = error || (!ready ? 'Checking AnKing on this device…'
-      : !loaded ? 'New sessions and retries require your AnKing pack. Load anking_pack.mbbs once on this device. Saved blocks and answers are available in Exam history.'
+      : !loaded ? 'Restore AnKing from Google Drive or open a local pack to start a session. Saved blocks and answers are available in Exam history.'
       : mode==='unified' ? 'AnKing connected · Sources hidden until results'
       : mode==='tutor' ? 'AnKing connected · Related cards follow each explanation'
       : 'AnKing connected · Card review starts after submission');

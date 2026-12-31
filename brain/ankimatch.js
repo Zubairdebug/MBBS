@@ -458,7 +458,61 @@
       return found;
     };
   }
-  function matcher(names = {}, graphNames = []) {
+  // Use the current curriculum, not the chapter list frozen in a private export.
+  // Never build a module match from a subject tag alone.
+  function outline(graph) {
+    return {
+      chapters:(graph?.chapters || []).map(c=>[c.id,c.subject || graph.volumes?.[c.vol]?.subject,c.short || c.title]),
+      lessons:(graph?.modules || []).filter(m=>!m.skip && !/\[BD Practice\]|Bangladesh Clinical Practice|revision room|exam & viva/i.test(m.title))
+        .map(m=>[m.c,m.m,m.title])
+    };
+  }
+  function matcher(names = {}, graphNames = [], syllabus=outline(), decks={}) {
+    const subjects=new Map(syllabus.chapters.map(([id,subject])=>[id,subject]));
+    const aliases=new Map();
+    for (const name of subjects.values()) if (name) aliases.set(plain(name),name);
+    for (const [name,keys] of [
+      ['Pharmacology',['pharma','pharm','sketchypharm']],
+      ['Pathology',['patho','path','sketchypath','pathoma']],
+      ['Physiology',['physio']],['Anatomy',[]],['Microbiology',['micro','sketchymicro']],
+      ['Immunology',['immuno']],['Biochemistry',['biochem','sketchybiochem']]
+    ]) for (const key of [name,...keys]) aliases.set(plain(key),name);
+    const extra=new Map(), chapterTerms=[];
+    const distinctive=label=>{
+      const term=plain(label || '').replace(/^(?:module |chapter )?\d+ /,'');
+      return term.length>=6 && !generic.has(term) && !/^(?:contents|introduction|overview|summary|learning objectives|references|clinical practice|definitions|mechanism|treatment|general principles)$/.test(term)
+        ? new RegExp('\\b'+term+'s?\\b') : null;
+    };
+    for (const [i,n,title] of syllabus.lessons) {
+      const id=syllabus.chapters[i]?.[0];
+      if (!id || topics[id]?.[n]) continue;
+      const pattern=distinctive(title);
+      if (pattern) {
+        if (!extra.has(id)) extra.set(id,[]);
+        extra.get(id).push([n,pattern]);
+      }
+    }
+    for (const [id,,title] of syllabus.chapters) {
+      if (topics[id]) continue;
+      const pattern=distinctive(title);
+      if (pattern) chapterTerms.push([id,pattern]);
+    }
+    const activeRules=new Map(rules);
+    for (const [id,entries] of extra) activeRules.set(id,[...(activeRules.get(id)||[]),...entries]);
+    // Cache tag paths shared by many clozes for this single index build.
+    const tagCache=new Map();
+    function tagsOf(path) {
+      if (!tagCache.has(path)) {
+        const hits=new Set();
+        for (const part of path.split('::')) {
+          const term=plain(part).replace(/^\d+ /,'');
+          const label=aliases.get(term);
+          if (label) hits.add(label);
+        }
+        tagCache.set(path,hits);
+      }
+      return tagCache.get(path);
+    }
     const labels = new Set([...anchors, ...Object.keys(names || {}).map(plain).filter(t => t.length >= 4 && !generic.has(t))]);
     // A student's pack may predate an entire chapter and its vocabulary.
     // Check the current map against the card itself, including alternate names.
@@ -476,7 +530,8 @@
     }
     const index = { chapters: { unsorted: [] }, modules: {}, terms, siblings: {} };
     const notes = new Map();
-    for (const [id] of rules) {
+    index.subjects=Object.create(null);
+    for (const id of new Set([...activeRules.keys(),...subjects.keys()])) {
       index.chapters[id] = [];
       index.modules[id] = {};
     }
@@ -500,7 +555,12 @@
         }
       }
       let matched = false;
-      for (const [id, entries] of rules) {
+      const membership=new Set();
+      for (const field of [card.subject,decks[card.deck]?.name,...(card.tags || [])]) {
+        if (!field) continue;
+        for (const name of tagsOf(field)) membership.add(name);
+      }
+      for (const [id, entries] of activeRules) {
         let here = false;
         for (const [n, pattern] of entries) {
           if (!pattern.test(text)) continue;
@@ -509,9 +569,17 @@
         }
         if (here) {
           index.chapters[id].push(card.id);
+          if (subjects.get(id)) membership.add(subjects.get(id));
           matched = true;
         }
       }
+      for (const [id,pattern] of chapterTerms) {
+        if (!pattern.test(text) || index.chapters[id].at(-1)===card.id) continue;
+        index.chapters[id].push(card.id);
+        if (subjects.get(id)) membership.add(subjects.get(id));
+        matched=true;
+      }
+      for (const name of membership) (index.subjects[name] ||= []).push(card.id);
       if (!matched) index.chapters.unsorted.push(card.id);
     }
     return { add, index };
@@ -587,7 +655,8 @@
     return source => find(plain(source));
   };
   matcher.plain = plain;
-  matcher.version = '6:' + JSON.stringify(topics);
+  matcher.outline = outline;
+  matcher.version = '7:' + JSON.stringify(topics);
   matcher.topics = topics;
   if (typeof module !== 'undefined') module.exports = matcher;
   else root.ankingMatcher = matcher;

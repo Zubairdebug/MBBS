@@ -23,7 +23,7 @@
     const tags = new Map();
     const subjects = new Map(pack.chapters.map(c=>[normalize(c.subject),c.subject]));
     for (const [key,name] of Object.entries({pharma:'Pharmacology',patho:'Pathology',physio:'Physiology',
-      micro:'Microbiology',biochem:'Biochemistry',immuno:'Immunology',unsorted:'Unsorted'})) subjects.set(key,name);
+      micro:'Microbiology',biochem:'Biochemistry',immuno:'Immunology',anatomy:'Anatomy',unsorted:'Unsorted'})) subjects.set(key,name);
     const cards = pack.catalog.map(c=>{
       if (c.subject) {
         const subject = subjects.get(normalize(c.subject)) || c.subject;
@@ -46,7 +46,7 @@
       options.subject.set(c.subject,c.subject);
       options.chapter.set(c.id,c.label);
       const ids = new Set(c.ids);
-      for (const card of cards) if (card.chapter===c.id) ids.add(card.id);
+      for (const card of cards) if (card?.chapter===c.id) ids.add(card.id);
       sets.chapter.set(c.id,ids);
       for (const id of ids) add(sets.subject,c.subject,id);
       for (const [n,list] of Object.entries(pack.modules[c.id] || {})) {
@@ -54,6 +54,10 @@
         options.module.set(k,c.label+' · '+n+' · '+(titles.get(k)||'Module '+n));
         sets.module.set(k,new Set(list));
       }
+    }
+    for (const [name,ids] of Object.entries(pack.subjects || {})) {
+      options.subject.set(name,name);
+      for (const id of ids) add(sets.subject,name,id);
     }
     return {cards,sets,tags,options};
   }
@@ -380,7 +384,7 @@
     order.onchange=()=>{view=order.value;render();};
     const filters=row(query,pick,order);
     filters.classList.add('dk-search');
-    show('Deck library',controls,file,help(note||count(pack.total)+' in pack · One shared schedule'),filters,nav);
+    show('Deck library',controls,file,help(note||count(pack.count ?? pack.total)+' in pack · One shared schedule'),filters,nav);
     filters.hidden=!list.length;
     if ('IntersectionObserver' in window) {
       observer=new IntersectionObserver(entries=>{
@@ -714,7 +718,7 @@
       pair(field('Exam',exam),field('Exam date',date)),help('Choose the material below. The date sets the FSRS exam deadline for this deck.'),
       field('Membership',kind),field('Cards per session',limit),fav,
       el('h3','Conditions'),help('Use AND within a group. OR starts another group. “Is not” excludes matches in that group. Without conditions, only manually included cards are saved.'),
-      rules,row(addRule,reset),help('Weak cards include failed recall, difficulty of 7 or higher, below-target recall and open mistakes. Bookmarks are local to this device.'));
+      rules,row(addRule,reset),help('Weak cards include failed recall, difficulty of 7 or higher, below-target recall and open mistakes. Bookmarks sync with Google Drive.'));
     right.append(label('Live preview'),summary,details,row(saveButton,cancel),mode,query,undo,list);
     form.append(left,right);
     for (const n of [name,folderField,exam,date,kind,limit,star]) n.oninput=schedule;

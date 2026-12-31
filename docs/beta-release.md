@@ -134,3 +134,11 @@ Keep the hub’s inline `data-page-transition` style in the head after theme boo
 Run `node scripts/check_accounts.js`, `node scripts/check_annotations.js`,
 `node scripts/check_mistakes.js` and `node scripts/check_exams.js`. The account
 checks use simulated responses. They cannot verify a deployed Firebase project.
+
+## Private Google Drive sync
+
+Use the Google OAuth web client in `sync.js` with the deployed HTTPS origin, the Drive API enabled, and the `openid`, `email` and `drive.appdata` scopes. The Google popup needs a web browser. The current native Android ID token flow supports the existing Firebase login. Local files cannot request Drive authorization.
+
+Use `node scripts/check_drive.js` for isolated checks, then test with two browser profiles on the same Google account. Confirm the first upload, sign in on the other device, check deck counts and open an illustration. Disconnect and verify that the image remains available. Rate a card, return to the hub and check its schedule from the other device. Check exam history separately after opting in. Confirm a different Google account cannot link to that notebook.
+
+Drive sync uses a temporary tab token. Reconnect when it expires. The private app folder holds the collection, merged progress and any opted-in exam snapshots. The app publishes a new progress revision before retiring its predecessors. Interrupted collection transfers can resume in the same tab by choosing the same file. An existing signed-in Firebase user must switch with a matching verified Google account on the device holding their work. Sign out to stop sync. The device keeps its saved work.

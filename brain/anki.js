@@ -1,5 +1,5 @@
-/* The pack stays in this origin's IndexedDB. Bookmark IDs stay local to this
-   pack and browser. Schedules and QBank mistake records travel with progress. */
+/* Study from IndexedDB. A Drive-backed pack keeps an index locally and
+   caches original illustrations as they are needed. */
 (() => {
   'use strict';
   const chapter = document.currentScript.dataset.chapter;
@@ -192,7 +192,7 @@
         const key = name.slice(6);
         check(method === 0 && size === packed && !media.has(key) && !/[/\\]/.test(key));
         const type = types[key.split('.').pop().toLowerCase()];
-        media.set(key, file.slice(at, stop, type ? 'image/' + type : 'application/octet-stream'));
+        media.set(key, {at, stop, type:type ? 'image/' + type : 'application/octet-stream'});
       } else {
         check(method === 8 && size < 512 * 1024 * 1024 && !files.has(name));
         files.set(name, { data: file.slice(at, stop), size });
@@ -236,7 +236,37 @@
       }
     }
     check(linked.size === cards.length);
-    return { manifest, cards, chapters, names, media };
+    const decks=manifest.decks ? await json('decks') : {};
+    if (manifest.decks) {
+      check(Object.keys(decks).length===manifest.decks);
+      const members=new Set(), sources=new Set();
+      for (const [did,deck] of Object.entries(decks)) {
+        check(/^\d+$/.test(did) && typeof deck.name==='string' && Array.isArray(deck.ids));
+        for (const id of deck.ids) {
+          const c=cards[id];
+          check(Number.isInteger(id) && c?.deck===did && typeof c.source==='string' && !sources.has(c.source));
+          members.add(id);
+          sources.add(c.source);
+        }
+      }
+      for (const id of manifest.retired || []) {
+        check(Number.isInteger(id) && cards[id]?.retired===true && !members.has(id));
+        members.add(id);
+      }
+      check(members.size===cards.length);
+    }
+    if (manifest.identity) {
+      const {identity,parent}=manifest;
+      for (const ancestor of [identity,parent]) {
+        check(typeof ancestor?.built==='string' && ancestor.built && Number.isInteger(ancestor.cards) &&
+          ancestor.cards>0 && ancestor.cards<=cards.length);
+      }
+      check(identity.cards<=parent.cards);
+      for (const [id,r] of Object.entries(manifest.reviews || {})) {
+        check(/^\d+$/.test(id) && +id<cards.length && [r.due,r.ivl,r.reps,r.lapses,r.at].every(Number.isSafeInteger));
+      }
+    }
+    return { manifest, cards, chapters, names, media, decks, file };
   }
 
   const DB = 'MBBS_ANKING_V1';
@@ -257,8 +287,29 @@
       req.onsuccess = () => resolve(req.result);
     });
   }
+  // Store a single local archive, with an offset per illustration. This avoids
+  // copying thousands of multi-GB parent File objects in one transaction.
+  async function illustration(key) {
+    const current=pack, entry=await read('media',key);
+    if (!entry || current!==pack || entry instanceof Blob) return entry;
+    if (current.drive) {
+      const bytes=await window.hubSync.driveImage(current.drive,entry.at,entry.stop);
+      const image=new Blob([bytes],{type:entry.type});
+      // A second tab may have replaced the pack while the image loaded.
+      if(current===pack) {
+        const tx=database.transaction(['info','media'],'readwrite');
+        const req=tx.objectStore('info').get('pack');
+        req.onsuccess=()=>{
+          if(req.result?.drive?.id===current.drive.id)tx.objectStore('media').put(image,key);
+        };
+      }
+      return image;
+    }
+    const file=await (current.archive ||= read('media',0));
+    return file?.slice(entry.at, entry.stop, entry.type);
+  }
   // One atomic transaction keeps the previous pack usable on quota or IO errors.
-  function replace(data) {
+  function replace(data,guard) {
     return new Promise((resolve, reject) => {
       const tx = database.transaction(stores, 'readwrite');
       tx.oncomplete = resolve;
@@ -266,25 +317,51 @@
       try {
         for (const key of stores) tx.objectStore(key).clear();
         if (!data) return;
-        const { manifest, cards, names, chapters, media } = data;
-        tx.objectStore('info').put({ manifest, chapters, names }, 'pack');
+        const { manifest, cards, names, chapters, media, decks, file } = data;
+        tx.objectStore('info').put({ manifest, chapters, names, decks, drive:file.drive }, 'pack');
         const cardStore = tx.objectStore('cards'), imageStore = tx.objectStore('media');
         cards.forEach(card => cardStore.put(card, card.id));
-        media.forEach((blob, name) => imageStore.put(blob, name));
+        if (media.size && !file.drive) imageStore.put(file,0);
+        media.forEach((entry, name) => imageStore.put(entry, name));
+        if(guard) {
+          const last=tx.objectStore('info').getKey('pack');
+          last.onsuccess=()=>{try{guard();}catch{tx.abort();}};
+        }
       } catch (error) { tx.abort(); reject(error); }
     });
+  }
+
+  // Keep the original card numbers reserved for old schedules and deck pins.
+  // A pack saved before tutorial removal is filtered without rewriting its media.
+  function studyOnly(info) {
+    const retired=info.retired=new Set(info.manifest.retired || []);
+    for (const [key,d] of Object.entries(info.decks || {})) {
+      if (!/(?:^|::)(?:instructions|getting started(?: with anki)?)(?:$|::)/i.test(d.name.trim())) continue;
+      for (const id of d.ids) retired.add(id);
+      delete info.decks[key];
+    }
+    info.count=info.manifest.cards-retired.size;
+    if (retired.size) {
+      for (const index of [info.chapters,info.names]) {
+        for (const [key,ids] of Object.entries(index)) index[key]=ids.filter(id=>!retired.has(id));
+      }
+    }
+    return info;
   }
 
   // Older packs have only coarse chapter assignments. Build the module
   // index once on device in bounded batches, without touching the schedule.
   async function matchPack(info, questions = !!related || mapPage) {
     await dependency('ankimatch.js','ankingMatcher');
-    const version = window.ankingMatcher.version;
+    // New registry entries and module titles must also invalidate a cached index.
+    if (!window.BRAIN) await dependency('graph.js','BRAIN').catch(()=>{});
+    const syllabus=window.ankingMatcher.outline(window.BRAIN);
+    const version = window.ankingMatcher.version + ':' + JSON.stringify(syllabus) + ':' + [...info.retired].join(',');
     const bank = questions ? (window.MBBS_QBANK?.built || 'local') + ':' + (window.BRAIN?.names?.length || 0) : null;
     const cached = await read('info', 'modules');
     if (cached && cached.version === version && cached.built === info.manifest.built &&
         (!bank || cached.bank === bank)) return cached.index;
-    const { add, index } = window.ankingMatcher(info.names || {}, bank ? window.BRAIN?.names : []);
+    const { add, index } = window.ankingMatcher(info.names || {}, bank ? window.BRAIN?.names : [], syllabus, info.decks);
     let count = 0;
     while (count < info.manifest.cards) {
       const batch = await new Promise((resolve, reject) => {
@@ -296,7 +373,7 @@
       check(batch.length);
       for (const card of batch) {
         check(card.id === count++);
-        add(card);
+        if (!info.retired.has(card.id)) add(card);
       }
     }
     // Another tab may have changed packs while this tab was reading.
@@ -446,15 +523,23 @@
   const SRS = 'mbbs_anking_srs_v1';
   const fsDay = d => Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()) / 86400000);
   const today = () => fsDay(new Date());
-  function legacySchedule() {
+  function storedSchedule() {
     const data = JSON.parse(localStorage.getItem(SRS) || '{}');
     check(data && typeof data === 'object' && !Array.isArray(data), 'Cannot read the review schedule.');
     return data;
   }
+  function legacySchedule() {
+    // Anki's prior reviews are local defaults. Never replace later app ratings.
+    const result={...pack?.manifest.reviews, ...storedSchedule()};
+    for (const id of pack?.retired || []) delete result[id];
+    return result;
+  }
   let fs;
   function schedule() {
     const base = legacySchedule();
-    return fs && pack ? fs.overlay(base,fs.rows(dailyRead(),packStamp())) : base;
+    const result=fs && pack ? fs.overlay(base,fs.rows(dailyRead(),packStamp())) : base;
+    for (const id of pack?.retired || []) delete result[id];
+    return result;
   }
   function adaptive(data = dailyRead()) { return fs && fs.prefs(data)[1]; }
   function policy(data = dailyRead()) {
@@ -466,8 +551,23 @@
     };
   }
   const DAILY = 'mbbs_anking_daily_v1';
-  const packStamp = () => String(pack.manifest.built).replace(/[^a-zA-Z0-9]/g, '') + '-' + pack.manifest.cards;
-  const dailyRead = () => JSON.parse(localStorage.getItem(DAILY) || '{}');
+  const identity = manifest => manifest.identity || manifest;
+  const packStamp = () => {
+    const {built,cards}=identity(pack.manifest);
+    return String(built).replace(/[^a-zA-Z0-9]/g, '') + '-' + cards;
+  };
+  const dailyRead = () => {
+    const data=JSON.parse(localStorage.getItem(DAILY) || '{}'), saved=data.session;
+    if (pack?.retired.size && saved?.[1]===packStamp()) {
+      const [time,key,items,pos,face,retries,elapsed]=saved;
+      const keep=id=>!pack.retired.has(id);
+      const ids=items.map(item=>item[0]).concat(retries);
+      const next=ids.slice(0,pos).filter(keep).length;
+      data.session=next<ids.filter(keep).length ?
+        [time,key,items.filter(item=>keep(item[0])),next,keep(ids[pos])?face:0,retries.filter(keep),elapsed] : [time];
+    }
+    return data;
+  };
   const stamp = row => Math.max(Date.now(), (row?.[0] || 0) + 1);
   function dailyWrite(change) {
     const data = dailyRead();
@@ -540,7 +640,7 @@
   }
   function record(id, grade) {
     // Re-read before every write in case another tab or sync advanced a card.
-    const data = legacySchedule(), prev = data[id];
+    const data = storedSchedule(), prev = data[id] || pack?.manifest.reviews?.[id];
     const ivl = intervals(prev)[grade];
     data[id] = { due: today() + ivl, ivl, reps: (prev?.reps || 0) + 1,
       lapses: (prev?.lapses || 0) + Number(grade === 0) };
@@ -570,7 +670,8 @@
   const modes = { auto: 'Due first, then new', new: 'New', due: 'Due', learning: 'Learning', reviewed: 'Previously reviewed' };
   function queue(scope, mode, moduleIds, data = schedule()) {
     const day = today(), due = [], unseen = [], seen = new Set();
-    const specific = scope === 'module' ? moduleIds : scope.startsWith('original:')
+    const specific = scope === 'module' ? moduleIds : scope.startsWith('deck:') ? pack.decks?.[scope.slice(5)]?.ids
+      : scope.startsWith('subject:') ? pack.subjects?.[scope.slice(8)] : scope.startsWith('original:')
       ? pack.original[scope.slice(9)] : null;
     const chapters = specific ? [{ id: scope }] : linkedChapters();
     if (!specific) chapters.push({ id: 'unsorted', active: false });
@@ -877,7 +978,7 @@
       return bar;
     }
 
-    function format(source, target, token) {
+    function format(source, target, token, masks) {
       const template = document.createElement('template');
       template.innerHTML = source;
       function copy(node, dest) {
@@ -888,13 +989,30 @@
           const key = node.getAttribute('src');
           const img = element('img');
           img.alt = node.getAttribute('alt') || 'Card image unavailable';
-          dest.append(img);
-          if (key) read('media', key).then(blob => {
+          if (masks?.length) {
+            const wrap=element('span');
+            wrap.style.cssText='position:relative;display:inline-block;max-width:100%;line-height:0';
+            img.style.cssText='margin:0;display:block;max-width:100%;height:auto';
+            wrap.append(img);
+            dest.append(wrap);
+            img.onload=()=>{
+              if (!img.naturalWidth || token!==revision) return;
+              for (const [x,y,w,h] of masks) {
+                const mask=element('span');
+                const percent=(v,n)=>100*v/n+'%';
+                Object.assign(mask.style,{position:'absolute',background:'#36383b',
+                  left:percent(x,img.naturalWidth),top:percent(y,img.naturalHeight),
+                  width:percent(w,img.naturalWidth),height:percent(h,img.naturalHeight)});
+                wrap.append(mask);
+              }
+            };
+          } else dest.append(img);
+          if (key) illustration(key).then(blob => {
             if (!blob || token !== revision || !img.isConnected) return;
             const url = URL.createObjectURL(blob);
             urls.add(url);
             img.src = url;
-          }).catch(() => { img.alt = 'Could not read this image.'; });
+          }).catch(() => { img.alt = pack?.drive ? 'Reconnect Google Drive in Account to load this image.' : 'Could not read this image.'; });
           return;
         }
         let child = dest;
@@ -947,7 +1065,9 @@
         const meta = element('p', progress + '  ·  ' + source + card.topic, 'ak-meta');
         meta.setAttribute('role', 'status');
         const face = element('div', undefined, 'ak-deck');
-        format(clozes(card.fields.Text, card.cloze, revealed), face, token);
+        if (card.missingCloze && !revealed) {
+          face.append(element('p','This Anki card is missing its numbered blank. Reveal the original note to review it.'));
+        } else format(clozes(card.fields.Text, card.cloze, revealed), face, token, revealed?null:card.masks);
         cardBox.append(meta);
         if (reasons && (!drill || revealed)) cardBox.append(matchInfo(card.id, reasons.get(card.id)));
         cardBox.append(face);
@@ -1092,7 +1212,17 @@
           group.append(new Option(c.label + ' · Original', 'original:' + c.id));
         if (group.children.length) scope.append(group);
       }
-      if (scopeChapter && (scopeChapter === 'all' || pack.chapters[scopeChapter])) scope.value = scopeChapter;
+      for (const [title,options] of [
+        ['Subjects',Object.keys(pack.subjects || {}).map(name=>[name,'subject:'+name])],
+        ['Anki decks',Object.entries(pack.decks || {}).map(([id,d])=>[d.name,'deck:'+id])]
+      ]) {
+        if (!options.length) continue;
+        const group=element('optgroup');
+        group.label=title;
+        for (const [label,value] of options.sort(([a],[b])=>a.localeCompare(b))) group.append(new Option(label,value));
+        scope.append(group);
+      }
+      if (scopeChapter && Array.from(scope.options).some(o=>o.value===scopeChapter)) scope.value = scopeChapter;
     }
     const filterLabel = element('label'), filter = element('select');
     filterLabel.append(element('span', 'Review status', 'ak-meta'), filter);
@@ -1166,6 +1296,9 @@
     load.disabled = busy || !database;
     actions.append(load);
     if (manifest && !busy) {
+      content.append(element('p',pack.count.toLocaleString()+' cards'+
+        (manifest.decks?' · '+Object.keys(pack.decks).length+' original decks':'')+
+        (manifest.missing?' · '+manifest.missing+' missing images':''),'ak-meta'));
       const plan = sessionPlan();
       content.append(plan);
       actions.append(button('Clear Pack', () => {
@@ -1177,8 +1310,13 @@
     } else if (!manifest && !busy) content.append(element('p', related
       ? 'Load your AnKing pack to start a new block or retry questions. You can still resume saved blocks and review past answers.'
       : 'No pack loaded in this browser.'));
+    if (!busy) {
+      const link=element('a','Google Drive sync');
+      link.href=new URL('../index.html#account',matcherURL).href;
+      actions.append(link);
+    }
     content.append(status, actions, input,
-      element('p', 'Load the same anking_pack.mbbs on each device. Review schedules and QBank mistakes travel with progress. Cards and images stay here. Loading replaces the local pack.', 'ak-meta'));
+      element('p', 'Sign in with Google Drive to restore your collection and progress automatically. Loading a file replaces the copy on this device.', 'ak-meta'));
     input.onchange = () => { if (input.files[0]) change(input.files[0]); };
   }
 
@@ -1190,6 +1328,11 @@
     let message;
     try {
       const data = file ? await openZip(file) : null;
+      if (data?.manifest.identity && pack && data.manifest.built!==pack.manifest.built) {
+        const same=m=>m.built===pack.manifest.built && m.cards===pack.manifest.cards;
+        check(same(data.manifest.parent) || same(data.manifest.identity),
+          'This collection was built from a different pack. Keep the installed pack and expand from that file to preserve your progress.');
+      }
       if (file && modal.open) settings('Saving ' + data.manifest.cards.toLocaleString() + ' cards and their media…');
       await replace(data);
       await refresh();
@@ -1203,6 +1346,59 @@
       busy = false;
       if (modal.open) settings(message);
     }
+  }
+
+  async function drivePack(drive,remote,upload,notify) {
+    if (!packReady && !dbError) await new Promise(resolve=>addEventListener('anking:ready',resolve,{once:true}));
+    if(dbError || !database)throw Object.assign(new Error(),{code:'STORAGE'});
+    drive.check();
+    const ready=()=>{
+      const data=dailyRead(), missing=[...bookmarks()].filter(id=>!data[markKey(id)]);
+      if(missing.length)dailyWrite(rows=>{
+        for(const id of missing)rows[markKey(id)] ||= [1,1];
+      });
+      return pack.count.toLocaleString()+' cards ready'+(pack.drive?' · Images download as you study.':'.');
+    };
+    if(remote && pack?.manifest.built===remote.built && (!pack.drive || pack.drive.id===remote.id))return ready();
+    if(!remote && !upload)return 'No collection in Drive yet. Add it once from your computer.';
+    const conflict=()=>Object.assign(new Error(),{code:'DRIVE_CONFLICT'});
+    if(busy || activeReader)throw Object.assign(new Error(),{code:'BUSY'});
+    const before=pack;
+    busy=true;
+    try {
+      let data;
+      if(!remote) {
+        const file=upload===true?await read('media',0):upload;
+        if(!(file instanceof Blob))throw Object.assign(new Error(),{code:'DRIVE_CHOOSE'});
+        notify('Checking the collection…');
+        data=await openZip(file);
+      } else {
+        notify('Restoring cards and decks…');
+        data=await openZip(drive.archive(remote));
+        if(remote.built!==data.manifest.built)throw conflict();
+      }
+      const {manifest}=data;
+      if(!manifest.built || typeof manifest.built!=='string')throw conflict();
+      if(before && before.manifest.built!==manifest.built &&
+          !(manifest.parent?.built===before.manifest.built && manifest.parent.cards===before.manifest.cards))throw conflict();
+      drive.check();
+      if(!remote) {
+        const id=await drive.upload(data.file,manifest.built,(sent,total)=>
+          notify('Saving decks to Drive · '+Math.floor(100*sent/total)+'% · Keep this tab open.'));
+        if(before?.manifest.built===manifest.built && !before.drive)return ready();
+        data.file=drive.archive({id,built:manifest.built,uid:drive.uid,size:data.file.size});
+      }
+      const guard=()=>{
+        drive.check();
+        if(before!==pack || activeReader)throw conflict();
+      };
+      guard();
+      notify('Saving your cards on this device…');
+      await replace(data,guard);
+      await refresh();
+      channel?.postMessage('changed');
+      return ready();
+    } finally { busy=false; }
   }
 
   function mapButton(el) {
@@ -1229,7 +1425,7 @@
   // The map and deck library only read the visible batch of card fronts.
   // The searchable catalog contains answers, so never use it as a prompt.
   const validSelection = (expected, ids) => pack && expected === packStamp() &&
-    ids.every(id => Number.isInteger(id) && id >= 0 && id < pack.manifest.cards);
+    ids.every(id => Number.isInteger(id) && id >= 0 && id < pack.manifest.cards && !pack.retired.has(id));
   async function fronts(expected, ids) {
     check(validSelection(expected,ids));
     const cards = await Promise.all(ids.map(id => read('cards',id)));
@@ -1417,6 +1613,7 @@
         });
         if(!active() || current!==pack) break;
         for(const card of batch){
+          if (current.retired.has(card.id)) continue;
           const {Text,...extra}=card.fields;
           accept(card.id,membership.get(card.id)||[card.chapter],clozes(Text,card.cloze,true),
             Object.values(extra).join(' '),card.topic,card.tags);
@@ -1426,11 +1623,21 @@
     },
     preview(id){showDialog('AnKing · Preview');reader(content,[id]);}
   };
-  const bookmarkKey = () => 'mbbs_anking_bookmarks_v1:' + pack.manifest.built + ':' + pack.manifest.cards;
+  const bookmarkKey = () => {
+    const {built,cards}=identity(pack.manifest);
+    return 'mbbs_anking_bookmarks_v1:' + built + ':' + cards;
+  };
+  const markKey=id=>'bookmark/'+packStamp()+'/'+id;
   function bookmarks() {
     const ids = JSON.parse(localStorage.getItem(bookmarkKey()) || '[]');
     check(Array.isArray(ids));
-    return new Set(ids.filter(id => Number.isInteger(id) && id >= 0 && id < pack.manifest.cards));
+    const saved=new Set(ids),prefix=markKey('');
+    for(const [key,row] of Object.entries(dailyRead()))if(key.startsWith(prefix)) {
+      const id=Number(key.slice(prefix.length));
+      if(row[1])saved.add(id);
+      else saved.delete(id);
+    }
+    return new Set([...saved].filter(id => Number.isInteger(id) && id >= 0 && id < pack.manifest.cards && !pack.retired.has(id)));
   }
   function savedCount() {
     if (!savedButton) return;
@@ -1464,6 +1671,9 @@
         if (ids.has(id)) ids.delete(id);
         else ids.add(id);
         localStorage.setItem(bookmarkKey(), JSON.stringify([...ids]));
+        const key=markKey(id);
+        if(window.hubSync?.profile()?.provider==='drive' || dailyRead()[key])
+          dailyWrite(data=>{data[key]=[stamp(data[key]),Number(ids.has(id))];});
         savedCount();
         updateBookmarks();
       } catch {
@@ -1471,7 +1681,7 @@
       }
     });
     save.dataset.akBookmark = id;
-    save.title = 'Save for later in this browser';
+    save.title = 'Save for later';
     row.append(description, save);
     paintBookmark(save);
     return row;
@@ -1481,7 +1691,7 @@
       const saved = bookmarks().has(+b.dataset.akBookmark);
       b.setAttribute('aria-pressed', String(saved));
       b.textContent = saved ? 'Bookmarked' : 'Bookmark';
-      b.title = saved ? 'Remove bookmark' : 'Save for later in this browser';
+      b.title = saved ? 'Remove bookmark' : 'Save for later';
     } catch { b.title = 'Browser storage unavailable'; }
   }
   function updateBookmarks() {
@@ -1556,7 +1766,7 @@
     start.setAttribute('aria-haspopup', 'dialog');
     const reset = button('Reset', () => { scope.value = '0'; select(); scope.focus(); });
     actions.append(start, open, reset);
-    const note = element('p', 'Matches use shared terms. Preview freely or rate a card to schedule its next review. Bookmarks stay in this browser.', 'soft ak-note');
+    const note = element('p', 'Matches use shared terms. Preview freely or rate a card to schedule its next review.', 'soft ak-note');
     related.append(label, status, actions, note, preview);
     let ids, reasons;
     function toggle(show) {
@@ -1719,6 +1929,7 @@
     return {...bank, items, total:items.length, includesProf:true};
   }
   if (dailyHub) window.ankingDaily = {
+    drivePack,localPack:()=>!!pack && !pack.drive,
     read: dailyRead, today, schedule, fronts, settings: () => settings(),
     scheduler:() => fs, policy,
     custom(scope='all', mode='auto') {
@@ -1765,6 +1976,7 @@
           check(batch.length && current===pack,'Card pack changed. Reopen the library.');
           for (const c of batch) {
             check(c.id===cards.length);
+            if (current.retired.has(c.id)) { cards.length++; continue; }
             const text = c.fields.Text.replace(/<[^>]*>/g,' ').replace(/\{\{c\d+::|\}\}/gi,'').replace(/\s+/g,' ').trim();
             cards.push({id:c.id,subject:c.subject,chapter:c.chapter,topic:c.topic,tags:c.tags,text});
           }
@@ -1818,8 +2030,10 @@
       const registry = window.ankingChapters?.() || window.BRAIN?.chapters || [];
       const linked = new Map(linkedChapters().map(c => [c.id,c.active]));
       const chapters = registry.map(c => ({ id:c.id, label:c.short || c.title,
-        subject:c.subject || 'Pharmacology', active:linked.get(c.id), ids:current.chapters[c.id] || [] }));
+        subject:c.subject || window.BRAIN?.volumes?.[c.vol]?.subject || 'Pharmacology',
+        active:linked.get(c.id), ids:current.chapters[c.id] || [] }));
       return { stamp:packStamp(), chapters, total:current.manifest.cards, cards, unavailable, errors,
+        subjects:current.subjects, decks:current.decks, count:current.count, retired:current.retired,
         unsorted:current.chapters.unsorted || [], siblings:current.siblings };
     },
     start(expected, items) {
@@ -1840,6 +2054,7 @@
   async function refresh(force = false) {
     const token = ++generation;
     const next = await read('info', 'pack');
+    if (next) studyOnly(next);
     if (next && related && !questionView && !force) next.pending = true;
     // Fetch the independent vocabulary while the scheduler starts. Timed
     // questions do not need the matcher until their answers are visible.
@@ -1857,6 +2072,7 @@
         next.original = next.chapters;
         next.chapters = { ...next.original, ...matched.chapters };
         next.modules = matched.modules;
+        next.subjects = matched.subjects;
         if (chapter || mapPage) next.terms = matched.terms;
         next.siblings = matched.siblings;
         if (related || mapPage) next.rank = window.ankingMatcher.questions(matched, window.BRAIN?.names);

@@ -3566,7 +3566,7 @@
     let hub;
     const privacy = `<details class="sync-details"><summary>How your data is saved</summary>
       <p>This browser saves your study history and notes. Clearing site data can erase them. Export a backup before changing devices. Keep the file private.</p>
-      <p>Sync uses Google Firebase for sign-in and stores progress, notes, reading positions and review schedules under your account. Exam history has its own opt-in in QBank. Keep patient details out of your notes.</p>
+      <p>Drive sync stores decks, notes, reading positions and review schedules in this app’s private Google Drive folder. Images download as you study. Google may ask you to reconnect. The original Firebase sign-in syncs progress only. Exam history has its own opt-in in QBank. Keep patient details out of your notes.</p>
       <p>Signing out stops sync. Local progress and notes remain visible in this browser. Use separate browser profiles on shared devices.</p></details>`;
     function presentSheet() {
       if (!backup.open) backup.showModal();
@@ -3613,9 +3613,22 @@
       if (signedIn && $('sy-status')) {
         $('sy-status').textContent = syncSummary();
         $('sy-status').classList.toggle('err', Boolean(hub.error));
+        if ($('sy-library')) $('sy-library').textContent = hub.libraryStatus;
+        if ($('sy-source')) $('sy-source').hidden = hub.libraryBusy || !hub.libraryStatus.startsWith('No collection');
+        if ($('sy-drive')) $('sy-drive').disabled = !googleReady || !window.studyDrive || hub.libraryBusy;
       }
     }
     const WHY = {
+      DRIVE_SETUP: 'Google Drive could not start. Check the connection and open the website in your browser.',
+      DRIVE_PERMISSION: 'Allow access to this app’s own Google Drive data to sync your study library.',
+      DRIVE_EXPIRED: 'Reconnect Google Drive to continue syncing. Your saved work is still here.',
+      DRIVE_FULL: 'Google Drive is full. Free up space and try again.',
+      DRIVE_CHOOSE: 'Choose your .mbbs file to save it in Google Drive.',
+      DRIVE_PACK: 'Could not open that collection. Check the .mbbs file and available browser storage.',
+      DRIVE_CONFLICT: 'This collection does not match the installed pack. Your current cards have been kept.',
+      DRIVE_RANGE: 'The connection could not download part of your collection. Try another network.',
+      DRIVE_RETRY: 'The transfer stopped. Choose the same file here to retry.',
+      DRIVE_DATA: 'Could not verify the copy in Drive. Your local work is still here.',
       OFFLINE: 'No connection. Try again when you are online.',
       INVALID_LOGIN_CREDENTIALS: 'That email and password do not match.', INVALID_PASSWORD: 'That email and password do not match.', EMAIL_NOT_FOUND: 'That email and password do not match.',
       EMAIL_EXISTS: 'That email already has an account. Sign in instead.', INVALID_EMAIL: 'That is not a valid email address.',
@@ -3632,17 +3645,14 @@
     // Google refuses its web sign-in inside an app, so the Android app shows the phone's own account picker.
     const inApp = window.AndroidApp;
     async function googleButton() {
-      const spot = $('sy-google');
-      if (!spot || inApp || !hub.google) return;
-      if (location.protocol === 'file:') {
-        spot.textContent = 'Open the study hub on the web to sign in with Google.';
+      const spot = $('sy-google'), drive = $('sy-drive'), hint = $('sy-hint');
+      if (!drive || !hub.google) return;
+      if (inApp || location.protocol === 'file:' || !navigator.onLine) {
+        hint.textContent = navigator.onLine ? 'For Drive sync, open the study website in your phone or computer browser.' : 'Connect to the internet to sign in with Google.';
+        if (spot) spot.hidden=true;
         return;
       }
-      if (!navigator.onLine) {
-        spot.textContent = 'Connect to the internet to sign in with Google.';
-        return;
-      }
-      spot.textContent = '';
+      if (spot) {spot.hidden=false;spot.textContent = '';}
       googleReady ||= new Promise((ok, no) => {
         const s = document.createElement('script');
         s.src = 'https://accounts.google.com/gsi/client';
@@ -3650,8 +3660,11 @@
         s.onerror = () => { s.remove(); no(); };
         document.head.append(s);
       });
-      try { await googleReady; } catch (e) { googleReady = null; if (spot.isConnected) spot.hidden = true; return; }
-      if (spot.isConnected) google.accounts.id.renderButton(spot, { type: 'standard', size: 'large', shape: 'rectangular', text: 'continue_with', theme: root.dataset.theme !== 'light' ? 'filled_black' : 'outline', width: Math.min(400, spot.clientWidth) });
+      try {
+        await Promise.all([googleReady,hub.loadDrive()]);
+        drive.disabled=hub.libraryBusy;
+      } catch (e) { googleReady = null; if (spot) spot.hidden = true; hint.textContent=why('DRIVE_SETUP'); return; }
+      if (spot?.isConnected) google.accounts.id.renderButton(spot, { type: 'standard', size: 'large', shape: 'rectangular', text: 'continue_with', theme: root.dataset.theme !== 'light' ? 'filled_black' : 'outline', width: Math.min(400, spot.clientWidth) });
     }
     addEventListener('online', () => {
       if (syncView && backup.open && !googleReady) googleButton();
@@ -3659,10 +3672,11 @@
     function withGoogle(token) {
       if (syncView && backup.open && $('sy-form')) syncDo('credential', token);
     }
-    function confirmLink(email, created) {
+    function confirmLink(email, created, drive) {
       sheet.innerHTML = `<h2 id="bk-title">Link this browser?</h2>
         ${created ? '<p>Your account is ready. Choosing Stay local keeps the account and leaves sync off.</p>' : ''}
         <p>Sync this browser’s study progress and notes with <strong>${esc(email)}</strong>. This combines your local work with that account’s saved work.</p>
+        ${drive ? '<p>Use this app’s private Google Drive folder. Cards will restore here automatically. You choose the first collection to upload. This browser will stop syncing to Firebase.</p>' : ''}
         <p>Continue only if this is your work. This browser profile will sync with this account only. Signing out leaves your local copy here.</p>
         <div class="bk-acts"><button class="ctl solid" data-sy="link">Link and sync</button><button class="ctl br" data-sy="cancel">Stay local</button></div>`;
       presentSheet();
@@ -3678,6 +3692,19 @@
       }
       const picker = Boolean(hub.google) && typeof inApp?.googleSignIn === 'function';
       const profile = hub.profile();
+      const drive=profile?.provider==='drive';
+      const driveControls=`
+        <p id="sy-hint">${drive ? 'Google Drive · Private app folder' : 'Sync your AnKing decks and progress with Google Drive. Only this app can open its folder.'}</p>
+        ${drive ? `<p id="sy-library" role="status">${esc(hub.libraryStatus)}</p>
+        <div id="sy-source" ${!hub.libraryBusy && hub.libraryStatus.startsWith('No collection')?'':'hidden'}>
+          <p>Choose anking_study.mbbs once. Keep this tab open until the upload finishes. Your collection uses space in Drive.</p>
+          <div class="bk-acts">
+            ${window.ankingDaily?.localPack?.()?'<button class="ctl solid" data-sy="upload">Save installed decks to Drive</button>':''}
+            <button class="ctl br" id="sy-pick">Choose collection for Drive</button>
+            <input hidden type="file" id="sy-file">
+          </div>
+        </div>` : ''}
+        <div class="bk-acts"><button type="button" class="ctl ${drive?'br':'solid'}" data-sy="drive" id="sy-drive" disabled>${drive?'Reconnect Google Drive':profile?'Switch to Google Drive':'Sign in with Google Drive'}</button></div>`;
       const line = note ? `<p class="${wrong ? 'err' : ''}" role="${wrong ? 'alert' : 'status'}">${esc(note)}</p>` : '';
       sheet.innerHTML = profile
         ? `<div class="sync-profile" role="group" aria-label="Signed-in profile">
@@ -3687,18 +3714,23 @@
             <div><h2 id="bk-title">${esc(profile.name || profile.email || 'Account')}</h2>${profile.email ? `<p>${esc(profile.email)}</p>` : ''}</div>
           </div>
           <p id="sy-status" role="status" class="${hub.error ? 'err' : ''}">${esc(syncSummary())}</p>
+          ${driveControls}
           ${wrong && !hub.error ? line : ''}
           <div class="bk-acts"><button class="ctl solid" data-sy="now">Sync now</button><button class="ctl br" data-bk="home">Back up progress</button><button class="ctl" data-sy="out">Sign out</button></div>
-          <p>Signing out leaves your progress and notes on this device.</p>${privacy}`
+          <p>Signing out leaves your saved cards, progress and notes on this device.</p>${privacy}`
         : `<h2 id="bk-title">Sync across devices</h2>${line}
           <p>${hub.linked() ? 'This browser is linked to one account. Sign back in with that account to resume sync.' : 'Sign in or create a free account. You’ll confirm before this browser shares your progress and notes.'}</p>
+          ${driveControls}
+          <details class="sync-details" ${inApp || location.protocol==='file:' || wrong?'open':''}><summary>Existing Firebase account · Progress only</summary>
           ${picker ? '<div class="bk-acts"><button type="button" class="ctl solid" data-sy="google">Continue with Google</button></div>' : inApp ? '' : '<div class="sy-google" id="sy-google"></div>'}
           <p>Use your email and password.</p>
           <form id="sy-form" novalidate><input type="email" id="sy-email" autocomplete="username" aria-label="Email" placeholder="Email" /><input type="password" id="sy-pass" autocomplete="current-password" aria-label="Password" placeholder="Password" />
-          <div class="bk-acts"><button type="submit" class="ctl solid">Sign in</button>${hub.linked() ? '' : '<button type="button" class="ctl br" data-sy="new">Create account</button>'}<button type="button" class="ctl br" data-sy="forgot">Forgot password</button></div></form>${privacy}`;
+          <div class="bk-acts"><button type="submit" class="ctl solid">Sign in</button>${hub.linked() ? '' : '<button type="button" class="ctl br" data-sy="new">Create account</button>'}<button type="button" class="ctl br" data-sy="forgot">Forgot password</button></div></form></details>${privacy}`;
+      $('sy-pick')?.addEventListener('click',()=>$('sy-file').click());
+      $('sy-file')?.addEventListener('change',e=>{const file=e.target.files[0];if(file)syncDo('upload',file);});
       $('sync-avatar-photo')?.addEventListener('error', (event) => { event.currentTarget.hidden = true; }, { once: true });
       presentSheet();
-      if (!profile) requestAnimationFrame(googleButton);
+      requestAnimationFrame(googleButton);
     }
     async function syncDo(act, credential) {
       if (act === 'account') return $('beta-account').click();
@@ -3713,13 +3745,15 @@
         if (act === 'google') return inApp.googleSignIn(hub.google);
         if (act === 'forgot') { await hub.reset(email); if (syncView) showSync('If that email has an account, a reset link is on its way.'); return; }
         let result;
-        if (act === 'in') result = await hub.signIn(email, pass);
+        if (act === 'drive') result = await hub.signInDrive();
+        else if (act === 'upload') await hub.uploadDecks(credential || true);
+        else if (act === 'in') result = await hub.signIn(email, pass);
         else if (act === 'new') result = await hub.signUp(email, pass);
         else if (act === 'credential') result = await hub.signInGoogle(credential);
         else if (act === 'link') await hub.link();
         else await hub.run();
         if (!syncView || !backup.open) return;
-        if (result?.confirmEmail !== undefined) return confirmLink(result.confirmEmail, act === 'new');
+        if (result?.confirmEmail !== undefined) return confirmLink(result.confirmEmail, act === 'new',result.drive);
         showSync();
       } catch (error) {
         if (!syncView || !backup.open) return;
@@ -3731,6 +3765,7 @@
       hub = window.hubSync;
       if (!hub) return;
       hub.start([...OURS]);
+      if(location.hash==='#account')showSync();
       if(read('mbbs_reading_places_v1') || read(NOTES)) render();
       updateSyncStatus();
       sheet.addEventListener('submit', (e) => { e.preventDefault(); syncDo('in'); });

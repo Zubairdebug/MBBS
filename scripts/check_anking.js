@@ -28,6 +28,20 @@ for (const [i, chapter] of chapters.entries()) {
     if (!modules.some(m => m.c === i && m.m === +n)) issues.push(chapter.id + ' has stale module ' + n);
 }
 assert.deepEqual(issues, []);
+// A new subject must discover existing cards on the next index build, even before
+// more specific topic anchors have been authored. A broad tag is not a module.
+const addition={volumes:[{subject:'New Subject'}],chapters:[{id:'next',vol:0,title:'New chapter'}],
+  modules:[{c:0,m:1,title:'Distinctive phrase'},{c:0,m:2,title:'Revision room',skip:1}]};
+const added=matcher(null,[],matcher.outline(addition));
+added.add({id:0,fields:{Text:'A distinctive phrase'}});
+added.add({id:1,fields:{Text:'Revision room'},tags:['Example::New_Subject']});
+added.add({id:2,fields:{Text:'No matching term'}});
+assert.deepEqual(added.index.subjects['New Subject'],[0,1]);
+assert.deepEqual(added.index.chapters.next,[0]);
+assert.deepEqual(added.index.modules.next[1],[0]);
+assert.deepEqual(added.index.chapters.unsorted,[1,2]);
+assert.equal(matcher.outline(graph).chapters.find(([id])=>id==='physio_ch01')[1],'Physiology');
+assert.equal(matcher.outline(graph).chapters.find(([id])=>id==='path_ch01')[1],'Pathology');
 const { add, index } = matcher();
 ['{{c1::<b>Atropine</b>}} and scopolamine', 'Epinephrine', 'Albuterol',
  'Kidney stones and urease', 'β₂ agonists', 'No matching term'].forEach((Text, id) => add({ id, fields: { Text } }));

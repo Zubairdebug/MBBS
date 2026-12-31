@@ -26,12 +26,24 @@ The exam selector starts with the QBank preference. Changing the sheet leaves th
 
 `brain/revision.js` reads submitted, current-edition attempts and additional synced mistakes through the QBank map helpers. It uses existing chapter flags and card difficulty labels. It writes no scores or schedules and requires no AnKing pack. Run `node scripts/check_revision.js` and `node scripts/check_offline.js` after changes.
 
+### Full private Anki collection
+
+On the website, open **Account → Sign in with Google Drive** and confirm the Google account. Choose the study pack once on your computer and keep the tab open during upload. On a phone, open the website in the browser and sign in with the same Google account. The hub restores cards and progress automatically. Original images download as needed and stay cached on that device. Previously viewed images work offline. If Google access expires, use **Reconnect Google Drive**. A local file import remains available under **AnKing → Pack settings**.
+
+**Original Anki decks** lists the populated study decks with their subdeck names. A card may also appear under several subjects and chapters. **Unsorted** holds every card without a chapter match. The original Anki collection and the app have independent schedules. The full pack provides existing Anki intervals, due dates, repetitions and lapses as defaults. The app prioritises its own reviews. The source collection stays unchanged, including suspension flags. Cards suspended in Anki remain available for practice in this app.
+
+Prepare the upload with `python scripts/mobile_collection.py private/anking_all.mbbs private/anking_study.mbbs`. This excludes Instructions and Getting Started decks, retains original image quality and reserves the retired card numbers. Older installed collections skip these same numbers when building indexes. Keep the complete original pack as the base for future imports.
+
+The full importer reads each actual card, including clozes, basic question/answer pairs and supported image occlusions. Use `python scripts/pack_collection.py --base private/anking_pack.mbbs --output private/anking_all.mbbs` for the first expansion. For later additions, pass the **last expanded pack** as the base and choose a fresh output path. The first expansion requires a unique face and cloze match for each previous card. Subsequent imports use original card ID, note GUID and template ordinal. Missing or ambiguous cards stop the build. Existing IDs, schedule keys and bookmark keys stay fixed. Keep both files private. Run `node scripts/check_collection.js BASE.mbbs EXPANDED.mbbs` for a local read-only comparison.
+
+A curriculum update on its own requires **no pack rebuild**. After adding a subject or chapter, update the hub registry, topic anchors and generated map as usual. The local index rechecks deck names, tags and card text when the current subjects, chapters, lessons or rules change. Specific module terms take priority over title fallback. Broad tags contribute to subject groups only. The deck library, reviews and map share the same IDs.
+
 ### Chapter, question and inline links
 
 * On integrated chapters, the reader offers module counts, Study AnKing, review-state filters and a chapter fallback when a module has no match. Keep unmatched cards accessible in the pack. Topic matching is approximate.
 * In QBank, rank matches for the stem, correct option and chosen distractor. Explain the match, show review status and allow previews and bookmarks. Learn can show the explanation after an answer. Timed and Gom Jabbar blocks keep answer material hidden until submission.
 * Inline teaching drawers link passages, tables and diagram stages to relevant cards. Keep them compact and collapsible. Recall masks the drawers. Students can correct links, add cards to decks and rate them inside the app. Preview, search and bookmark actions leave due dates unchanged.
-* Keep the private pack and its media in the browser. Require the same pack on each device for matching. A card keeps its identity and schedule when reached from another lesson, deck, question or map.
+* The private pack stays in the browser until the student requests a Drive upload. The app restores the same pack for matching across devices. A card keeps its identity and schedule when reached from another lesson, deck, question or map.
 
 The reader and matching logic live in `brain/anki.js`, `brain/ankimatch.js` and `brain/teaching.js`. The [chapter setup instructions](chapter_blueprint.md#inline-anking-teaching-cards) describe the loader and markup.
 
@@ -205,7 +217,7 @@ The [Physiology hub](../physiology/index.html) links to [Human Physiology](../ph
 | Attempts | `MBBS_QBANK_HISTORY_V1`, `mbbs_qbank_block_v1`, `mbbs_exam_sync_v1` | IndexedDB history, current tab session and separate account consent. |
 | Review | `mbbs_anking_srs_v1`, `mbbs_anking_daily_v1`, `mbbs_anking_mistakes_v1`, `mbbs_anking_decks_v1` | Merge schedules, review events, controls and deck definitions with the existing helpers in `sync.js`. |
 | Reading and notebook | `mbbs_reading_v1`, `mbbs_reading_places_v1`, `mbbs_annotations_v1` | Preserve reading preferences, return points and annotation deletion records. Keep divergent local practice out of shared exports. |
-| Private content | `MBBS_ANKING_V1`, pack bookmarks, pronunciation corrections, detailed analytics events | Keep private content on the device. Exclude textbook PDFs, credentials, account session data and pack media from the repository and student backups. |
+| Private content | `MBBS_ANKING_V1`, pack bookmarks, pronunciation corrections, detailed analytics events | Drive users can sync the pack and bookmarks. Pronunciation corrections and detailed review logs stay local. Exclude textbook PDFs, credentials, account session data and pack media from the repository and student backups. |
 
 ### Touch controls
 
@@ -215,7 +227,7 @@ The shared reader styles in `assets/study.css` keep the numbered ANS question bu
 
 Open the installed app or Android hub online and let the library download before disconnecting. A regular browser tab saves shared study tools and the chapters you visit, even if you start from a chapter bookmark. When the connection returns, the installed hub retries missing files first. Reopen the hub online if you left it during a download or cleared site storage.
 
-Chapters use local fonts, icons and controls. The maps, dictionary, built-in cards and QBank use saved data. MBBS and USMLE remain optional filters in the same bank. Imported AnKing packs stay on the device. Sign-in and cross-device sync need a connection. Opening a file from disk does not install the service worker.
+Chapters use local fonts, icons and controls. The maps, dictionary, built-in cards and QBank use saved data. MBBS and USMLE remain optional filters in the same bank. Local imports include the whole pack. Drive restores need a connection for uncached images, sign-in and sync. Opening a file from disk does not install the service worker.
 
 Keep relative paths and register shared resources in `sw.js`. Preserve opt-in progress sync, account ownership checks and root backup combine, restore and undo. Run the [release checks](beta-release.md) with synthetic progress.
 

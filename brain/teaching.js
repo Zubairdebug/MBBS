@@ -283,6 +283,7 @@
             if (!cards.length || !cards[0]) break;
             for (const card of cards) {
               offset=card.id+1;
+              if (pack.retired?.has(card.id)) continue;
               const label=clean(card.fields.Text.replace(/<[^>]*>|\{\{c\d+::|\}\}/gi,' '));
               if (byId || (label+' '+card.topic).toLowerCase().includes(text)) matches.push([card.id,label]);
               if (matches.length===12) break;
@@ -559,7 +560,7 @@
         changes=new Map();
         for (const [key,[,op]] of overrides) {
           const [passage,id]=key.slice(prefix.length).split('/');
-          if (!sources.has(passage) || !op || !(+id>=0 && +id<pack.manifest.cards)) continue;
+          if (pack.retired?.has(+id) || !sources.has(passage) || !op || !(+id>=0 && +id<pack.manifest.cards)) continue;
           if (!changes.has(passage)) changes.set(passage,new Map());
           changes.get(passage).set(+id,op);
         }

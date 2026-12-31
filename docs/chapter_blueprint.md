@@ -411,7 +411,7 @@ Human Physiology uses `<script src="../brain/anki.js" data-chapter="physio_ch01"
 
 Use `.mod` sections with IDs such as `m1` and a `data-done` control. The reader links paragraphs, grouped `.ly` explanations, table rows and `figure[data-stage]` models. Keep model titles, options and step labels in `STAGES` so lazy diagrams can match before playback. Add the chapter’s teaching modules and distinctive terms to `topics` in `brain/ankimatch.js`. Keep exams, revision rooms and divergent Bangladesh practice outside the teaching list.
 
-Run `node scripts/check_anking.js` and `node scripts/check_teaching.js`. With a test pack, open a later module, preview a matching term and return to the explanation. Verify that preview leaves the schedule unchanged, a rating updates the review count and Recall hides the drawers. Use **Inline cards** in the module footer to change the display or correct missing links.
+Keep the volume subject and chapter ID in the map registry. The AnKing tab automatically reindexes the installed cards when the registry, lesson titles or matching rules change. Check one subject filter, one newly matched card and the Unsorted list after registration. Adding a subject does not require a replacement pack. Run `node scripts/check_anking.js` and `node scripts/check_teaching.js`. With a test pack, open a later module, preview a matching term and return to the explanation. Verify that preview leaves the schedule unchanged, a rating updates the review count and Recall hides the drawers. Use **Inline cards** in the module footer to change the display or correct missing links.
 
 ## Part 3 — Pre-Ship Verification Script (`scripts/verify_chapter.py`)
 

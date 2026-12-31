@@ -80,7 +80,7 @@
       due.set(id,entry);
     }
     for (const [id, r] of Object.entries(data)) {
-      if (Number.isInteger(+id) && +id >= 0 && +id < pack.total && Number.isInteger(r?.due)) schedule(+id,r.due,1);
+      if (Number.isInteger(+id) && +id >= 0 && +id < pack.total && !pack.retired?.has(+id) && Number.isInteger(r?.due)) schedule(+id,r.due,1);
     }
     for (const c of cards) if (!c.control && c.status !== 'Mastered') schedule(c.id,c.due || today,2,c);
     function category(id, flags) {

@@ -272,7 +272,7 @@
       }
       return cards.filter(c=>matches.has(c.id));
     }
-    return {all,scopes,stamp,concept,question,find,indexed:!!pack.modules};
+    return {all:pack.retired?.size?all.filter(c=>!pack.retired.has(c.id)):all,scopes,stamp,concept,question,find,indexed:!!pack.modules};
   }
 
   function extraMistakes(data,known,ledger,edition) {
