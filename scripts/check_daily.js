@@ -19,8 +19,16 @@ for (const file of ['index.html','qbank.html']) {
     const footer=html.match(/<footer id="desk-footer">([\s\S]*?)<\/footer>/)?.[1];
     assert.match(footer,/<a id="cue"/,'Keep Resume reading available to Find via the footer');
     const routes=header.match(/<div class="desk-routes">([\s\S]*?)<\/div>/)?.[1];
-    assert.match(routes,/<a\b[^>]*href="\.\/qbank\.html#anking"[^>]*>\s*AnKing\s*<\/a>/,
-      'AnKing needs its own shortcut alongside QBank and Map');
+    const shortcuts=[...routes.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)].map(([,attrs,body])=>{
+      const label=body.replace(/<svg\b[\s\S]*?<\/svg>/g,'').trim();
+      assert(label,'Each shortcut needs a visible label beside the icon');
+      const name=attrs.match(/aria-label="([^"]+)"/)?.[1];
+      assert(name?.toLowerCase().includes(label.toLowerCase()),'Keep the visible label in the link name');
+      return [label,attrs.match(/href="([^"]+)"/)?.[1]];
+    });
+    assert.deepEqual(shortcuts,[
+      ['AnKing','./qbank.html#anking'],['QBank','./qbank.html'],['Map','./brain/index.html#map']
+    ],'Keep three separate shortcuts in the home header');
     assert.equal(header.match(/qbank\.html#anking/g)?.length,1,'Keep AnKing out of the desk tabs');
     assert(!html.includes('id="deck-shelf"'),'The home page should have only the AnKing shortcut');
   } else {

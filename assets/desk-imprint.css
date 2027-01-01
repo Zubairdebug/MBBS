@@ -118,7 +118,7 @@
 #desk-imprint dl div:first-child dt { font: 400 .75em/1.92 var(--type-arrakis); }
 #desk-imprint dl div:nth-child(3) dt { font-family: var(--leaf); }
 #desk-imprint .nav-type dt { font-family: "Space Grotesk", var(--sans); }
-#desk-imprint dl div:last-child { grid-column: 1 / -1; }
+#desk-imprint .ui-type dt { font-family: var(--sans); }
 #desk-imprint dl div:last-child dt { font-family: var(--script); }
 #desk-imprint dd { font: 400 13px/1.4 var(--sans); color: var(--ink-secondary); margin: 6px 0 0; }
 #desk-imprint p { max-width: 48ch; margin: .6em auto 0; text-wrap: balance; }

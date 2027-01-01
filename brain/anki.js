@@ -1586,7 +1586,9 @@
     moduleControls();
     if (!chapter || !pack) return;
     const ids = pack.chapters[chapter] || [];
-    original = $('#p-cards, #flashcards, #cards, #flashcard-container, #card-deck, #flashcard-app, #flashcard');
+    // Chapter 12 keeps #cards as a bookmarked heading above its actual deck.
+    original = chapter === 'nsaid' ? $('#p-cards') :
+      $('#p-cards, #flashcards, #cards, #flashcard-container, #card-deck, #flashcard-app, #flashcard');
     if (!original) {
       // Older chapter layouts may create their card view only on demand.
       floating = element('div', undefined, 'ak ak-fallback');

@@ -20,6 +20,7 @@ collection.media/
 build_*.py
 build_*.js
 !scripts/build_qbank.js
+!scripts/build_prescriptions.js
 build_*.mjs
 verify_*.py
 verify_*.js

@@ -78,9 +78,10 @@
     function rate(prefix,card,shaky,why) {
       const id=card.id, changes={};
       const edition=editions[prefix];
-      if(edition && storage.getItem(edition[0])!=='2'){
+      const build=prefix==='nsaid_shaky_'?4:2;
+      if(edition && storage.getItem(edition[0])!==String(build)){
         if(edition.some(k=>![null,'[]'].includes(storage.getItem(k)))) throw Error('OLD_EDITION');
-        changes[edition[0]]=2;
+        changes[edition[0]]=build;
       }
       const key=prefix+(prefix===physio && card.tag==='viva'?'viva':'cards');
       const update=(name,add)=>{

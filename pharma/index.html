@@ -1108,18 +1108,18 @@
           },
           {
             id: 'nsaid',
-            title: 'NSAIDs, Rheumatoid Arthritis (DMARDs) & Gout',
+            title: 'NSAIDs, Rheumatoid Arthritis, and Gout',
             system: 'Autacoids',
-            ref: 'Blueprint Ch. 12 (pp. 882–907) • Golan Ch. 43/46/49 • Katzung Ch. 18/36/58 • Lippincott Ch. 40 • Robbins 11e • FA 2026',
+            ref: 'Katzung 16e Chs. 18, 36, 58 · Golan 4e Chs. 43, 46, 49 · Lippincott 8e Chs. 40, 46 · First Aid 2027 (37e) · Boron & Boulpaep 3e · Robbins 11e · Pathoma · Blueprint™ Pharmacology Vol. 2 Ch. 12 pp. 882–907',
             status: 'live',
             file: './Nsaid.html',
             altFile: 'Nsaid.html',
             icon: 'flame',
-            totalModules: 8,
+            totalModules: 8
             storageKey: 'nsaid_app_completed',
             shakyKeys: ['nsaid_shaky_sbas', 'nsaid_shaky_cards', 'nsaid_shaky_viva'],
-            desc: '17 animated step-through SVGs from the COX cascade to the gout flare, 15 "Ask Why?" steppers with viva traps, name decoder with 31 stems and 16 mnemonics, ward lab with 12 conditions, 11 current medicines, lethal-interaction alerts and 14 cases (Dengue, Triple Whammy, Pregnancy, AERD, Post-MI, Reye), four patients followed from the first tablet to the last visit, module checkpoints, prescription cards with hidden doses, a two-drug comparator, a viva examiner, a written-answer trainer, a mistake notebook, 102 SBAs, 174 flashcards including 57 Prof Viva, 15 true/false sets, 182-term glossary, Anki export and a two-page printable cheat sheet.',
-            tags: ['8 Modules', '17 Animated SVGs', '102 Vignette SBAs', '174 Viva Cards', '182 Glossary Terms']
+            desc: 'Follow four patients through eicosanoid physiology, analgesic harms, DMARDs and gout. Explore a timed overdose plot, renal autoregulation and synovial targets. Practise prescriptions, viva chains, written answers and ward decisions.',
+            tags: ['8 Modules', '17 Interactive Models', '135 SBAs', '227 Flashcards', '259 Glossary Terms']
           }
         ]
       },
@@ -1171,7 +1171,7 @@
     // Card code + two-line scope for the dashboard. Chapters without an entry fall back to `desc`.
     const CARD_META = {
       gen_ch01: { code: '01', scope: 'Routes, ion trapping, ADME, dosing arithmetic, receptors, adverse reactions, trials and prescribing.' },
-      nsaid: { code: '12', scope: 'COX and 5-LOX pathways, aspirin and paracetamol toxicity, DMARDs and gout.' },
+      nsaid: { code: '12', scope: 'From arachidonate and platelet balance to analgesic toxicity, arthritis treatment and urate control.' },
       ans_part1: { code: '02A', scope: 'Autonomic circuits, cholinergic drugs, neuromuscular weakness, poisoning and glaucoma.' },
       ans_part2: { code: '02B', scope: 'Adrenergic pharmacology, dopamine, adrenaline, sympatholytics and glaucoma.' },
       cvs_part1: { code: '03A', scope: 'Cardiac and vascular physiology, diuretics, antihypertensives, heart failure and digoxin.' },
@@ -1272,11 +1272,14 @@
 
     function progressOf(chapter) {
       const total = chapter.totalModules || 0;
-      const done = chapter.storageKey ? Math.min(total, readArray(chapter.storageKey).length) : 0;
+      const current = chapter.id !== 'nsaid' || readStore('nsaid_build_version') === '4';
+      const done = current && chapter.storageKey ? Math.min(total, readArray(chapter.storageKey).length) : 0;
       return { done, total, pct: total ? Math.round((done / total) * 100) : 0 };
     }
 
     function shakyOf(chapter) {
+      if (chapter.id === 'nsaid' && readStore('nsaid_build_version') !== '4')
+        return { sbas: 0, cards: 0, vivas: 0, hasViva: true, total: 0 };
       const keys = chapter.shakyKeys || [];
       const sbas = keys[0] ? readArray(keys[0]).length : 0;
       const cards = keys[1] ? readArray(keys[1]).length : 0;
@@ -2166,7 +2169,7 @@
       path_ch03: { lists: ['path_ch03_mistakes', 'path_ch03_forms', 'path_ch03_prof', 'path_ch03_seen'] },
       path_ch05: { lists: ['path_ch05_mistakes', 'path_ch05_forms', 'path_ch05_prof', 'path_ch05_seen'] },
       path_ch04: { lists: ['path_ch04_mistakes', 'path_ch04_forms', 'path_ch04_prof', 'path_ch04_seen'] },
-      nsaid: { build: 'nsaid_build_version' },
+      nsaid: { build: 'nsaid_build_version', lists: ['nsaid_mistakes', 'nsaid_seen', 'nsaid_forms'] },
       diabetes_ch08: { build: 'diabetes_ch08_build' },
       endo_ch08c: { answers: 'endo_ch08c_state_v1' },
       gi_pharma: { answers: 'gi_ch09a_state_v1' },

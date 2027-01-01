@@ -24,7 +24,7 @@ assert.equal(review.track({tag:['Bangladesh Prof','USMLE Step 1']}),'both');
 assert.equal(review.track({track:'MBBS'}),'mbbs');
 assert.equal(review.track({track:'USMLE'}),'us');
 assert.equal(review.track({tag:'mech'}),'both');
-assert.equal(cards.nsaid.length,174);
+assert.equal(cards.nsaid.length,227);
 
 // Previous QBank versions could leave an extra copy of a viva mark.
 put(phys+'cards',[viva.id,step.id]);
@@ -57,7 +57,14 @@ deck.rate(legacy,{id:'fc1'},false);
 assert.deepEqual(get(legacy+'cards'),[2]);
 
 deck.rate('nsaid_shaky_',cards.nsaid.at(-1),true);
-assert.equal(get('nsaid_build_version'),2);
+assert.equal(get('nsaid_build_version'),4);
+put('nsaid_build_version',2);
+put('nsaid_app_completed',['m7']);
+assert.throws(()=>deck.rate('nsaid_shaky_',cards.nsaid[0],true),/OLD_EDITION/);
+assert.deepEqual(get('nsaid_app_completed'),['m7']);
+put('nsaid_build_version',4);
+deck.rate('nsaid_shaky_',cards.nsaid.at(-1),false);
+assert.deepEqual(get('nsaid_shaky_cards'),[]);
 put('diabetes_ch08_build',1);
 assert.throws(()=>deck.rate('diabetes_ch08_shaky_',cards.diabetes_ch08[0],true),/OLD_EDITION/);
 assert.equal(get('diabetes_ch08_build'),1);

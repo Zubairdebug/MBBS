@@ -22,7 +22,9 @@ Use [AGENTS.md](../AGENTS.md) for requirements, the [blueprint](chapter_blueprin
 
 `assets/study-labels.js` coordinates plain and themed names. `assets/object-history.js` handles phone navigation between focused objects on Browse and both maps. Preserve Back through overlays and object visits without recording each pan or zoom. Keep keyboard access, touch, reduced motion, and the hub's `data-page-transition` style.
 
-The desk tablist contains only the three home views. AnKing is a direct link in `.desk-routes` alongside QBank and Map. Keep `#cue` in the footer as the saved passage target for the Resume reading search action. `#dune-go` follows the selected chapter or module. In the Chapter list, `paintIndex` derives the progress buttons and compact selector from the same filtered rows and `SHOW`. Tool and total disclosures are temporary. Keep `mbbs_index_folds` for the phase and subject choices. When updating the Orrery, match its versioned URL in `index.html`, `sw.js` and `scripts/check_offline.js`.
+The desk tablist contains only the three home views. The separate links in `.desk-routes` appear in the order AnKing, QBank and Map. Each link has a text label beside its icon and an accessible name. Keep `#cue` in the footer as the saved passage target for the Resume reading search action. `#dune-go` follows the selected chapter or module.
+
+In the Chapter list, `paintIndex` derives the progress buttons and compact selector from the same filtered rows and `SHOW`. Tool and total disclosures are temporary. Keep `mbbs_index_folds` for the phase and subject choices. When updating the Orrery, match its versioned URL in `index.html`, `sw.js` and `scripts/check_offline.js`.
 
 ### Page themes and reading
 
@@ -33,6 +35,10 @@ On a standard chapter, `brain/anki.js` with `data-chapter` installs the shared r
 `physiology/human_physiology.html` sets `data-native-reader` on both `brain/anki.js` and `brain/search.js`. Keep its native Find, lesson controls, movable exam UI and inline teaching placements. Test integrations directly. See [inline teaching cards](chapter_blueprint.md#inline-anking-teaching-cards).
 
 ## Registering a chapter
+
+**Lesson order and permanent routes.** Pharmacology 12 uses the case-sensitive file `pharma/Nsaid.html` and registry ID `nsaid`. The eight modules in its Build 2 shell follow `CHAPTERS.lessonOrder` (`1,2,3,4,5,6,8,7`). Aspirin is second, the four returning patients are seventh (`#m8`) and ward practice is last (`#m7`). Keep the original anchors and the draft aliases `#m9` through `#m18`. Resolve headings through their enclosing module.
+
+The root `VOLUMES.nsaid.sba` opens `#p-exam`. The older `#sba` and `#cards` headings remain link targets. In this chapter `brain/anki.js` switches the actual `#p-cards` deck. The prescription builder reads the standard `RXC` array.
 
 1. Use a permanent filename, unique chapter ID and progress keys. Inspect one matching registry row. Keep `CHAPTERS` in `index.html` readable as literal data by `brain/literal.js`. Set `id`, `code`, `title`, `short`, `file`, `modules`, `sba`, `cards`, `key`, `shaky`, `scope` and `words`. The default subject and directory are Pharmacology and `pharma/`. Supply `subject` and `dir` including the trailing slash for others. `file` is the basename. `shaky` is a prefix ending in `_shaky_`.
 2. Match the subject hub's live entry, progress, links and count. Pharmacology uses `DEFAULT_CHAPTERS` with grouped `children` where applicable. Physiology uses its own `DEFAULT_CHAPTERS`. Pathology uses `PATHOLOGY_CHAPTERS` and roadmap markup. Inspect the separate Pathology and Physiology backup entries in `pharma/index.html`. Update an affected entry there too.
@@ -46,7 +52,7 @@ On a standard chapter, `brain/anki.js` with `data-chapter` installs the shared r
 | --- | --- | --- |
 | `CHAPTERS`, volume metadata, chapter markup and arrays, names, bridges, `build-search.js`, `build-dictionary.js` | `node brain/build.js` | `graph.js`, `sentences.js`, `home.js`, `search-data.js` |
 | Chapter question and card arrays including supplements, registry counts and supported legacy adapters | `node scripts/build_qbank.js` | `qbank.js` (Step 1 and shared), `practice-data.js` (Prof-only supplement and built-in cards) |
-| Pharmacology `RXC`, legacy ANS `cases` and NSAID `RX` | `node scripts/build_prescriptions.js` when available | `prescription-data.js` |
+| Pharmacology `RXC`, including NSAIDs, and legacy ANS `cases` | `node scripts/build_prescriptions.js` when available | `prescription-data.js` |
 
 Append `--check` to compare without writing. `--search-only` on the map builder and `--practice-only` on the QBank builder are narrow refreshes. Use full builds for registry changes. Never edit generated indexes by hand. Search indexes contain public lessons only. Private results are added locally at runtime.
 
@@ -61,6 +67,8 @@ Append `--check` to compare without writing. `--search-only` on the map builder 
 * **AnKing.** `brain/anki.js` handles the private collection, matching and card interactions. `ankimatch.js` matches topics and questions. `teaching.js` adds inline drawers. `anking-tab.js`, `review-panels.js`, `daily.js`, `fsrs.js` and `decks.js` share card identities across sessions. Preserve the bundled scheduler and licences. `analytics-model.js`, `analytics.js` and `analytics-export.js` separate recorded activity from forecasts.
 
 ## Storage and sync
+
+**Chapter 12 edition change.** Version 4 keeps Build 2 module completions, active module and recognised practice IDs. It groups completed Build 3 lessons by topic, restores archived Build 2 completions when present and maps active lessons back to the eight original modules. Prior values are saved under `nsaid_previous_2`, `nsaid_previous_3` or `nsaid_previous_early`. The chapter writes `nsaid_build_version` last and rolls back failed writes. Open the chapter once to migrate earlier work before using shared card review. New decks start at 4. Both hubs register `nsaid_mistakes`, `nsaid_seen` and `nsaid_forms` alongside the permanent progress and shaky lists.
 
 | State | Owner and boundary |
 | --- | --- |

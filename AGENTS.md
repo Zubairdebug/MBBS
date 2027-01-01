@@ -6,7 +6,9 @@ Project rules for `zubairdebug/MBBS` (`https://zubairdebug.github.io/MBBS/`), an
 
 Use this file for permanent standards and [architecture](docs/architecture.md) for file ownership, routes, storage and build dependencies. Read the relevant [study workflows](docs/study_features.md) before changing shared behaviour. A legacy chapter can illustrate a pattern but cannot waive a teaching or accessibility rule.
 
-* **New chapter or major expansion.** Start with the [reusable prompt](docs/chapter_prompt.md), read the [chapter blueprint](docs/chapter_blueprint.md) and work through the [chapter checklist](docs/chapter_checklist.md). Map the syllabus and sources before coding. Preserve subject exceptions in §§0, 1 and 8.
+* **Every new chapter and upgrade.** Start with the [reusable prompt](docs/chapter_prompt.md), read the [chapter blueprint](docs/chapter_blueprint.md) and work through the [chapter checklist](docs/chapter_checklist.md). Map the syllabus and sources before coding. Preserve subject exceptions in §§0, 1 and 8.
+* **Build 2 sets the editorial and visual standard.** Match the prose, pacing, scaffolding and dark-native diagrams of committed `pharma/Nsaid.html`. Inspect targeted snippets of `HEAD:pharma/Nsaid.html`. Use `bbabdb8:pharma/Nsaid.html` if HEAD moves beyond Build 2. The working copy may differ. Keep the Build 3 safeguards for local-PDF provenance, verdicts, native dialogs and SVG updates (§§1, 4 and 5).
+* **Upgrade in place by default.** Preserve a working chapter’s shell, module arc, voice, teaching scaffolds and dark glass. Patch verified medical depth, missing topics, source verdicts and technical defects where they belong. A full syllabus audit or a request to upgrade a chapter does not authorise a ground-up rewrite. Replace the shell only with the user’s explicit approval.
 * **Shared tools or release.** Use the [release checks](docs/beta-release.md) and [clinical case guide](docs/clinical_cases.md) where applicable. [Quality review](docs/quality_review.md) records what was actually checked at a given revision. Repeat affected checks for the current change.
 
 ### Mandatory documentation maintenance
@@ -87,7 +89,7 @@ The [feature and maintenance guide](docs/study_features.md) records the implemen
    * **Strict Separation of Divergent Bangladesh Guidelines**. Whenever a Bangladesh clinical guideline (DGHS, NTP, BMU, icddr,b, BADAS, BDNF) diverges from USMLE Step 1 / standard textbook protocols, **never** mix it inline inside the main USMLE/textbook modules or USMLE SBA stems/answers. Move all divergent Bangladesh protocols into a **dedicated separate section** titled **"Bangladesh Clinical Practice (Divergent from USMLE)"** and tag any Bangladesh-specific ward/OSPE cards clearly as `[BD Practice]`.
    * Apply this to all subjects, new chapters and edits. Keep divergent schedules, dose examples, local simulators, comparisons and verdicts in that section. Exclude them from Step 1 explanations, mixed-track questions, exports and shared revision sheets. Verify the issuing authority, edition, location and status. Flag drafts or conflicting instructions explicitly.
 
-   * Integrate official Bangladesh protocols wherever clinically applicable: **DGHS STG**, **DGHS Dengue**, **DGHS Malaria (6th Ed.)**, **NTP TB (6th Ed.)**, **NKEP Kala-azar**, **NLP Leprosy MDT**, **icddr,b Cholera/Enterics**, **BMU (BSMMU) Antibiotic Guidelines**, and **NASP HIV/ART**.
+   * Use applicable protocols verified in the official PDFs in `references/` for DGHS STG, DGHS Dengue, DGHS Malaria (6th Ed.), NTP TB (6th Ed.), NKEP Kala-azar, NLP Leprosy MDT, icddr,b Cholera/Enterics, BMU (BSMMU) Antibiotic Guidelines and NASP HIV/ART. If an official PDF such as DGHS, NTP or BDNF is missing, name the missing document in the local section and record the gap in the audit. Omit the unverified regimen. An exam guide cannot establish an official ward protocol.
 
 4. **Viva Question Bank (`references/pharmaproff`) — Post-Foundation Cross-Check Only:**
 
@@ -97,29 +99,27 @@ The [feature and maintenance guide](docs/study_features.md) records the implemen
 
 5. **Visible Source Provenance:**
 
-   * Display subtle `JetBrains Mono` source provenance tags on major mechanism blocks, clinical tables, and national guideline callouts (e.g., `Katzung 16e · Golan 4e · Lippincott 8e · NTP 6e`). Explicitly note any textbook vs. guideline disagreements or Blueprint™ errata.
+   * Put quiet `JetBrains Mono` source tags on major mechanisms, clinical tables and guideline callouts. Give the source, edition and verified locator (§1.7). Keep citations close to the teaching they support.
 
-   * **Settle every disagreement with a verdict.** State each position, explain the difference and distinguish Prof, Step 1 and ward decisions. For divergent Bangladesh guidance, put the entire comparison in the separate section required by §1.3. If the opened sources cannot settle it, say so plainly instead of guessing.
+   * **Where sources differ** is a dedicated, concise verdict section. For each textbook, Blueprint™ or guideline conflict, cite both positions, explain why they differ, identify any erratum and give the Prof, Step 1 and ward decisions. Mark any unresolved point honestly. Keep the entire comparison and verdict for divergent Bangladesh practice inside §1.3’s section. Link there without repeating its content.
 
 6. **Mandatory Pre-Build Syllabus Audit:**
 
-   * Before coding a new chapter, map the full textbook + Blueprint™ TOC first, then run the `pharmaproff` completeness check. Split massive chapters cleanly into Part 1 / Part 2 companion files.
+   * For new chapters and substantive upgrades, map the full textbook and syllabus scope first. For Pharmacology, complete the Blueprint™ map before checking `pharmaproff`. For upgrades, map gaps to existing sections. Split a genuinely massive new chapter into companion parts only at a substantive teaching boundary.
 
 7. **Fact-Check Against the Opened Source:**
 
-   * Before a chapter ships, check every dose, duration, lab cutoff, classification, SBA answer key, and flashcard answer against the opened page of its source. Never fill one in from memory.
-
-   * Put the printed page number in the provenance tag (`<Book> <edition>e p. <page>`). If the PDF has no printed page numbers, cite the section or figure instead.
-
-   * If a fact is not in any opened source, tag it `Standard teaching` instead of naming a book, and list it in the final chat reply so it can be checked. Never tag a dose this way: find a source or leave the dose out.
+   * **Strict local-PDF provenance.** Open the relevant pages in `references/`. Verify every dose, duration, lab cutoff, classification, SBA key, distractor explanation and flashcard answer there. Never fabricate a citation, trial, guideline year or external rule. Prior chapters, summaries and memory cannot establish a claim.
+   * Cite the verified **printed page** (`<Book> <edition>e p. <page>`), never the PDF viewer index. Only for an e-book PDF without printed folios, cite the verified chapter, section, table or figure that supports the claim.
+   * Omit unverifiable doses and unsupported clinical instructions. Reserve `Standard teaching` for clearly identified background explanations without an opened source, and list them in the final reply for review. This label cannot substitute for evidence on a protocol, threshold or assessed answer.
 
 ## 2. Step-by-Step Conceptual Foundation Standard (Independent of Exam Q&A)
 
-Do **not** write telegraphic one-liner dumps, assume prior pathology/microbiology recall, or frame teaching prose as a list of viva answers. Every clinical fact must feel inevitable from its underlying biology:
+Teach as a mentor who can see where a beginner might lose the thread. Ground the explanation in something the student can picture. Build the biology independently of viva prompts and explain each causal link without assuming prior pathology or microbiology recall.
 
-1. **Progressive Teaching Ladder, Layers 0–7 ("Start From Zero, Finish at the Bedside"):** Build every disease, organ system, or drug class in strict conceptual sequence:
+1. **Progressive teaching ladder, Layers 0–7.** Use the layers below to check medical coverage within a coherent lesson. In the reader, follow **Level 1: the cell → Level 2: the tissue → Level 3: the patient**. Let each level explain the next. Keep levels and layers within substantive modules.
 
-   1. **Layer 0 — Normal Biology / Pathophysiology From Zero:** Normal cellular, physiological, immune, or microbial mechanics before mentioning a single drug. Build normal function in fixed steps: **molecule → cell → tissue → organ → whole body**. Then show exactly which step the disease breaks and how the damage spreads to the steps above it.
+   1. **Layer 0 — Normal first, in five steps.** Before explaining pathology or drugs, show the zoom scaffold **01 Molecule → 02 Cell → 03 Tissue → 04 Organ → 05 Whole body → ! What breaks**. Explain how each scale depends on the previous one. At the break, identify the failed step and trace the consequences back to the patient.
 
    2. **Layer 1 — Molecular Target & Binding:** Exact receptor, enzyme, ion channel, transporter, cell wall, or ribosomal site.
 
@@ -129,21 +129,21 @@ Do **not** write telegraphic one-liner dumps, assume prior pathology/microbiolog
 
    5. **Layer 4 — Spectrum, Classification & PK/PD:** ADME, bioavailability, barrier penetration (BBB/placenta), elimination, half-life, and dosing logic (`T > MIC`, `Cmax/MIC`, loading vs. maintenance).
 
-   6. **Layer 5 & 6 — Clinical Uses, Guidelines & Toxicity Fixes:** First-line regimens, Bangladesh national protocols, contraindications, DDIs, and *Molecular cause → Clinical sign → Bedside fix* for every major adverse effect.
+   6. **Layers 5 and 6 — Clinical uses, guidelines and toxicity.** Explain verified first-line regimens, contraindications and interactions. For each major adverse effect, trace *molecular cause → clinical sign → bedside fix*. Apply §1.3 to Bangladesh protocols, including prescription cards and ward simulators.
 
    7. **Layer 7 — The Patient (Clinical Reasoning):** Presentation → differential diagnosis → which test and why → treatment choice for this patient → monitoring → what to do if treatment fails. Explain each decision using the earlier layers. End with a short **On the ward** list: what to ask, what to examine, and what to look for.
 
-2. **Inline Medical Term Decoding:** Define every unfamiliar technical or classification term right where it first appears in plain English + word roots (e.g., *Paucibacillary* = *pauci* \[few\] + *bacilli* → strong Th1 immunity, ≤5 lesions → 2-drug 6-month MDT).
+2. **Decode on first use.** Define unfamiliar terms and classifications inline in plain English. Unpack useful word roots where the student first meets the term, then show what it means in this mechanism.
 
-3. **Causal Prose Over Bare Bullets:** Explain the *why behind every line*. Never shorten medical explanations or omit clinical detail to fit a card layout. Write in clear, simple, everyday English with short sentences and intuitive analogies before introducing technical jargon—prioritize conceptual understanding without ever removing or diluting exam-focused facts, classifications, doses, or traps.
+3. **Mentor prose.** Open with a concrete hook such as “Start with a scraped knee.” Vary sentence length, use familiar images and carry the reader from one observation to the next. Never cut reasoning, classifications, verified doses or exam traps to fit a card. Avoid choppy audit bullets, viva-answer dumps and defensive disclaimer language. Ban model caveats such as “The units in this example are invented for arithmetic”, “This is a mechanism illustration, not a prediction of event rates” and “No numerical filtration estimate can be inferred”. If genuinely needed, mark a schematic or illustration once, quietly. Never repeat that warning in the body or captions. Keep real clinical cautions, uncertainty and source gaps explicit.
 
-4. **No Arbitrary Count Limits — Quality & Conceptual Necessity Decide Everything:** There is **no fixed limit or forced quota** on the number of modules, animated SVGs, visuals, tables, steppers, SBAs, flashcards, or glossary items. Decide every count purely by teaching quality and conceptual necessity: create as many modules and rich animated visuals as the chapter genuinely needs so each concept is crystal clear and uncrowded, and never pad with low-value filler diagrams just to inflate a number.
+4. **Substantive modules only.** Keep a mechanism, its consequences and the patient decision together. Use anchored subsections and optional depth for related detail. Never fragment a chapter into 15–18 micro-modules or turn each syllabus row into a lesson. Require a distinct teaching purpose for each module and a distinct visual question for each diagram (§4). Preserve full syllabus, glossary and exam coverage.
 
-5. **One Patient Through the Chapter:** Introduce a fictional patient in Module 1 and return to them as each layer explains another symptom, sign, lab result, or treatment decision. Finish their story in Layer 7. If a chapter covers unrelated conditions, use one patient for each major condition instead of forcing one case to fit everything.
+5. **Returning patients.** Introduce the fictional patient or patients in Module 1. Use a **2×2 card grid** for the returning cast. Keep each person’s context, telling clue and question on a separate card, stacking cards on narrow screens. Never flatten the cards into dense paragraphs. Follow one patient per major condition, revisit them as the mechanism explains each finding, and resolve each story in Layer 7.
 
 ## 3. Approved Pharmacology Reference Websites
 
-Cross-check visual mechanisms, clinical pearls, and teaching diagrams from these trusted sources when needed:
+Use these sites for visual or teaching cross-checks. Verify medical claims and external rules against the local PDFs under §1.7.
 
 * **Dr. Garg Learning:** `https://drgarglearning.com/subjects/pharmacology/`
 
@@ -290,13 +290,13 @@ Use each organ system's signature accent subtly (status dots, progress hairlines
 
 * **Sticky Chapter Outline & Effortless Orientation:** Provide a clean, quiet sticky section rail on desktop (and a single-tap frosted bottom/top sheet on iPad/mobile) showing current module + step progress so readers never feel lost in deep chapters.
 
-* **Typography & Long-Form Reading Rhythm.** For chapters follow the type roles below. Preserve the shared subject styles and Arrakis title treatment. In standalone lessons cap causal prose at `68ch` with `line-height: 1.75`. Let the shared reader and student preferences adjust width, spacing and type on screen. Break dense concepts into numbered progressive blocks such as `01 · BIOLOGY`, `02 · TARGET` and `03 · RESISTANCE`.
+* **Typography and reading rhythm.** Keep the shared subject styles, Arrakis title treatment and the type roles below. In standalone lessons cap prose at `68ch` with `line-height: 1.75`. Respect student width, spacing and type preferences. Use the zoom scaffold and teaching levels in §2 to guide the eye through long explanations.
 
-* **Generous Negative Space & Zero-Crowding Cards:** Use a spacious frosted hero stage (`rounded-[26px]`, `p-8` to `p-12`) + airy 2-to-3 column grids (`gap-6`, `rounded-[22px]`). Never crowd cards with >4 primary elements or nest cards inside cards.
+* **Space and cards.** Give the frosted hero room to breathe. Keep the returning-patient grid in §2.5. Use two or three columns for other comparisons where space permits. Keep each card focused on one idea and avoid nested cards.
 
 * **High-Craft Clinical Tables:** Use sticky header rows, sticky first columns on wide comparison tables, subtle horizontal scroll-fade cues on mobile/iPad, and optional 1-tap subclass filter pills so students can isolate key patterns (e.g., *Pregnancy-safe*, *CNS-penetrating*, *Pseudomonas-active*) without squinting.
 
-* **Luminous SVG Studio Stage:** Frame interactive teaching SVGs inside an elevated frosted glass stage (`--glass-elevated`, `1px` specular rim, mono provenance/legend bar, unified frosted `Play / Pause / Step / Reset` dock, and clickable legend pills that isolate the selected pathway). Include a `Reveal All / Hide All` reset inside **Recall Mode**.
+* **Reading / Focus / Practice.** Keep the top mode switcher at the module opening. Reuse the shared reader’s controls and preserve native reader equivalents. Keep module practice scoped to the current lesson and restore the original passage on return.
 
 * **Power-User Study Keyboard Shortcuts (With Subtle `?` Hint):** Support `/` or `Cmd/Ctrl+K` (Glossary/Search), `R` (Recall Mode), `D` (Depth toggle), `Space` (Flip Flashcard), `←`/`→` (Prev/Next Card), and `1`–`5` (SBA answer selection) when focus is not inside an input.
 
@@ -314,13 +314,19 @@ Use each organ system's signature accent subtly (status dots, progress hairlines
 
 ### Visual & SVG Animation Standards (Mandatory for All Chapters)
 
-Apply these rules to new chapters and chapter edits across every subject. They do not change hub design. Use `pharma/cns_part3.html` as the visual reference and [the chapter blueprint](docs/chapter_blueprint.md#visual-and-svg-animation-standards) for examples and verification. Follow the measurements here even when an older drawing differs.
+Follow committed Build 2 of `pharma/Nsaid.html` for the relationship between prose, glass, linework and space. Apply these requirements and the [blueprint checks](docs/chapter_blueprint.md#visual-and-svg-animation-standards) to all subjects, including upgrades. Hub design stays separate.
 
-* **Type.** Embed licensed fonts and their notices for offline use. Use Instrument Serif regular for chapter, module and major section titles, with italic for a short phrase in the hero. Use Newsreader for introductions, figure headings and questions, Inter for prose, labels and controls, and JetBrains Mono with tabular figures for indices, sources, doses, units and timers. Respect shared screen typography and reading preferences, including Newsreader for extended reading and Dune Rise for Arrakis landmarks.
-* **Colour with meaning.** Keep the subject or system accent for navigation and progress. Carry each structure’s colour from hero to label, pathway and legend. Use cobalt or teal for normal or excitatory flow, crimson for inhibition or danger, amber for caution and violet for a distinct target or route. Pair colour with words, symbols or line styles. Preserve diagnostic stain colours and ≥4.5:1 text contrast in every supported theme.
+* **Cap diagrams by teaching need.** Include a bespoke drawing only when seeing a spatial relationship, a change over time or a causal mechanism materially helps. Combine states of the same model. Omit repetitive wireframes and decoration. There is no diagram quota per module.
+* **Dark-native surface.** Design for the Arrakis starfield by default and honour saved preferences (§0.4). Keep the SVG and its viewport `transparent` on the chapter glass or a subtle dark card. Use chapter CSS custom properties for strokes, fills, markers and labels so the artwork adapts cleanly to `DAY` and every supported theme. Ban opaque cream or paper canvases (`background: var(--paper)`), pastel bubble gradients (`#fff0bd`, `#ffc49e`, `#eaffec`) and oversized 20px+ pill callouts. Keep the hit areas in §4.
+* **Three visible layers maximum.** Reject six-layer dashboards. Keep source tags and reasoning in the surrounding passage. Fit playback and parameter controls into the existing rows, with details and Structure Cards available on demand. No extra permanent title, readout, caption or playback panels.
+  1. One compact row of drug/state selector pills with **Enlarge diagram** (toggles to **Fit diagram**).
+  2. The clean SVG with a clear visual hierarchy, grouped pathways and legible labels.
+  3. One quiet footer with a three-dot legend (`Drug`, `Inflammatory / harmful`, `Protective / restored`) and `Step X of Y`. For other subjects use accurate equivalent labels. Preserve pathway isolation and Recall’s **Reveal All / Hide All** without adding a dock.
+* **Type.** Preserve a working reader’s type and spacing. For new chapters, embed licensed fonts and their notices for offline use. Use Instrument Serif regular for chapter, module and major section titles, with italic for a short phrase in the hero. Use Newsreader for introductions, figure headings and questions, Inter for prose, labels and controls, and JetBrains Mono with tabular figures for indices, sources, doses, units and timers. Respect shared screen typography and reading preferences, including Newsreader for extended reading and Dune Rise for Arrakis landmarks.
+* **Colour with meaning.** Keep the system accent for orientation. Use `--cta-bg` for the drug, `--signal-danger` for harm and `--signal-safe` for protection. Carry the same meaning from illustration to legend, with words, symbols or line styles alongside colour. Preserve diagnostic stain colours and ≥4.5:1 text contrast across themes.
 * **Composition.** Each interactive `STAGES` model uses responsive inline SVG with `viewBox="0 0 840 380"`. Reserve a 24 px outer margin and ≥10 px between label edges and contours, arrows or `ANAT` pins in native coordinates. Keep leader lines uncrossed. Check moving objects and long labels at every step. Heroes and specimens retain their own aspect ratios.
-* **Anatomy.** Draw recognisable, source-checked structures at plausible relative scales. Build truly bilateral geometry once with `mirror(cx, halfSvg)`. Preserve genuine asymmetry, laterality and pathology. Use a shared `bouton(...)` for terminals and a gapped membrane helper for every embedded channel, pump or receptor. Stop heads, tails and membrane fills at the protein edges.
-* **Line and light.** Use stroke widths of 2 for primary outlines, 1.2–1.5 for details and arrows, and 1 at low opacity for grids and reference axes. Use subtle `<linearGradient>` fills at 6%–28% opacity. Reserve glow for active signals, ions or binding sites. Keep containers, anatomy at rest and static labels still and unlit.
+* **Bespoke anatomy and pathways.** Give each major interactive diagram its own source-checked contours, pathway layout and landmarks at plausible scales. Never recycle an `oval()` / `lens()` / `solid()` factory across stages. Share small utilities for true symmetry, labels and membrane gaps. Preserve real asymmetry, laterality and pathology. Stop lipid heads, tails and membrane fills at embedded protein edges.
+* **Line and light.** Use stroke widths of 2 for primary outlines, 1.2–1.5 for details and arrows, and 1 at low opacity for grids and axes. Keep resting anatomy, containers and labels still and unlit. Use restrained translucent tints only to clarify the mechanism.
 * **Motion.** Show a specific cause and consequence. Drive geometry, traces, cursors, captions and `read()` from the same state. A blocked path must visibly stop or diminish. Pause must freeze motion. Step and Reset must give reproducible frames. Respect reduced motion. Avoid decorative bouncing, idle pulsing, generic boxes and dots, invented measurements and filler stages.
 * **After every chapter edit.** Run `node --check` on every inline script (also covered by `scripts/verify_chapter.py`). In every supported theme, check every `ANAT` pin including `extras` against the actual landmark, selection ring and card. Test Recall, Full Forms, controls, reduced motion and offline rendering at 375, 820 and 1280 px. Resolve console errors, clipping, collisions and misplaced pins. Report any unverified checks.
 
@@ -332,11 +338,11 @@ Build each chapter as a **single HTML lesson** with inline chapter-specific `<st
 
     **Judge depth by understanding.** Use as much explanation as the topic needs. Check that the reader can follow each causal step, understand important exceptions and apply the reasoning to a case. Keep essential reasoning in Core Review. The number of `.deep` blocks is informational, with no minimum or maximum. Follow the [teaching depth review](docs/chapter_blueprint.md#reviewing-teaching-depth).
 
- 2. **Uncapped, Quality-Driven Modules:** No fixed module count — divide each chapter into as many natural, well-paced modules as conceptual clarity and syllabus depth demand.
+ 2. **Module scope.** Apply §2.4. Give the student a complete causal story before changing modules.
 
- 3. **Editorial Frosted-Glass Chapter Hero + Expandable 30-Second Beginner Primer** at the top of Module 1.
+ 3. **Chapter opening.** Pair the frosted hero and top **Reading / Focus / Practice** controls with a collapsible **30-second beginner primer** in Module 1, the returning-patient cards and **Normal first, in five steps** (§2). Preserve existing helpful primers.
 
- 4. **Uncapped, Quality-Driven Animations, Visuals & Quantitative Sliders:** No arbitrary cap or minimum on animated teaching SVGs, interactive pathway visuals, or diagrams. Decide the exact count purely on instructional quality — build high-craft animated SVGs (with Play/Pause/Step controls, clickable drug/resistance toggles, and Recall Mode occlusion) for every mechanism or kinetics concept that genuinely benefits from visual teaching, without padding filler graphics. Where a chapter involves quantitative curves or thresholds (e.g., `T > MIC` vs `Cmax/MIC`, eGFR clearance, dose-response shifts, nomograms, insulin curves), include 1–2 interactive **parameter sliders** that update the curve live.
+ 4. **Interactive teaching.** Apply the three-layer limit in §4. For a genuine quantitative relationship, let the student vary a relevant parameter and see the plot respond. Keep units and thresholds sourced. Use compact Play, Pause, Step, Reset, state selection and Recall controls for animated models.
 
    * **Structure Decoder & Model Correlator:** Every new chapter or visual upgrade with an anatomical, histological, or pathway SVG must implement the two-way `ANAT` decoder in [the chapter blueprint](docs/chapter_blueprint.md#structure-decoder--model-correlator-anat). Link prose to exact model landmarks and SVG selections to Structure Cards. Require Recall masking, keyboard access, mobile support, and offline operation.
 
@@ -370,11 +376,11 @@ Build each chapter as a **single HTML lesson** with inline chapter-specific `<st
 
 13. **Uncapped Searchable Glossary Modal (`/` or `Cmd/Ctrl+K`)** and **Printable Night-Before Cheat Sheet** (`@media print` clean monochrome/high-contrast print layout without glass blur artifacts).
 
-14. **Safe Browser Code.** Never use `alert()`, `confirm()` or `prompt()` in chapter code. Wrap all `localStorage` calls in `try/catch`. Render local `ICON` paths after dynamic updates. Only call `lucide.createIcons()` where a legacy page already supplies that library.
+14. **Clean DOM and safe browser code.** Use native `<dialog>` modals with `showModal()`, a labelled close action, Escape and focus return. Never use `alert()`, `confirm()` or `prompt()`. Mount each interactive SVG once. Update existing nodes through `data-*` attributes or targeted DOM mutations. Never rebuild the tree or rewrite `innerHTML` on animation frames. Wrap storage access in `try/catch`. Render local `ICON` paths after dynamic updates. Only call `lucide.createIcons()` where a legacy page already supplies it.
 
 15. **Module Checkpoints (Recall While Learning):** End every teaching module with 2–3 short questions on that module, including at least one "predict what happens next" question. The student commits to an answer before the explanation appears, and the explanation says why. Keep checkpoints out of the SBA and flashcard arrays, so the root hub totals stay correct.
 
-16. **"Can I Close the Book?" Panel:** Near the end of every chapter, show a table of the textbook sections it covers, with each book, section, printed pages, and the module that teaches it. Below it, list everything left out, why, and exactly where to read or see it (real photographs, for example, with the figure to open). Build the table from the pre-build syllabus audit (§1.6). Never mark a section as covered unless its pages were opened and its content is in the chapter.
+16. **Can I Close the Book?** Near the end, map each covered textbook section to its book, verified printed pages (or the locator allowed by §1.7) and teaching module. List omissions, why they matter and where to study them. Build this panel from the syllabus audit. Count only opened, taught material. Include the concise **Where sources differ** section (§1.5) without duplicating divergent local guidance.
 
 17. **Mistake Notebook:** After a wrong SBA answer, or a flashcard, viva, or checkpoint miss, let the student tap one reason: **Didn't know**, **Mixed up**, or **Misread**. List the misses in the exam module, filterable by reason, each with a link back to the section that teaches it and a way to clear it once learned. Save them under a new prefixed key (such as `path_ch03_mistakes`) as a list of short strings, `<questionId>|<unknown|confused|misread>|<moduleId>`, at most 80 characters each, because the hub backup drops anything longer or nested.
 
@@ -384,7 +390,7 @@ Build each chapter as a **single HTML lesson** with inline chapter-specific `<st
 
 2. **One Chapter Per Session:** Start a fresh `/clear` session for each chapter so context stays sharp and free of context rot; avoid reading unrelated HTML chapters.
 
-3. **Surgical Edits on Existing Files:** When updating an already-built chapter, patch only the target blocks instead of rewriting untouched sections.
+3. **Continuity during upgrades.** Patch only affected blocks. Preserve all existing module and section anchor IDs, heading targets, `data-stage` keys, progress, saved practice and reader hooks. Keep `AnKing · Passage · N cards` bars at matching passages via the [existing loader](docs/chapter_blueprint.md#inline-anking-teaching-cards). Check old deep links and card previews after edits. Explicit approval to replace a shell does not retire these compatibility requirements.
 
 4. **Concise Chat Replies, Maximum App Depth:** Keep terminal chat replies concise while putting 100% of the depth into the HTML chapter itself.
 
@@ -440,7 +446,7 @@ Sections 0, 2, 4, 5, 6 and 7 apply in full. Where §5 names a drug feature, use 
 
    5. **Prof Viva questions** and **Arif Pathology Guide** (2025, Vol. I & II) — strictly a post-foundation DU/Bangladesh Prof completeness cross-check, exactly as in §1.4, never the conceptual foundation. Tag matching cards `Prof Viva`.
 
-   Read the chapter from the PDFs in `references/`. If a source is missing there, stop and ask for it. Never cite a book that was not opened.
+   Read the chapter from the PDFs in `references/`. If a required Pathology source listed above is missing, stop and ask for it. Handle missing official Bangladesh guidance under §1.3. Never cite a book that was not opened.
 
 2. **General Pathology roadmap (build in this order):** Ch. 01 Cell Injury, Cell Death & Adaptations · Ch. 02 Acute & Chronic Inflammation & Tissue Repair · Ch. 03 Hemodynamic Disorders, Thrombosis & Shock · Ch. 04 Immunopathology & Amyloidosis · Ch. 05 Neoplasia · Ch. 06 Genetic & Environmental Pathology. Systemic Pathology starts only after these six.
 
@@ -485,7 +491,6 @@ These are separate jobs, not chapter rules. Never start one during a chapter ses
 ## MED RESURRECTION Chapter Architecture & Style Anchor
 
 - **File and shell.** Keep the lesson in one HTML file (`<html lang="en" data-depth="deep">`) with inline chapter-specific styles and SVG `ICON` map. Follow §0.4 and the [blueprint](docs/chapter_blueprint.md) for pre-paint theme boot, last-opened tracking, manifest, Apple meta tags, deferred sync, shared reader, ratings and worker registration. Use local dependencies only for the reading interface.
-- **Visual Tokens & Layout:** Apply §4’s chapter typography, colour, geometry and motion rules. Use the [visual standards and checks](docs/chapter_blueprint.md#visual-and-svg-animation-standards) for every chapter. `--canvas-bg`: `#F1F0EC` (light) / `#0A0A0C` (dark) with 3 subtle radial washes on `body::before`. Distinct `--sys` accent per Pharmacology chapter (e.g. `#1D4ED8`/`#60A5FA` cobalt for CNS, `#C2410C`/`#FB923C` terracotta for Endocrine); Pathology uses `#9F1239`/`#FB7185` crimson plus histology stain palette (`--he`, `--eo`, `--eo-d`, `--tis`, `--pale`, `--chz`, `--fatt`, `--rim`, `--muc`). Fixed pill `.top.glass` header, `.hero.glass` with `#hero-art` and `#prog`, sticky `.rail`, mobile `#b-out` dialog, lazy `mount(n)`, and `@media print` 3-column monochrome A4 `#cheat` sheet.
-- **Prose & Module Rhythm:** Plain, crisp, mechanism-first prose. Each core module includes `<details class="primer glass">`, numbered `.ly` layers with `.src` citations, `<dfn>` + `.gl-in` inline etymology, interactive SVG `.stage`, Socratic `.why.glass` ending in `<li class="trapli">`, `.note.bd` / `.note.trap` / `.note.fix`, `.vs.glass` comparisons subject to the strict separation in §1.3, `.bridge` cross-links, and `CHK` checkpoints of two or three questions including a prediction. Include a `"Can I close the book?"` source-audit module and final exam room (`VIVA`, balanced 5-option `SBA`, `CARDS` with Anki CSV export, `misUI` mistake notebook).
+- **Layout and teaching.** Use the committed Build 2 benchmark above. Upgrade in place unless the user explicitly approves shell replacement. Apply §§2, 4 and 5 for the opening, prose, patient arc, theme tokens, dark-native SVGs, checkpoints, source panels and final exam room. Follow the [blueprint](docs/chapter_blueprint.md#part-1--chapter-shell-and-teaching-standards) for hero, rail, lazy mounting, print, subject palettes and study controls. Keep `.src` citations and inline term decoding. Place Ask Why, traps, comparisons and bridges with the ideas they explain.
 - **Hard Invariants Before Commit:** No HTML tags (`<sub>`, `<sup>`, `<b>`, `<i>`) inside SVG `<text>` or `tx()` (use Unicode or `<tspan>`), all SVG coordinates inside `viewBox`, balanced A–E `SBA` answer keys, deduplicated `GLOSS`, unique `localStorage` prefix `K` (shared `theme: 'pharma_theme'`), and clean `python scripts/verify_chapter.py <file.html>` + `node brain/build.js`.
 - **Full schemas and prompt.** Use the [chapter blueprint](docs/chapter_blueprint.md) for JS data schemas, exercises and integration, the [prompt](docs/chapter_prompt.md) for the brief and the [checklist](docs/chapter_checklist.md) for delivery.

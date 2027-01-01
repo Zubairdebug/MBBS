@@ -13,11 +13,11 @@ Students can study without another app or an account. A pack can be imported loc
 
 | Starting point | What the student can do | Main files |
 | --- | --- | --- |
-| Home | Switch between Browse (Orrery), Clinical links (Mentat Links) and Chapter list (Sietch Library). The separate **AnKing** button between **QBank** and **Map** opens [scheduled review](../qbank.html#anking). Search and Unresolved stay in the header. Use **Resume chapter** under the Orrery for the selected chapter or **Resume reading** in the footer for your last saved passage. | `index.html`, `assets/desk-theme.js` |
+| Home | Switch between Browse (Orrery), Clinical links (Mentat Links) and Chapter list (Sietch Library). The separate **AnKing** button to the left of **QBank** and **Map** opens [scheduled review](../qbank.html#anking). Search and Unresolved stay in the header. Use **Resume chapter** under the Orrery for the selected chapter or **Resume reading** in the footer for your last saved passage. | `index.html`, `assets/desk-theme.js` |
 | Browse | Tap a body or its label, use the chooser or follow the arrows. On phones the orbits tilt towards you. A line connects displaced labels to their targets. In large module sets the numbers sit on the moons. Resume a chapter, open a module or select Chapter details (Mentat dossier) for progress and the 3D book. | `assets/dune-orrery.js`, `assets/object-history.js` |
 | Chapter list | Search chapter titles, lessons, drugs or diseases. Choose a progress filter from the dropdown on smaller screens or the buttons on wide screens. Open a phase to browse subjects and chapters. My notebook, Study tools and Totals sit above search. The totals include lesson-only material. | `index.html#archive`, `brain/graph.js` |
 | Navigation labels | Plain names appear first and alternate with the themed names every six seconds. On smaller screens, Links and Library alternate with Mentat and Sietch. On the concept map, Trace follows links and Review suggests terms to revisit. Keyboard focus and reduced motion keep the plain names visible. | `assets/study-labels.js`, `assets/typography.css`, `brain/search.js` |
-| About | Open `index.html#about` for the byline. Hover over or focus a study link to preview its illustration. Tap the arched window to cycle through all four. Press C in the footer to open the colophon and Escape to close it. The homepage uses Space Grotesk for the tabs, Pinyon Script for the three shortcut labels, Dune Rise for the wordmark and chapter titles, and Instrument Serif, Grenze Gotisch and Pinyon Script for About and the footer. | `index.html`, `assets/desk-imprint.css`, `fonts/` |
+| About | Open `index.html#about` for the byline. Hover over or focus a study link to preview its illustration. Tap the arched window to cycle through all four. Press C in the footer to open the colophon and Escape to close it. The homepage uses Space Grotesk for the tabs and shortcut labels, Dune Rise for the wordmark and chapter titles, and Instrument Serif, Grenze Gotisch and Pinyon Script for About and the footer. | `index.html`, `assets/desk-imprint.css`, `fonts/` |
 | Chapter | Learn the mechanism, use the visual model, ask why, practise a viva or open a scoped QBank session. | Subject HTML, `assets/reading.js`, `brain/practice.js` |
 | Guild Atlas · Concepts | Explore terms, explanations, connections, paths and recall. Open Weak concepts for weak spots. Switch to Progress to see question coverage. | `brain/index.html`, `brain/web.js`, `brain/bridges.js` |
 | Guild Atlas · Progress | See tested questions and accuracy, find gaps, practise linked topics and replay a submitted block. The atlas loads this view on demand and keeps it open across switches. Direct QBank map links still work. | `brain/index.html#qbank`, `qbmap.html`, `brain/qbmap*.js` |
@@ -80,6 +80,14 @@ Deck Library supports folders, favourites, recent sessions, manual selection, sm
 Analytics has six views. **Overview** summarises progress, **Activity** covers time and streaks, **Memory** covers recall and leeches, **Mastery** groups material by subject and topic, **Forecast** estimates future workload and **Compare** contrasts periods or decks. Preserve interactive filters and PDF, CSV and JSON exports. Label forecasts as estimates. Detailed local review events start when logging became available. Never manufacture earlier events from aggregates.
 
 ## Practice and history
+
+### Pharmacology 12
+
+[NSAIDs, Rheumatoid Arthritis, and Gout](../pharma/Nsaid.html) keeps eight modules. Open **Ward** to combine comorbidities and medicines, or **Rx** to practise the five prescriptions. Tania’s local station in Paracetamol & Dengue lists the missing DGHS, NTP and BDNF documents. Local material stays outside central practice, teaching matches and the chapter CSV. The final module includes **Where sources differ**.
+
+Use **Search** to find a glossary entry. **Full Forms** expands abbreviations in the text. Underlined terms open a structure card. **Show on model** takes you to the relevant landmark. Recall hides diagram labels and lets you reveal the clinical connection separately. Select **Step X of Y** for the narration and readouts. The overdose plot sets aside repeated, uncertain and delayed-release histories.
+
+The exam room holds the local SBA bank, oral chains, written exercises, true or false sets, flashcards, Mistake Notebook and A4 sheet. **Reset progress** asks for confirmation and clears only this chapter’s completions, shaky marks, seen cards and mistake list. Saved exam snapshots, personal annotations and private review schedules retain their own records. See the [edition transition](architecture.md#storage-and-sync).
 
 ### QBank navigation
 
@@ -228,7 +236,7 @@ The first 24 plain-language entries credit their sources. These include the [NCI
 
 **Clinical examples** shows selected excerpts from teaching chapters. Open the source passage for context. **Nearby diagram** goes to a model beside the cited text. Examples and diagram links depend on the indexed material. Keep the original wording and section credits attached to each excerpt.
 
-Preserve the Arrakis desk, each reader's supported themes, offline typefaces and licences. Keep Dune Rise for landmarks, Space Grotesk for desk tabs, Pinyon Script for the QBank, AnKing and Map shortcuts, Instrument Serif for display, Newsreader for extended reading and questions, Inter for compact text and JetBrains Mono for quantities and sources. Keep the diagram upgrades in `assets/diagrams.js`, `assets/diagrams.css`, `assets/typography.css` and `assets/notation.js`. Check labels, contrast, playback, reduced motion, scrolling cues and two-way structure pins with the [visual standards](chapter_blueprint.md#visual-and-svg-animation-standards). A geometry check cannot establish anatomical accuracy.
+Preserve the Arrakis desk, each reader's supported themes, offline typefaces and licences. Keep Dune Rise for landmarks, Space Grotesk for desk tabs and shortcuts, Instrument Serif for display, Newsreader for extended reading and questions, Inter for compact text and JetBrains Mono for quantities and sources. Keep the diagram upgrades in `assets/diagrams.js`, `assets/diagrams.css`, `assets/typography.css` and `assets/notation.js`. Check labels, contrast, playback, reduced motion, scrolling cues and two-way structure pins with the [visual standards](chapter_blueprint.md#visual-and-svg-animation-standards). A geometry check cannot establish anatomical accuracy.
 
 ## Phase 1 Physiology
 
