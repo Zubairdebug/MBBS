@@ -53,12 +53,17 @@
     'path_ch03_v1', 'path_ch03_shaky_sbas', 'path_ch03_shaky_cards', 'path_ch03_shaky_viva',
     'path_ch03_mistakes', 'path_ch03_seen', 'path_ch03_forms', 'path_ch03_prof'
   ]);
+  const neoplasiaKeys = new Set([
+    'path_ch05_v1', 'path_ch05_shaky_sbas', 'path_ch05_shaky_cards', 'path_ch05_shaky_viva',
+    'path_ch05_mistakes', 'path_ch05_seen', 'path_ch05_forms', 'path_ch05_prof'
+  ]);
   const immunopathologyKeys = new Set([
     'path_ch04_v1', 'path_ch04_shaky_sbas', 'path_ch04_shaky_cards', 'path_ch04_shaky_viva',
     'path_ch04_mistakes', 'path_ch04_seen', 'path_ch04_forms', 'path_ch04_prof'
   ]);
   const synced = (key, prefixes) => key === 'mbbs_exam_sync_v1' ? false :
     key.startsWith('path_ch03_') ? hemodynamicsKeys.has(key) :
+    key.startsWith('path_ch05_') ? neoplasiaKeys.has(key) :
     key.startsWith('path_ch04_') ? immunopathologyKeys.has(key) :
     key.startsWith('resp_ch09b_') ? respiratoryKeys.has(key) : key === PLACES || key === NOTES || key === SRS || key === MISTAKES || key === DAILY || key === DECKS || (!key.startsWith('mbbs_anking_') &&
     /^[\w-]{1,80}$/.test(key) && !/_theme$/.test(key) && prefixes.includes(key.split('_')[0]));

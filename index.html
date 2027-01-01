@@ -1923,6 +1923,9 @@
       { id: 'path_ch04', subject: 'Pathology', dir: 'pathology/', code: '04', title: 'Immunopathology & Amyloidosis', short: 'Immunopathology', file: 'gen_04_immunopathology_amyloidosis.html', modules: 14, sba: 155, cards: 134, key: 'path_ch04_v1', shaky: 'path_ch04_shaky_',
         scope: 'From antigen presentation to immune injury, graft rejection, immunodeficiency and amyloid deposits. Compare four pathways, interpret immune panels and examine Congo red under polarized light.',
         words: 'general pathology immunology MHC HLA T cells hypersensitivity anaphylaxis tolerance SLE lupus antibodies autoimmunity Sjogren Sjögren scleroderma sclerosis myositis transplant graft rejection GVHD Bruton SCID CGD HIV AIDS immunodeficiency amyloid amyloidosis congophilic congo red AL AA ATTR OSPE immunofluorescence autoantibody comparator SAQ viva flashcards anki' },
+      { id: 'path_ch05', subject: 'Pathology', dir: 'pathology/', code: '05', title: 'Neoplasia', short: 'Neoplasia', file: 'gen_05_neoplasia.html', modules: 28, sba: 80, cards: 247, key: 'path_ch05_v1', shaky: 'path_ch05_shaky_',
+        scope: 'Follow an altered crypt from clonal growth to invasion and a pathology report. Compare tissue boundaries, immune escape, tumor markers and routes of spread.',
+        words: 'general pathology neoplasia cancer tumor tumour neoplasm oncogenes RB p53 APC RAS DNA repair Lynch angiogenesis immunoediting cancer immunology carcinogenesis metastasis grade staging TNM biopsy OSPE IHC tumor markers colon paraneoplastic' },
       { id: 'physio_ch01', subject: 'Physiology', dir: 'physiology/', code: '01', title: 'Human Physiology', short: 'Physiology', file: 'human_physiology.html', modules: 57, sba: 111, cards: 206, key: 'physio_ch01_v1', shaky: 'physio_ch01_shaky_',
         scope: 'Phase 1 from cells to systems. Study normal function, predict a change and interpret a practical, with direct links to the related Pharmacology lessons.',
         words: 'physiology phase 1 bmdc costanzo boron viva practical cellular physiology organelles diffusion osmosis cell signalling Nernst Goldman action potential neuromuscular junction sarcomere myasthenia cell blood physiology Hoffbrand haematology hematology transfusion erythropoiesis anaemia platelets haemostasis coagulation ABO RhD heart cardiovascular respiratory physiology renal kidney endocrine nervous system gastrointestinal reflex hearing special senses reproduction muscle qbank ospe' }
@@ -1940,8 +1943,7 @@
       { group: 'Subjects', title: 'Surgery', phase: 4, tone: 'phase4', card: 'phase-4', status: 'Planned', words: 'phase 4 clinical' },
       { group: 'Subjects', title: 'Obstetrics & Gynaecology', phase: 4, tone: 'phase4', card: 'phase-4', status: 'Planned', words: 'phase 4 clinical gynecology' },
       { group: 'Subjects', title: 'Pediatrics', phase: 4, tone: 'phase4', card: 'phase-4', status: 'Planned', words: 'phase 4 clinical paediatrics child' },
-      { group: 'General Pathology roadmap', code: '05', title: 'Neoplasia', href: 'pathology/index.html#ch-05', status: 'Up next', words: 'cancer tumor tumour oncogene metastasis grading staging marker' },
-      { group: 'General Pathology roadmap', code: '06', title: 'Genetic & Environmental Pathology', href: 'pathology/index.html#ch-06', status: 'Planned', words: 'down syndrome marfan arsenic lead vitamin nutrition' }
+      { group: 'General Pathology roadmap', code: '06', title: 'Genetic & Environmental Pathology', href: 'pathology/index.html#ch-06', status: 'Up next', words: 'down syndrome marfan arsenic lead vitamin nutrition' }
     ];
     const START_WITH = 'cvs_part1';
 
@@ -1973,6 +1975,7 @@
       path_ch01: { sba: '#m19-question-bank', refs: 'Robbins & Cotran Ch. 2 · Pathoma Ch. 1 · First Aid Pathology' },
       path_ch02: { sba: '#m22-question-bank', refs: 'Robbins & Cotran Ch. 3 · Pathoma Ch. 2 · First Aid Pathology · Janeway, selected sections' },
       path_ch03: { sba: '#m13-question-bank', refs: 'Robbins 11e Ch. 4 · Pathoma Ch. 4 · First Aid 2026' },
+      path_ch05: { sba: '#m28-question-bank', refs: 'Robbins 11e Ch. 7 · Pathoma Ch. 3 · First Aid 37e pp. 215–224 · Janeway 10e §§16-14–20' },
       path_ch04: { sba: '#m13-question-bank', refs: 'Robbins 11e Ch. 6 · Janeway 10e · Pathoma Chs. 1–2 · First Aid 2026' },
       physio_ch01: { sba: '#m1-question-bank', refs: 'Costanzo 7e · Boron & Boulpaep 3e · Hoffbrand 9e (blood) · BMDC Phase 1' }
     };
@@ -2025,6 +2028,7 @@
         abx_part2: poly([0, 1, 2, 3, 4, 5].map((i) => pt(52, i * 60 - 90))) + poly([0, 1, 2].map((i) => pt(32, i * 120 - 90))) + span(3, (i) => { const a = i * 120 - 90; return p(`M${pt(32, a)}L${pt(52, a)}M${pt(32, a)}L${pt(52, a - 60)}M${pt(32, a)}L${pt(52, a + 60)}`); }) + poly([0, 1, 2].map((i) => pt(32, i * 120 + 30)), 'q') + span(6, (i) => c(...at(52, i * 60 - 90), 2.6, 'f')) + span(3, (i) => c(...at(32, i * 120 - 90), 2.6, 'f')),
         // Normal nucleus, pyknosis, karyorrhexis, karyolysis
         path_ch03: p('M10 37Q45 43 66 27L94 10M10 83Q45 77 66 93L94 110M111 33L79 53Q69 60 79 67L111 87') + span(6, i => p('M'+(21+6*i)+' 80Q'+(34+4*i)+' '+(29+7*i)+' 69 71L75 96', i%2?'q':'')) + c(29,53,4) + c(50,44,3) + c(78,32,4) + c(91,24,3),
+        path_ch05: c(60,60,51,'d') + p('M16 55Q15 17 57 19Q104 13 105 61Q102 97 72 103Q28 110 16 55ZM40 48Q57 31 72 44Q93 51 81 72Q72 90 52 78Q34 72 40 48Z') + c(32,39,6) + c(60,30,6) + c(89,40,6) + c(95,66,6) + c(76,90,6) + c(45,89,6) + c(28,66,6),
         path_ch04: p('M56 110V68Q56 60 47 51L16 18M64 110V68Q64 60 73 51L104 18M44 60L10 25M76 60L110 25M55 71H65M55 79H65M24 36L30 31M90 31L96 36') + c(12,12,7) + c(108,12,7) + c(60,60,49,'d'),
         physio_ch01: c(60,60,51) + c(60,60,46,'d') + c(51,44,15) + c(79,32,4,'f') + p('M6 60H19M101 60H114M60 6V19M60 101V114') + span(5,i=>p(`M${18+5*i} ${74+5*i}Q54 ${73+5*i} 76 ${55+6*i}Q84 ${64+5*i} ${103-4*i} ${65+5*i}`,i?'q':'')),
         path_ch01: c(33, 33, 23) + c(33, 33, 9) + c(35, 31, 2.4, 'f') + c(87, 33, 23) + c(87, 33, 5.2, 'f') + c(33, 87, 23) + [[29, 82, 2.4], [37, 85, 1.8], [31, 91, 2.8], [39, 92, 1.5], [25, 88, 1.4], [35, 78, 1.3]].map(([x, y, r]) => c(x, y, r, 'f')).join('') + c(87, 87, 23, 'd') + c(87, 87, 9, 'd'),
@@ -2276,6 +2280,7 @@
       path_ch01: { cloth: '#5A1027', foil: '#F6A9B8', set: 'sans', art: [1.02, 0.02, 58] },
       path_ch02: { cloth: '#7E1B3A', foil: '#F6DCC6', set: 'serif', art: [1.34, 0, 64], marbled: true },
       path_ch03: { cloth: '#631530', foil: '#F3C796', set: 'serif', art: [1.03, 0, 62] },
+      path_ch05: { cloth: '#68152F', foil: '#F8D9B8', set: 'serif', art: [0.91, 0, 63] },
       path_ch04: { cloth: '#731E43', foil: '#F2D3AD', set: 'serif', art: [0.95, 0, 63] },
       physio_ch01: { cloth: '#074C72', foil: '#C9E9F5', set: 'serif', art: [0.93, 0, 63] }
     };
@@ -3598,7 +3603,8 @@
     const listKeys = (c) => [c.key, ...KINDS.map((k) => c.shaky + k)];
     const LISTS = new Set([...CHAPTERS.flatMap(listKeys), 'resp_ch09b_mistakes', 'resp_ch09b_seen', 'resp_ch09b_forms',
       'path_ch03_mistakes', 'path_ch03_forms', 'path_ch03_prof', 'path_ch03_seen',
-      'path_ch04_mistakes', 'path_ch04_forms', 'path_ch04_prof', 'path_ch04_seen']);
+      'path_ch04_mistakes', 'path_ch04_forms', 'path_ch04_prof', 'path_ch04_seen',
+      'path_ch05_mistakes', 'path_ch05_forms', 'path_ch05_prof', 'path_ch05_seen']);
     // These chapters wipe progress that arrives without their edition marker, or with an older one.
     const EDITIONS = [['nsaid_', 'nsaid_build_version', 'NSAIDs'], ['diabetes_', 'diabetes_ch08_build', 'Diabetes']];
     const isMap = (v) => Boolean(v) && typeof v === 'object' && !Array.isArray(v);

@@ -129,6 +129,16 @@ Open **Practice → Clinical case** in a linked module. Choose **Whole chapter**
 
 Across the [12 fictional cases](clinical_cases.md), you can ask questions in any order and reopen **Patient notes** as you go. Each decision gives feedback. Only your first choice counts toward the score, and the final review explains every option. Close and reopen a case on the same page to resume. Reloading clears the session. Your QBank history stays unchanged.
 
+### Neoplasia practical work
+
+In [Neoplasia](../pathology/gen_05_neoplasia.html#m1), Farid’s earlier cellular changes are a teaching reconstruction. In [the report exercise](../pathology/gen_05_neoplasia.html#m23), change the tissue, nodal and liver evidence independently of differentiation. The exercise describes TNM principles and the limits of the sample. It does not calculate a clinical stage group.
+
+[Module 25](../pathology/gen_05_neoplasia.html#m25) keeps the Bangladesh screening pathway, dated strategy, project information, unconfirmed successor directive and its local viva together. It has no central questions, exported cards or AnKing topic mapping. A general pathology question tagged `bd` belongs to MBBS Prof and remains eligible for central practice.
+
+Use [Module 26](../pathology/gen_05_neoplasia.html#m26) to reveal unlabeled specimens, find a marker by tissue or clinical use, cover columns of a lesion comparison or try conflicting biopsy results. The lab includes a colorectal case and a lymphoid case. Changing the findings recomputes the interpretation. Reset clears the current exercise. [Module 27](../pathology/gen_05_neoplasia.html#m27) tracks objectives explained without notes. [Module 28](../pathology/gen_05_neoplasia.html#m28-question-bank) contains the local bank, eligible Anki CSV, spoken viva, written answers, mistake review and A4 sheet. These activities work without a private pack.
+
+The lesson stores completion in `path_ch05_v1` and shaky marks in `path_ch05_shaky_sbas`, `path_ch05_shaky_cards` and `path_ch05_shaky_viva`. The remaining lists use `path_ch05_` with `mistakes`, `forms`, `prof` and `seen`. The Prof list holds objective checks and written rubric ticks. Draft text, active lab choices and local exam attempts stay in the page. The root and Pharmacology backups register the lists separately. The sync allowlist is in `sync.js`.
+
 ### Adaptive viva
 
 Open a viva case in a Pharmacology or Pathology chapter. Answer aloud, then use the existing choices or compare your response with the model. The app uses your selection or self-rating. It does not record speech.

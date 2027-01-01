@@ -39,6 +39,23 @@ for (const c of BRAIN.chapters) {
     assert(!localOnly.test(JSON.stringify(x)) && !localOnly.test(topics.get(c.id+'/'+x.m)),c.id);
   }
 }
+// Neoplasia has ordinary Prof questions and a separate chapter-only service pathway.
+// A "bd" exam track must not hide the former or publish the latter.
+const neoplasia = rows.filter(q=>q.chapter.id==='path_ch05');
+const neoCards = flashcards.path_ch05;
+assert(neoplasia.some(q=>q.t==='bd') && neoplasia.some(q=>q.t==='both') && neoplasia.some(q=>q.t==='us'));
+const letters = [0,0,0,0,0];
+for (const q of neoplasia) {
+  assert.equal(q.o.length,5,q.id);
+  assert.equal(new Set(q.o.map(([label])=>label)).size,5,q.id);
+  assert(q.o.every(([label,why])=>label && why) && q.src && q.o[q.a],q.id);
+  letters[q.a]++;
+}
+assert.equal(new Set(letters).size,1,'Unbalanced Neoplasia answer positions');
+assert(neoCards.some(c=>c.tag==='Prof Viva'));
+for (const item of [...neoplasia,...neoCards]) {
+  assert(item.m>=1 && item.m<=24 && item.src,'Check source and teaching module for '+item.id);
+}
 // Unified recall uses complete questions or private card IDs, never fabricated choices.
 const independent=rows.filter(sessions.standalone);
 assert(independent.length>100);

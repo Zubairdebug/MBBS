@@ -1,5 +1,24 @@
 # Study Hub quality review
 
+## General Pathology 05 · Neoplasia · 1 January 2027
+
+This record covers the local chapter and generated catalogues. The older review below describes its own revision.
+
+| Area | Observed result |
+| --- | --- |
+| Reader | 28 modules, 56 checkpoints, 21 interactive figures, 63 structure cards, 13 spotters, 10 comparisons and 24 written exercises |
+| Exam | 80 five-option questions with 16 keys per letter. The 37 Step 1, 30 shared and 13 Prof-only questions produce pools of 67 for Step 1 and 43 for Prof. All 247 cards are exportable, including 136 Prof Viva cards. There are 24 core oral rounds and a separate local round. |
+| Library | 26 chapters, 438 modules, 388 AnKing topic lists, 3,169 central questions and 3,484 central built-in cards. The Neoplasia volume has eight reviewed map connections. |
+| Checks | Chapter verification reported zero errors and warnings. Inline JavaScript parsing, both generated-data comparisons and the 16 checklist scripts from links through teaching passed. The practical module has a topic list. The Bangladesh module is excluded. |
+| Rendered checks | Isolated headless Edge at 375, 768, 820, 1024 and 1280 CSS pixels in Light, Dark and Arrakis. The geometry and touch checks covered all 61 teaching diagram states at each combination. Tested pin selection, Recall, reduced motion at 820 px and printed output on one A4 page. Sampled text and control colors cleared 4.5:1. |
+| Workflows | Tested reader progress, Full Forms, glossary, diagram navigation, comparison masking, specimen reveals, both lab cases, a failed oral self-check, written ticks, local timed answer withholding, untimed explanations, mistake clearing and an actual 247-card CSV. Verified hub progress and offline reopening of the lab and local practice after service worker installation. |
+
+The main source spans were Robbins 11e pp. 236–302 and 738–745, Pathoma 2021 pp. 23–30 and 112–113, First Aid 37e pp. 215–224 and 394–395, and Janeway 10e §§16-14 through 16-20 (contents pp. 764–777). The Janeway body in this copy has no printed folios. The post-foundation review used the student viva compilation pp. 3–5, 26–28, 35–36 and 47, Arif 15e I pp. 199–261 and 277–291 and selected organ examples in II. Additional page references and links appear at the relevant topics.
+
+The source review records uncertainty about the proposed human proteolysis-inducing factor. The screening module distinguishes historical guidance from programme information. No revised national eligibility rule or unverified AJCC stage group was inferred.
+
+Browser testing used synthetic progress and no private collection. Physical iPad and Android hardware, live accounts, cross-device merges, private-pack matching and a clinical sign-off were outside these checks. The geometry test checks rendered positions and collisions. It cannot certify interpretation of a histologic specimen.
+
 ## Documentation audit at `2e6c535`
 
 The review compared the checked-out implementation and recent history with the authoring rules, feature guide and release checklist. Only documentation changed. The checks below used local files and synthetic fixtures. Earlier browser results are preserved separately.

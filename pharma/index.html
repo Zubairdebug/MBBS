@@ -2164,6 +2164,7 @@
     // answers: an object holding saved SBA answers. build: a marker without which the chapter wipes its progress on opening.
     const CHAPTER_EXTRAS = {
       path_ch03: { lists: ['path_ch03_mistakes', 'path_ch03_forms', 'path_ch03_prof', 'path_ch03_seen'] },
+      path_ch05: { lists: ['path_ch05_mistakes', 'path_ch05_forms', 'path_ch05_prof', 'path_ch05_seen'] },
       path_ch04: { lists: ['path_ch04_mistakes', 'path_ch04_forms', 'path_ch04_prof', 'path_ch04_seen'] },
       nsaid: { build: 'nsaid_build_version' },
       diabetes_ch08: { build: 'diabetes_ch08_build' },
@@ -2177,6 +2178,7 @@
       { id: 'path_ch01', title: 'Cell Injury, Cell Death & Adaptations', totalModules: 19 },
       { id: 'path_ch02', title: 'Acute & Chronic Inflammation & Tissue Repair', totalModules: 22 },
       { id: 'path_ch03', title: 'Hemodynamic Disorders, Thromboembolism & Shock', totalModules: 14 },
+      { id: 'path_ch05', title: 'Neoplasia', totalModules: 28 },
       { id: 'path_ch04', title: 'Immunopathology & Amyloidosis', totalModules: 14 }
     ].map((c) => ({ ...c, subject: 'Pathology', storageKey: c.id + '_v1', shakyKeys: ['sbas', 'cards', 'viva'].map((k) => `${c.id}_shaky_${k}`) }));
     const PHYSIOLOGY = [{

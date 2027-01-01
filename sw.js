@@ -19,7 +19,8 @@ STUDY_TOOLS.push('tools/prescription.html', 'brain/prescription.js', 'brain/pres
 STUDY_TOOLS.push('physiology/index.html', 'physiology/human_physiology.html', 'brain/card-review.js');
 const PATHOLOGY_SHELL = [
   'pathology/index.html', 'pathology/gen_01_cell_injury.html', 'pathology/gen_02_inflammation_repair.html',
-  'pathology/hemodynamic_disorders.html', 'pathology/gen_04_immunopathology_amyloidosis.html'
+  'pathology/hemodynamic_disorders.html', 'pathology/gen_04_immunopathology_amyloidosis.html',
+  'pathology/gen_05_neoplasia.html'
 ];
 STUDY_TOOLS.push('assets/horizon.css', 'assets/atlas.css', 'assets/typography.css', 'assets/subjects.css', 'assets/subjects.js', 'assets/actions.css', 'assets/notation.js', 'assets/diagrams.css', 'assets/diagrams.js', 'assets/desk-imprint.css');
 STUDY_TOOLS.push('assets/study-labels.js', 'assets/object-history.js');

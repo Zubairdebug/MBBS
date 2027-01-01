@@ -18,6 +18,8 @@ Use this with [AGENTS.md](../AGENTS.md) and the [chapter blueprint](chapter_blue
 - [ ] Include primers, numbered layers, Ask Why, traps, causal explanations and two or three checkpoints per teaching module including a prediction. Retain written answers with self-checks, escalating viva chains, flashcards, mistake reasons, searchable glossary, Full Forms, printable sheet and the **Can I Close the Book?** coverage and omissions table.
 - [ ] For new SBAs check balanced A–E keys and individual distractor explanations. Require second- or third-order reasoning for `us` and `both`. Remove the clinical clues as a recall test. Preserve historical IDs and options. Verify eligible CSV output separately. Syllabus coverage determines bank length.
 
+- [ ] When editing [Neoplasia](study_features.md#neoplasia-practical-work), keep the colorectal case conceptual and the clinical observations distinct from the reconstructed precursor. Check both a failed control and a superficial sample in the lab. Exercise the Prof filter with a shared question. Confirm that the local service pathway stays out of central practice, inline matches and CSV. Run `scripts/check_practice.js` for the Neoplasia answer, source and module checks.
+
 ## Integration
 
 - [ ] Match the subject hub, root `CHAPTERS`, volume data, planned items, backup lists, stable `K` fields and real module, question and card totals including supplements. Verify the chapter appears in Browse, Chapter list, search, Resume and each map. Check grouped parts and direct anchors.
