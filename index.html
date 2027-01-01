@@ -358,7 +358,8 @@
     @media print { .desk-bar, .desk-routes, #about { display: none !important; } }
 
     /* ── Study desk ────────────────────────────────────────────────── */
-    .study-bar, .strip, .tray-controls, #ties, #catalogue { touch-action: pan-y pinch-zoom; }
+    .study-bar, [data-panel] { touch-action: pan-y pinch-zoom; }
+    #desk-tabs { -webkit-user-select: none; user-select: none; }
     #tabs {
       display: flex; padding: 3px; border: 1px solid var(--hairline); border-radius: var(--r-md);
       background: color-mix(in srgb, var(--paper) 60%, transparent);
@@ -2052,7 +2053,7 @@
       el.dataset.gloss = key;
       el.setAttribute('aria-describedby', 'gloss-' + key);
     }
-    {
+    function setupDeskGloss() {
       const terms = {
         orrery: ['Browse · Orrery', 'Choose a subject, chapter or module. Each planet is a chapter and each moon is a module.', 'Select this tab again to filter subjects.', '#tab-tray'],
         links: ['Clinical links · Mentat', 'Trace clinical connections between chapters.', 'A Mentat is trained to reason like a human computer.', '#tab-evidence, #ties-title'],
@@ -2151,7 +2152,9 @@
       }, true);
       addEventListener('scroll', dismiss, true);
       addEventListener('resize', dismiss);
+      return dismiss;
     }
+    const dismissGloss = setupDeskGloss();
     const mast = $('hub-header');
 
     // Measure travel since the last change of direction. Ignore tiny touch
@@ -2862,6 +2865,7 @@
       if (!tab) return;
       if (view !== nextView) {
         const refocus = document.activeElement?.closest('#desk-tabs, [data-panel]');
+        if (view === 'archive') clearArchiveReturn();
         if (view === 'tray') {
           showSubjects(false);
           alignVolume();
@@ -2902,27 +2906,50 @@
       scrollTo(0, 0);
     }));
 
-    // A single horizontal swipe changes tabs. Leave vertical scrolling and pinch zoom native.
-    for (const surface of [document.querySelector('main'), document.querySelector('.study-bar')]) {
-      let start = null;
-      surface.addEventListener('touchstart', e => {
-        start = e.touches.length === 1 && !e.target.closest('#case-stage, #light-table, input, select, textarea, [contenteditable]') ? e.touches[0] : null;
-      }, { passive: true });
-      surface.addEventListener('touchcancel', () => { start = null; }, { passive: true });
-      surface.addEventListener('touchend', e => {
-        const from = start;
+    // Drag directly between labels. On the panel, swipe the page left for
+    // the next tab or right for the previous one. The sky has its own gestures.
+    {
+      let start;
+      document.addEventListener('touchstart', e => {
         start = null;
-        if (!from || e.touches.length || e.defaultPrevented || !window.getSelection()?.isCollapsed) return;
-        const dx = e.changedTouches[0].clientX - from.clientX;
-        const dy = e.changedTouches[0].clientY - from.clientY;
-        if (Math.abs(dx) < 52 || Math.abs(dx) < 1.6 * Math.abs(dy)) return;
-        const i = deskTabs.findIndex(b => b.dataset.view === view);
-        const next = deskTabs[i + (dx < 0 ? 1 : -1)];
-        if (next) {
+        if (e.touches.length !== 1 || !e.target.closest('.study-bar, [data-panel]') ||
+            e.target.closest('.dune-sky, input, select, textarea, [contenteditable]')) return;
+        const {clientX, clientY} = e.touches[0];
+        start = {x:clientX, y:clientY, tabs:$('desk-tabs').contains(e.target)};
+      }, { passive: true });
+      function move(e) {
+        if (!start) return;
+        const {clientX, clientY} = e.changedTouches[0];
+        const dx = clientX - start.x, dy = clientY - start.y;
+        if (!start.dragging) {
+          if (Math.hypot(dx, dy) < 12) return;
+          if (Math.abs(dx) < 1.6 * Math.abs(dy) || !window.getSelection()?.isCollapsed) {
+            start = null;
+            return;
+          }
+          start.dragging = true;
+          dismissGloss();
+        }
+        let next;
+        if (start.tabs) {
+          next = deskTabs.find(b => clientX < b.getBoundingClientRect().right) || deskTabs.at(-1);
+        } else {
+          if (e.type !== 'touchend' || Math.abs(dx) < 42 || Math.abs(dx) < 1.6 * Math.abs(dy)) return;
+          const i = deskTabs.findIndex(b => b.dataset.view === view);
+          next = deskTabs[i + (dx < 0 ? 1 : -1)];
+        }
+        if (e.type === 'touchend' && e.cancelable) e.preventDefault();
+        if (next && next.dataset.view !== view) {
           setView(next.dataset.view);
           scrollTo(0, 0);
         }
-      }, { passive: true });
+      }
+      document.addEventListener('touchmove', move, { passive: true });
+      document.addEventListener('touchcancel', () => { start = null; }, { passive: true });
+      document.addEventListener('touchend', e => {
+        if (!e.touches.length && !e.defaultPrevented) move(e);
+        start = null;
+      }, { passive: false });
     }
 
     $('tabs').addEventListener('click', (e) => {
@@ -3146,9 +3173,13 @@
       const link = e.target.closest('a[href]');
       if (!link || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey ||
           link.hasAttribute('download') || (link.target && link.target !== '_self') ||
-          link.getAttribute('href').trim().startsWith('#') || calm()) return;
+          link.getAttribute('href').trim().startsWith('#')) return;
       const href = link.href, chapter = chapterFiles.get(href.split(/[?#]/, 1)[0]);
-      if (!chapter) return;
+      if (!leaving && view === 'archive') {
+        if (chapter && link.closest('#catalogue')) rememberArchive(link, chapter);
+        else clearArchiveReturn();
+      }
+      if (!chapter || calm()) return;
       e.preventDefault();
       if (leaving) return;
       leaving = true;
@@ -3274,8 +3305,8 @@
         }
       });
     }
-    // What you have closed or opened yourself, so a repaint leaves it that way. Every phase
-    // starts closed on each visit; subjects folded inside one are remembered.
+    // Start fresh visits with the phases closed. Back from a lesson restores
+    // the library on that history entry, even if the browser discarded the page.
     const FOLDS = 'mbbs_index_folds';
     const closed = new Set([...list(FOLDS), ...PHASES.map(([n]) => `phase-${n}`)]), unfolded = new Set();
     function fold(k, shut) {
@@ -3284,9 +3315,57 @@
       try { localStorage.setItem(FOLDS, JSON.stringify([...closed])); } catch (e) { /* storage is off: remembered until you leave */ }
     }
     const says = { '✓': 'Done', '~': 'In progress', ' ': 'Unread' };
+    const archiveNames = new Map(), archiveChoices = new Map();
+    function rememberArchive(link, chapter) {
+      const choices = new Map(archiveChoices);
+      choices.set(chapter.id, Number(link.hash.slice(2)));
+      const mbbsArchive = {
+        id:chapter.id, query:$('ix-q').value, show,
+        closed:[...closed], unfolded:[...unfolded], choices:[...choices]
+      };
+      history.replaceState({...history.state, mbbsArchive}, '');
+    }
+    // Keep the entry for browser Forward → Back until a new trip replaces it.
+    function clearArchiveReturn() {
+      const {mbbsArchive, ...rest} = history.state || {};
+      if (mbbsArchive) history.replaceState(rest, '');
+    }
+    function restoreArchive() {
+      const back = history.state?.mbbsArchive;
+      if (!back || location.hash !== '#archive') return;
+      const chapter = CHAPTERS.find(c => c.id === back.id);
+      if (!chapter) return;
+      show = Object.hasOwn(SHOW, back.show) ? back.show : 'all';
+      $('ix-q').value = back.query;
+      closed.clear();
+      for (const key of back.closed) closed.add(key);
+      for (const id of back.unfolded) unfolded.add(id);
+      for (const [id, m] of back.choices) archiveChoices.set(id, m);
+      // A filtered result or the Resume lesson shortcut can bypass closed ancestors.
+      const subject = subjectOf(chapter);
+      closed.delete('phase-' + FIELDS.find(s => s.title === subject).phase);
+      closed.delete(subject);
+      unfolded.add(chapter.id);
+    }
+    function revealArchiveChapter() {
+      const back = history.state?.mbbsArchive;
+      if (!back || view !== 'archive') return;
+      const picker = 'lesson-' + back.id;
+      // Completing a lesson can move a chapter out of the selected progress filter.
+      if (!$(picker) && show !== 'all') { show = 'all'; paintIndex(); }
+      if (!$(picker)) resetIndex(); // Lesson titles may be unavailable offline.
+      requestAnimationFrame(() => {
+        const row = $(picker)?.closest('.ch');
+        if (!row || view !== 'archive') return;
+        row.querySelector('summary').focus({preventScroll:true});
+        const {top, bottom} = row.getBoundingClientRect();
+        if (top < mast.getBoundingClientRect().bottom || bottom > innerHeight) {
+          row.scrollIntoView({block:'start', behavior:'instant'});
+        }
+      });
+    }
     // Use the existing offline map for lesson names, only on a library visit.
     // Numbered links still work if the map has not been saved on this device.
-    const archiveNames = new Map(), archiveChoices = new Map();
     let archiveLoading = false;
     function loadArchiveLessons() {
       if (archiveLoading || archiveNames.size) return;
@@ -3411,6 +3490,8 @@
         new Option(`${name} (${n})`, key, false, key === show)));
       let plansShown = 0;
       const soonLine = (items, link) => { plansShown += items.length; return items.length ? `<p class="soon"><b>Not written yet</b>${items.map((o) => (link ? `<a href="${o.href}">${o.code}&nbsp;${esc(o.title)}${o.status === 'Planned' ? '' : ` (${o.status.toLowerCase()})`}</a>` : esc(o.title))).join(' · ')}</p>` : ''; };
+      // A late progress or lesson-name update can repaint just after Back.
+      const focusedChapter = document.activeElement?.closest('.ch > summary')?.parentElement.dataset.k;
       $('index').innerHTML = PHASES.map(([n, prof]) => {
         const id = `phase-${n}`, live = FIELDS.filter((s) => s.phase === n && s.status === 'Live'), planned = FIELDS.filter((s) => s.phase === n && later(s));
         const subjectNames = [];
@@ -3433,6 +3514,7 @@
       }).join('');
       const nothing = !rows.length && !plansShown;
       $('index').hidden = nothing;
+      if (focusedChapter) $('lesson-' + focusedChapter)?.closest('.ch').querySelector('summary').focus({preventScroll:true});
       $('ix-none').hidden = !nothing;
       $('ix-count').innerHTML = narrowed ? `${rows.length} of ${state.length}<span class="vh"> chapters</span>` : plural(state.length, 'chapter');
       $('ix-none-title').textContent = words.length ? `No match for “${$('ix-q').value.trim()}”`
@@ -4184,7 +4266,17 @@
     });
 
     // Progress changes while a chapter is open, so read it again on return.
-    window.addEventListener('pageshow', (e) => { if (e.persisted) { if (box.open) box.close(); if (dossier.open) dossier.close(); if (backup.open) backup.close(); browsed = false; render(); } });
+    window.addEventListener('pageshow', (e) => {
+      if (e.persisted) {
+        if (box.open) box.close();
+        if (dossier.open) dossier.close();
+        if (backup.open) backup.close();
+        browsed = false;
+        restoreArchive();
+        render();
+      }
+      revealArchiveChapter();
+    });
     window.addEventListener('storage', (e) => {
       if (e.key === 'pharma_theme' || e.key === 'mbbs_theme') return;
       if (e.key === null || e.key === sunKey) sunDay = null;
@@ -4252,6 +4344,8 @@
       img.src = url;
     }
 
+    if (performance.getEntriesByType('navigation')[0]?.type === 'reload') clearArchiveReturn();
+    else restoreArchive();
     render();
     paintTurning();
     readDeskHash();

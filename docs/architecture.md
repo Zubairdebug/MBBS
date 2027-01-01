@@ -22,9 +22,11 @@ Use [AGENTS.md](../AGENTS.md) for requirements, the [blueprint](chapter_blueprin
 
 `assets/study-labels.js` coordinates plain and themed names. `assets/object-history.js` handles phone navigation between focused objects on Browse and both maps. Preserve Back through overlays and object visits without recording each pan or zoom. Keep keyboard access, touch, reduced motion, and the hub's `data-page-transition` style.
 
-The desk tablist contains only the three home views. The separate links in `.desk-routes` appear in the order AnKing, QBank and Map. Each link has a text label beside its icon and an accessible name. Keep `#cue` in the footer as the saved passage target for the Resume reading search action. `#dune-go` follows the selected chapter or module.
+The desk tablist contains only the three home views. In `index.html`, dragging across the labels selects the tab under the finger. A horizontal swipe on the panel moves one tab on release. Both use `setView` and replace the current hash. Leave the sky to the Orrery and keep native scrolling, pinch zoom and form controls available. The separate links in `.desk-routes` appear in the order AnKing, QBank and Map. Each link has a text label beside its icon and an accessible name. Keep `#cue` in the footer as the saved passage target for the Resume reading search action. `#dune-go` follows the selected chapter or module.
 
 In the Chapter list, `paintIndex` derives the progress buttons and compact selector from the same filtered rows and `SHOW`. Tool and total disclosures are temporary. Keep `mbbs_index_folds` for the phase and subject choices. When updating the Orrery, match its versioned URL in `index.html`, `sw.js` and `scripts/check_offline.js`.
+
+When a Chapter list lesson opens in the same tab, `rememberArchive` saves the chapter ID, lesson choices, folds, search and progress filter in `history.state.mbbsArchive` on the existing desk entry. Preserve sibling state such as `mbbsGalaxy`. Restore the list before rendering on a full load or a cached return. On `pageshow`, bring the expanded chapter number into view below the sticky header. Retain the entry for Forward followed by Back. Switching desk tabs, following another destination or manually reloading clears the return target. Fresh visits start with phases closed. Keep this return state out of progress, sync and backups.
 
 ### Page themes and reading
 

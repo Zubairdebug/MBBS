@@ -76,6 +76,10 @@ For the chapter verifier and importer, run `python scripts/test_verify_chapter.p
 
 Load `scripts/check_touch_targets.js` in the browser test harness and run `await checkTouchTargets()` after opening each view. Check 375, 820 and 1280 px and the supported themes. Inspect any targets smaller than 44 × 44 px, page overflow and controls extending beyond the header. The script reports inline terms separately. Check those terms, canvas labels and SVG landmarks by hand.
 
+In a Playwright harness, use a fresh Chromium page with `hasTouch: true` at 375 × 812. Run `await require('./scripts/check_desk_navigation.js')(page, deskURL)` from the repository root with the full local `index.html` URL, without a hash. Repeat with the back/forward cache enabled and disabled.
+
+* Drag from Library to Links to Browse and back without lifting your finger. Check that the selection follows your finger and a stationary long press still explains the tab. Swipe the page in both directions, including the Browse caption. Verify vertical scrolling, pinch zoom, text selection, search, lesson selection and the sky’s own gestures. Keep AnKing, QBank and Map separate.
+* In Chapter list, expand Phase 2 → Pharmacology → 01, choose a lesson and open it. Use phone Back. Check that the chapter number is visible below the header, its lesson is selected and the phase and subject remain open. Repeat with a search, a progress filter, the suggested lesson, reduced motion and offline loading. If progress changes exclude the chapter, check that Back still reveals it. Open a fresh library link and check that phases start closed.
 * Open both ANS question navigators. Tap adjacent numbers and check that the intended question opens. Repeat with longer numbers and a flagged question.
 * In a fresh QBank block, tap the space between an answer and its strike-out button. Neither state should change. Tap each control and check the response separately. Verify keyboard selection and the navigator too.
 * Tap a QBank map label near its edge, then tap a neighbouring node. Test a short finger movement, a deliberate drag and pinch zoom. Verify that dragging or zooming does not open a chapter.

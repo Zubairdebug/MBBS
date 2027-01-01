@@ -26,6 +26,8 @@ Students can study without another app or an account. A pack can be imported loc
 
 On phones, Browse and both Guild Atlas maps use `assets/object-history.js`. Back returns to the previous object, then to the full view. If only one object has been visited, Back goes straight to the full view. Panning and zooming do not add steps between objects. These locations live in the browser’s session history.
 
+After opening a lesson from **Chapter list** (Sietch Library), press Back to return to its expanded chapter number and selected lesson. This works from the suggested lesson at the top, too. Search and progress filters stay in place when they still show that chapter. A fresh visit starts with the phases folded.
+
 ## AnKing and revision
 
 ### Last-night revision
@@ -260,6 +262,8 @@ The [Physiology hub](../physiology/index.html) links to [Human Physiology](../ph
 | Private content | `MBBS_ANKING_V1`, pack bookmarks, pronunciation corrections, detailed analytics events | Drive users can sync the pack and bookmarks. Pronunciation corrections and detailed review logs stay local. Exclude textbook PDFs, credentials, account session data and pack media from the repository and student backups. |
 
 ### Touch controls
+
+Drag across the **Browse**, **Links** and **Library** labels to select the tab under your finger. On the page below, swipe left for the next tab or right for the previous one. In Browse, swipe on the title or caption to change tabs. Swiping on the sky still moves between objects. Hold a tab still to see its explanation.
 
 The shared reader styles in `assets/study.css` keep the numbered ANS question buttons and strike-out controls at least 44 px wide. The QBank leaves a gap between selecting an answer and striking it out. Tapping the gap leaves the current answer unchanged. In the QBank map, a direct hit on a node or label takes priority over the larger touch area of a nearby item. See the [browser checks](beta-release.md#touch-controls).
 
