@@ -125,7 +125,7 @@
     ['archive','Chapter list · Sietch Library','chapter list|chapter library|library|sietch|sietch library|archive|library index|all subjects|browse lessons|find a module|case archive',
       'Search by chapter or lesson, or filter by progress. Open a chapter to resume reading or practise a particular module.','index.html#archive'],
     ['resume','Resume reading','continue studying|last opened|resume chapter|return to my place|remember where i left off',
-      'Follow the home screen’s Resume link to your saved reading position. On a new profile, it opens the suggested starting chapter.','index.html','#cue'],
+      'Use Resume reading in the home footer to return to your saved passage. On a new profile, Start reading opens the suggested chapter.','index.html','#cue'],
     ['reading','Reading options','text size|line width|line spacing|font size|change font|focus mode|bigger text|larger text|increase font size|reading settings|distraction free reading',
       'Open Reading beside a module heading to adjust text size, spacing and line width. The nearby Focus button hides navigation while you read.'],
     ['dictionary','Medical dictionary','dictionary|definition|meaning|pronunciation|pronounce words|abbreviations|full forms|clinical examples|word roots|look up a word|read aloud',

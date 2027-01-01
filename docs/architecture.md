@@ -22,6 +22,8 @@ Use [AGENTS.md](../AGENTS.md) for requirements, the [blueprint](chapter_blueprin
 
 `assets/study-labels.js` coordinates plain and themed names. `assets/object-history.js` handles phone navigation between focused objects on Browse and both maps. Preserve Back through overlays and object visits without recording each pan or zoom. Keep keyboard access, touch, reduced motion, and the hub's `data-page-transition` style.
 
+The desk tablist contains only the three home views. AnKing is a direct link in `.desk-routes` alongside QBank and Map. Keep `#cue` in the footer as the saved passage target for the Resume reading search action. `#dune-go` follows the selected chapter or module. In the Chapter list, `paintIndex` derives the progress buttons and compact selector from the same filtered rows and `SHOW`. Tool and total disclosures are temporary. Keep `mbbs_index_folds` for the phase and subject choices. When updating the Orrery, match its versioned URL in `index.html`, `sw.js` and `scripts/check_offline.js`.
+
 ### Page themes and reading
 
 Load the page's theme boot before CSS. The desk uses `assets/desk-theme.js` and displays Arrakis. With `data-light`, that helper can display Light as well. It reads `pharma_theme` before `mbbs_theme`, mirrors preferences and migrates legacy values. A Light reader preference survives a desk visit. Classic Day/Night chapters have their own boot and can use `assets/spice.js` with `data-classic`. Human Physiology has a native three-mode selector. Test the supported set on each page.

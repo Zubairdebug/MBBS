@@ -73,6 +73,18 @@
   document.body.append(dialog);
   const mast=document.querySelector('header.top,header.mast');
   mast?.classList.add('read-mast');
+  // Keep the native chapter button and its D shortcut, outline and resume hooks.
+  const depthButton=mast?.querySelector('#b-depth,button[data-depth-toggle],button[data-depth],button#depth');
+  if(depthButton){
+    const syncDepth=()=>{
+      const full=root.dataset.depth==='deep';
+      depthButton.setAttribute('aria-pressed',String(full));
+      depthButton.setAttribute('aria-label',full?'Full depth · switch to Core review':'Core review · switch to Full textbook depth');
+      depthButton.title=full?'Full textbook depth · switch to Core review (D)':'Core review · switch to Full textbook depth (D)';
+    };
+    syncDepth();
+    new MutationObserver(syncDepth).observe(root,{attributes:true,attributeFilter:['data-depth']});
+  }
   // Older readers float the outline over the bottom of diagrams and answers.
   // Reuse the actual button so its live progress and dialog handlers survive.
   const outline=document.querySelector('body > #b-out:has(#out-t)');

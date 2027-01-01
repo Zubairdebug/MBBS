@@ -70,7 +70,7 @@ html[data-study=disease] .case,
 html[data-study=prescription] :is(.paper,dialog) { border-radius: var(--r-lg); }
 html[data-study=disease] .jump { border-radius: var(--r-sm); }
 
-html body :is(#cue, #dune-go, #dr-go, #catalogue .ctl.solid, #dossier a.solid),
+html body :is(#dune-go, #dr-go, #catalogue .ctl.solid, #dossier a.solid),
 html[data-theme=arrakis] :is(#chapter-preview .cp-open, #term-dictionary .td-search,
     #say-term [data-save], .nb-primary, .ce-dialog .ce-primary, .us-preview > :is(a,button),
     .ak-nav .ak-main, .ak-review > .ak-main, .ak-plan .ak-main, .ak .ak-row > .ak-main:only-child,
@@ -127,7 +127,7 @@ html[data-study=desk] #controls #prev {
 /* Transform only the pressed surface. Keep the click target in its layout slot. */
 @media (prefers-reduced-motion: no-preference) {
   html body :is(#hub-header .ctl, #desk-tabs .ctl, #tabs button,
-      #cue, #dune-go, #dune-report, #dr-go, #dossier a.solid,
+      #dune-go, #dune-report, #dr-go, #dossier a.solid,
       #catalogue .ctl, #deck-shelf .ctl, footer .ctl.br, .rp-prompt button),
   html[data-study=desk] :is(#setup #start, #controls button, .primary),
   html[data-theme=arrakis] :is(#chapter-preview .cp-open, #term-dictionary .td-search,

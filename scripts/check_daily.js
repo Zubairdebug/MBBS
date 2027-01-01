@@ -15,7 +15,13 @@ for (const file of ['index.html','qbank.html']) {
   assert(!html.includes('id="daily-review"'),file+' should use the shared review dialog');
   if (file==='index.html') {
     const header=html.slice(html.indexOf('<header'),html.indexOf('</header>'));
-    assert.match(header,/<a\b[^>]*href="\.\/qbank\.html#anking"[^>]*>\s*AnKing\s*<\/a>/);
+    assert(!header.includes('id="cue"'),'Keep the saved reading shortcut out of the top bar');
+    const footer=html.match(/<footer id="desk-footer">([\s\S]*?)<\/footer>/)?.[1];
+    assert.match(footer,/<a id="cue"/,'Keep Resume reading available to Find via the footer');
+    const routes=header.match(/<div class="desk-routes">([\s\S]*?)<\/div>/)?.[1];
+    assert.match(routes,/<a\b[^>]*href="\.\/qbank\.html#anking"[^>]*>\s*AnKing\s*<\/a>/,
+      'AnKing needs its own shortcut alongside QBank and Map');
+    assert.equal(header.match(/qbank\.html#anking/g)?.length,1,'Keep AnKing out of the desk tabs');
     assert(!html.includes('id="deck-shelf"'),'The home page should have only the AnKing shortcut');
   } else {
     for(const control of ['id="deck-shelf"','id="daily-open"','data-deck-open','id="dk-shortcuts"'])

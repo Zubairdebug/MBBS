@@ -13,14 +13,16 @@ Students can study without another app or an account. A pack can be imported loc
 
 | Starting point | What the student can do | Main files |
 | --- | --- | --- |
-| Home | Browse (Orrery) lets you explore subjects, chapters and modules. Use the arrows or chooser to navigate. Resume a chapter, open a module or select Chapter details (Mentat dossier) for progress and the 3D book. Open Clinical links (Mentat Links), the Chapter list (Sietch Library) or the two study maps (Guild Atlas). Search, Unresolved, QBank and review remain available. | `index.html`, `assets/dune-orrery.js`, `assets/desk-theme.js` |
+| Home | Switch between Browse (Orrery), Clinical links (Mentat Links) and Chapter list (Sietch Library). The separate **AnKing** button between **QBank** and **Map** opens [scheduled review](../qbank.html#anking). Search and Unresolved stay in the header. Use **Resume chapter** under the Orrery for the selected chapter or **Resume reading** in the footer for your last saved passage. | `index.html`, `assets/desk-theme.js` |
+| Browse | Tap a body or its label, use the chooser or follow the arrows. On phones the orbits tilt towards you. A line connects displaced labels to their targets. In large module sets the numbers sit on the moons. Resume a chapter, open a module or select Chapter details (Mentat dossier) for progress and the 3D book. | `assets/dune-orrery.js`, `assets/object-history.js` |
+| Chapter list | Search chapter titles, lessons, drugs or diseases. Choose a progress filter from the dropdown on smaller screens or the buttons on wide screens. Open a phase to browse subjects and chapters. My notebook, Study tools and Totals sit above search. The totals include lesson-only material. | `index.html#archive`, `brain/graph.js` |
 | Navigation labels | Plain names appear first and alternate with the themed names every six seconds. On smaller screens, Links and Library alternate with Mentat and Sietch. On the concept map, Trace follows links and Review suggests terms to revisit. Keyboard focus and reduced motion keep the plain names visible. | `assets/study-labels.js`, `assets/typography.css`, `brain/search.js` |
-| About | Open `index.html#about` for the byline. Hover over or focus a study link to preview its illustration. Tap the arched window to cycle through all four. Press C in the footer to open the colophon and Escape to close it. The homepage uses Space Grotesk for the top navigation, Dune Rise for the wordmark and chapter titles, and Instrument Serif, Grenze Gotisch and Pinyon Script for About and the footer. | `index.html`, `assets/desk-imprint.css`, `fonts/` |
+| About | Open `index.html#about` for the byline. Hover over or focus a study link to preview its illustration. Tap the arched window to cycle through all four. Press C in the footer to open the colophon and Escape to close it. The homepage uses Space Grotesk for the tabs, Pinyon Script for the three shortcut labels, Dune Rise for the wordmark and chapter titles, and Instrument Serif, Grenze Gotisch and Pinyon Script for About and the footer. | `index.html`, `assets/desk-imprint.css`, `fonts/` |
 | Chapter | Learn the mechanism, use the visual model, ask why, practise a viva or open a scoped QBank session. | Subject HTML, `assets/reading.js`, `brain/practice.js` |
 | Guild Atlas · Concepts | Explore terms, explanations, connections, paths and recall. Open Weak concepts for weak spots. Switch to Progress to see question coverage. | `brain/index.html`, `brain/web.js`, `brain/bridges.js` |
 | Guild Atlas · Progress | See tested questions and accuracy, find gaps, practise linked topics and replay a submitted block. The atlas loads this view on demand and keeps it open across switches. Direct QBank map links still work. | `brain/index.html#qbank`, `qbmap.html`, `brain/qbmap*.js` |
 | Review | Revisit shaky cards, retry mistakes, work through a daily queue or open a custom deck. | `brain/card-review.js`, `brain/mistakedeck.js`, `brain/daily.js`, `brain/decks.js` |
-| Standalone tools | Open Biostatistics, Ethics or Prescription practice from the Chapter list. Their exercises do not increase central QBank totals. | `tools/biostats.html`, `tools/ethics.html`, `tools/prescription.html` |
+| Standalone tools | Open Biostatistics, Ethics or Prescription practice under **Chapter list → Study tools**. Their exercises do not increase central QBank totals. | `tools/biostats.html`, `tools/ethics.html`, `tools/prescription.html` |
 
 On phones, Browse and both Guild Atlas maps use `assets/object-history.js`. Back returns to the previous object, then to the full view. If only one object has been visited, Back goes straight to the full view. Panning and zooming do not add steps between objects. These locations live in the browser’s session history.
 
@@ -109,13 +111,13 @@ When an exam filter leaves no matches, **Show both exams here** keeps the module
 
 ### One disease, every subject
 
-Open **Sietch Library → Tuberculosis across subjects** or search for `TB` or `one disease`. The [first case](../diseases/tuberculosis.html) follows Farah from physiology to follow-up. Use the subject list or the small-screen dropdown to jump between subjects. Open the questions for explanations and follow the subject links for the full chapters. Bangladesh guidance has a separate section.
+Open **Sietch Library → Study tools → Tuberculosis across subjects** or search for `TB` or `one disease`. The [first case](../diseases/tuberculosis.html) follows Farah from physiology to follow-up. Use the subject list or the small-screen dropdown to jump between subjects. Open the questions for explanations and follow the subject links for the full chapters. Bangladesh guidance has a separate section.
 
 **Practice** launches the existing clinical case or opens the central questions and flashcards for Antimicrobials Part 2, module 2. The QBank keeps the saved exam filter. **Return to tuberculosis** returns to Practice. This page has no duplicate question bank, scores or module completion keys. Register new destinations in search and the offline library, and only accept known return destinations in `brain/practice.js`.
 
 ### Universal prescription practice
 
-Open [Prescription practice](../tools/prescription.html) in the Sietch Library, search for `Rx`, or use **Practice** in a chapter. In Human Physiology it is beside **All cards**. The return link preserves the starting chapter even if you pick cases from another subject.
+Open [Prescription practice](../tools/prescription.html) under **Sietch Library → Study tools**, search for `Rx`, or use **Practice** in a chapter. In Human Physiology it is beside **All cards**. The return link preserves the starting chapter even if you pick cases from another subject.
 
 * **Free writing** checks which fields contain an entry. Use fictional information. You can add orders and switch exercises without losing drafts. Reloading the page clears them. Nothing is added to backups, history or exam scores.
 * **Chapter cases** uses the chapter’s wording. A structured exercise compares each line in chapter order. Differences, alternatives and condition-dependent steps need review. A narrative order stays intact for self-assessment. Matching text cannot establish that an order is appropriate for a patient.
@@ -191,6 +193,7 @@ Open **Unresolved → Review shaky flashcards** or **QBank → Flashcards → Sh
 | Feature | Behaviour to preserve | Implementation |
 | --- | --- | --- |
 | Reading controls | Text size, spacing, line width, Focus, keyboard access, table navigation, diagram enlargement, Recall and Full Forms where available | `assets/reading.js`, `assets/study.css` |
+| Textbook depth | The chapter starts at **Full depth** unless restoring a saved passage. Tap the header button or press **D** to switch to **Core review** and back. Some older readers show a book icon. Human Physiology has its own lesson controls. On narrow screens in Pathology 03–05, tap the half-lit circle to change theme. The outline also offers Recall, depth and Full Forms. | Chapter controls, `assets/reading.js`, `assets/study.css`, `brain/resume.js` |
 | Resume | Remember the passage, module, open sections and depth. Restore after practice, search or revision. Starting over preserves module completion. | `brain/resume.js` |
 | Highlights and My notebook | Four colours, notes, exam tags, visibility control, filters, return to the passage, personal cards and PDF export | `brain/notebook.js` |
 | Unified search | Search lessons, tables, questions, eligible oral and practical material, notes, highlights and a loaded pack. Preserve synonyms, abbreviations, typo help, grouped previews, filters, saved and recent queries, and direct navigation. | `brain/search.js`, `brain/build-search.js` |
@@ -225,7 +228,7 @@ The first 24 plain-language entries credit their sources. These include the [NCI
 
 **Clinical examples** shows selected excerpts from teaching chapters. Open the source passage for context. **Nearby diagram** goes to a model beside the cited text. Examples and diagram links depend on the indexed material. Keep the original wording and section credits attached to each excerpt.
 
-Preserve the Arrakis desk, each reader's supported themes, offline typefaces and licences. Keep Dune Rise for landmarks, Space Grotesk for desk navigation, Instrument Serif for display, Newsreader for extended reading and questions, Inter for compact text and JetBrains Mono for quantities and sources. Keep the diagram upgrades in `assets/diagrams.js`, `assets/diagrams.css`, `assets/typography.css` and `assets/notation.js`. Check labels, contrast, playback, reduced motion, scrolling cues and two-way structure pins with the [visual standards](chapter_blueprint.md#visual-and-svg-animation-standards). A geometry check cannot establish anatomical accuracy.
+Preserve the Arrakis desk, each reader's supported themes, offline typefaces and licences. Keep Dune Rise for landmarks, Space Grotesk for desk tabs, Pinyon Script for the QBank, AnKing and Map shortcuts, Instrument Serif for display, Newsreader for extended reading and questions, Inter for compact text and JetBrains Mono for quantities and sources. Keep the diagram upgrades in `assets/diagrams.js`, `assets/diagrams.css`, `assets/typography.css` and `assets/notation.js`. Check labels, contrast, playback, reduced motion, scrolling cues and two-way structure pins with the [visual standards](chapter_blueprint.md#visual-and-svg-animation-standards). A geometry check cannot establish anatomical accuracy.
 
 ## Phase 1 Physiology
 

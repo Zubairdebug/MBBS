@@ -131,7 +131,7 @@
   .about-columns p + p { margin-top: .65em; }
   #about .desk-window { width: 96px; margin-inline: auto; }
   .desk-tools { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 8px; }
-  #beta-account { grid-column: 1/-1; }
+  #cue, #beta-account { grid-column: 1/-1; }
   .desk-notes { grid-template-columns: 1fr; padding: 20px 0; }
   .desk-imprint { grid-template-columns: 1fr 1fr; }
   .desk-imprint > span { grid-row: 2; grid-column: 1/-1; }

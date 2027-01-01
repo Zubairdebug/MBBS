@@ -29,7 +29,7 @@ const STATIC = [
   'manifest.webmanifest', 'icons/mark.svg', 'icons/icon-192.png?v=2', 'icons/icon-512.png?v=2',
   'icons/icon-maskable-192.png?v=2', 'icons/icon-maskable-512.png?v=2', 'icons/apple-touch-icon.png',
   'assets/desk.css?v=2', 'assets/desk.css?v=3', 'assets/desk.css?v=4', 'assets/desk.css?v=5', 'assets/desk.css?v=6', 'assets/spice.js',
-  'assets/med-resurrection.svg', 'assets/dune-orrery.js?v=6',
+  'assets/med-resurrection.svg', 'assets/dune-orrery.js?v=7',
   'assets/desk-theme.js',
   'fonts/grenze-gotisch-latin-wght-normal.woff2', 'fonts/grenze-gotisch-LICENSE.txt',
   'fonts/pinyon-script-latin-400-normal.woff2', 'fonts/pinyon-script-LICENSE.txt',

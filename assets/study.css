@@ -425,6 +425,93 @@ html[data-study=desk] #question :is(button,textarea,summary) {scroll-margin-bott
     html[data-study=chapter] .top .crumbs {font-size:10px}
   }
 }
+/* Compact chapter headers. Keep the original controls so their state is shared
+   with the outline, settings and keyboard shortcuts. */
+@media screen and (max-width:1020px) {
+  html[data-study=chapter] .top > button[data-depth],
+  html[data-study=chapter] .mast-actions button[data-depth-toggle],
+  html[data-study=chapter] .top .tools #depth,
+  html[data-study=chapter] .top #tools #b-depth {
+    display:inline-flex; align-items:center; justify-content:center;
+    min-height:44px; min-width:44px; padding:0 8px; border-radius:22px;
+    font:600 12px/1.2 var(--rd-sans); letter-spacing:0; text-transform:none;
+    border:1px solid var(--rd-line); color:var(--rd-fg); background:transparent;
+  }
+  html[data-study=chapter] .read-mast :is(#tools #b-depth,button[data-depth],button[data-depth-toggle],#depth)[aria-pressed=true] {
+    background:color-mix(in srgb,var(--rd-accent) 13%,var(--rd-paper));
+    color:var(--rd-fg); border-color:color-mix(in srgb,var(--rd-accent) 38%,var(--rd-line)); box-shadow:none;
+  }
+}
+@media screen and (max-width:760px) {
+  html[data-study=chapter] .top:has(> #tools #b-depth) {
+    width:calc(100% - 12px); gap:3px; padding:4px;
+  }
+  html[data-study=chapter] .top .crumb {gap:0}
+  html[data-study=chapter] .top .crumb a {padding-inline:2px; font-size:10px; letter-spacing:.02em; white-space:nowrap}
+  html[data-study=chapter] .top .crumb a:first-child {justify-content:center; font-size:18px}
+  html[data-study=chapter] .top #tools {gap:3px; flex-shrink:0; white-space:nowrap}
+  html[data-study=chapter] .top #tools :is(#b-recall,#b-find,#b-out) {
+    display:inline-flex; align-items:center; justify-content:center;
+    font-size:12px; letter-spacing:0; padding:0 4px; border-color:transparent;
+  }
+  html[data-study=chapter] .top #tools #b-out {font-size:16px}
+  html[data-study=chapter] .top #tools select#b-theme {width:82px; padding:0 4px; letter-spacing:0}
+  html[data-study=chapter] .top .tools #depth {padding:0 6px}
+  html[data-study=chapter] .top .tools #depth .compress {display:inline}
+  html[data-study=chapter] .top .tools #depth > :first-child {display:none}
+  html[data-study=chapter] .mast-actions {gap:4px}
+}
+@media screen and (max-width:500px) {
+  html[data-study=chapter] .mast .brand.row a:first-child span {font-size:0}
+  html[data-study=chapter] .mast .brand.row a:first-child span::before {content:"←"; font-size:18px}
+  html[data-study=chapter] .mast .mast-in {gap:2px; padding-inline:4px}
+  html[data-study=chapter] .mast .mast-actions {gap:1px}
+  html[data-study=chapter] .top:has(> .subject) {column-gap:1px}
+  html[data-study=chapter] .top:has(> .subject) > :is(button,.subject) {padding-inline:3px; letter-spacing:0; font-size:11px}
+  html[data-study=chapter] .top:has(> .subject) > .space {min-width:0}
+  html[data-study=chapter] .top .crumbs:has(+ nav + .tools #depth) a:first-child {font-size:0!important; justify-content:center}
+  html[data-study=chapter] .top .tools:has(#depth) #search {display:inline-flex; justify-content:center; align-items:center}
+}
+@media screen and (max-width:480px) {
+  /* The half-lit disc is the native theme select. Options retain their labels. */
+  html[data-study=chapter] .top #tools select#b-theme {
+    width:44px; appearance:none; font-size:16px; text-indent:-200px; border-color:transparent;
+    background:radial-gradient(circle at center,transparent 7px,currentColor 7.5px 8.5px,transparent 9px),
+      radial-gradient(circle at center right,currentColor 8px,transparent 8.5px) left calc(50% - 5px) center / 10px 18px no-repeat;
+  }
+  html[data-study=chapter] .top #tools select#b-theme option {text-indent:0}
+  html[data-study=chapter] .top .crumb > span {display:none}
+  html[data-study=chapter] .top #tools {gap:1px}
+}
+@media screen and (max-width:412px) {
+  html[data-study=chapter] .top #tools #b-depth,
+  html[data-study=chapter] .top > button[data-depth],
+  html[data-study=chapter] .mast-actions button[data-depth-toggle],
+  html[data-study=chapter] .top .tools #depth {
+    width:51px; padding-inline:3px; white-space:normal; font-size:11px;
+  }
+}
+@media screen and (max-width:359px) {
+  html[data-study=chapter] .top #tools #b-recall {display:none}
+  html[data-study=chapter] .top:has(> .subject) {width:calc(100% - 4px); padding-inline:1px; column-gap:0}
+  html[data-study=chapter] .top:has(> .subject) > :is(button,.subject) {padding-inline:0; font-size:10px}
+  html[data-study=chapter] .mast .brand.row {gap:0; font-size:0}
+  html[data-study=chapter] .mast .brand.row a:last-child {font-size:9px}
+  html[data-study=chapter] .mast .mast-in {padding-inline:1px}
+  html[data-study=chapter] .mast .mast-actions {gap:0}
+  html[data-study=chapter] .top .crumbs:has(+ nav + .tools #depth) a:first-child::after {display:none}
+}
+@media screen and (max-width:369px) {
+  html[data-study=chapter] .top:has(> #tools #b-depth) {width:calc(100% - 4px); padding-inline:1px; gap:0}
+  html[data-study=chapter] .top .crumb a {padding-inline:0; letter-spacing:0}
+}
+@media screen {
+  /* Some inline icon maps leave the settings SVG empty. */
+  html[data-study=chapter] .top > [data-dialog=settings]:has(svg:empty)::before {
+    content:"•••"; font:600 14px/1 var(--rd-sans); letter-spacing:1px;
+  }
+  html[data-study=chapter] .top > [data-dialog=settings] svg:empty {display:none}
+}
 @media print { .read-bar,.read-cue,.read-visual,.read-panel,.read-exit {display:none!important} }
 @media screen {
   html[data-study=chapter] a[data-personal-sheet] {

@@ -128,13 +128,13 @@
   function rings(parent, moons) {
     const n = parent.children.length;
     if (!n) return;
-    const count = moons ? Math.ceil(Math.sqrt(n / 2)) : Math.min(n, Math.ceil(Math.sqrt(n * .8)));
+    const count = moons ? Math.min(3, Math.ceil(Math.sqrt(n / 2))) : Math.min(n, Math.ceil(Math.sqrt(n * .8)));
     let first = 0;
     for (let j = 0; j < count; j++) {
       const f = count === 1 ? .72 : j / (count - 1);
       const end = Math.round(n * (j + 1) * (j + count) / (count * (2 * count - 1)));
       const ring = {
-        parent, rx: mix(moons ? .255 : .165, .422, f), ry: mix(moons ? .085 : .158, .394, f),
+        parent, band: f, rx: mix(moons ? .195 : .165, .422, f), ry: mix(.158, .394, f),
         tilt: moons ? -.19 + f * .1 : -.105, speed: (moons ? .065 : .032) / (1 + f),
         start: (moons ? .24 : -.5) + j * 2.4
       };
@@ -202,7 +202,8 @@
     let backdrop;
     const camera = { x: 0, y: 0, scale: 1 };
     let width, height, w, h, unit, ratio;
-    let galaxyTilt, galaxyHeight;
+    let compact, tilt;
+    const dense = node => node.children.length > 30;
     const labelSpace = 18;
     let time = 0, last = 0, raf = 0, speed = 1, enabled = false, visible = true, paused = false;
     let level = 0, target = 0, flight;
@@ -232,33 +233,55 @@
       // Leave room for captions below the lowest orbit, inside the canvas fade.
       h = Math.max(1, Math.min(height - labelSpace, width * 1.15));
       unit = Math.min(w, h);
-      // A tall phone would otherwise turn the overview into a near-circle.
-      // Incline the galaxy only. Chapter and module views keep their own planes.
-      const phone = width < 620;
-      galaxyTilt = phone ? -Math.PI / 12 : null;
-      galaxyHeight = phone ? Math.min(h, w * .86) : h;
+      compact = width < 620;
+      tilt = compact ? -.52 * Math.min(1, h / w) : -.16;
+      // Project a tilted circular orbit onto an ellipse. Perspective shifts
+      // its centre towards the viewer. Cache the axes and the two horizon
+      // crossings so the painted paths and the moving tap targets agree.
+      for (const parent of [galaxy, ...systems, ...planets.values()]) {
+        for (const r of parent.rings) {
+          const moons = parent.depth === 2;
+          const angle = compact ? tilt * (moons ? .8 : 1) : r.tilt * Math.min(1, h * 1.55 / w);
+          const inner = parent.children.length > 8 ? .185 : .235;
+          const radius = compact && parent.depth === 1 ? mix(inner, .445, r.band) : r.rx;
+          const k = moons ? radius * .21 : compact ? radius * .56 : 0;
+          r.cos = Math.cos(angle);
+          r.sin = Math.sin(angle);
+          r.angle = angle;
+          r.k = k;
+          r.horizon = Math.asin(k);
+          r.axis = Math.sqrt(1 - k * k);
+          r.a = radius * w;
+          r.b = moons ? radius * unit * .86
+            : compact ? radius * unit * (parent === galaxy ? .54 : .64) : r.ry * h;
+        }
+      }
       // Bake the tilted dust lanes at display resolution. Only the stars
       // and the fine foreground grains need to move independently.
       backdrop = surface(canvas.width, canvas.height);
       backdrop.scale(ratio, ratio);
       backdrop.translate(width / 2, height / 2);
-      backdrop.rotate(galaxyTilt ?? -.16);
-      backdrop.drawImage(lanes, -w * .56, -galaxyHeight * .42, w * 1.12, galaxyHeight * .84);
+      backdrop.rotate(tilt);
+      const disk = compact ? unit * .46 : h * .84;
+      backdrop.drawImage(lanes, -w * .56, -disk / 2, w * 1.12, disk);
+      if (compact) {
+        backdrop.scale(1, .22);
+        haze(backdrop, 0, 0, w * .48, '#C46D26', .32);
+        haze(backdrop, 0, 0, w * .17, '#FFCE82', .82);
+      }
       request();
     }
     // Share the projection between the drawn orbits and their tappable bodies.
-    const ringY = r => r.ry * (r.parent === galaxy ? galaxyHeight : h);
-    const ringTilt = r => r.parent === galaxy && galaxyTilt !== null
-      ? galaxyTilt : r.tilt * Math.min(1, h * 1.55 / w);
     function locate() {
       for (const node of nodes) {
         const r = node.ring, parent = r.parent, angle = node.phase + time * r.speed;
-        const dx = r.rx * w * Math.cos(angle) / parent.zoom;
-        const dy = ringY(r) * Math.sin(angle) / parent.zoom;
-        const tilt = ringTilt(r);
-        node.x = parent.x + dx * Math.cos(tilt) - dy * Math.sin(tilt);
-        node.y = parent.y + dx * Math.sin(tilt) + dy * Math.cos(tilt);
-        node.z = parent.z + r.rx * w * Math.sin(angle) / parent.zoom;
+        const side = Math.sin(angle);
+        node.perspective = 1 / (1 - r.k * side);
+        const scale = node.perspective * r.axis / parent.zoom;
+        const dx = r.a * Math.cos(angle) * scale, dy = r.b * side * r.axis * scale;
+        node.x = parent.x + dx * r.cos - dy * r.sin;
+        node.y = parent.y + dx * r.sin + dy * r.cos;
+        node.z = parent.z + r.a * side / parent.zoom;
       }
     }
     // Interpolate along the live parent-child vector, in logarithmic zoom.
@@ -343,7 +366,16 @@
 
     const sx = n => width / 2 + (n.x - camera.x) * camera.scale;
     const sy = n => (height - labelSpace) / 2 + (n.y - camera.y) * camera.scale;
-    const radius = n => unit * n.radius * camera.scale / n.zoom;
+    function radius(n) {
+      const base = unit * n.radius * camera.scale / n.zoom;
+      if (!compact && n.depth < 2) return base;
+      const approaching = fade(n.depth - 1, n.depth, level);
+      // Leave space around the central body for the innermost ring.
+      const far = n.depth === 3 && dense(n.parent) ? 1.58
+        : compact && n.depth === 2 && n.parent.children.length > 8 ? .76 : 1;
+      const near = n.depth === 1 ? .76 : n.depth === 2 ? (compact ? .53 : .65) : 1;
+      return base * mix(far * n.perspective, near, approaching);
+    }
     function space() {
       const alpha = 1 - fade(.05, 1, level);
       g.clearRect(0, 0, width, height);
@@ -351,6 +383,15 @@
         g.globalAlpha = alpha;
         const dw = width * camera.scale, dh = height * camera.scale;
         g.drawImage(backdrop.canvas, sx(galaxy) - dw/2, sy(galaxy) - dh/2, dw, dh);
+      }
+      if (compact && level > 0 && level < 2) {
+        const s = tracking()[1], size = w * camera.scale / s.zoom;
+        g.save();
+        g.translate(sx(s), sy(s));
+        g.rotate(tilt);
+        g.globalAlpha = .58 * fade(0, 1, level) * (1 - fade(1, 2, level));
+        g.drawImage(lanes, -size * .64, -size * .32, size * 1.28, size * .64);
+        g.restore();
       }
       for (const p of dust) {
         const dx = p.d * (time * 1.6 - camera.x * .36), dy = p.d * (time * .24 - camera.y * .4);
@@ -376,13 +417,14 @@
     }
     function rails(parent, alpha, front = false) {
       if (alpha <= 0) return;
-      g.strokeStyle = orbit;
+      g.strokeStyle = compact ? (front ? 'rgba(231,169,93,.42)' : 'rgba(212,155,84,.16)') : orbit;
       g.globalAlpha = alpha;
       for (const r of parent.rings) {
-        const size = camera.scale / parent.zoom;
+        const size = camera.scale / parent.zoom, offset = r.b * r.k * size;
         g.beginPath();
-        g.ellipse(sx(parent), sy(parent), r.rx * w * size, ringY(r) * size,
-          ringTilt(r), front ? 0 : Math.PI, front ? Math.PI : tau);
+        g.ellipse(sx(parent) - offset * r.sin, sy(parent) + offset * r.cos,
+          r.a * size, r.b * size, r.angle, front ? -r.horizon : Math.PI + r.horizon,
+          front ? Math.PI + r.horizon : tau - r.horizon);
         g.stroke();
       }
     }
@@ -411,6 +453,9 @@
       if (alpha > .4 && node.depth !== depth() + 1 && r > 1.5) obstacles.push({node,x,y,r});
       checkPointer(node, x, y, r, alpha);
       const isMoon = node.depth === 3, focus = node === tracking()[node.depth];
+      if (compact && node.perspective < 1 && level < node.depth) {
+        alpha *= 1 - (1 - node.perspective) * 1.2 * clamp(node.depth - level);
+      }
       const clean = node.pct === 1 && !node.missed, kind = clean ? 2 : node.pct ? 1 : 0;
       const tint = clean ? blue : amber;
       if (clean || node.pct) haze(g, x, y, r * 1.57, tint, alpha * (clean ? .66 : .32));
@@ -514,43 +559,48 @@
     // Try the space directly below the body first. Keep the same bounds for taps.
     function caption(b, text, y, tall, occupied, extended = false) {
       const half = g.measureText(text).width / 2 + 2;
-      const edge = width * .04 + half;
+      const edge = width * .045 + half;
       if (edge > width / 2) return;
       const fit = x => clamp(x, edge, width - edge);
       const cx = fit(b.x);
       const star = b.node.depth === 1;
-      const shift = star ? half * .8 : Math.min(half, b.r + 6);
       if (extended && Math.abs(cx - b.x) > half / 2) return;
-      const columns = extended || b.central ? [cx] : [cx, fit(b.x - shift), fit(b.x + shift)];
-      const rows = [y];
-      if (star || b.central) rows.push(y + tall * 2 + 2);
-      if (b.node.dim) rows.push(y + tall * 4 + 2);
-      if (star || !extended) rows.push(b.y - b.r - tall - 5);
-      // A chapter or module can pass directly above another. Try its lower
-      // corners and a second baseline before hiding the compact number.
-      if (!star && !extended && !b.central) {
-        const corner = half + b.r * .65;
-        columns.push(fit(b.x - corner), fit(b.x + corner));
-        rows.push(y + tall * 1.5);
-      }
-      for (const cy of rows) for (const x of columns) {
-        if (cy - tall < 4 || cy + tall > height * .96) continue;
-        if (occupied.some(o => Math.abs(o.x - x) < o.w + half && Math.abs(o.y - cy) < o.h + tall)) continue;
+      const test = (x, cy) => {
+        if (x < edge || x > width - edge || cy - tall < height * .05 || cy + tall > height * .95) return;
+        if (occupied.some(o => Math.abs(o.x - x) < o.w + half && Math.abs(o.y - cy) < o.h + tall)) return;
         if (extended && !b.central && Math.abs(sx(system) - x) < radius(system) + half &&
-          Math.abs(sy(system) - cy) < radius(system) + tall) continue;
+          Math.abs(sy(system) - cy) < radius(system) + tall) return;
         if (obstacles.some(o => {
-          if (o.node === b.node) return false;
           const dx = Math.max(0, Math.abs(o.x - x) - half), dy = Math.max(0, Math.abs(o.y - cy) - tall);
           return dx * dx + dy * dy < (o.r + 1) ** 2;
-        })) continue;
+        })) return;
         return {node: b.node, text, x, y: cy, w: half, h: tall};
+      };
+      const above = b.y - b.r - tall - 4;
+      const direct = test(cx, y) || test(cx, above);
+      if (direct || b.central || (extended && !compact)) return direct;
+      // Work outwards from the planet. Use a short leader when the closest
+      // clear space isn't directly above or below it.
+      const shift = star ? half * .64 : half * .82;
+      const side = half + b.r + 4;
+      for (const sign of [-1, 1]) {
+        const x = fit(b.x + sign * shift);
+        const label = test(x, y) || test(x, above) || test(b.x + sign * side, b.y);
+        if (label) return label;
+      }
+      const step = tall + 2;
+      for (let i = 1; i <= (star ? 9 : extended ? 3 : 6); i++) {
+        for (let j = -i; j <= i; j++) {
+          const dx = j * step, dy = (i - Math.abs(j)) * step;
+          const label = test(cx + dx, y + dy) || test(cx + dx, above - dy);
+          if (label) return label;
+        }
       }
     }
 
     function labels() {
       const at = depth(), opacity = 1 - fade(.16, .63, Math.abs(level - at));
       if (!opacity) return;
-      const phone = width < 620;
       const occupied = [];
       obstacles.push(...hits);
       g.textAlign = 'center';
@@ -570,9 +620,10 @@
         const star = n.depth === 1, major = star && !n.dim && !b.central;
         if (pointed && at !== 3) arc(b.x, b.y, b.r + 5, '#F9DAA8', opacity * .8);
         if (at === 3 && n !== moon) continue;
-        const size = major ? (phone ? 12.5 : 15) : phone ? 11 : 12;
-        g.font = star ? (major ? '650 ' : '550 ') + size + 'px Inter, sans-serif'
+        const size = major ? (compact ? 13 : 15) : compact && (n.dim || at === 2) ? 11 : 12;
+        const font = star ? (major ? '650 ' : '550 ') + size + 'px Inter, sans-serif'
           : '600 ' + size + 'px "Geist Mono", monospace';
+        g.font = font;
         const tall = size / 2 + 1;
         // A live subject includes its entire cluster of little planets.
         let bottom = b.y + b.r;
@@ -580,10 +631,19 @@
         const gap = at === 3 ? 14 : n === planet ? 10 : n.missed ? 6 : 3;
         const y = bottom + gap + tall;
         let name = n.name;
-        if (star) name = phone ? n.caption.replace('Medicine', 'Med.').replace('Obstetrics & Gyn.', 'OB/GYN') : n.caption;
+        if (star) name = compact ? n.caption.replace('Medicine', 'Med.').replace('Obstetrics & Gyn.', 'OB/GYN') : n.caption;
         if (at === 3) name = 'Module ' + n.name;
         if (b.central && at === 2) name = 'Ch. ' + name;
-        if (n.short && (b.central || (at === 1 && (!phone || system.children.length < 6)))) {
+        // In a large module set the number belongs on the moon. Placing it
+        // between two close rings makes the target ambiguous on a phone.
+        if (at === 2 && n.depth === 3 && dense(n.parent)) {
+          const half = g.measureText(name).width / 2 + 1;
+          if (b.x - half >= width * .04 && b.x + half <= width * .96 &&
+            b.y - tall >= height * .05 && b.y + tall <= height * .95 &&
+            !occupied.some(o => Math.abs(o.x - b.x) < o.w + half && Math.abs(o.y - b.y) < o.h + tall)) {
+            b.label = {node:n, text:name, x:b.x, y:b.y, w:half, h:tall};
+          }
+        } else if (n.short && (b.central || (at === 1 && (!compact || system.children.length < 6)))) {
           b.label = caption(b, name + '  ' + n.short, y, tall, occupied, true);
         }
         b.label ||= caption(b, name, y, tall, occupied);
@@ -593,14 +653,33 @@
           b.label = caption(b, short, y, tall, occupied);
         }
         if (!b.label) continue;
+        b.label.font = font;
+        b.label.color = pointed || major || n === planet ? '#FFE9BD' : n.dim ? '#D7B794' : '#F1D6AC';
         occupied.push(b.label);
+      }
+      for (const b of bodies) {
+        const label = b.label;
+        if (!label || b.central) continue;
+        const dx = label.x - b.x, dy = label.y - b.y, d = Math.hypot(dx, dy);
+        if (!d) continue;
+        const edge = Math.min(label.w / Math.abs(dx), label.h / Math.abs(dy)) * d;
+        if (d < b.r + edge + 6) continue;
+        g.globalAlpha = opacity * .62;
+        g.strokeStyle = '#DAAF79';
+        g.beginPath();
+        g.moveTo(b.x + dx * (b.r + 1) / d, b.y + dy * (b.r + 1) / d);
+        g.lineTo(label.x - dx * edge / d, label.y - dy * edge / d);
+        g.stroke();
+      }
+      for (const label of occupied) {
+        g.font = label.font;
         g.globalAlpha = opacity;
-        g.lineWidth = 3;
-        g.strokeStyle = '#16120FE0';
-        g.strokeText(b.label.text, b.label.x, b.label.y);
+        g.lineWidth = 3.5;
+        g.strokeStyle = '#16120F';
+        g.strokeText(label.text, label.x, label.y);
         g.lineWidth = 1;
-        g.fillStyle = pointed || major ? '#F9E6C4' : n.dim ? '#BFA88D' : '#E1C7A4';
-        g.fillText(b.label.text, b.label.x, b.label.y);
+        g.fillStyle = label.color;
+        g.fillText(label.text, label.x, label.y);
       }
     }
     function draw() {

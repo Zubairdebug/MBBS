@@ -239,19 +239,19 @@
     }
     .mast .wrap { max-width: none; }
     .slim { display: none; }
-    /* Equal outer columns keep the study bar centred between the brand and the two destinations. */
+    /* The three study destinations stay separate from the desk tabs. */
     .desert-mark, html[data-theme="arrakis"] .mast .wordmark { display: none; }
     html[data-theme="arrakis"] .mast { --lift: 6px; }
     .mast.is-compact .dune-horizon { height: 7px; }
     .tools {
-      display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(max-content, 1fr);
       grid-template-areas: "brand bar routes"; align-items: center; gap: 12px;
       padding-top: 12px; color: var(--ink-secondary);
     }
     .hub-identity { grid-area: brand; --wordmark-width: 218px; }
     .session { margin-top: 7px; font-size: 11px; letter-spacing: .09em; line-height: 1.2; text-transform: uppercase; }
     #sync-state { color: var(--ink-secondary); text-transform: none; }
-    .desk-bar, .study-bar, #desk-tabs, .desk-actions, .desk-routes { display: flex; align-items: center; }
+    .desk-bar, .study-bar, #desk-tabs, .desk-routes { display: flex; align-items: center; }
     .desk-bar, .study-bar { grid-area: bar; justify-self: center; }
     .desk-bar {
       padding: 3px; gap: 4px; border: 1px solid var(--hairline); border-radius: var(--r-md);
@@ -284,24 +284,30 @@
     .study-bar .short, #to-shaky .icon { display: none; }
     #shaky-n { font-variant-numeric: tabular-nums; color: var(--ink-muted); letter-spacing: 0; }
     #to-shaky.has-leads #shaky-n { color: var(--gold); font-weight: 700; }
-    .tools #cue { grid-area: cue; padding-inline: 14px; gap: 10px; }
-    .cue i { font: 400 17px/1 var(--mono); }
     html[data-keys] .mast .tools :focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
 
-    /* An open book at sunrise and the Guild Atlas compass. */
-    .desk-routes { grid-area: routes; justify-self: end; gap: 8px; }
+    /* An open book at sunrise, stacked cards and the Guild Atlas compass. */
+    .desk-routes { grid-area: routes; justify-self: end; gap: 8px; --route-icon: 26px; }
     .tools .desk-routes a {
       position: relative; isolation: isolate; overflow: hidden;
       display: inline-flex; align-items: center; justify-content: center;
       min-width: 44px; min-height: 48px; padding-inline: 13px; gap: 8px; border-radius: var(--r-sm);
-      font: 600 12px/1 var(--mono); letter-spacing: .085em; text-transform: uppercase; white-space: nowrap;
+      font: 400 25px/1.15 "Pinyon Script", cursive; letter-spacing: 0; text-transform: none;
+      white-space: nowrap; -webkit-text-stroke: .024em currentColor;
     }
     .desk-routes .qbank-link { color: #211409; background: #e39b50; }
-    .qbank-link .codex { width: 28px; height: 28px; flex: none; }
+    .desk-routes .anking-link { color: #ffda9e; background: #302419; border: 1px solid #85603a; }
+    .anking-link::before {
+      content: ""; flex: none; width: calc(var(--route-icon) * .75); height: var(--route-icon);
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 21' fill='none' stroke='%23ffda9e' stroke-width='1.4' stroke-linecap='round'%3E%3Crect x='4.5' y='4' width='12.5' height='16' rx='2.4'/%3E%3Cpath d='M1.5 15V3A2 2 0 0 1 3.5 1H13M8 9h5.5M8 12h3'/%3E%3C/svg%3E") center / contain no-repeat;
+    }
+    .desk-routes .anking-link:is(:hover, :focus-visible) { background: #49321c; border-color: var(--gold); }
+    .desk-routes .qbank-link .codex, .desk-routes .atlas-link::before {
+      width: var(--route-icon); height: var(--route-icon); flex: none;
+    }
     .qbank-link .dunes { position: absolute; inset: auto 0 0; width: 100%; height: 15px; z-index: -1; }
     .desk-routes .atlas-link { color: #ffda91; background: #402c18; }
-    .desk-routes .atlas-link::before { width: 28px; height: 28px; }
-    .desk-routes .atlas-link::after { opacity: .52; }
+    .desk-routes .atlas-link::after { opacity: .28; }
     .desk-routes .qbank-link:is(:hover, :focus-visible) { background: #f4b86d; }
     .desk-routes .atlas-link:is(:hover, :focus-visible) { background: #573a1e; color: #fff1d5; }
     @media (prefers-reduced-motion: no-preference) {
@@ -309,8 +315,7 @@
     }
     @media (max-width: 1320px) {
       .tools .ctl { padding-inline: 9px; gap: 5px; letter-spacing: .035em; }
-      .tools #cue { padding-inline: 10px; gap: 6px; }
-      .tools .desk-routes a { padding-inline: 10px; gap: 6px; }
+      .tools .desk-routes a { padding-inline: 10px; gap: 6px; font-size: 23px; }
     }
     @media (min-width: 981px) and (max-width: 1210px), (max-width: 800px) {
       .study-bar .long { display: none; }
@@ -319,45 +324,45 @@
     }
     @media (min-width: 981px) and (max-width: 1060px), (max-width: 680px) {
       #desk-tabs small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-      .tools .desk-routes a { font-size: 11px; padding-inline: 8px; gap: 5px; }
-      .desk-routes .atlas-link::before, .qbank-link .codex { width: 23px; height: 23px; }
+      .desk-routes { --route-icon: 22px; }
+      .tools .desk-routes a { font-size: 21px; padding-inline: 8px; gap: 5px; }
     }
     @media (max-width: 980px) {
       html { scroll-padding-top: calc(132px + env(safe-area-inset-top)); }
-      .tools { grid-template-columns: 1fr auto; grid-template-areas: "brand routes" "bar bar"; gap: 8px; padding-top: 8px; }
+      .tools { grid-template-columns: minmax(0,1fr) auto; grid-template-areas: "brand routes" "bar bar"; gap: 8px; padding-top: 8px; }
       .tools .desk-routes a { min-height: 44px; }
     }
     @media (max-width: 680px) {
-      .tools { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "brand cue routes" "bar bar bar"; }
       .desk-bar { display: contents; }
       .study-bar {
-        width: 100%; padding: 2px; border: 1px solid var(--hairline); border-radius: var(--r-md); background: var(--paper);
+        width: 100%; border-top: 1px solid var(--hairline); padding-top: 3px;
       }
-      #desk-tabs { flex: 1; }
-      #desk-tabs .ctl { flex: 1; }
-      .tools #cue { font-size: 11px; padding-inline: 8px; gap: 4px; }
+      #desk-tabs { flex: 1; padding-inline: 4px; margin: 0; }
+      #desk-tabs .ctl { position: relative; flex: 1; padding-inline: 2px; gap: 5px; border-radius: 10px; }
+      #desk-tabs .ctl[aria-selected="true"] { background: #e8893214; box-shadow: none; }
+      #desk-tabs .ctl[aria-selected="true"]::before {
+        content: ""; position: absolute; bottom: 0; width: 28px; height: 2px; background: var(--brand-red);
+      }
       .desk-routes { gap: 5px; }
-    }
-    @media (max-width: 540px) {
-      .mast-in.wrap { width: calc(100% - 16px); }
-      .tools { gap: 6px; }
+      .tools .desk-routes a { border-radius: 12px; }
       .mast .session, #shaky-label { display: none; }
-      #to-shaky .icon { display: block; width: 20px; height: 20px; }
-      .study-bar .ctl { padding-inline: 4px; font-size: 11px; letter-spacing: .03em; }
-      #desk-tabs { padding-inline: 2px; margin: 0; }
+      #to-shaky .icon { display: block; width: 18px; height: 18px; }
+      #to-shaky { gap: 4px; padding-inline: 6px; }
       #shaky-n { font-size: 11px; }
     }
-    @media (max-width: 389px) {
-      .tools #cue { padding-inline: 5px; gap: 3px; }
-      .tools .desk-routes a { padding-inline: 6px; gap: 3px; letter-spacing: .035em; }
-      .desk-routes .atlas-link::before, .qbank-link .codex { width: 20px; height: 20px; }
-      #desk-tabs .ctl { padding-inline: 2px; letter-spacing: 0; gap: 3px; }
+    @media (max-width: 540px) {
+      .mast-in.wrap { width: calc(100% - 20px); }
+      .desk-routes { gap: 5px; --route-icon: clamp(18px, 5vw, 22px); }
+      .tools .desk-routes a { font-size: clamp(18px, 4.6vw, 21px); padding-inline: clamp(6px, 4vw - 9px, 11px); gap: 4px; }
+      .desk-routes .atlas-link::after, .qbank-link .dunes { display: none; }
     }
-    @media (max-width: 349px) {
-      .tools #cue i { display: none; }
-      .tools .desk-routes a { padding-inline: 4px; }
-      .study-bar .ctl { font-size: 10px; }
-      #to-shaky .icon { width: 16px; }
+    @media (max-width: 379px) {
+      .mast-in.wrap { width: calc(100% - 14px); }
+      #to-shaky { padding-inline: 3px; gap: 2px; }
+    }
+    @media (max-width: 369px) {
+      .desk-routes { --route-icon: 18px; }
+      .tools .desk-routes a { flex-direction: column; min-width: 56px; padding-inline: 7px; gap: 0; }
     }
     @media print { .desk-bar, .desk-routes, #about { display: none !important; } }
 
@@ -802,17 +807,30 @@
     @keyframes hit { 0%, 55% { background-color: color-mix(in oklab, var(--ink-primary) 12%, transparent); } }
 
     /* ── Sietch Library: phase, then subject, then chapter ───────────────── */
-    .totals { display: flex; flex-wrap: wrap; gap: 4px 30px; margin-top: 20px; }
-    .totals > div { display: flex; flex-direction: row-reverse; align-items: baseline; gap: 8px; }
-    .totals dd { font: 400 30px/1.1 var(--disp); font-variant-numeric: lining-nums; }
-    .totals dt { color: var(--ink-secondary); font: 400 13px/1.35 var(--mono); }
-    .archive-tools { display: flex; flex-wrap: wrap; gap: 10px 12px; margin-top: 16px; }
-    .archive-tools .ctl { white-space: normal; padding-block: 8px; }
-    .ix-find, .phase > summary > .pm, .ch, .part { border-radius: var(--r-md); }
+    .totals > div { display: flex; flex-direction: row-reverse; align-items: baseline; justify-content: flex-end; gap: 5px; }
+    .totals dt { color: var(--ink-secondary); font: 400 12px/1.35 var(--mono); }
+    .archive-menu, .archive-tools { display: flex; align-items: center; gap: 0 24px; }
+    .archive-menu button, .archive-tools a {
+      display: inline-flex; align-items: center; min-height: 44px; gap: 9px;
+      font: 560 14px/1.35 "Space Grotesk", var(--sans); color: var(--ink-secondary);
+    }
+    .archive-menu button[aria-expanded]::after {
+      content: ""; width: 6px; height: 6px; border: solid currentColor;
+      border-width: 0 1.5px 1.5px 0; transform: translateY(-2px) rotate(45deg);
+    }
+    .archive-menu button[aria-expanded=true]::after { transform: translateY(2px) rotate(225deg); }
+    .archive-menu button:is([aria-expanded=true],:hover), .archive-tools a:hover { color: var(--gold); }
+    .archive-tools, #archive-totals { flex-wrap: wrap; padding-block: 8px; border-block: 1px solid var(--hairline); }
+    .archive-tools a { color: var(--ink-primary); }
+    .archive-tools a::after { content: "↗"; color: var(--gold); }
+    .ix-find, #ix-progress, .ch, .part { border-radius: var(--r-sm); }
     .ch > summary { border-radius: inherit; }
-    .finder { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 28px; margin-top: 22px; }
-    .finder .tabs { flex-wrap: wrap; gap: 4px; }
+    .finder { display: flex; align-items: center; justify-content: space-between; gap: 8px 20px; margin-top: 14px; }
+    .finder .tabs { gap: 4px; font: 560 14px/1.2 "Space Grotesk", var(--sans); text-transform: none; }
+    .finder .tabs button[aria-pressed=true] { color: var(--gold); background: #382818; }
     .finder .tabs small { margin-left: 7px; font-size: 12.5px; color: var(--ink-secondary); }
+    #ix-progress { display: none; height: 48px; background: var(--paper); color: var(--ink-primary);
+      border: 1px solid var(--hairline); padding-inline: 10px; font: 560 14px "Space Grotesk", var(--sans); }
     .ix-find { display: flex; align-items: center; gap: 12px; flex: 0 1 340px; min-width: 0; padding: 0 16px; background: var(--paper); border: 1px solid var(--hairline); cursor: text; transition: border-color var(--silk); }
     .ix-find:focus-within { border-color: var(--crimson); box-shadow: inset 0 0 0 1px var(--crimson); }
     .ix-find:focus-within .icon, .find:focus-within .icon { color: var(--crimson); }
@@ -828,22 +846,15 @@
     .pm { position: relative; width: 14px; height: 14px; justify-self: end; }
     .pm::before, .pm::after { content: ''; position: absolute; left: 0; top: 6px; width: 14px; height: 2px; background: currentColor; transition: transform var(--silk); }
     .pm::after { transform: rotate(90deg); }
-    details[open]:not(.folding) > summary > .pm::after, details[open]:not(.folding) > summary .ico::after { transform: none; }
-    /* On a phase it is a button in its own right */
-    .phase > summary > .pm { display: inline-flex; align-items: center; justify-content: center; gap: 7px; width: auto; min-width: 78px; height: 36px; padding: 0 14px; border: 1px solid var(--hairline); background: var(--paper); color: var(--ink-primary); font: 500 12px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; transition: border-color var(--silk); }
-    .phase > summary > .pm::before { content: none; }
-    .phase > summary > .pm::after { content: 'Show'; position: static; width: auto; height: auto; background: none; transform: none; }
-    .phase[open]:not(.folding) > summary > .pm::after { content: 'Hide'; }
-    .index .phase[open]:not(.folding) > summary > .pm { border-color: var(--crimson); color: var(--ink-primary); }
-    .ico { position: relative; width: 10px; height: 10px; flex: none; }
-    .ico::before, .ico::after { content: ''; position: absolute; left: 0; top: 4px; width: 10px; height: 2px; background: currentColor; transition: transform var(--silk); }
-    .ico::after { transform: rotate(90deg); }
+    details[open]:not(.folding) > summary > .pm::after { transform: none; }
 
     .phase { border-top: 1px solid var(--hairline); }
-    .phase > summary { grid-template-columns: minmax(0, 1fr) minmax(80px, 220px) 12.5em auto; gap: 26px; min-height: 104px; }
-    .phase h3 { font: 400 clamp(32px, 3.2vw, 44px)/1.05 var(--disp); letter-spacing: -0.02em; text-wrap: normal; }
-    .phase h3 > span { white-space: nowrap; }
-    .phase h3 small { margin-left: 16px; color: var(--ink-secondary); font: 400 13px/1.3 var(--mono); letter-spacing: 0; white-space: nowrap; }
+    .phase > summary { grid-template-columns: minmax(0, 1fr) minmax(80px, 220px) 12.5em auto; gap: 26px; min-height: 88px; padding-block: 10px; }
+    .phase h3 { font: 400 clamp(26px, 2.6vw, 36px)/1.12 var(--disp); letter-spacing: -0.01em; text-wrap: normal; }
+    .phase h3 small { display: block; margin-bottom: 4px; color: var(--ink-secondary); font: 500 11px/1.4 var(--mono); letter-spacing: .06em; text-transform: uppercase; }
+    .phase[open]:not(.bare,.folding) > summary { min-height: 50px; }
+    .phase[open]:not(.bare,.folding) > summary h3 span { display: none; }
+    .phase[open]:not(.bare,.folding) > summary h3 small { margin: 0; color: var(--gold); }
     .index .n { color: var(--ink-secondary); font: 400 13px/1.4 var(--mono); font-variant-numeric: tabular-nums; text-align: right; }
     /* Each live subject fills its own share of the phase's bar, in its own colour */
     .shares { display: flex; gap: 3px; }
@@ -851,7 +862,6 @@
     /* Nothing written here yet: a smaller, quieter row that opens on its subjects */
     .phase.bare { color: var(--ink-secondary); }
     .phase.bare > summary { grid-template-columns: minmax(0, 1fr) auto auto; min-height: 76px; }
-    .phase.bare h3 { font-size: 30px; }
     .phase.bare .in-phase { padding: 2px 0 26px; font-size: 16px; }
     .phase.bare :is(small, .n) { color: inherit; }
     .in-phase { padding-bottom: 30px; }
@@ -887,7 +897,7 @@
       html[data-theme] .turn:hover { background: var(--cta-bg); color: var(--cta-ink); }
       #prev:hover .icon { transform: translateX(-3px); }
       #next:hover .icon { transform: translateX(3px); }
-      .phase > summary:hover > .pm, .ch:hover { border-color: var(--crimson); }
+      .ch:hover { border-color: var(--crimson); }
       .soon a:hover, :is(.phase, .subject) > summary:hover :is(h3, h4) > span { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
     }
 
@@ -1103,14 +1113,9 @@
       .slim { display: inline; }
       .tabs button { padding: 0 8px; }
       .label { flex-wrap: wrap; gap: 4px 16px; }
-      .totals { gap: 2px 20px; }
-      .totals dd { font-size: 25px; }
-      .finder .tabs button { padding: 0 9px; }
-      .ix-find { flex: 1 0 100%; }
-      .phase > summary { grid-template-columns: minmax(0, 1fr) auto auto; gap: 12px 14px; min-height: 84px; }
+      .phase > summary { grid-template-columns: minmax(0, 1fr) auto auto; gap: 12px 14px; min-height: 72px; }
       .subject > summary { grid-template-columns: 12px minmax(0, 1fr) auto 13px; gap: 14px; }
       :is(.phase, .subject) > summary > :is(.shares, .rail), .index .n .wide { display: none; }
-      .phase h3 small { display: block; margin: 5px 0 0; }
       .subject h4 { font-size: 28px; }
       .subject > summary + *, .in-phase > .soon { margin-left: 0; }
       .ch > summary { grid-template-columns: 3ch minmax(0, 1fr) auto 14px; gap: 10px; padding: 12px; }
@@ -1136,19 +1141,12 @@
       .hit .code, .keys { display: none; }
       .find input { font-size: 19px; }
     }
-    @media (max-width: 520px) {
-      .totals { display: grid; grid-template-columns: auto 1fr; gap: 6px 24px; }
-      .totals > div { justify-content: flex-end; }
-      .finder .tabs { display: grid; grid-template-columns: repeat(3, auto); }
-      .finder .tabs button { text-align: left; }
-    }
     @media (max-width: 480px) {
       .ties-volume { min-height: 62px; }
     }
     @media (max-width: 365px) {
       .phase.bare > summary { gap: 8px; }
       .phase.bare .n { max-width: 10ch; }
-      .finder .tabs button { padding-inline: 6px; }
     }
     @media (max-width: 410px) {
       .strip .tabs button { padding: 0 5px; }
@@ -1156,7 +1154,6 @@
     @media (max-width: 350px) {
       .strip .tabs button { font-size: 12px; padding-inline: 4px; }
       .strip .tabs .dot { margin-right: 4px; }
-      .archive-tools .ctl { font-size: 12px; }
     }
     /* The library owns its reading shortcuts and chapter practice links. */
     #catalogue .archive-heading, #catalogue .head {
@@ -1164,15 +1161,12 @@
     }
     #catalogue .head { align-items:baseline; margin:0; justify-content:flex-start; }
     #catalogue #ix-count { font:500 13px/1.4 var(--mono); color:var(--ink-secondary); }
-    #catalogue .archive-tools { margin:0; gap:8px; }
-    #catalogue .totals { display:flex; align-items:baseline; flex-wrap:wrap; gap:4px 16px; margin-top:10px; }
-    #catalogue .totals div { gap:5px; }
+    #catalogue .totals { display:flex; align-items:baseline; flex-wrap:wrap; gap:4px 16px; }
     #catalogue .totals dd { font:600 13px/1.4 var(--mono); }
-    #catalogue .totals dt { font-size:12px; }
-    #catalogue .archive-scope { margin-top:6px; max-width:58ch; font:400 14px/1.5 var(--sans); color:var(--ink-secondary); }
+    #catalogue .archive-scope { margin-top:6px; font:400 14px/1.5 var(--sans); color:var(--ink-secondary); }
     #catalogue #archive-study:not([hidden]) {
-      margin-block:24px; display:grid; grid-template-columns:minmax(0,1fr) auto;
-      align-items:center; gap:20px 40px; padding:24px 28px; border-radius:var(--r-md);
+      margin-block:18px; display:grid; grid-template-columns:minmax(0,1fr) auto;
+      align-items:center; gap:20px 40px; padding:20px 24px; border-radius:var(--r-md);
       background:linear-gradient(115deg,color-mix(in srgb,var(--sys) 9%,transparent),transparent 60%),var(--paper);
       box-shadow:inset 3px 0 var(--sys);
     }
@@ -1182,7 +1176,7 @@
     #catalogue .archive-meter { display:inline-flex; align-items:center; gap:10px; white-space:nowrap; }
     #catalogue .archive-meta .rail { width:100px; }
     #catalogue .archive-practice { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
-    #catalogue .archive-practice .ctl, #catalogue .archive-tools .ctl { min-height:44px; padding:8px 13px; }
+    #catalogue .archive-practice .ctl { min-height:44px; padding:8px 13px; }
     #catalogue .archive-actions { display:grid; gap:10px; }
     #catalogue .archive-actions > .solid { justify-content:space-between; gap:16px; }
     #catalogue .archive-lesson { padding:16px 0; display:grid; gap:8px; grid-template-columns:minmax(0,1fr) auto; align-items:center; }
@@ -1194,31 +1188,45 @@
     #catalogue .archive-lesson .solid { padding-inline:14px; }
     #catalogue .archive-match { display:block; color:var(--ink-secondary); font:400 14px/1.4 var(--sans); margin-top:4px; }
     #catalogue .archive-practice [data-find] { margin-left:auto; }
-    #catalogue .finder { margin-top:18px; }
     #catalogue .index { margin-top:14px; }
-    #catalogue .phase > summary { min-height:88px; }
     @media (max-width:850px) {
-      #catalogue #archive-study:not([hidden]) { grid-template-columns:minmax(0,1fr); gap:16px; padding:20px; }
-      #catalogue .archive-actions { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
-      #catalogue .phase > summary { min-height:76px; }
-      #catalogue .finder { flex-direction:column-reverse; align-items:stretch; }
-      #catalogue .ix-find { flex:auto; width:100%; }
-      #catalogue .archive-tools .ctl, #catalogue .archive-practice .ctl { padding-inline:10px; font-size:12px; }
+      #catalogue #archive-study:not([hidden]) { grid-template-columns:minmax(0,1fr); gap:12px; padding:18px; }
+      #catalogue .archive-actions { display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+      #catalogue .archive-actions .archive-practice .br { background:none; border:0; padding-inline:4px; }
+      #catalogue .finder { gap:8px; margin-top:8px; }
+      #catalogue .ix-find { flex:1; padding-inline:10px; gap:7px; }
+      #catalogue .ix-find input { height:46px; }
+      #ix-tabs { display:none; }
+      #ix-progress { display:block; field-sizing:content; min-width:90px; }
+      #catalogue .archive-heading { gap:4px; }
+      #catalogue .archive-heading > div { width:100%; justify-content:space-between; gap:8px; }
+      #catalogue .archive-menu { justify-content:flex-start; gap:clamp(14px,5vw,36px); }
+      .archive-tools { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px 16px; }
     }
     @media (max-width:560px) {
-      #catalogue .archive-heading { gap:12px; }
-      #catalogue .archive-heading > div, #catalogue .archive-tools { width:100%; }
-      #catalogue .head { justify-content:space-between; gap:8px; }
-      #catalogue .totals { gap:4px 12px; }
-      #catalogue .totals > div:first-child { display:none; }
-      #catalogue .archive-tools .ctl { flex:auto; padding-inline:6px; }
-      #catalogue #archive-study:not([hidden]) { margin-block:16px; padding:16px; }
+      html[data-theme=arrakis] body #catalogue #cat-title { --arrakis-size:clamp(15px,4.9vw,26px); }
+      #catalogue #ix-count { font-size:12px; }
+      #catalogue .archive-menu { justify-content:space-between; gap:6px; }
+      #catalogue .totals { display:grid; grid-template-columns:repeat(2,1fr); gap:6px; }
+      #catalogue #archive-study:not([hidden]) { margin-block:14px; padding:15px; }
+      #catalogue #archive-study h3 { font-size:24px; margin:6px 0; }
+      #catalogue .archive-kicker { font-size:11px; }
       #catalogue .archive-meta { gap:4px 10px; font-size:12px; }
       #catalogue .archive-meta .rail { width:60px; }
-      #catalogue .archive-actions > *, #catalogue .archive-practice > .br { flex:auto; }
+      #catalogue .archive-actions { gap:4px; justify-content:space-between; }
+      #catalogue .archive-actions > .solid { gap:5px; padding-inline:10px; }
+      html body #catalogue #archive-study .archive-actions .ctl { font-size:13px; }
+      #catalogue .archive-practice > .br { flex:auto; }
       #catalogue .archive-practice [data-find] { margin:0; }
       #catalogue .archive-lesson { grid-template-columns:minmax(0,1fr); }
       #catalogue .archive-lesson .solid { flex:none; }
+      #catalogue .archive-actions:has(.br:nth-child(3)) > * { width:100%; }
+    }
+    @media (max-width:359px) {
+      .archive-menu button, .archive-tools a { font-size:13px; }
+      #catalogue .archive-actions > * { width:100%; }
+      #catalogue .ix-find .icon { display:none; }
+      #ix-progress { font-size:13px; padding-inline:6px; }
     }
     /* The two renderers share transport controls, never a drawing surface. */
     html[data-theme="arrakis"] body:has(#slide-tray:not([hidden])) .ambience-layer { display: none !important; }
@@ -1293,13 +1301,16 @@
       .dune-links { margin-top: 6px; }
     }
     @media (max-width: 760px) {
+      html[data-theme="arrakis"] .workbench.wrap { width: calc(100% - 16px); }
       html[data-theme="arrakis"] .case-view { grid-template-columns: minmax(0,1fr); }
       html[data-theme="arrakis"] .tray-controls { grid-area: 4 / 1; max-width: none; gap: 0; }
       #dune-path { justify-content: center; gap: 0 5px; font-size: 10px; letter-spacing: .055em; }
       html[data-theme="arrakis"] .case-view {
-        min-height: 408px; max-height: 786px;
-        grid-template-rows: auto minmax(188px, 1fr) auto auto;
+        height: auto;
+        min-height: clamp(408px, 100svh - var(--desk-space) - var(--filter-space, 0px) - env(safe-area-inset-top) - env(safe-area-inset-bottom), 786px);
+        grid-template-rows: auto minmax(min(81vw, 290px), 1fr) auto auto;
       }
+      .dune-sky { contain: size; }
       #dune-meta { font-size: clamp(10px, 2.85vw, 12px); }
       #dune-context, .dune-links, .dune-choose { font-size: 10px; }
     }
@@ -1310,9 +1321,7 @@
     /* Keep the chapter actions and subject selector together on short phones. */
     @media (max-width: 600px) and (min-height: 501px) and (max-height: 660px) {
       html[data-theme="arrakis"] .case-view {
-        height: max(324px, 100svh - 140px - var(--filter-space, 0px) - env(safe-area-inset-top) - env(safe-area-inset-bottom));
-        min-height: 0;
-        grid-template-rows: auto minmax(164px, 1fr) auto auto;
+        min-height: max(324px, 100svh - 140px - var(--filter-space, 0px) - env(safe-area-inset-top) - env(safe-area-inset-bottom));
       }
       html[data-theme="arrakis"] #slide-tray #dune-title { margin-block: 4px; --arrakis-size: clamp(14px, 4vw, 18px); }
       .dune-links { margin-top: 6px; }
@@ -1333,7 +1342,7 @@
       font-family: "Space Grotesk"; font-display: swap; font-weight: 300 700;
       src: url("./fonts/space-grotesk-latin-wght-normal.woff2") format("woff2");
     }
-    html body #hub-header .tools .ctl, #hub-header .desk-routes a {
+    html body #hub-header .tools .ctl {
       font: 590 clamp(14px,1.1vw,17px)/1.2 "Space Grotesk", var(--sans);
       letter-spacing: .005em;
       text-transform: none;
@@ -1366,16 +1375,14 @@
     #desk-quote { font: italic 400 clamp(24px,2.35vw,38px)/1.2 var(--disp); letter-spacing: .005em; }
     #ties, #catalogue { padding-block: clamp(18px, 2.5vw, 42px) clamp(48px, 6vw, 94px); }
     @media (max-width: 680px) {
-      html body #hub-header .tools .ctl, #hub-header .desk-routes a { font-size: 13px; }
-      #hub-header .tools { row-gap: 10px; }
+      html body #hub-header .tools .ctl { font-size: 13px; }
+      #hub-header .tools { row-gap: 6px; }
     }
     @media (max-width: 359px) {
-      html body #hub-header .tools .ctl, #hub-header .desk-routes a { font-size: 12px; }
-      #desk-tabs #tab-tray { flex: 0 0 57px; }
+      html body #hub-header .tools .ctl { font-size: 12px; }
       html body #slide-tray .dune-links :is(#dune-go,#dune-report) { padding-inline: 7px; font-size: 12px; }
       #slide-tray .dune-links { gap: 6px; }
       #hub-header .study-bar .ctl { padding-inline: 1px; gap: 2px; }
-      #hub-header .tools .desk-routes a { padding-inline: 5px; gap: 2px; }
     }
     @media (max-height: 680px) {
       #slide-tray .dune-links { margin-top: 5px; }
@@ -1398,11 +1405,6 @@
     html body :is(.session-count, #shaky-n, #desk-tabs small, #dune-meta) {
       font-family: var(--mono);
     }
-    /* Keep the filled spice button distinct from the reading shortcut. */
-    #hub-header #cue {
-      background: #352617; color: #ffd390; border-color: #78502b; box-shadow: none;
-    }
-    #hub-header #cue:is(:hover, :focus-visible) { background: #50331a; border-color: var(--brand-red); }
   </style>
   <link rel="stylesheet" href="./assets/desk-imprint.css" media="screen">
 </head>
@@ -1451,15 +1453,11 @@
                 <small id="desk-arch-n"></small><span class="vh"> chapters</span>
               </button>
             </div>
-            <div class="desk-actions">
-              <a class="ctl" href="./qbank.html#anking" aria-label="Study AnKing" title="Study AnKing">AnKing</a>
-              <a class="ctl" id="to-shaky" href="#catalogue" title="Unresolved" aria-labelledby="shaky-label shaky-n">
-                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V3m0 1c5-4 9 4 15 0v10c-6 4-10-4-15 0"/></svg>
-                <span class="action-name" id="shaky-label">Unresolved</span><span id="shaky-n">0</span>
-              </a>
-            </div>
+            <a class="ctl" id="to-shaky" href="#catalogue" title="Unresolved" aria-labelledby="shaky-label shaky-n">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V3m0 1c5-4 9 4 15 0v10c-6 4-10-4-15 0"/></svg>
+              <span class="action-name" id="shaky-label">Unresolved</span><span id="shaky-n">0</span>
+            </a>
           </div>
-          <a class="cue ctl plus" id="cue" href="pharma/cvs_part1.html"><span id="cue-text">Start</span><i aria-hidden="true">→</i></a>
         </div>
 
         <div class="desk-routes">
@@ -1475,6 +1473,7 @@
               <path fill="#703207" opacity=".45" d="M0 11Q15 6 32 10T77 10Q92 7 110 8V15H0Z"/>
             </svg>
           </a>
+          <a class="anking-link" href="./qbank.html#anking" aria-label="Study AnKing" title="Study AnKing">AnKing</a>
           <a class="atlas-link" href="./brain/index.html#map" aria-label="Guild Atlas · Concept and progress maps">Map</a>
         </div>
       </nav>
@@ -1591,24 +1590,29 @@
       <div class="cloths" id="cloths" aria-hidden="true"></div>
       <p class="cloth-names mono" id="cloth-names" aria-hidden="true"></p>
       <div class="archive-heading">
-        <div>
-          <div class="head"><h2 id="cat-title"><span class="study-name"><span>Chapter list</span> <span>Sietch Library</span></span></h2><p id="ix-count" role="status"></p></div>
-          <dl class="totals" id="totals"></dl>
-          <p class="archive-scope">Chapter totals include BD Practice questions and cards that are only available in the lessons.</p>
+        <div class="head"><h2 id="cat-title"><span class="study-name"><span>Chapter list</span> <span>Sietch Library</span></span></h2><p id="ix-count" role="status"></p></div>
+        <div class="archive-menu">
+          <button type="button" data-notebook aria-haspopup="dialog">My notebook</button>
+          <button type="button" aria-expanded="false" aria-controls="archive-tools">Study tools</button>
+          <button type="button" aria-expanded="false" aria-controls="archive-totals">Totals</button>
         </div>
-        <nav class="archive-tools" aria-label="Study resources">
-          <button class="ctl br" type="button" data-notebook aria-haspopup="dialog">My notebook</button>
-          <a class="ctl br" href="./diseases/tuberculosis.html">Tuberculosis across subjects</a>
-          <a class="ctl br" href="./tools/prescription.html">Prescription practice</a>
-          <a class="ctl br" href="./tools/biostats.html" aria-label="Biostatistics · Lab and 25 SBAs">Biostatistics</a>
-          <a class="ctl br" href="./tools/ethics.html" aria-label="Ethics · Rulebook and 60 SBAs">Ethics</a>
-        </nav>
+      </div>
+      <nav class="archive-tools" id="archive-tools" aria-label="Study resources" hidden>
+        <a href="./diseases/tuberculosis.html">Tuberculosis across subjects</a>
+        <a href="./tools/prescription.html">Prescription practice</a>
+        <a href="./tools/biostats.html" aria-label="Biostatistics · Lab and 25 SBAs">Biostatistics</a>
+        <a href="./tools/ethics.html" aria-label="Ethics · Rulebook and 60 SBAs">Ethics</a>
+      </nav>
+      <div id="archive-totals" hidden>
+        <dl class="totals" id="totals"></dl>
+        <p class="archive-scope">Totals include BD Practice questions and cards available only in the lessons.</p>
+      </div>
+      <div class="finder">
+        <label class="ix-find"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><span class="vh">Search chapters, lessons, drugs and diseases</span><input type="search" id="ix-q" placeholder="Search lessons" autocomplete="off" enterkeyhint="search" /></label>
+        <div class="tabs" role="group" aria-label="Filter chapters by progress" id="ix-tabs"></div>
+        <select id="ix-progress" aria-label="Filter chapters by progress"></select>
       </div>
       <section id="archive-study" aria-label="Study a chapter" hidden></section>
-      <div class="finder">
-        <div class="tabs" role="group" aria-label="Filter chapters by progress" id="ix-tabs"></div>
-        <label class="ix-find"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><span class="vh">Search chapters, lessons, drugs and diseases</span><input type="search" id="ix-q" placeholder="Search chapters or lessons" autocomplete="off" enterkeyhint="search" /></label>
-      </div>
       <a class="ctl br" id="shakyCardsLink" href="./qbank.html#shaky-cards" hidden>Review shaky flashcards →</a>
       <a class="ctl br" id="revisionLink" href="./revision.html" hidden>Last-night revision →</a>
       <div class="index" id="index"></div>
@@ -1627,6 +1631,7 @@
 
   <footer id="desk-footer">
     <nav class="desk-tools" aria-label="Footer">
+      <a id="cue" href="pharma/cvs_part1.html"><span id="cue-text">Start reading</span></a>
       <button type="button" id="beta-account" aria-haspopup="dialog" aria-describedby="hub-sync-status">
         <span id="btn-sync">Account / Sync</span><span id="sync-state">Sign in</span>
       </button>
@@ -1771,7 +1776,7 @@
       <div><dt>Instrument Serif</dt><dd>About text &amp; footer links</dd></div>
       <div><dt>Grenze Gotisch</dt><dd>Byline</dd></div>
       <div class="nav-type"><dt>Space Grotesk</dt><dd>Navigation bar</dd></div>
-      <div><dt>Pinyon Script</dt><dd>Illustration captions</dd></div>
+      <div><dt>Pinyon Script</dt><dd>Study shortcuts and illustration captions</dd></div>
     </dl>
     <h3>Illustrations</h3>
     <p>Tap the arched window to turn through four illustrations, or focus a study link in the About section to see its illustration.</p>
@@ -1817,7 +1822,7 @@
   </dialog>
 
   <script src="./assets/object-history.js"></script>
-  <script src="./assets/dune-orrery.js?v=6"></script>
+  <script src="./assets/dune-orrery.js?v=7"></script>
   <script src="./brain/mistakes.js"></script>
   <script src="./brain/review-panels.js" defer></script>
   <script src="./brain/anki.js" defer></script>
@@ -3227,8 +3232,8 @@
       const cue = m ? 'Resume' : label === 'Start here' ? 'Start' : next.pct === 1 ? 'Revisit' : 'Resume';
       $('cue').href = hrefOf(next)+(m?'?continue=1#m'+m:'');
       $('cue').title=next.title+(m?' · Module '+m:'');
-      $('cue').setAttribute('aria-label', cue+' '+$('cue').title);
-      $('cue-text').textContent = cue;
+      $('cue-text').textContent = cue === 'Revisit' ? 'Revisit chapter' : cue + ' reading';
+      $('cue').setAttribute('aria-label', $('cue-text').textContent + ' · ' + $('cue').title);
 
       const leads = sum(state, (c) => c.shaky_n);
       $('shaky-n').textContent = count(leads);
@@ -3257,6 +3262,16 @@
       shaky: ['Unresolved', (c) => c.shaky_n > 0]
     };
     let show = 'all';
+    const libraryMenus = document.querySelectorAll('.archive-menu [aria-controls]');
+    for (const button of libraryMenus) {
+      button.addEventListener('click', () => {
+        for (const item of libraryMenus) {
+          const open = item === button && item.getAttribute('aria-expanded') !== 'true';
+          item.setAttribute('aria-expanded', open);
+          $(item.getAttribute('aria-controls')).hidden = !open;
+        }
+      });
+    }
     // What you have closed or opened yourself, so a repaint leaves it that way. Every phase
     // starts closed on each visit; subjects folded inside one are remembered.
     const FOLDS = 'mbbs_index_folds';
@@ -3387,37 +3402,47 @@
       archiveStudy(places, narrowed);
       const later = (o) => plans && o.status !== 'Live' && near(text(o.title));
       const isOpen = (k) => (narrowed || !closed.has(k) ? ' open' : '');
-      $('ix-tabs').innerHTML = Object.entries(SHOW).map(([k, [name, test]]) => { const n = found.filter(test).length; return `<button type="button" data-show="${k}" aria-pressed="${k === show}">${name}<small>${n}</small></button>`; }).join('');
+      const filters = Object.entries(SHOW).map(([key, [name, test]]) => ({key, name, n:found.filter(test).length}));
+      $('ix-tabs').innerHTML = filters.map(({key,name,n}) =>
+        `<button type="button" data-show="${key}" aria-pressed="${key === show}">${name}<small>${n}</small></button>`).join('');
+      $('ix-progress').replaceChildren(...filters.map(({key,name,n}) =>
+        new Option(`${name} (${n})`, key, false, key === show)));
       let plansShown = 0;
       const soonLine = (items, link) => { plansShown += items.length; return items.length ? `<p class="soon"><b>Not written yet</b>${items.map((o) => (link ? `<a href="${o.href}">${o.code}&nbsp;${esc(o.title)}${o.status === 'Planned' ? '' : ` (${o.status.toLowerCase()})`}</a>` : esc(o.title))).join(' · ')}</p>` : ''; };
       $('index').innerHTML = PHASES.map(([n, prof]) => {
         const id = `phase-${n}`, live = FIELDS.filter((s) => s.phase === n && s.status === 'Live'), planned = FIELDS.filter((s) => s.phase === n && later(s));
+        const subjectNames = [];
         const subjects = live.map((s) => {
           const all = state.filter((c) => subjectOf(c) === s.title), mine = rows.filter((c) => subjectOf(c) === s.title), half = Math.ceil(mine.length / 2), t = tallyOf(all);
           const soon = OTHERS.filter((o) => o.code && o.group.includes(s.title) && later(o)).sort((a, b) => a.code.localeCompare(b.code, 'en', { numeric: true }));
           if (!mine.length && !soon.length) return '';
+          subjectNames.push(esc(s.title));
           return `<details class="subject" data-k="${s.title}" data-tone="${s.tone}"${isOpen(s.title)}>
             <summary><i class="swatch" aria-hidden="true"></i><h4><span>${s.title}</span></h4>${bar(t)}${t.text}<i class="pm" aria-hidden="true"></i></summary>
             <div>${mine.length ? `<div class="chs">${[mine.slice(0, half), mine.slice(half)].map((side) => `<div>${side.map(c => chapterRow(c, places, matches.get(c.id))).join('')}</div>`).join('')}</div>` : ''}
               ${soonLine(soon, true)}<a class="ctl plus" href="${s.href}">${s.title} hub</a></div></details>`;
         }).join('');
-        const title = `<h3><span>Phase ${n}</span><small>${prof}</small></h3>`;
-        if (!subjects) { plansShown += planned.length; return planned.length ? `<details class="phase bare" id="${id}" data-k="${id}"${isOpen(id)}><summary>${title}<span class="n">Not written yet</span><i class="pm" aria-hidden="true"><b class="ico"></b></i></summary><p class="in-phase">${planned.map((s) => esc(s.title)).join(' · ')}</p></details>` : ''; }
+        const title = `<h3><small>Phase ${n} · ${prof}</small><span>${subjectNames.join(' · ') || 'Planned subjects'}</span></h3>`;
+        if (!subjects) { plansShown += planned.length; return planned.length ? `<details class="phase bare" id="${id}" data-k="${id}"${isOpen(id)}><summary>${title}<span class="n">Not written yet</span><i class="pm" aria-hidden="true"></i></summary><p class="in-phase">${planned.map((s) => esc(s.title)).join(' · ')}</p></details>` : ''; }
         const shares = live.map((s) => { const t = tallyOf(state.filter((c) => subjectOf(c) === s.title)); return `<span class="rail" data-tone="${s.tone}" style="flex:${t.all}"><i style="transform:scaleX(${t.pct})"></i></span>`; }).join('');
         return `<details class="phase" id="${id}" data-k="${id}"${isOpen(id)}>
-          <summary>${title}<span class="shares" aria-hidden="true">${shares}</span>${tallyOf(state.filter((c) => live.some((s) => s.title === subjectOf(c)))).text}<i class="pm" aria-hidden="true"><b class="ico"></b></i></summary>
+          <summary>${title}<span class="shares" aria-hidden="true">${shares}</span>${tallyOf(state.filter((c) => live.some((s) => s.title === subjectOf(c)))).text}<i class="pm" aria-hidden="true"></i></summary>
           <div class="in-phase">${subjects}${soonLine(planned)}</div></details>`;
       }).join('');
       const nothing = !rows.length && !plansShown;
       $('index').hidden = nothing;
       $('ix-none').hidden = !nothing;
-      $('ix-count').textContent = narrowed ? `${rows.length} of ${plural(state.length, 'chapter')}` : plural(state.length, 'chapter');
+      $('ix-count').innerHTML = narrowed ? `${rows.length} of ${state.length}<span class="vh"> chapters</span>` : plural(state.length, 'chapter');
       $('ix-none-title').textContent = words.length ? `No match for “${$('ix-q').value.trim()}”`
         : show === 'shaky' ? 'No chapters need review.' : `No chapters under “${SHOW[show][0]}”`;
       $('ix-none-hint').textContent = words.length ? (show === 'all' ? 'Try a drug name, a disease or a subject.' : `Only chapters under “${SHOW[show][0]}” were searched.`)
         : { open: 'Finish a module in any chapter and it shows up here.', done: 'A chapter lands here once every module is ticked.', shaky: 'Mark a question or card Shaky inside a chapter and it shows up here.' }[show] || 'You have started every chapter.';
     }
     function resetIndex() { show = 'all'; $('ix-q').value = ''; paintIndex(); }
+    $('ix-progress').addEventListener('change', e => {
+      show = e.target.value;
+      paintIndex();
+    });
     $('ix-tabs').addEventListener('click', (e) => {
       const b = e.target.closest('button');
       if (!b) return;
@@ -3455,9 +3480,9 @@
       if (busy) busy.forEach((a) => a.cancel());
       keepFold(el, open);
       el.open = true;
+      el.classList.toggle('folding', !open);
       const css = getComputedStyle(el), full = el.getBoundingClientRect().height;
       const shut = head.getBoundingClientRect().height + parseFloat(css.borderTopWidth) + parseFloat(css.borderBottomWidth);
-      el.classList.toggle('folding', !open);
       el.style.overflow = 'hidden';
       const how = { duration: 300, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' };
       const size = el.animate({ height: [`${from}px`, `${open ? full : shut}px`] }, how), fade = body.animate({ opacity: [seen, open ? 1 : 0] }, how);
