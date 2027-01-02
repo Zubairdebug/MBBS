@@ -741,8 +741,32 @@
     show(item?'Edit deck':'New deck',form);
     conditions();update();name.focus({preventScroll:true});
   }
+  let discardBox;
   function leave(next) {
-    if (!dirty || window.confirm('Discard unsaved deck changes?')) {dirty=false;next();}
+    if (!dirty) { next(); return; }
+    if (!discardBox) {
+      discardBox=el('dialog',null,'dk dk-confirm');
+      discardBox.setAttribute('aria-labelledby','dk-discard-title');
+      const heading=el('h2','Discard unsaved changes?');
+      heading.id='dk-discard-title';
+      const note=help('Your edits to this deck have not been saved yet.');
+      const keep=el('button','Keep editing','ctl br');
+      keep.type='button';
+      keep.autofocus=true;
+      const drop=el('button','Discard changes','ctl solid');
+      drop.type='button';
+      keep.onclick=()=>discardBox.close();
+      discardBox.append(heading,note,row(keep,drop));
+      discardBox.addEventListener('click',e=>{
+        if (e.target!==discardBox) return;
+        const r=discardBox.getBoundingClientRect();
+        if (e.clientX<r.left || e.clientX>r.right || e.clientY<r.top || e.clientY>r.bottom) discardBox.close();
+      });
+      document.body.append(discardBox);
+    }
+    const drop=discardBox.querySelector('.solid');
+    drop.onclick=()=>{discardBox.close();dirty=false;next();};
+    if (!discardBox.open) discardBox.showModal();
   }
   async function refresh() {
     const turn=++token;

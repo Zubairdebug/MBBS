@@ -1,5 +1,17 @@
 # Study Hub quality review
 
+## Pharmacology 02A · ANS Part 1 illustrations · 2 January 2027
+
+This review covers the six interactive drawings in [ANS Part 1](../pharma/ans_part1.html). The opening eye, teaching text and question sets match the working copy before the illustration pass. The SVGs use inline gradients and tissue details. The chapter keeps the existing stage keys, reader controls and storage.
+
+| Area | Observed result |
+| --- | --- |
+| Geometry | Headless Edge in Arrakis at 375, 512, 820 and 1280 CSS pixels. Checked 145 frames per width across the six models, including step changes, drug switches and slider extremes. Checked label spacing, the 21 landmarks and their touch areas in Fit. |
+| Controls | Tested keyboard selection, Escape, Recall, Full Forms, path isolation, Fit, Enlarge, reduced motion and playback. Pause froze the artwork and all six models retained their SVG nodes. The pressure and aging sliders retain the chosen value when pausing. |
+| Offline | Loaded the chapter directly on localhost under `/MBBS/`, then disconnected and reloaded through the service worker. All 21 landmarks opened by emulated phone touch. Tested 15 distinct linked terms from prose, dialog focus return, and 91 visible diagram controls at 375, 820 and 1280 pixels. |
+
+These checks cover browser emulation. Physical phones and Safari remain untested. The source review was limited to illustration references. It did not include a new clinical audit.
+
 ## General Pathology 05 · Neoplasia · 1 January 2027
 
 This record covers the local chapter and generated catalogues. The older review below describes its own revision.

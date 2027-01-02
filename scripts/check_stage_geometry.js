@@ -59,8 +59,15 @@ async function checkStageGeometry(root = document) {
       if (!el.getAttribute('aria-label')) issue('Unnamed pin ' + el.dataset.point);
     }
     for (const pin of pins) {
-      const owner = pin.closest('[data-structure], [data-anat]').dataset;
-      const id = owner.structure || owner.anat;
+      const control = pin.closest('[data-structure], [data-anat], [data-pin]');
+      const owner = control.dataset;
+      const id = owner.structure || owner.anat || owner.pin;
+      // Fit can shrink a 44-unit SVG circle to a much smaller touch target.
+      const hitArea = control.querySelector(':scope > .hit');
+      if (hitArea) {
+        const rect = hitArea.getBoundingClientRect();
+        if (rect.width < 43.99 || rect.height < 43.99) issue(`Small tap target for ${id}`);
+      }
       const b = bounds(pin);
       const centre = new DOMPoint((b.left + b.right)/2, (b.top + b.bottom)/2);
       if (centre.x < vb.x || centre.y < vb.y || centre.x > vb.x + vb.width || centre.y > vb.y + vb.height)

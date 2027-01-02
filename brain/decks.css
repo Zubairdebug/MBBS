@@ -15,6 +15,14 @@
   background:var(--paper);margin:auto;padding:0;overflow:auto;overscroll-behavior:contain;
   box-shadow:0 24px 72px -18px var(--cast);border:0;border-radius:var(--r-lg);
 }
+dialog.dk-confirm {
+  width:min(440px,calc(100% - 24px));margin:auto;padding:var(--space);
+  background:var(--paper);color:var(--ink-primary);border:1px solid var(--line);
+  border-radius:var(--r-lg);box-shadow:0 24px 72px -18px var(--cast);
+}
+dialog.dk-confirm::backdrop {background:var(--scrim)}
+dialog.dk-confirm .dk-help {margin:12px 0 20px}
+dialog.dk-confirm .dk-row {justify-content:flex-end}
 .dk [hidden] {display:none!important}
 .dk :is(h2,h3,p) {margin:0}
 .dk h2 {font:400 clamp(34px,5vw,54px)/1.06 var(--disp);letter-spacing:-.025em}

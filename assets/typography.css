@@ -79,7 +79,8 @@
   }
   html[data-study=chapter] body .mod :is(.body,.ly,.pt,.note,.primer,.mod-head,.mhead,.drug,.why,.ans) > p:not(.src,.micro,.mono,.label,.soft,.kicker,.meta,.ly-n,.stem,.qs,.q),
   html[data-study=chapter] body .mod > p:not(.src,.micro,.mono,.label,.soft,.kicker,.meta,.qs,.q),
-  html[data-study=chapter] body .mod :is(.ly,.why,.primer,.note,.drug) > :is(ul,ol) > li,
+  html[data-study=chapter] body .mod :is(.body,.ly,.pt,.why,.primer,.note,.drug,.ans) > :is(ul,ol) > li,
+  html[data-study=chapter] body .mod > :is(ul,ol) > li,
   html[data-study=chapter] body .mod .why li {
     font-family:var(--type-story);font-weight:var(--type-weight);
     font-size:var(--read-size,17px);line-height:var(--read-line,1.8);

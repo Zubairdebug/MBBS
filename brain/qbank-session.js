@@ -5,10 +5,20 @@
   const key = 'mbbs_qbank_unified_v1';
   const status = () => root.ankingMistakes?.status?.() ||
     {ready:true,loaded:false,error:'AnKing is unavailable. Reconnect and reload.'};
+  function showPackNotice(message) {
+    if (typeof document === 'undefined') return;
+    const box = $('packNotice');
+    if (!box || !box.showModal) return;
+    const text = $('packNoticeText');
+    if (text) text.textContent = message;
+    const loadBtn = $('packNoticeLoad');
+    if (loadBtn) loadBtn.hidden = !root.ankingMistakes?.load;
+    if (!box.open) box.showModal();
+  }
   function requirePack() {
     const state = status();
     if (state.ready && state.loaded) return true;
-    if (state.error) root.alert(state.error);
+    if (state.error) showPackNotice(state.error);
     else root.ankingMistakes.load();
     return false;
   }

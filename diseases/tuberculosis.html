@@ -4,9 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#16120F">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="MED RESURRECTION">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
   <title>Pulmonary tuberculosis · One disease, every subject | MED RESURRECTION</title>
   <link rel="icon" type="image/svg+xml" href="../icons/mark.svg">
   <script src="../assets/desk-theme.js" data-light="#F4F2EC"></script>
+  <script>
+    if (location.protocol !== 'file:') {
+      document.head.append(Object.assign(document.createElement('link'), { rel: 'manifest', href: '../manifest.webmanifest' }));
+    }
+  </script>
   <script src="../assets/spice.js" defer></script>
   <style data-page-transition>@media screen and (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } ::view-transition-group(root), ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 160ms; animation-timing-function: ease-out; } }</style>
   <link rel="stylesheet" href="../assets/typography.css">

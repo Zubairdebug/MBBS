@@ -12,6 +12,9 @@ collection.media/
 
 # Working notes and temporary build or check scripts
 *_audit.md
+*_check.md
+.codex-attachments/
+.claude/
 /scratch/
 /tmp/
 /_build/
